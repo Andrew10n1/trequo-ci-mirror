@@ -27,6 +27,10 @@
     </plurals>
     <string name="create_bento_plan_kicker">Plan</string>
     <string name="create_bento_session_builder">Session builder</string>
+    <plurals name="create_bento_plan_sub">
+        <item quantity="one">%1$d block · %2$d min</item>
+        <item quantity="other">%1$d blocks · %2$d min</item>
+    </plurals>
     <string name="create_bento_session_sub">Chapters, minutes, focus</string>
     <string name="create_week_detail_show">Show load, cues and commitments</string>
     <string name="create_week_detail_hide">Hide load, cues and commitments</string>

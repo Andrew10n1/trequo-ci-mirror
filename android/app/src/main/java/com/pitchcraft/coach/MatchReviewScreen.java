@@ -118,7 +118,7 @@ final class MatchReviewScreen {
     }
 
     /** Plaque action: same label/handler, hairline not pill. */
-    private static TextView action(String label, boolean primary,
+    private TextView action(String label, boolean primary,
             Runnable run) {
         return MatchLabExhibit.restylePlaqueAction(
                 button(a, label, primary, run));
