@@ -1700,4 +1700,156 @@ public class DockMotionShotsTest {
             AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
         }
     }
+
+    /* Train60 state-open switch settle, one cell: route
+     * switches were audited from default states (train59
+     * cross-family, train58 parent->room), never after
+     * opening the state the redesign actually renders --
+     * home disclosure open, create door-why distinction
+     * open, board library dialog opened and dismissed,
+     * profile plaque drawer open -- then switching family
+     * and returning: 4 switches x 411/320/XL/320-DE = 16/16
+     * route-cells, was 0/16. Dock visible, height > 0,
+     * labels/order equal and non-empty on parent, target
+     * and return. 411 shoots capture-state-* opened-state
+     * settle frames; narrow cells geometry+labels only.
+     * Pacing/jank stays emulator/device tier. */
+    private static java.util.List<String> train60DockSettled(
+            MainActivity a, String cell, String page,
+            java.util.List<String> labels) {
+        ShadowLooper.idleMainLooper();
+        Assert.assertEquals("dock visible " + cell + " " + page,
+                View.VISIBLE, a.navigation.getVisibility());
+        Assert.assertTrue("dock height settled >0 " + cell
+                + " on " + page, a.navigation.getHeight() > 0);
+        java.util.List<String> now = dockLabels(a);
+        if (labels != null) {
+            Assert.assertEquals("state switch to " + page + " at "
+                    + cell + " must not change dock labels/order",
+                    labels, now);
+        }
+        for (String label : now) {
+            Assert.assertTrue("dock item unlabelled at " + cell
+                    + " on " + page, label.trim().length() > 0);
+        }
+        return now;
+    }
+
+    private static void train60StateSwitch(String cell,
+            boolean shootFrames) throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        for (int i = 1; i <= 6; i++) {
+            a.store.put("quiz.l1-" + i, "4/5");
+            a.store.put("mastery.l1-" + i, i <= 3 ? "2" : "1");
+        }
+        a.store.put("session.blocks",
+                "[{\"name\":\"Warm-up\",\"minutes\":15,\"focus\":\"Passing rhythm\"},"
+                + "{\"name\":\"Rondo 4v1\",\"minutes\":20,\"focus\":\"Pressing triggers\"},"
+                + "{\"name\":\"Game\",\"minutes\":30,\"focus\":\"Transitions\"},"
+                + "{\"name\":\"Cool down\",\"minutes\":5,\"focus\":\"Review\"}]");
+        java.util.List<String> labels = null;
+        a.showPage("home");
+        labels = train60DockSettled(a, cell, "home", labels);
+        Assert.assertEquals("home", a.page);
+        int opened = 0;
+        for (String tag : new String[]{"home-plan-line",
+                "home-skill-gain-line"}) {
+            View block = a.getWindow().getDecorView()
+                    .findViewWithTag(tag);
+            if (block instanceof android.view.ViewGroup
+                    && ((android.view.ViewGroup) block)
+                            .getChildCount() >= 2) {
+                ((android.view.ViewGroup) block).getChildAt(0)
+                        .performClick();
+                ShadowLooper.idleMainLooper();
+                opened++;
+            }
+        }
+        Assert.assertTrue("home disclosure exists " + cell, opened > 0);
+        if (shootFrames) shoot(a, "capture-state-home");
+        a.showPage("create");
+        labels = train60DockSettled(a, cell, "create", labels);
+        Assert.assertEquals("create", a.page);
+        View doorWhy = a.getWindow().getDecorView()
+                .findViewWithTag("create-problem-door-why");
+        Assert.assertNotNull("create door-why exists " + cell, doorWhy);
+        doorWhy.performClick();
+        ShadowLooper.idleMainLooper();
+        View distinction = a.getWindow().getDecorView()
+                .findViewWithTag("create-problem-door-distinction");
+        Assert.assertTrue("create distinction open " + cell,
+                distinction != null
+                        && distinction.getVisibility() == View.VISIBLE);
+        if (shootFrames) shoot(a, "capture-state-create");
+        a.showPage("board");
+        labels = train60DockSettled(a, cell, "board", labels);
+        Assert.assertEquals("boardpro", a.page);
+        View library = a.getWindow().getDecorView()
+                .findViewWithTag("board-library");
+        Assert.assertNotNull("board library exists " + cell, library);
+        library.performClick();
+        ShadowLooper.idleMainLooper();
+        android.app.Dialog dialog = org.robolectric.shadows
+                .ShadowDialog.getLatestDialog();
+        Assert.assertTrue("board library dialog open " + cell,
+                dialog != null && dialog.isShowing());
+        dialog.dismiss();
+        ShadowLooper.idleMainLooper();
+        if (shootFrames) shoot(a, "capture-state-board");
+        a.showPage("profile");
+        labels = train60DockSettled(a, cell, "profile", labels);
+        Assert.assertEquals("profile", a.page);
+        View drawer = a.getWindow().getDecorView()
+                .findViewWithTag("dashboard-competency-drawer");
+        Assert.assertNotNull("profile drawer exists " + cell, drawer);
+        View door = drawer.findViewWithTag("profile-plaque-drawer-door");
+        Assert.assertNotNull("profile drawer door exists " + cell, door);
+        door.performClick();
+        ShadowLooper.idleMainLooper();
+        View content = drawer.findViewWithTag("dashboard-drawer-content");
+        Assert.assertTrue("profile drawer open " + cell,
+                content != null
+                        && content.getVisibility() == View.VISIBLE);
+        if (shootFrames) shoot(a, "capture-state-profile");
+        a.showPage("home");
+        labels = train60DockSettled(a, cell, "home", labels);
+        Assert.assertEquals("home", a.page);
+        System.out.println("MOTION train60 state-switch settle cell="
+                + cell + " switches=home-disclosure->create,"
+                + "create-door-why->board,board-library->profile,"
+                + "profile-drawer->home");
+    }
+
+    @Test
+    public void train60StateSwitchSettleFramesKeepDock()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train60StateSwitch("411", true);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi")
+    public void train60StateSwitchSettlesAt320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train60StateSwitch("320", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi",
+            fontScale = 2.0f)
+    public void train60StateSwitchSettlesAtXl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train60StateSwitch("XL", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void train60StateSwitchSettlesAt320De() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        try {
+            train60StateSwitch("320-DE", false);
+        } finally {
+            AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        }
+    }
 }

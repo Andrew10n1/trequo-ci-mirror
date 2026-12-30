@@ -1034,6 +1034,51 @@ final class MatchLabExhibit {
         }
     }
 
+    /** Pure play-surface words EN+DE (matchlab13): the live
+     *  decision, stretch, feed and full-time debrief rooms are
+     *  training reads stated above their figures, kind and
+     *  selection are visible words, empty rooms are plaques.
+     *  No number is invented here. */
+    static String playWord(String key, boolean german) {
+        switch (key) {
+            case "decisionLabel": return german
+                    ? "Die Entscheidung" : "The decision";
+            case "situationLabel": return german
+                    ? "Die Lage" : "The situation";
+            case "chooseLabel": return german
+                    ? "Deine Wahl" : "Your call";
+            case "chooseHead": return german
+                    ? "W\u00e4hle eine Anpassung"
+                    : "Choose one adjustment";
+            case "selected": return german
+                    ? "ausgew\u00e4hlt" : "selected";
+            case "nextStep": return german
+                    ? "N\u00e4chster Schritt" : "Next step";
+            case "readLabel": return german
+                    ? "Die Trainings-Lesart" : "The training read";
+            case "readBody": return german
+                    ? "Diese Lesart kommt aus dem Trainingsmodell, "
+                            + "nicht aus einer Messung. Was sie nicht "
+                            + "tragen kann, wird zur\u00fcckgehalten "
+                            + "statt erfunden."
+                    : "This read comes from the training model, "
+                            + "not from a measurement. What it cannot "
+                            + "carry is withheld rather than invented.";
+            case "stretchLabel": return german
+                    ? "Die Phase" : "The stretch";
+            case "feedLabel": return german
+                    ? "Das Spielprotokoll" : "The match record";
+            case "debriefLabel": return german
+                    ? "Die Nachbesprechung" : "The debrief";
+            case "emptyHead": return german
+                    ? "Noch nichts zu lesen" : "Nothing to read yet";
+            case "figuresSpoken": return german
+                    ? "Entscheidungs-Werte, Trainingsmodell"
+                    : "Decision figures, training model";
+            default: return key;
+        }
+    }
+
     /** Selected-state chrome for a decision/picker row: gold
      *  hairline when selected (the family's one gold), quiet
      *  hairline otherwise. No fill, no box, no radius. */

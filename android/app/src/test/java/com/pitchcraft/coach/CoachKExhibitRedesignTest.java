@@ -250,6 +250,51 @@ public class CoachKExhibitRedesignTest {
     }
 
     @Test
+    public void captionNotRepetitionDisclosureCoachk13() {
+        // Rooms 03/04 captions differ from their room titles
+        // EN+DE; disclosure partitions the same facts into
+        // always / sharing-only / never with no EN leak in DE.
+        assertEquals("Your words, kept verbatim.",
+                CoachKScreen.exhibitCaption(false, 3));
+        assertEquals("Your endpoint. Your choice.",
+                CoachKScreen.exhibitCaption(false, 4));
+        assertFalse(CoachKScreen.exhibitCaption(false, 3)
+                .contains("remembers"));
+        assertFalse(CoachKScreen.exhibitCaption(false, 4)
+                .contains("Set up"));
+        assertTrue(CoachKScreen.exhibitCaption(true, 3)
+                .contains("wortw\u00f6rtlich"));
+        assertTrue(CoachKScreen.exhibitCaption(true, 4)
+                .contains("Endpunkt"));
+        assertFalse(CoachKScreen.exhibitCaption(true, 3)
+                .contains("Your"));
+        for (int part = 0; part <= 4; part++) {
+            assertTrue("disclosure EN " + part,
+                    CoachKScreen.disclosureLine(false, part)
+                            .length() > 20);
+            assertTrue("disclosure DE " + part,
+                    CoachKScreen.disclosureLine(true, part)
+                            .length() > 20);
+        }
+        assertTrue(CoachKScreen.disclosureLine(false, 1)
+                .contains("open lesson"));
+        assertTrue(CoachKScreen.disclosureLine(false, 2)
+                .contains("300 characters"));
+        assertTrue(CoachKScreen.disclosureLine(false, 3)
+                .contains("Welfare"));
+        assertTrue(CoachKScreen.disclosureLine(true, 3)
+                .contains("Welfare-Daten"));
+        assertFalse(CoachKScreen.disclosureLine(true, 1)
+                .contains("Counts"));
+        assertFalse(CoachKScreen.disclosureLine(true, 4)
+                .contains("What you type"));
+        assertTrue(CoachKScreen.programmeLine(false, 5)
+                .contains("session builder"));
+        assertTrue(CoachKScreen.programmeLine(true, 5)
+                .contains("Sitzungsbauer"));
+    }
+
+    @Test
     public void plaqueIndexIsNumberedAndGerman() {
         assertEquals("01  Work through this moment", MockCoach.sectionTitle(1, false));
         assertEquals("01  Diesen Moment durcharbeiten", MockCoach.sectionTitle(1, true));

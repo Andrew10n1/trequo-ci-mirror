@@ -1763,4 +1763,160 @@ public class CoachSearchMatchLabTalkBackTest {
             AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
         }
     }
+
+    /* Train60 states, one cell: train60 redesigned Board13/
+     * Home14/Profile14/Create13 and shipped states the shown-
+     * page clickable audit never reaches -- Profile's five
+     * plaque drawers are GONE by default (six-domains, why-
+     * step, opposition, set-piece, colophon; the last three
+     * also sit inside the licence-studios fold), Home's
+     * editor's note is one spoken block whose door words
+     * changed EN+DE, Create's closing plaque is a focusable
+     * non-door summary (clickable audit skips it by design)
+     * and Board's playback/edit actions joined the sub-index
+     * as indexed rows under a named formation head. Each
+     * state is entered by its real door and asserted actually
+     * in that state before the audit: 4 states x
+     * 411/320/XL/320-DE = 16/16 state-cells, was 0/16. */
+    private static void auditTrain60States(MainActivity a,
+            String cell) {
+        for (int i = 1; i <= 6; i++) {
+            a.store.put("quiz.l1-" + i, "4/5");
+            a.store.put("mastery.l1-" + i, i <= 3 ? "2" : "1");
+        }
+        a.store.put("session.blocks",
+                "[{\"name\":\"Warm-up\",\"minutes\":15,\"focus\":\"Passing rhythm\"},"
+                + "{\"name\":\"Rondo 4v1\",\"minutes\":20,\"focus\":\"Pressing triggers\"},"
+                + "{\"name\":\"Game\",\"minutes\":30,\"focus\":\"Transitions\"},"
+                + "{\"name\":\"Cool down\",\"minutes\":5,\"focus\":\"Review\"}]");
+        a.showPage("home");
+        ShadowLooper.idleMainLooper();
+        assertEquals("home", a.page);
+        View noteSlot = findByTag(a, "home-editors-note");
+        assertTrue("home editors-note exists " + cell, noteSlot != null);
+        List<View> noteAll = new ArrayList<>();
+        collect(noteSlot, noteAll);
+        boolean spokenBlock = false;
+        for (View v : noteAll) {
+            CharSequence cd = v.getContentDescription();
+            if (cd != null && cd.toString().startsWith("Coach K")) {
+                spokenBlock = true;
+            }
+        }
+        assertTrue("home editors-note spoken block " + cell, spokenBlock);
+        auditShown(a, "home/editors-note");
+        a.showPage("create");
+        ShadowLooper.idleMainLooper();
+        assertEquals("create", a.page);
+        View closing = findByTag(a, "create-closing-plaque");
+        assertTrue("create closing plaque exists " + cell, closing != null);
+        assertTrue("create closing plaque focusable " + cell,
+                closing.isFocusable());
+        assertTrue("create closing plaque is not a door " + cell,
+                !closing.isClickable());
+        CharSequence closingCd = closing.getContentDescription();
+        assertTrue("create closing plaque spoken " + cell,
+                closingCd != null && closingCd.toString().trim().length() > 0);
+        if (closing instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) closing;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                assertEquals("create closing child hidden " + cell,
+                        View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS,
+                        group.getChildAt(i).getImportantForAccessibility());
+            }
+        }
+        auditShown(a, "create/closing-plaque");
+        a.showPage("profile");
+        ShadowLooper.idleMainLooper();
+        assertEquals("profile", a.page);
+        View foldToggle = findByTag(a, "profile.licence-studios-toggle");
+        assertTrue("profile licence fold exists " + cell, foldToggle != null);
+        foldToggle.performClick();
+        ShadowLooper.idleMainLooper();
+        List<View> profileAll = new ArrayList<>();
+        collect(a.getWindow().getDecorView(), profileAll);
+        int doors = 0;
+        for (View v : profileAll) {
+            if ("profile-plaque-drawer-door".equals(v.getTag())) {
+                doors++;
+                CharSequence cd = v.getContentDescription();
+                assertTrue("profile drawer door spoken " + cell,
+                        cd != null && cd.toString().trim().length() > 0);
+                v.performClick();
+                ShadowLooper.idleMainLooper();
+            }
+        }
+        assertEquals("profile plaque drawers " + cell, 5, doors);
+        List<View> openedAll = new ArrayList<>();
+        collect(a.getWindow().getDecorView(), openedAll);
+        int contents = 0;
+        for (View v : openedAll) {
+            if ("dashboard-drawer-content".equals(v.getTag())) {
+                contents++;
+                assertEquals("profile drawer content open " + cell,
+                        View.VISIBLE, v.getVisibility());
+            }
+        }
+        assertEquals("profile drawer contents " + cell, 5, contents);
+        auditShown(a, "profile/plaque-drawers-open");
+        a.showPage("board");
+        ShadowLooper.idleMainLooper();
+        assertEquals("boardpro", a.page);
+        View formationHead = findByTag(a, "board-formation-head");
+        assertTrue("board formation head exists " + cell,
+                formationHead != null);
+        assertTrue("board formation head named " + cell,
+                formationHead instanceof TextView
+                        && "Formation".equals(
+                                String.valueOf(((TextView) formationHead)
+                                        .getText())));
+        for (String numeral : new String[]{"1.1", "1.2", "3.1", "3.2",
+                "3.3", "3.4"}) {
+            View num = findByTag(a, "board-plaque-index-" + numeral);
+            assertTrue("board indexed row " + numeral + " " + cell,
+                    num != null);
+            assertEquals("board numeral decorative " + numeral + " " + cell,
+                    View.IMPORTANT_FOR_ACCESSIBILITY_NO,
+                    num.getImportantForAccessibility());
+        }
+        auditShown(a, "board/indexed-rows");
+        System.out.println("TALKBACK-AUDIT train60-states cell=" + cell
+                + " states=home/editors-note,create/closing-plaque,"
+                + "profile/plaque-drawers-open,board/indexed-rows");
+    }
+
+    @Test
+    public void train60StatesClickablesAreLabelled()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        auditTrain60States(HubSmokeSupport.boot(), "411");
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi")
+    public void train60StatesClickablesAreLabelledAt320()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        auditTrain60States(HubSmokeSupport.boot(), "320");
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void train60StatesClickablesAreLabelledAtXl()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        auditTrain60States(HubSmokeSupport.boot(), "XL");
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void train60StatesClickablesAreLabelledAt320De()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        try {
+            auditTrain60States(HubSmokeSupport.boot(), "320-DE");
+        } finally {
+            AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        }
+    }
 }

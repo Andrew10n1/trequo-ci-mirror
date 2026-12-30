@@ -350,8 +350,10 @@ final class MatchSimulatorScreen {
             selectedEventText.setVisibility(View.GONE);
             return;
         }
-        selectedEventText.setText(context.getString(R.string.ui_event_minute,
-                event.minute, event.text == null ? "" : event.text));
+        selectedEventText.setText(MatchLabExhibit.markerWord(event.type,
+                        MatchSimulatorPitchView.isOurs(event.team), german())
+                + " \u00b7 " + context.getString(R.string.ui_event_minute,
+                        event.minute, event.text == null ? "" : event.text));
         selectedEventText.setVisibility(View.VISIBLE);
     }
 
@@ -359,17 +361,21 @@ final class MatchSimulatorScreen {
     private void renderTeamTalk() {
         LinearLayout fixture = MatchLabExhibit.plaque(context);
         fixture.addView(MatchLabExhibit.label(context,
+                MatchLabExhibit.playWord("decisionLabel", german())));
+        fixture.addView(MatchLabExhibit.label(context,
                 context.getString(R.string.matchday_spieltag, dateLine())));
         String opp = opponentName();
         fixture.addView(MatchLabExhibit.head(context,
                 (opp.isEmpty() ? MatchSimulatorChrome.opponentName(german()) : opp) + "  ·  " + state.shape
                         + "  ·  " + state.goalsFor + " – " + state.goalsAgainst));
-        fixture.addView(TrequoUi.text(context,
-                context.getString(R.string.matchday_team_talk_intro),
-                TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false));
+        fixture.addView(MatchLabExhibit.plaqueLine(context,
+                MatchLabExhibit.playWord("situationLabel", german()),
+                context.getString(R.string.matchday_team_talk_intro)));
         root.addView(fixture);
 
         LinearLayout talks = MatchLabExhibit.plaque(context);
+        talks.addView(MatchLabExhibit.label(context,
+                MatchLabExhibit.playWord("chooseLabel", german())));
         talks.addView(MatchLabExhibit.head(context,
                 context.getString(R.string.matchday_team_talk_title)));
         String[] ids = {"calm", "demand", "trust"};
@@ -448,9 +454,15 @@ final class MatchSimulatorScreen {
     // ---- Decision card ----
     private void renderDecisionCard(SimMoment moment) {
         LinearLayout card = MatchLabExhibit.plaque(context);
+        card.addView(MatchLabExhibit.label(context,
+                MatchLabExhibit.playWord("decisionLabel", german())));
         card.addView(MatchLabExhibit.head(context, moment.minute + "' · " + moment.title));
+        card.addView(MatchLabExhibit.uncertaintyPlaque(context, german(),
+                MatchLabExhibit.playWord("readBody", german())));
         if (moment.situation != null && !moment.situation.isEmpty()) {
-            card.addView(TrequoUi.text(context, moment.situation, TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_MUTED, false));
+            card.addView(MatchLabExhibit.plaqueLine(context,
+                    MatchLabExhibit.playWord("situationLabel", german()),
+                    moment.situation));
         }
         root.addView(card);
         OpponentLearning.Stage stage = opponentStage();
@@ -486,6 +498,13 @@ final class MatchSimulatorScreen {
                         render();
                     }));
         }
+        LinearLayout optionsRoom = MatchLabExhibit.plaque(context);
+        optionsRoom.setTag("sim.options.room");
+        optionsRoom.addView(MatchLabExhibit.label(context,
+                MatchLabExhibit.playWord("chooseLabel", german())));
+        optionsRoom.addView(MatchLabExhibit.head(context,
+                MatchLabExhibit.playWord("chooseHead", german())));
+        root.addView(optionsRoom);
         if (moment.options != null) {
             int optionIndex = 0;
             for (SimOption o : moment.options) {
@@ -495,11 +514,9 @@ final class MatchSimulatorScreen {
                 boolean subExhausted = isSub && state.subsUsed >= MAX_SUBS;
                 LinearLayout option = MatchSimulatorOptionCard.optionCard(context, o,
                         isSub, subExhausted,
-                        String.format(Locale.US, "%02d", optionIndex));
+                        String.format(Locale.US, "%02d", optionIndex),
+                        o.id.equals(selectedOptionId));
                 option.setTag("sim.option." + o.id);
-                if (o.id.equals(selectedOptionId)) {
-                    MatchLabExhibit.rowChrome(option, true);
-                }
                 final String id = o.id;
                 if (!subExhausted) {
                     option.setOnClickListener(v -> {
@@ -511,7 +528,7 @@ final class MatchSimulatorScreen {
                     });
                 }
                 optionCards.add(option);
-                root.addView(option);
+                optionsRoom.addView(option);
             }
         }
         // Stages 1–2: predicted-impact hint (GUIDED shown, FADING on demand, OWN none).
@@ -648,10 +665,16 @@ final class MatchSimulatorScreen {
     private void renderStretchSummary() {
         if (currentStretch == null) { awaitingContinue = false; render(); return; }
         LinearLayout card = MatchLabExhibit.plaque(context);
+        card.addView(MatchLabExhibit.label(context,
+                MatchLabExhibit.playWord("stretchLabel", german())));
         card.addView(MatchLabExhibit.head(context, MatchSimulatorChrome.whatHappened(german())));
+        card.addView(MatchLabExhibit.uncertaintyPlaque(context, german(),
+                MatchLabExhibit.playWord("readBody", german())));
         if (currentStretch.summary != null && !currentStretch.summary.isEmpty()) {
             // The summary already ends with its own illustrative-xG line (Lane 1) — shown as-is, not repeated.
-            card.addView(TrequoUi.text(context, currentStretch.summary, TrequoTheme.TEXT_BODY, CREAM, false));
+            card.addView(MatchLabExhibit.plaqueLine(context,
+                    MatchLabExhibit.playWord("readLabel", german()),
+                    currentStretch.summary));
         }
         card.addView(MatchLabExhibit.plaqueLine(context,
                 german() ? "Phase in Zahlen" : "Stretch in numbers",
@@ -679,7 +702,12 @@ final class MatchSimulatorScreen {
                 new GuidedDecisionView.MomentumGraphView(context);
         graph.bind(log, decisions);
         graph.setTag("sim.guided.momentum");
-        root.addView(graph, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout momentumFrame = MatchLabExhibit.artworkFrame(context,
+                MatchLabExhibit.guideWord("momentumLabel", german())
+                        + " \u00b7 " + MatchLabExhibit.playWord(
+                                "readLabel", german()));
+        momentumFrame.addView(graph, new LinearLayout.LayoutParams(-1, -2));
+        root.addView(momentumFrame);
         root.addView(GuidedDecisionView.decisionTimeline(context, sessionPortfolio));
         TextView cont = MatchLabExhibit.restylePlaqueAction(TrequoUi.primaryButton(context,
                 MatchSimulatorChrome.continueLabel(german()), this::advance));
@@ -715,7 +743,12 @@ final class MatchSimulatorScreen {
         if (ScaffoldingPolicy.hintsVisible(talkStage, hintAsked) && moment.options != null) {
             LinearLayout forecasts = MatchLabExhibit.plaque(context);
             forecasts.addView(MatchLabExhibit.label(context,
+                    MatchLabExhibit.playWord("readLabel", german())));
+            forecasts.addView(MatchLabExhibit.head(context,
                     MatchSimulatorChrome.predictedHeading(german())));
+            forecasts.addView(MatchLabExhibit.uncertaintyPlaque(context,
+                    german(), MatchLabExhibit.playWord(
+                            "readBody", german())));
             for (SimOption o : moment.options) {
                 if (o == null) continue;
                 forecasts.addView(MatchLabExhibit.plaqueLine(context, o.label,
@@ -870,10 +903,15 @@ final class MatchSimulatorScreen {
         List<SimEvent> all = allEvents();
         if (all.isEmpty()) return;
         LinearLayout feed = MatchLabExhibit.plaque(context);
+        feed.addView(MatchLabExhibit.label(context,
+                MatchLabExhibit.playWord("feedLabel", german())));
         feed.addView(MatchLabExhibit.head(context, MatchSimulatorChrome.events(german())));
         for (SimEvent e : all) {
             feed.addView(MatchLabExhibit.indexRow(context, e.minute + "'",
-                    e.text == null ? "" : e.text, "", false));
+                    e.text == null ? "" : e.text,
+                    MatchLabExhibit.markerWord(e.type,
+                            MatchSimulatorPitchView.isOurs(e.team), german()),
+                    false));
         }
         root.addView(feed);
     }

@@ -113,8 +113,14 @@ final class StatsBombDeepRead {
             for (StatsBombStore.Event e : events) {
                 if (e == null || !"Shot".equals(e.type)
                         || team == null || !team.equals(e.team)) continue;
-                if (e.xg != null && e.xg.doubleValue() > 0) shotXg.add(e.xg);
-                else missing++;
+                // A recorded 0.00 is provider xG (missing is null, see
+                // StatsBombStore); NaN/infinite/out-of-[0,1] values are
+                // not usable probabilities and are counted outside the
+                // total, never clamped into it.
+                if (e.xg != null && Double.isFinite(e.xg.doubleValue())
+                        && e.xg.doubleValue() >= 0 && e.xg.doubleValue() <= 1) {
+                    shotXg.add(e.xg);
+                } else missing++;
                 if (StatsBombStore.isGoal(e)) goals++;
             }
         }
@@ -229,6 +235,11 @@ final class StatsBombDeepRead {
         return vaepReading(events, matchLabel, truncated, null);
     }
 
+    static String vaepReading(List<StatsBombStore.Event> events, String matchLabel,
+                              boolean truncated, boolean german) {
+        return vaepReading(events, matchLabel, truncated, null, german);
+    }
+
     /**
      * Pool-aware VAEP reading: coefficients come from VaepFitting
      * adoption on the imported pool when it earns it, else the shipped
@@ -239,19 +250,26 @@ final class StatsBombDeepRead {
     static String vaepReading(List<StatsBombStore.Event> events, String matchLabel,
                               boolean truncated,
                               List<StatsBombStore.Match> pool) {
+        return vaepReading(events, matchLabel, truncated, pool, false);
+    }
+
+    /** German VAEP headline reading: same counts, gates and coefficients,
+     *  DE headline/guided/fitting text (previously EN-only here even
+     *  though VaepModel and VaepFitting both carry DE readings). */
+    static String vaepReading(List<StatsBombStore.Event> events, String matchLabel,
+                              boolean truncated,
+                              List<StatsBombStore.Match> pool, boolean german) {
         VaepFitting.Result fit = pool == null ? null : VaepFitting.fit(pool);
+        String label = matchLabel == null || matchLabel.isEmpty()
+                ? (german ? "Importiertes Spiel" : "Imported match") : matchLabel;
+        String source = german ? "importierte Ereignisse" : "imported events";
         VaepModel.Report r = fit != null && fit.adopted
-                ? VaepModel.value(events,
-                        matchLabel == null || matchLabel.isEmpty()
-                                ? "Imported match" : matchLabel,
-                        "imported events", !truncated,
+                ? VaepModel.value(events, label, source, !truncated,
                         fit.scoreCoef, fit.concedeCoef)
-                : VaepModel.value(events,
-                        matchLabel == null || matchLabel.isEmpty()
-                                ? "Imported match" : matchLabel,
-                        "imported events", !truncated);
-        return r.headlineEn() + " " + r.guidedEn()[1]
-                + (fit == null ? "" : " " + fit.reading);
+                : VaepModel.value(events, label, source, !truncated);
+        return (german ? r.headlineDe() : r.headlineEn()) + " "
+                + (german ? r.guidedDe()[1] : r.guidedEn()[1])
+                + (fit == null ? "" : " " + fit.reading(german));
     }
 
     /**
@@ -321,7 +339,15 @@ final class StatsBombDeepRead {
      * with counts when the file cannot attribute chances (e.g. the trimmed
      * bundled sample, whose key passes were cut). Never suppressed. */
     static String xaReading(List<StatsBombStore.Event> events) {
+        return xaReading(events, false);
+    }
+
+    /** German xA reading: same attribution counts and refusal, DE text
+     *  (previously EN-only here though ExpectedAssists carries DE). */
+    static String xaReading(List<StatsBombStore.Event> events, boolean german) {
         ExpectedAssists.Result r = ExpectedAssists.compute(xaInputs(events));
-        return r.headlineEn() + " " + r.guidedEn()[1] + " " + r.guidedEn()[2];
+        return german
+                ? r.headlineDe() + " " + r.guidedDe()[1] + " " + r.guidedDe()[2]
+                : r.headlineEn() + " " + r.guidedEn()[1] + " " + r.guidedEn()[2];
     }
 }

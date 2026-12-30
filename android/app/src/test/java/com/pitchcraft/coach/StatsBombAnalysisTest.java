@@ -368,6 +368,40 @@ public class StatsBombAnalysisTest {
     }
 
     @Test
+    public void deepReadXgCoverageAndGermanVaepXaReadings() {
+        // Recorded 0.00 is provider xG; null/NaN/out-of-[0,1] are counted
+        // outside the total, never clamped into it (EN+DE sample lines).
+        List<StatsBombStore.Event> shots = new ArrayList<>();
+        Double[] xgs = {0.0, 0.5, null, Double.NaN, 1.5, -0.2};
+        for (Double xg : xgs) {
+            StatsBombStore.Event e = new StatsBombStore.Event();
+            e.type = "Shot";
+            e.team = "France";
+            e.xg = xg;
+            shots.add(e);
+        }
+        MetricExplainer.Explanation xg = StatsBombAnalysis.xgExplanation(
+                shots, "France", "test file");
+        assertTrue(xg.sampleEn, xg.sampleEn.contains(
+                "n=2 shots with provider xG of 6 shots (4 without provider xG"));
+        assertTrue(xg.sampleDe, xg.sampleDe.contains(
+                "n=2 Schüsse mit Anbieter-xG von 6 Schüssen (4 ohne Anbieter-xG"));
+        assertTrue(xg.meansEn, xg.meansEn.contains("0.50") || xg.meansEn.contains("0,50"));
+        // VAEP/xA headline readings were EN-only in DeepRead although both
+        // engines carry DE: DE refusal keeps its counts, EN pins unchanged.
+        String xaDe = StatsBombAnalysis.xaReading(null, true);
+        assertTrue(xaDe, xaDe.contains("xA nicht gelesen: keine Schüsse"));
+        assertTrue(xaDe, xaDe.contains("Nächste Prüfung:"));
+        assertFalse(xaDe, xaDe.contains("xA not read"));
+        assertTrue(StatsBombAnalysis.xaReading(null).contains("xA not read"));
+        String vaepDe = StatsBombAnalysis.vaepReading(null, null, false, true);
+        assertFalse(vaepDe, vaepDe.contains("does not prove"));
+        assertTrue(vaepDe, vaepDe.contains("beweist"));
+        assertTrue(StatsBombAnalysis.vaepReading(null, null, false)
+                .contains("does not prove"));
+    }
+
+    @Test
     public void emptyAndNullInputsStaySafe() {
         assertTrue(StatsBombAnalysis.progressivePasses(null, "France").isEmpty());
         assertTrue(StatsBombAnalysis.carries(null, "France").isEmpty());

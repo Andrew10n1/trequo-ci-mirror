@@ -542,6 +542,39 @@ public class RedesignShotsTest {
         org.junit.Assert.assertNotNull("disclosure text", disclosure);
         org.junit.Assert.assertTrue("disclosure stands open",
                 disclosure.getVisibility() == View.VISIBLE);
+        // Coachk13 caption, not repetition + disclosure wall:
+        // memory/connect heads say what their room titles do
+        // not, and disclosure is three labelled entries plus
+        // the question warning, all visible in words.
+        for (String tag : new String[]{"coach-exhibit-memory",
+                "coach-exhibit-connect"}) {
+            String headText = ((android.widget.TextView)
+                    findTag(root, tag)).getText().toString();
+            org.junit.Assert.assertFalse("caption repeats room "
+                    + tag, headText.contains("remembers")
+                    || headText.contains("sich merkt")
+                    || headText.contains("Set up Coach K")
+                    || headText.contains("Coach K einrichten"));
+        }
+        View discHead = findTag(root, "coach-exhibit-disclosure");
+        org.junit.Assert.assertNotNull("disclosure head", discHead);
+        org.junit.Assert.assertTrue("disclosure head visible",
+                discHead.getVisibility() == View.VISIBLE);
+        for (String tag : new String[]{
+                "coachk-disclosure-always",
+                "coachk-disclosure-sharing",
+                "coachk-disclosure-never",
+                "coachk-disclosure-warning"}) {
+            View entry = findTag(root, tag);
+            org.junit.Assert.assertNotNull("disclosure " + tag,
+                    entry);
+            org.junit.Assert.assertTrue("disclosure visible "
+                    + tag, entry.getVisibility() == View.VISIBLE);
+            org.junit.Assert.assertTrue("disclosure words " + tag,
+                    entry instanceof android.widget.TextView
+                            && ((android.widget.TextView) entry)
+                                    .getText().length() > 20);
+        }
         if (askBar != null && h / density >= 800) {
             org.junit.Assert.assertTrue("ask starts above dock top="
                     + absTop(askBar) + " dockTop=" + dockTop,
@@ -743,6 +776,49 @@ public class RedesignShotsTest {
                 "coach-exhibit-challenge");
         scrollToRoom(de, head);
         shootSized(de, "edit-coach-exhibit-320de");
+    }
+
+    // Coachk13 (2026-12-30): caption-not-repetition +
+    // disclosure-wall frames -- disclosure EN, DE, 320-XL,
+    // 320-DE. edit- prefix survives the judge-subset cap.
+    @Test
+    public void editorialCoachDisclosure() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = coachPage(); assertCoachRoom(a);
+        View wall = findTag(a.getWindow().getDecorView(),
+                "coachk-disclosure-room");
+        scrollToRoom(a, wall);
+        shoot(a, "edit-coach-disclosure");
+    }
+
+    @Test @Config(sdk = 34, qualifiers = "de-w411dp-h891dp-xxhdpi")
+    public void editorialCoachDisclosureDe() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity de = coachPage(); assertCoachRoom(de);
+        View wall = findTag(de.getWindow().getDecorView(),
+                "coachk-disclosure-room");
+        scrollToRoom(de, wall);
+        shootSized(de, "edit-coach-disclosure-de411");
+    }
+
+    @Test @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void editorialCoachDisclosure320Xl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity xl = coachPage(); assertCoachRoom(xl);
+        View wall = findTag(xl.getWindow().getDecorView(),
+                "coachk-disclosure-room");
+        scrollToRoom(xl, wall);
+        shootSized(xl, "edit-coach-disclosure-320xl");
+    }
+
+    @Test @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void editorialCoachDisclosure320De() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity de = coachPage(); assertCoachRoom(de);
+        View wall = findTag(de.getWindow().getDecorView(),
+                "coachk-disclosure-room");
+        scrollToRoom(de, wall);
+        shootSized(de, "edit-coach-disclosure-320de");
     }
 
     // Coachk4 (2026-12-30): the viva room had NO frame in any publish

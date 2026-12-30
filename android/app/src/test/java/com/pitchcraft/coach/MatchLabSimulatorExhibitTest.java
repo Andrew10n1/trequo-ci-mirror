@@ -792,4 +792,66 @@ public class MatchLabSimulatorExhibitTest {
                 room.getMeasuredHeight() > 0);
         assertPlaqueGrammar(room, "guided-room-320xl-de");
     }
+
+    @Test public void playWordsEnDe() {
+        assertEquals("The decision",
+                MatchLabExhibit.playWord("decisionLabel", false));
+        assertEquals("Die Entscheidung",
+                MatchLabExhibit.playWord("decisionLabel", true));
+        assertEquals("Choose one adjustment",
+                MatchLabExhibit.playWord("chooseHead", false));
+        assertTrue(MatchLabExhibit.playWord("chooseHead", true)
+                .contains("Anpassung"));
+        assertTrue(MatchLabExhibit.playWord("readBody", false)
+                .contains("withheld rather than invented"));
+        assertTrue(MatchLabExhibit.playWord("readBody", true)
+                .contains("statt erfunden"));
+        assertEquals("selected",
+                MatchLabExhibit.playWord("selected", false));
+    }
+
+    @Test public void selectedOptionKindAndWordVisible() {
+        Context c = RuntimeEnvironment.getApplication();
+        SimOption option = new SimOption(
+                MatchSimulatorEngine.OPTION_PRESS_HIGH,
+                "Press high", "Trigger on the back pass");
+        LinearLayout row = MatchSimulatorOptionCard.optionCard(
+                c, option, false, false, "01", true);
+        boolean kind = false;
+        for (View v : all(row)) {
+            if ("sim.option.kind".equals(v.getTag())) {
+                String t = String.valueOf(((TextView) v).getText());
+                kind = t.contains("Forward") && t.contains("selected");
+            }
+        }
+        assertTrue("kind + selected word visible", kind);
+        assertTrue(String.valueOf(row.getContentDescription())
+                .contains("Selected"));
+        assertPlaqueGrammar(row, "selected-option");
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp", fontScale = 2.0f)
+    public void playRoomSurvives320XlDe() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout room = MatchLabExhibit.plaque(c);
+        room.addView(MatchLabExhibit.label(c,
+                MatchLabExhibit.playWord("decisionLabel", true)));
+        room.addView(MatchLabExhibit.head(c,
+                MatchLabExhibit.playWord("chooseHead", true)));
+        room.addView(MatchLabExhibit.uncertaintyPlaque(c, true,
+                MatchLabExhibit.playWord("readBody", true)));
+        room.addView(MatchLabExhibit.emptyPlaque(c,
+                MatchLabExhibit.playWord("emptyHead", true),
+                MatchLabExhibit.playWord("nextStep", true)));
+        room.measure(View.MeasureSpec.makeMeasureSpec(
+                        Math.round(320 * c.getResources()
+                                .getDisplayMetrics().density),
+                        View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0,
+                        View.MeasureSpec.UNSPECIFIED));
+        assertTrue("320XL DE play room has height",
+                room.getMeasuredHeight() > 0);
+        assertPlaqueGrammar(room, "play-room-320xl-de");
+    }
 }

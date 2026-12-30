@@ -85,8 +85,10 @@ public final class MatchSimulatorDebriefView extends LinearLayout {
         removeAllViews();
         boolean german = FeedbackRubricView.german();
         if (outcome == null) {
-            addView(line(german ? "Noch keine Nachbesprechung." : "No debrief yet.",
-                    TrequoTheme.TEXT_MUTED, 14));
+            addView(MatchLabExhibit.emptyPlaque(getContext(),
+                    MatchLabExhibit.playWord("emptyHead", german),
+                    german ? "Noch keine Nachbesprechung."
+                            : "No debrief yet."));
             return;
         }
         lastOutcome = outcome;
@@ -96,6 +98,8 @@ public final class MatchSimulatorDebriefView extends LinearLayout {
         // space, honesty + illustrative xG as one quiet mono line
         // under it. Gold is not spent here; it stays the one
         // accent on the claimed zone / decisive mark below.
+        addView(MatchLabExhibit.label(getContext(),
+                MatchLabExhibit.playWord("debriefLabel", german)));
         TextView score = line(outcome.scoreLine(german).isEmpty()
                 ? (german ? "Endstand" : "Full time") : outcome.scoreLine(german),
                 TrequoTheme.TEXT, 40);
@@ -111,8 +115,14 @@ public final class MatchSimulatorDebriefView extends LinearLayout {
         if (!calibrationLine.isEmpty()) {
             addView(sectionLabel(german ? "Vorhergesagt vs. tatsächlich"
                     : "Predicted vs actual"));
-            addView(line(calibrationLine, TrequoTheme.TEXT, 14));
-            if (!calibrationSub.isEmpty()) addView(line(calibrationSub, TrequoTheme.TEXT_MUTED, 12));
+            addView(MatchLabExhibit.plaqueLine(getContext(),
+                    MatchLabExhibit.playWord("readLabel", german),
+                    calibrationLine));
+            if (!calibrationSub.isEmpty()) {
+                addView(MatchLabExhibit.plaqueLine(getContext(),
+                        MatchLabExhibit.uncertaintyLabel(german),
+                        calibrationSub));
+            }
         }
         addView(spacer(PremiumUi.dp(getContext(), 12)));
 
@@ -134,7 +144,10 @@ public final class MatchSimulatorDebriefView extends LinearLayout {
                 addView(sectionLabel(german ? "Belege der zweiten Hälfte" : "Second-half evidence"));
                 FeedbackPitchView evidence = new FeedbackPitchView(getContext());
                 evidence.setModel(outcome.loopResult.pitchModel);
-                addView(evidence);
+                LinearLayout evidenceFrame = MatchLabExhibit.artworkFrame(
+                        getContext(), MatchLabExhibit.debriefCaption(german));
+                evidenceFrame.addView(evidence);
+                addView(evidenceFrame);
                 addView(spacer(PremiumUi.dp(getContext(), 8)));
             }
             if (outcome.loopResult.rubric != null) {
@@ -142,13 +155,17 @@ public final class MatchSimulatorDebriefView extends LinearLayout {
                         + FeedbackRubricView.captionFor(FeedbackRubricView.german())));
                 FeedbackRubricView radar = new FeedbackRubricView(getContext(),
                         outcome.loopResult.rubric);
-                addView(radar);
+                LinearLayout rubricFrame = MatchLabExhibit.artworkFrame(
+                        getContext(), MatchLabExhibit.playWord(
+                                "readLabel", german));
+                rubricFrame.addView(radar);
+                addView(rubricFrame);
                 addView(spacer(PremiumUi.dp(getContext(), 8)));
             }
             if (outcome.loopResult.dataCheck != null) {
-                addView(line((german ? "Daten: " : "Data: ")
-                                + outcome.loopResult.verdictName(),
-                        TrequoTheme.TEXT_MUTED, 12));
+                addView(MatchLabExhibit.plaqueLine(getContext(),
+                        german ? "Daten" : "Data",
+                        outcome.loopResult.verdictName()));
             }
         }
         addView(spacer(PremiumUi.dp(getContext(), 12)));
@@ -157,9 +174,10 @@ public final class MatchSimulatorDebriefView extends LinearLayout {
         addView(sectionLabel(german ? "Prinzipien — haben sie gehalten?"
                 : "Principles — did they hold?"));
         if (outcome.findings.isEmpty()) {
-            addView(line(german ? "Das Modell nannte keine Prinzipien zur Prüfung."
-                            : "The model named no principles to check.",
-                    TrequoTheme.TEXT_MUTED, 13));
+            addView(MatchLabExhibit.emptyPlaque(getContext(),
+                    MatchLabExhibit.playWord("emptyHead", german),
+                    german ? "Das Modell nannte keine Prinzipien zur Prüfung."
+                            : "The model named no principles to check."));
         }
         for (MatchSimulatorDebrief.PrincipleFinding f : outcome.findings) {
             addView(findingRow(f, german));
@@ -182,11 +200,14 @@ public final class MatchSimulatorDebriefView extends LinearLayout {
         // Half-time adjustment + the Coach K challenge docked beside it by its anchor.
         addView(sectionLabel(german ? "Anpassung zur Halbzeit" : "Half-time adjustment"));
         if (outcome.defendedNotePresent) {
-            addView(line("“" + outcome.defendedNote + "”", TrequoTheme.TEXT, 13));
+            addView(MatchLabExhibit.plaqueLine(getContext(),
+                    MatchLabExhibit.halfWord("defendLabel", german),
+                    "\u201c" + outcome.defendedNote + "\u201d"));
         } else {
-            addView(line(german ? "Zur Halbzeit wurde keine Anpassung verteidigt."
-                            : "No adjustment was defended at half-time.",
-                    TrequoTheme.TEXT_MUTED, 13));
+            addView(MatchLabExhibit.emptyPlaque(getContext(),
+                    MatchLabExhibit.playWord("emptyHead", german),
+                    german ? "Zur Halbzeit wurde keine Anpassung verteidigt."
+                            : "No adjustment was defended at half-time."));
         }
         challengeLabel = sectionLabel("Coach K · " + MatchSimulatorDebrief.ANCHOR_HALF_TIME);
         addView(challengeLabel);
@@ -214,15 +235,15 @@ public final class MatchSimulatorDebriefView extends LinearLayout {
             }
             // Calibration honesty: the hold-out check beside the grades, so
             // the learner sees what the rates were (and were not) validated on.
-            addView(line(SimCalibrationHarness.holdOut().summaryLine(german),
-                    TrequoTheme.TEXT_MUTED, 12));
+            addView(MatchLabExhibit.plaqueLine(getContext(),
+                    MatchLabExhibit.uncertaintyLabel(german),
+                    SimCalibrationHarness.holdOut().summaryLine(german)));
             if (!outcome.sensitivities.isEmpty()) {
                 addView(summaryLine(outcome.sensitivityLine(german)));
                 for (SimSensitivity.Result result : outcome.sensitivities) {
-                    int color = result.stability == SimSensitivity.Stability.ROBUST
-                            ? TrequoTheme.SUCCESS : TrequoTheme.WARNING;
-                    // Stability colour lives in the minute mark only;
-                    // the sentence stays quiet lavender/muted.
+                    int color = PremiumUi.CREAM;
+                    // Stability is carried by the sentence in words;
+                    // no green/amber verdict colour in the room.
                     addView(minuteRow(result.baseline.minute,
                             result.line(german), color));
                 }
@@ -243,7 +264,9 @@ public final class MatchSimulatorDebriefView extends LinearLayout {
             addView(head);
             addView(summaryLine(philosophy.get(0)));
             for (int i = 1; i < philosophy.size(); i++) {
-                addView(hairlineRow(philosophy.get(i)));
+                addView(MatchLabExhibit.plaqueLine(getContext(),
+                        MatchLabExhibit.playWord("readLabel", german),
+                        philosophy.get(i)));
             }
             addView(spacer(PremiumUi.dp(getContext(), 12)));
         }
@@ -253,10 +276,10 @@ public final class MatchSimulatorDebriefView extends LinearLayout {
         List<String> improved = MatchSimulatorDebrief.improvedLines(
                 debrief, previous, german);
         if (improved.isEmpty()) {
-            addView(line(german
-                            ? "Nichts hat sich gegenüber der letzten Session verbessert."
-                            : "Nothing improved vs the last session.",
-                    TrequoTheme.TEXT_MUTED, 13));
+            addView(MatchLabExhibit.emptyPlaque(getContext(),
+                    MatchLabExhibit.playWord("emptyHead", german),
+                    german ? "Nichts hat sich gegenüber der letzten Session verbessert."
+                            : "Nothing improved vs the last session."));
         }
         int improvedNo = 0;
         for (String s : improved) {
@@ -269,10 +292,10 @@ public final class MatchSimulatorDebriefView extends LinearLayout {
         addView(sectionLabel(german ? "Als nächstes bearbeiten" : "Work on next"));
         List<String> workOn = MatchSimulatorDebrief.workOnLines(debrief, german);
         if (workOn.isEmpty()) {
-            addView(line(german
-                            ? "Noch kein Fokus — schließe eine Session ab, um einen zu setzen."
-                            : "No focus yet — finish a session to set one.",
-                    TrequoTheme.TEXT_MUTED, 13));
+            addView(MatchLabExhibit.emptyPlaque(getContext(),
+                    MatchLabExhibit.playWord("nextStep", german),
+                    german ? "Noch kein Fokus — schließe eine Session ab, um einen zu setzen."
+                            : "No focus yet — finish a session to set one."));
         }
         int workNo = 0;
         for (String s : workOn) {
@@ -307,21 +330,6 @@ public final class MatchSimulatorDebriefView extends LinearLayout {
         v.setPadding(0, PremiumUi.dp(getContext(), 4), 0,
                 PremiumUi.dp(getContext(), 8));
         return v;
-    }
-
-    /** Hairline evidence row: rule above, quiet text, no card. */
-    private View hairlineRow(String text) {
-        LinearLayout row = new LinearLayout(getContext());
-        row.setOrientation(VERTICAL);
-        View rule = new View(getContext());
-        rule.setBackgroundColor(TrequoTheme.BORDER);
-        row.addView(rule, new LayoutParams(LayoutParams.MATCH_PARENT,
-                Math.max(1, PremiumUi.dp(getContext(), 1) / 2)));
-        TextView v = line(text, TrequoTheme.TEXT_MUTED, 13);
-        v.setPadding(0, PremiumUi.dp(getContext(), 10), 0,
-                PremiumUi.dp(getContext(), 10));
-        row.addView(v);
-        return row;
     }
 
     /** Minute column + sentence: numbers as art, text never a dump.
@@ -384,11 +392,10 @@ public final class MatchSimulatorDebriefView extends LinearLayout {
         head.addView(rule, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 Math.max(1, PremiumUi.dp(context, 1))));
-        TextView v = MatchLabExhibit.label(context, text);
-        int top = PremiumUi.dp(context, 8);
-        int bottom = PremiumUi.dp(context, 6);
-        v.setPadding(0, top, 0, bottom);
-        head.addView(v);
+        TextView serif = MatchLabExhibit.head(context, text);
+        serif.setPadding(0, PremiumUi.dp(context, 8), 0,
+                PremiumUi.dp(context, 6));
+        head.addView(serif);
         return head;
     }
 

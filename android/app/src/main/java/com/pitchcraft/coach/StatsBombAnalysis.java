@@ -794,6 +794,10 @@ final class StatsBombAnalysis {
         return StatsBombDeepRead.xaReading(events);
     }
 
+    static String xaReading(List<StatsBombStore.Event> events, boolean german) {
+        return StatsBombDeepRead.xaReading(events, german);
+    }
+
 
     // ---- Metric explainer wiring + VAEP reading ----
     // Bodies live in StatsBombDeepRead (god-file split); signatures here
@@ -864,6 +868,17 @@ final class StatsBombAnalysis {
     static String vaepReading(List<StatsBombStore.Event> events, String matchLabel,
                               boolean truncated, List<StatsBombStore.Match> pool) {
         return StatsBombDeepRead.vaepReading(events, matchLabel, truncated, pool);
+    }
+
+    static String vaepReading(List<StatsBombStore.Event> events, String matchLabel,
+                              boolean truncated, boolean german) {
+        return StatsBombDeepRead.vaepReading(events, matchLabel, truncated, german);
+    }
+
+    static String vaepReading(List<StatsBombStore.Event> events, String matchLabel,
+                              boolean truncated, List<StatsBombStore.Match> pool,
+                              boolean german) {
+        return StatsBombDeepRead.vaepReading(events, matchLabel, truncated, pool, german);
     }
 
 

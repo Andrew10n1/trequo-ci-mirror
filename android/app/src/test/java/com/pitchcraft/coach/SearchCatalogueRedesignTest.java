@@ -441,8 +441,8 @@ public class SearchCatalogueRedesignTest {
         ShadowLooper.idleMainLooper();
         awaitIndex(a);
         assertNotNull("sequence", a.body.findViewWithTag("search-sequence"));
-        assertEquals("three sequence steps", 3,
-                tagged(a, "search-sequence-step").size());
+        assertTrue("no step columns (search13)",
+                tagged(a, "search-sequence-step").isEmpty());
         assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
         assertNotNull("lead concept featured",
                 a.body.findViewWithTag("search-concept-featured"));
@@ -472,8 +472,8 @@ public class SearchCatalogueRedesignTest {
         a.showPage("search");
         ShadowLooper.idleMainLooper();
         awaitIndex(a);
-        assertEquals("three sequence steps", 3,
-                tagged(a, "search-sequence-step").size());
+        assertTrue("no step columns (search13)",
+                tagged(a, "search-sequence-step").isEmpty());
         assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
         assertTrue(tagged(a, "search-concept-row").size() >= 3);
         assertNotNull("room title",
@@ -493,12 +493,12 @@ public class SearchCatalogueRedesignTest {
             ShadowLooper.idleMainLooper();
             Thread.sleep(100);
         }
-        List<View> steps = tagged(a, "search-sequence-step");
-        assertEquals("three sequence steps", 3, steps.size());
-        assertEquals("01 \u00b7 Finden",
-                ((TextView) steps.get(0)).getText().toString());
-        assertEquals("03 \u00b7 Wiederholen",
-                ((TextView) steps.get(2)).getText().toString());
+        TextView route = (TextView) a.body.findViewWithTag("search-sequence");
+        assertNotNull("route line", route);
+        assertEquals(GlobalSearchScreen.sequenceLine(true),
+                route.getText().toString());
+        assertTrue("no step columns (search13)",
+                tagged(a, "search-sequence-step").isEmpty());
         assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
         AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
     }
@@ -545,10 +545,8 @@ public class SearchCatalogueRedesignTest {
         a.showPage("search");
         ShadowLooper.idleMainLooper();
         awaitIndex(a);
-        assertNotNull("head frame top",
-                a.body.findViewWithTag("search-head-frame-top"));
-        assertNotNull("head frame bottom",
-                a.body.findViewWithTag("search-head-frame-bottom"));
+        assertNotNull("cover plate framed (search13)",
+                a.body.findViewWithTag("search-head-frame").getBackground());
         View sequence = a.body.findViewWithTag("search-sequence");
         assertNotNull("sequence", sequence);
         assertEquals("You are here: step 1 of 3, Find. "
@@ -586,10 +584,8 @@ public class SearchCatalogueRedesignTest {
             ShadowLooper.idleMainLooper();
             if (a.body.findViewWithTag("search-prove-frame") != null) break;
         }
-        assertNotNull("prove frame top",
-                a.body.findViewWithTag("search-prove-frame-top"));
-        assertNotNull("prove frame bottom",
-                a.body.findViewWithTag("search-prove-frame-bottom"));
+        assertNotNull("question plate framed (search13)",
+                a.body.findViewWithTag("search-prove-frame").getBackground());
         assertEquals("no second room title over prove plate", 0,
                 tagged(a, "search-group-head").size());
         List<View> options = tagged(a, "search-prove-option");
@@ -612,8 +608,8 @@ public class SearchCatalogueRedesignTest {
         a.showPage("search");
         ShadowLooper.idleMainLooper();
         awaitIndex(a);
-        assertEquals("three sequence steps", 3,
-                tagged(a, "search-sequence-step").size());
+        assertTrue("no step columns (search13)",
+                tagged(a, "search-sequence-step").isEmpty());
         assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
         assertTrue(tagged(a, "search-concept-row").size() >= 3);
         assertEquals("destination on every guided row narrow",
@@ -644,10 +640,10 @@ public class SearchCatalogueRedesignTest {
         assertEquals("Du bist hier: Schritt 1 von 3, Finden. "
                         + "Route: finden, beweisen, wiederholen.",
                 String.valueOf(sequence.getContentDescription()));
-        List<View> steps = tagged(a, "search-sequence-step");
-        assertEquals("three sequence steps", 3, steps.size());
-        assertEquals("03 \u00b7 Wiederholen",
-                ((TextView) steps.get(2)).getText().toString());
+        assertEquals(GlobalSearchScreen.sequenceLine(true),
+                ((TextView) sequence).getText().toString());
+        assertTrue("no step columns (search13)",
+                tagged(a, "search-sequence-step").isEmpty());
         EditText field = (EditText) a.body.findViewWithTag("search-field");
         assertEquals(GlobalSearchScreen.fieldHint(true),
                 String.valueOf(field.getHint()));
@@ -909,7 +905,7 @@ public class SearchCatalogueRedesignTest {
         assertEquals("01 \u00b7 Find", ((TextView) step).getText().toString());
         View clear = a.body.findViewWithTag("search-clear");
         assertNotNull("clear renders", clear);
-        assertEquals("\u00d7", ((TextView) clear).getText().toString());
+        assertEquals("Clear \u00d7", ((TextView) clear).getText().toString());
         assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
         assertTrue(tagged(a, "search-concept-row").size() >= 3);
     }
@@ -1010,11 +1006,10 @@ public class SearchCatalogueRedesignTest {
         assertNotNull("sequence", sequence);
         assertTrue(String.valueOf(sequence.getContentDescription())
                 .startsWith("You are here: step 1 of 3, Find."));
-        List<View> steps = tagged(a, "search-sequence-step");
-        assertEquals("three steps", 3, steps.size());
-        assertTrue("current step lit apart from muted steps",
-                ((TextView) steps.get(0)).getCurrentTextColor()
-                        != ((TextView) steps.get(1)).getCurrentTextColor());
+        assertEquals(GlobalSearchScreen.sequenceLine(false),
+                ((TextView) sequence).getText().toString());
+        assertTrue("no step columns (search13)",
+                tagged(a, "search-sequence-step").isEmpty());
         assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
         EditText field = (EditText) a.body.findViewWithTag("search-field");
         field.setText("pressing");
@@ -1074,11 +1069,11 @@ public class SearchCatalogueRedesignTest {
         assertNotNull("sequence narrow", sequence);
         assertTrue(String.valueOf(sequence.getContentDescription())
                 .startsWith("You are here: step 1 of 3, Find."));
-        assertEquals("three steps narrow", 3,
-                tagged(a, "search-sequence-step").size());
+        assertTrue("no step columns narrow (search13)",
+                tagged(a, "search-sequence-step").isEmpty());
         View clear = a.body.findViewWithTag("search-clear");
         assertNotNull("clear renders", clear);
-        assertEquals("\u00d7", ((TextView) clear).getText().toString());
+        assertEquals("Clear \u00d7", ((TextView) clear).getText().toString());
         assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
         assertTrue(tagged(a, "search-concept-row").size() >= 3);
     }
@@ -1101,10 +1096,10 @@ public class SearchCatalogueRedesignTest {
         assertNotNull("DE sequence", sequence);
         assertTrue(String.valueOf(sequence.getContentDescription())
                 .startsWith("Du bist hier: Schritt 1 von 3, Finden."));
-        List<View> steps = tagged(a, "search-sequence-step");
-        assertEquals("three DE steps", 3, steps.size());
-        assertEquals("01 \u00b7 Finden",
-                ((TextView) steps.get(0)).getText().toString());
+        assertEquals(GlobalSearchScreen.sequenceLine(true),
+                ((TextView) sequence).getText().toString());
+        assertTrue("no step columns (search13)",
+                tagged(a, "search-sequence-step").isEmpty());
         assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
         AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
     }
@@ -1422,10 +1417,11 @@ public class SearchCatalogueRedesignTest {
         assertEquals("destination per guided row narrow",
                 tagged(a, "search-concept-row").size(),
                 tagged(a, "search-concept-destination").size());
-        for (View step : tagged(a, "search-sequence-step")) {
-            assertEquals("sequence step wraps whole", 2,
-                    ((TextView) step).getMaxLines());
-        }
+        TextView route = (TextView) a.body.findViewWithTag("search-sequence");
+        assertNotNull("route line narrow", route);
+        assertEquals("route line wraps whole", 2, route.getMaxLines());
+        assertTrue("no step columns (search13)",
+                tagged(a, "search-sequence-step").isEmpty());
         assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
     }
 
@@ -1593,6 +1589,136 @@ public class SearchCatalogueRedesignTest {
         TextView clear = (TextView) a.body.findViewWithTag("search-clear");
         assertEquals("DE clear named in words", "L\u00f6schen \u00d7",
                 clear.getText().toString());
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+    }
+
+    /** Framed-plate catalogue rules (search13): plates framed on
+        four sides with a narrow-room pad, route as one line with
+        exact step span ranges EN+DE. Pure. */
+    @Test public void plateRules() {
+        assertEquals(1, GlobalSearchScreen.PLATE_STROKE_DP);
+        assertEquals(12, GlobalSearchScreen.platePadDp(320));
+        assertEquals(16, GlobalSearchScreen.platePadDp(411));
+        assertEquals(16, GlobalSearchScreen.platePadDp(0));
+        assertEquals("01 \u00b7 Find \u2014 02 \u00b7 Prove"
+                        + " \u2014 03 \u00b7 Review",
+                GlobalSearchScreen.sequenceLine(false));
+        assertEquals("01 \u00b7 Finden \u2014 02 \u00b7 Beweisen"
+                        + " \u2014 03 \u00b7 Wiederholen",
+                GlobalSearchScreen.sequenceLine(true));
+        for (boolean de : new boolean[] {false, true}) {
+            String line = GlobalSearchScreen.sequenceLine(de);
+            for (int step = 0; step < 3; step++) {
+                assertEquals(GlobalSearchScreen.sequenceStep(step, de),
+                        line.substring(
+                                GlobalSearchScreen.sequenceStepStart(step, de),
+                                GlobalSearchScreen.sequenceStepEnd(step, de)));
+            }
+        }
+        assertEquals(0, GlobalSearchScreen.sequenceStepStart(0, false));
+        assertEquals(GlobalSearchScreen.sequenceLine(false).length(),
+                GlobalSearchScreen.sequenceStepEnd(2, false));
+        assertEquals(GlobalSearchScreen.sequenceLine(true).length(),
+                GlobalSearchScreen.sequenceStepEnd(9, true));
+    }
+
+    /** Render assertions (411): cover plate framed, route one
+        line, lead concept plate framed, featured entry plate per
+        kind, exits stacked open over prove, question and verdict
+        plates framed, gold once. */
+    @Test public void plateRenders411() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        assertNotNull("cover plate framed",
+                a.body.findViewWithTag("search-head-frame").getBackground());
+        TextView route = (TextView) a.body.findViewWithTag("search-sequence");
+        assertEquals(GlobalSearchScreen.sequenceLine(false),
+                route.getText().toString());
+        assertTrue("no step columns",
+                tagged(a, "search-sequence-step").isEmpty());
+        assertNotNull("lead concept plate framed",
+                a.body.findViewWithTag("search-concept-plate").getBackground());
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        field.setText("pressing");
+        ShadowLooper.idleMainLooper();
+        List<View> heads = tagged(a, "search-group-head");
+        assertFalse("room heads render", heads.isEmpty());
+        assertEquals("featured plate per kind", heads.size(),
+                tagged(a, "search-entry-featured").size());
+        for (View featured : tagged(a, "search-entry-featured")) {
+            assertNotNull("featured plate framed", featured.getBackground());
+        }
+        for (View exits : tagged(a, "search-entry-exits")) {
+            assertEquals("exits stacked", LinearLayout.VERTICAL,
+                    ((LinearLayout) exits).getOrientation());
+            assertEquals("open over prove", "search-entry-destination",
+                    ((ViewGroup) exits).getChildAt(0).getTag());
+            assertEquals("prove under open", "search-action-prove",
+                    ((ViewGroup) exits).getChildAt(1).getTag());
+        }
+        assertEquals("gold once in results", 1,
+                tagged(a, "search-gold-rule").size());
+        for (View prove : tagged(a, "search-action-prove")) {
+            prove.performClick();
+            ShadowLooper.idleMainLooper();
+            if (a.body.findViewWithTag("search-prove-frame") != null) break;
+        }
+        assertNotNull("question plate framed",
+                a.body.findViewWithTag("search-prove-frame").getBackground());
+        List<View> options = tagged(a, "search-prove-option");
+        assertFalse("options render", options.isEmpty());
+        options.get(0).performClick();
+        ShadowLooper.idleMainLooper();
+        assertNotNull("verdict plate framed",
+                a.body.findViewWithTag("search-verdict-frame").getBackground());
+        assertEquals("gold once in verdict", 1,
+                tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (320dp/XL): plates and route line hold
+        in the narrow room, gold once, concepts render. */
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void plateRenders320Xl() throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        assertNotNull("cover plate framed narrow",
+                a.body.findViewWithTag("search-head-frame").getBackground());
+        TextView route = (TextView) a.body.findViewWithTag("search-sequence");
+        assertNotNull("route line narrow", route);
+        assertEquals("route line wraps whole", 2, route.getMaxLines());
+        assertTrue(tagged(a, "search-concept-row").size() >= 3);
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (DE 320dp): German route line and plate,
+        never silent English, gold once. */
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void plateRendersDe320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        for (int i = 0; i < 100
+                && tagged(a, "search-concept-row").size() < 3; i++) {
+            ShadowLooper.idleMainLooper();
+            Thread.sleep(100);
+        }
+        assertTrue("DE 320 concept index settled",
+                tagged(a, "search-concept-row").size() >= 3);
+        TextView route = (TextView) a.body.findViewWithTag("search-sequence");
+        assertEquals(GlobalSearchScreen.sequenceLine(true),
+                route.getText().toString());
+        assertNotNull("cover plate framed DE",
+                a.body.findViewWithTag("search-head-frame").getBackground());
         assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
         AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
     }

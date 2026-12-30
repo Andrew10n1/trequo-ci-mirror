@@ -1,8 +1,14 @@
 package com.pitchcraft.coach;
 
 import android.content.Intent;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.EditText;
@@ -79,12 +85,11 @@ final class GlobalSearchScreen {
     private String expandedQuery = "";
     /** Ledger room counter for the current render (search7). */
     private int roomCounter;
-    /** Head sequence steps (search9): the current route step is lit
-        in cream ink and spoken as "you are here", so the head frame
-        states where the learner stands instead of three equal
-        decorative steps over every state. */
-    private final List<TextView> sequenceSteps = new ArrayList<>();
-    private View sequenceView;
+    /** Route line (search13): one full-measure line in the head
+        plate, current step lit cream-bold by span and spoken as
+        "you are here". Three third-width columns squeezed the DE
+        steps at 320dp/XL; the line wraps whole instead. */
+    private TextView sequenceView;
     private int currentRouteStep;
     private TextView proveClock;
     private TextView proveWallEnd;
@@ -262,6 +267,46 @@ final class GlobalSearchScreen {
             case 1: return ui(german, "02 \u00b7 Prove", "02 \u00b7 Beweisen");
             default: return ui(german, "03 \u00b7 Review", "03 \u00b7 Wiederholen");
         }
+    }
+
+    /** Framed plates (search13): cover, state plaque, featured
+        entry, lead concept, prove question and verdict hang as
+        plates framed on four sides by one hairline, never a
+        vertical spine stealing 16-17dp from every serif line and
+        never a boxed card. Thresholds (wall end, show-more,
+        exits, writing line) stay ruled top/bottom, so plate and
+        threshold read as two different things. Pure, pinned. */
+    static final int PLATE_STROKE_DP = 1;
+
+    static int platePadDp(int widthDp) {
+        return widthDp > 0 && widthDp < 340 ? 12 : 16;
+    }
+
+    /** Route as one line (search13): the three steps at full
+        measure, joined by a dash, wrapping whole in DE at
+        320dp/XL instead of three squeezed third-width columns.
+        Pure, pinned EN+DE. */
+    static String sequenceLine(boolean german) {
+        return sequenceStep(0, german) + " \u2014 "
+                + sequenceStep(1, german) + " \u2014 "
+                + sequenceStep(2, german);
+    }
+
+    /** Span range of one step inside sequenceLine, so the lit
+        current step is exactly the step the words name. Pure. */
+    static int sequenceStepStart(int step, boolean german) {
+        int at = Math.max(0, Math.min(2, step));
+        int start = 0;
+        for (int i = 0; i < at; i++) {
+            start += sequenceStep(i, german).length() + 3;
+        }
+        return start;
+    }
+
+    static int sequenceStepEnd(int step, boolean german) {
+        int at = Math.max(0, Math.min(2, step));
+        return sequenceStepStart(at, german)
+                + sequenceStep(at, german).length();
     }
 
     /** Room count plaque: a kind is a gallery room holding exhibits,
@@ -734,8 +779,8 @@ final class GlobalSearchScreen {
         return a.getResources().getConfiguration().screenWidthDp;
     }
 
-    /** One hairline frame edge, decorative: plates in this family
-        are framed by rules and a spine, never boxed cards. */
+    /** One hairline threshold edge, decorative: thresholds in
+        this family are ruled top/bottom, plates are framed. */
     private View frameRule(String tag) {
         View rule = PremiumUi.hairlineView(a);
         rule.setTag(tag);
@@ -743,17 +788,41 @@ final class GlobalSearchScreen {
         return rule;
     }
 
-    /** Light the current route step in the head frame and state it
-        in words for TalkBack; the other steps stay muted labels.
-        Gold stays the one rule under the headline. */
+    /** Four-sided hairline plate frame (search13): transparent
+        ground, square corners, one muted-lavender stroke. The
+        gold rule in the cover stays the screen's one gold. */
+    private GradientDrawable plateBackground() {
+        GradientDrawable plate = new GradientDrawable();
+        plate.setShape(GradientDrawable.RECTANGLE);
+        plate.setColor(PremiumUi.TRANSPARENT);
+        plate.setCornerRadius(0f);
+        plate.setStroke(Math.max(1, PremiumUi.dp(a, PLATE_STROKE_DP)),
+                labelInk());
+        return plate;
+    }
+
+    private void framePlate(View plate) {
+        int pad = PremiumUi.dp(a, platePadDp(widthDp()));
+        plate.setBackground(plateBackground());
+        plate.setPadding(pad, PremiumUi.dp(a, 12), pad,
+                PremiumUi.dp(a, 12));
+    }
+
+    /** Light the current route step in the one route line and
+        state it in words for TalkBack; the other steps stay
+        muted. Gold stays the one rule under the headline. */
     private void setRouteStep(int step) {
         currentRouteStep = Math.max(0, Math.min(2, step));
-        for (int i = 0; i < sequenceSteps.size(); i++) {
-            sequenceSteps.get(i).setTextColor(
-                    sequenceStepCurrent(i, currentRouteStep)
-                            ? TrequoTheme.TEXT : labelInk());
-        }
         if (sequenceView != null) {
+            SpannableString line =
+                    new SpannableString(sequenceLine(german));
+            int start = sequenceStepStart(currentRouteStep, german);
+            int end = sequenceStepEnd(currentRouteStep, german);
+            line.setSpan(new ForegroundColorSpan(TrequoTheme.TEXT),
+                    start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            line.setSpan(new StyleSpan(Typeface.BOLD),
+                    start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            sequenceView.setText(line);
             sequenceView.setContentDescription(
                     routeStateDescription(currentRouteStep, german));
         }
@@ -797,28 +866,22 @@ final class GlobalSearchScreen {
         // One exhibit line, not a two-line poster: the room belongs to
         // the catalogue index below, and at 320dp/XL the index must
         // start whole above the dock, not sliced by it.
-        // Exhibit wall head: spine, exhibit kicker, huge serif
+        // Exhibit wall head: exhibit kicker, huge serif
         // headline and the one gold rule hang in one frame. The old
         // head was headline text on the ground with a rule under it,
         // indistinguishable from a form title at 320dp/XL.
-        LinearLayout headFrame = a.row(a);
+        // Framed cover plate (search13): four hairlines, no spine
+        // narrowing the headline, writing line or route line.
+        LinearLayout headFrame = a.column(a);
         headFrame.setTag("search-head-frame");
-        View headSpine = new View(a);
-        headSpine.setBackgroundColor(labelInk());
-        TrequoA11y.decorative(headSpine);
-        LinearLayout.LayoutParams headSpineParams =
-                new LinearLayout.LayoutParams(PremiumUi.dp(a, 2), -1);
-        headSpineParams.setMargins(0, PremiumUi.dp(a, 10),
-                PremiumUi.dp(a, 14), PremiumUi.dp(a, 6));
-        headFrame.addView(headSpine, headSpineParams);
-        LinearLayout headCol = a.column(a);
-        headCol.addView(frameRule("search-head-frame-top"));
+        framePlate(headFrame);
+        LinearLayout headCol = headFrame;
         TextView exhibit = EditorialUi.label(a, exhibitKicker(german), labelInk());
         exhibit.setTag("search-exhibit-kicker");
         exhibit.setSingleLine(false);
         exhibit.setMaxLines(LABEL_MAX_LINES);
         exhibit.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        exhibit.setPadding(0, PremiumUi.dp(a, 10), 0, 0);
+        exhibit.setPadding(0, PremiumUi.dp(a, 2), 0, 0);
         headCol.addView(exhibit);
         TextView headline = EditorialUi.italic(a, ui("Find it. Prove it.", "Finde es. Beweise es."),
                 searchHeadlineSp(a.getResources().getConfiguration().fontScale),
@@ -842,30 +905,21 @@ final class GlobalSearchScreen {
         // Gallery sequence: Find, Prove, Review as three numbered
         // wall steps inside the head frame. This replaces every
         // explanatory paragraph the family used to carry.
-        LinearLayout sequence = a.row(a);
+        TextView sequence = EditorialUi.label(a,
+                sequenceLine(german), labelInk());
         sequence.setTag("search-sequence");
         sequenceView = sequence;
         sequence.setContentDescription(routeStateDescription(0, german));
         sequence.setImportantForAccessibility(
                 View.IMPORTANT_FOR_ACCESSIBILITY_YES);
-        sequence.setPadding(0, PremiumUi.dp(a, 2), 0, PremiumUi.dp(a, 4));
-        for (int step = 0; step < 3; step++) {
-            TextView stepView = EditorialUi.label(a,
-                    sequenceStep(step, german), labelInk());
-            stepView.setTag("search-sequence-step");
-            stepView.setGravity(step == 0 ? Gravity.START
-                    : step == 1 ? Gravity.CENTER : Gravity.END);
-            stepView.setSingleLine(false);
-            stepView.setMaxLines(LABEL_MAX_LINES);
-            stepView.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            TrequoA11y.decorative(stepView);
-            sequenceSteps.add(stepView);
-            sequence.addView(stepView,
-                    new LinearLayout.LayoutParams(0, -2, 1f));
-        }
+        sequence.setSingleLine(false);
+        sequence.setMaxLines(LABEL_MAX_LINES);
+        sequence.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        sequence.setLineSpacing(0f, 1.2f);
+        sequence.setPadding(0, PremiumUi.dp(a, 6), 0, PremiumUi.dp(a, 2));
         // Writing plate inside the cover frame (search10): the
         // search line is part of the exhibit cover, between
-        // hairlines on the spine axis, never a loose form control
+        // hairlines inside the plate, never a loose form control
         // under the headline. The route sequence closes the cover
         // under the writing line it serves.
         field = a.edit(fieldHint(german));
@@ -919,8 +973,6 @@ final class GlobalSearchScreen {
         headCol.addView(writingPlate);
         headCol.addView(sequence);
         setRouteStep(0);
-        headCol.addView(frameRule("search-head-frame-bottom"));
-        headFrame.addView(headCol, new LinearLayout.LayoutParams(0, -2, 1f));
         a.body.addView(headFrame);
         results = a.column(a);
         a.body.addView(results);
@@ -1253,22 +1305,13 @@ final class GlobalSearchScreen {
         one guidance line, hairline below. No boxed card anywhere in
         the family; the gold rule under the headline stays the one gold. */
     private View plaque(int step, String label, String headline, String detail) {
-        // Framed state plaque: a muted lavender spine, then label,
+        // Framed state plaque: a four hairlines around label,
         // serif headline and one guidance line. Indexing, error,
         // nomatch, locked and no-check all hang in the same frame.
-        LinearLayout frame = a.row(a);
+        LinearLayout frame = a.column(a);
         frame.setTag("search-plaque");
-        View spine = new View(a);
-        spine.setBackgroundColor(labelInk());
-        TrequoA11y.decorative(spine);
-        LinearLayout.LayoutParams spineParams =
-                new LinearLayout.LayoutParams(PremiumUi.dp(a, 3), -1);
-        spineParams.setMargins(0, PremiumUi.dp(a, 12),
-                PremiumUi.dp(a, 14), PremiumUi.dp(a, 4));
-        frame.addView(spine, spineParams);
-        LinearLayout col = a.column(a);
-        col.addView(frameRule("search-plaque-frame-top"));
-        col.setPadding(0, 0, 0, PremiumUi.dp(a, 4));
+        framePlate(frame);
+        LinearLayout col = frame;
         // Route step first on the plaque line: indexing, error and
         // nomatch hang at 01 Find, locked/no-check at 02 Prove.
         TextView plaqueStep = EditorialUi.label(a,
@@ -1277,7 +1320,7 @@ final class GlobalSearchScreen {
         plaqueStep.setSingleLine(false);
         plaqueStep.setMaxLines(LABEL_MAX_LINES);
         plaqueStep.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        plaqueStep.setPadding(0, PremiumUi.dp(a, 12), 0, 0);
+        plaqueStep.setPadding(0, PremiumUi.dp(a, 2), 0, 0);
         TrequoA11y.decorative(plaqueStep);
         col.addView(plaqueStep);
         TextView kick = EditorialUi.label(a, label, labelInk());
@@ -1307,12 +1350,6 @@ final class GlobalSearchScreen {
             body.setEllipsize(android.text.TextUtils.TruncateAt.END);
             col.addView(body);
         }
-        LinearLayout.LayoutParams ruleParams =
-                new LinearLayout.LayoutParams(-1, Math.max(1, PremiumUi.dp(a, 1) / 2));
-        ruleParams.setMargins(0, PremiumUi.dp(a, 12), 0, 0);
-        View rule = frameRule("search-plaque-frame-bottom");
-        col.addView(rule, ruleParams);
-        frame.addView(col, new LinearLayout.LayoutParams(0, -2, 1f));
         return frame;
     }
 
@@ -1324,13 +1361,18 @@ final class GlobalSearchScreen {
         LinearLayout col = new LinearLayout(a);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setTag(index == 0 ? "search-concept-plate" : "search-concept-quiet");
-        col.addView(frameRule(index == 0
-                ? "search-concept-frame-top" : "search-concept-rule"));
+        if (index == 0) {
+            // Lead concept is a framed plate (search13), like the
+            // featured entry; quiet concepts keep one hairline.
+            framePlate(col);
+        } else {
+            col.addView(frameRule("search-concept-rule"));
+        }
         LinearLayout row = a.column(a);
         row.setMinimumHeight(PremiumUi.dp(a,
                 index == 0 ? SUGGESTION_MIN_DP + 12 : SUGGESTION_MIN_DP));
         row.setTag("search-concept-row");
-        row.setPadding(PremiumUi.dp(a, index == 0 ? 2 : axisDp(widthDp())),
+        row.setPadding(PremiumUi.dp(a, index == 0 ? 0 : axisDp(widthDp())),
                 PremiumUi.dp(a, 6), PremiumUi.dp(a, 2), PremiumUi.dp(a, 6));
         TextView title = a.text(label,
                 capped(conceptTitleSp(index), index == 0 ? 28f : 22f),
@@ -1375,7 +1417,6 @@ final class GlobalSearchScreen {
             recordSearch(query);
         });
         col.addView(row);
-        if (index == 0) col.addView(frameRule("search-concept-frame-bottom"));
         return col;
     }
 
@@ -1497,28 +1538,15 @@ final class GlobalSearchScreen {
         // stacked kicker, title, snippet and a 48dp two-action row,
         // so six results read as a text wall; this entry is one
         // exhibit label with one quiet way in and one way to prove.
-        LinearLayout row = a.row(a);
+        LinearLayout row = a.column(a);
         row.setTag("search-entry");
-        row.setPadding(0, PremiumUi.dp(a, featuredEntry(number) ? 16 : 10),
-                0, PremiumUi.dp(a, featuredEntry(number) ? 16 : 10));
-        if (featuredEntry(number)) {
-            // Featured exhibit hangs in its own spine frame; quiet
-            // entries indent to the same wall axis below it.
-            View entrySpine = new View(a);
-            entrySpine.setTag("search-entry-featured");
-            entrySpine.setBackgroundColor(labelInk());
-            TrequoA11y.decorative(entrySpine);
-            LinearLayout.LayoutParams entrySpineParams =
-                    new LinearLayout.LayoutParams(PremiumUi.dp(a, 3), -1);
-            entrySpineParams.setMargins(0, PremiumUi.dp(a, 4),
-                    PremiumUi.dp(a, 13), PremiumUi.dp(a, 4));
-            row.addView(entrySpine, entrySpineParams);
-        }
+        row.setPadding(0, PremiumUi.dp(a, featuredEntry(number) ? 0 : 10),
+                0, PremiumUi.dp(a, featuredEntry(number) ? 0 : 10));
         LinearLayout content = a.column(a);
         content.setTag("search-action-open");
         content.setPadding(PremiumUi.dp(a,
                         featuredEntry(number) ? 0 : axisDp(widthDp())),
-                0, PremiumUi.dp(a, 12), 0);
+                0, PremiumUi.dp(a, featuredEntry(number) ? 0 : 12), 0);
         content.setClickable(true);
         content.setFocusable(true);
         TrequoA11y.buttonRole(content);
@@ -1587,14 +1615,17 @@ final class GlobalSearchScreen {
             snip.setLineSpacing(0f, 1.2f);
             content.addView(snip);
         }
-        row.addView(content, new LinearLayout.LayoutParams(0, -2, 1f));
+        row.addView(content, new LinearLayout.LayoutParams(-1, -2));
         // Two exits under the label (search12): numbered open
         // destination and prove share one threshold line under
         // the full-measure title. The old prove rail stole
         // 76-84dp from every title and snippet on the wall.
-        LinearLayout exits = a.row(a);
+        // Stacked exits (search13): open over prove, each at full
+        // measure. Side by side they were the last competing
+        // columns in the family: a long DE destination and the
+        // prove exit squeezed each other at 320dp/XL.
+        LinearLayout exits = a.column(a);
         exits.setTag("search-entry-exits");
-        exits.setGravity(Gravity.CENTER_VERTICAL);
         exits.setPadding(PremiumUi.dp(a, axisDp(widthDp())),
                 0, PremiumUi.dp(a, 2), 0);
         TextView destination = actionRow(
@@ -1607,22 +1638,31 @@ final class GlobalSearchScreen {
                         roomCounter, number, totalInKind, german)
                 + openLabel(entry, german) + ": " + entry.title);
         exits.addView(destination,
-                new LinearLayout.LayoutParams(0, -2, 1f));
+                new LinearLayout.LayoutParams(-1, -2));
         TextView prove = actionRow(proveExitLabel(german),
                 proveExitStrong(number),
                 () -> proveIt(entry, query), false);
         prove.setTag("search-action-prove");
         prove.setSingleLine(false);
         prove.setMaxLines(LABEL_MAX_LINES);
-        prove.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
-        prove.setPadding(PremiumUi.dp(a, 12), 0, 0, 0);
+        prove.setGravity(Gravity.CENTER_VERTICAL);
         prove.setContentDescription(entryRoomPositionLabel(
                         roomCounter, number, totalInKind, german)
                 + a.getString(R.string.cd_search_prove_it_check, entry.title)
                 + proveStateSuffix(entry.locked, german));
-        exits.addView(prove, new LinearLayout.LayoutParams(0, -2, 1f));
+        exits.addView(prove, new LinearLayout.LayoutParams(-1, -2));
         LinearLayout col = a.column(a);
-        col.addView(row);
+        if (featuredEntry(number)) {
+            // Featured exhibit is a framed plate (search13); quiet
+            // entries indent to the wall axis below it, unframed.
+            LinearLayout plate = a.column(a);
+            plate.setTag("search-entry-featured");
+            framePlate(plate);
+            plate.addView(row);
+            col.addView(plate);
+        } else {
+            col.addView(row);
+        }
         col.addView(exits);
         col.addView(frameRule(featuredEntry(number)
                 ? "search-entry-frame-bottom" : "search-entry-rule"));
@@ -1784,29 +1824,20 @@ final class GlobalSearchScreen {
         proveClock = clock;
         results.addView(proveHead);
         // The question is the framed exhibit of the prove room:
-        // spine and serif question in one frame, options as wall
+        // serif question in one framed plate, options as wall
         // labels under it, never a stacked form.
-        LinearLayout questionFrame = a.row(a);
+        LinearLayout questionFrame = a.column(a);
         questionFrame.setTag("search-prove-frame");
-        View questionSpine = new View(a);
-        questionSpine.setBackgroundColor(labelInk());
-        TrequoA11y.decorative(questionSpine);
-        LinearLayout.LayoutParams questionSpineParams =
-                new LinearLayout.LayoutParams(PremiumUi.dp(a, 3), -1);
-        questionSpineParams.setMargins(0, PremiumUi.dp(a, 10),
-                PremiumUi.dp(a, 14), PremiumUi.dp(a, 10));
-        questionFrame.addView(questionSpine, questionSpineParams);
+        framePlate(questionFrame);
         TextView question = EditorialUi.italic(a, check.question, capped(26f, 30f),
                 TrequoTheme.TEXT);
         question.setIncludeFontPadding(true);
         question.setLineSpacing(0f, 1.12f);
         question.setTag("search-prove-question");
-        question.setPadding(0, PremiumUi.dp(a, 10), 0, PremiumUi.dp(a, 12));
+        question.setPadding(0, PremiumUi.dp(a, 2), 0, PremiumUi.dp(a, 2));
         TrequoA11y.heading(question);
-        questionFrame.addView(question, new LinearLayout.LayoutParams(0, -2, 1f));
-        results.addView(frameRule("search-prove-frame-top"));
+        questionFrame.addView(question, new LinearLayout.LayoutParams(-1, -2));
         results.addView(questionFrame);
-        results.addView(frameRule("search-prove-frame-bottom"));
         List<TextView> options = new ArrayList<>();
         List<View> optionRows = new ArrayList<>();
         boolean[] answered = {false};
@@ -1937,17 +1968,10 @@ final class GlobalSearchScreen {
                                 "×  Noch nicht — die Antwort ist oben markiert.");
         // Verdict, why and next review hang as one framed plaque
         // under the options, not three loose text blocks.
-        LinearLayout verdictFrame = a.row(a);
+        LinearLayout verdictFrame = a.column(a);
         verdictFrame.setTag("search-verdict-frame");
-        View verdictSpine = new View(a);
-        verdictSpine.setBackgroundColor(labelInk());
-        TrequoA11y.decorative(verdictSpine);
-        LinearLayout.LayoutParams verdictSpineParams =
-                new LinearLayout.LayoutParams(PremiumUi.dp(a, 3), -1);
-        verdictSpineParams.setMargins(0, PremiumUi.dp(a, 16),
-                PremiumUi.dp(a, 14), PremiumUi.dp(a, 4));
-        verdictFrame.addView(verdictSpine, verdictSpineParams);
-        LinearLayout verdictCol = a.column(a);
+        framePlate(verdictFrame);
+        LinearLayout verdictCol = verdictFrame;
         // The verdict hangs at 03 Review, closing the route the
         // head sequence promised; it was the one unlabelled step.
         TextView reviewRoom = EditorialUi.label(a,
@@ -1958,7 +1982,7 @@ final class GlobalSearchScreen {
         reviewRoom.setEllipsize(android.text.TextUtils.TruncateAt.END);
         reviewRoom.setContentDescription(
                 routePositionDescription(2, german) + verdict);
-        reviewRoom.setPadding(0, PremiumUi.dp(a, 14), 0, 0);
+        reviewRoom.setPadding(0, PremiumUi.dp(a, 2), 0, 0);
         verdictCol.addView(reviewRoom);
         TextView verdictView = EditorialUi.italic(a, verdict, capped(30f, 34f),
                 TrequoTheme.TEXT);
@@ -1996,11 +2020,7 @@ final class GlobalSearchScreen {
                 capped(TrequoTheme.TEXT_CAPTION, 16f), TrequoTheme.TEXT_MUTED, false);
         nextReview.setTag("search-verdict-next");
         verdictCol.addView(nextReview);
-        verdictFrame.addView(verdictCol,
-                new LinearLayout.LayoutParams(0, -2, 1f));
-        results.addView(frameRule("search-verdict-frame-top"));
         results.addView(verdictFrame);
-        results.addView(frameRule("search-verdict-frame-bottom"));
         recordProve(check.lessonId, correct);
         addOpenBackRow(ui("Open the lesson", "Lektion \u00f6ffnen"),
                 () -> a.learn.openLesson(check.lessonId), query);

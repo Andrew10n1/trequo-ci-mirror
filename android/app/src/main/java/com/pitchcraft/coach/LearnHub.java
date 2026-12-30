@@ -2348,11 +2348,44 @@ final class LearnHub {
      * invented here as text.
      */
     private LinearLayout addEditorialStepBar() {
+        // Exhibit step index (Lesson8): the step in full words
+        // EN+DE over five hairline segments, cream for the current
+        // step, muted otherwise; gold stays on the way-on. The old
+        // segment bar named the step only in an EN description.
         LinearLayout stepWrap = a.column(a);
-        stepWrap.setPadding(PremiumUi.dp(a, 20), PremiumUi.dp(a, 14), PremiumUi.dp(a, 20), 0);
-        stepWrap.addView(EditorialUi.stepBar(a, a.lessonStep, 5));
-        String[] steps = {"SEE", "DECIDE", "APPLY", "CHECK", "TRANSFER"};
-        stepWrap.setContentDescription("Step " + (a.lessonStep + 1) + " of 5: " + steps[a.lessonStep]);
+        stepWrap.setTag("lesson-step-index");
+        stepWrap.setPadding(0, PremiumUi.dp(a, 14), 0, PremiumUi.dp(a, 2));
+        String[] steps = {a.chrome("See", "Sehen"),
+                a.chrome("Decide", "Entscheiden"),
+                a.chrome("Apply", "Anwenden"),
+                a.chrome("Check", "Pr\u00fcfen"),
+                a.chrome("Transfer", "\u00dcbertragen")};
+        int step = Math.max(0, Math.min(4, a.lessonStep));
+        TextView label = a.text(a.chrome("Step ", "Schritt ")
+                + String.format(Locale.ROOT, "%02d", step + 1)
+                + " / 05 \u00b7 " + steps[step], 14f,
+                TrequoTheme.TEXT_MUTED, false);
+        label.setTypeface(TrequoType.headlineUpright(a));
+        stepWrap.addView(label);
+        LinearLayout segments = new LinearLayout(a);
+        segments.setOrientation(LinearLayout.HORIZONTAL);
+        segments.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        for (int i = 0; i < 5; i++) {
+            View segment = new View(a);
+            segment.setBackgroundColor(i == step
+                    ? PremiumUi.CREAM : PremiumUi.HAIRLINE);
+            LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(
+                    0, Math.max(1, PremiumUi.dp(a, i == step ? 3 : 1)), 1f);
+            if (i > 0) sp.leftMargin = PremiumUi.dp(a, 8);
+            segments.addView(segment, sp);
+        }
+        LinearLayout.LayoutParams segLp = new LinearLayout.LayoutParams(-1, -2);
+        segLp.topMargin = PremiumUi.dp(a, 10);
+        stepWrap.addView(segments, segLp);
+        stepWrap.setContentDescription(a.chrome("Step ", "Schritt ")
+                + (step + 1) + a.chrome(" of 5: ", " von 5: ")
+                + steps[step]);
         a.body.addView(stepWrap);
         return stepWrap;
     }
@@ -2579,9 +2612,10 @@ final class LearnHub {
                 LessonGlossaryPanel.addTerms(a, a.lessonId);
                 String explanation = scene == null ? "" : scene.optString("read").trim();
                 if (!explanation.isEmpty()) {
-                    a.body.addView(StudyReaderStage.detail(a,
-                            a.chrome("ANALYST READ", "ANALYSE"), explanation,
-                            explanation, false));
+                    lessonDisclosure(a.body, a.chrome(
+                            "Analyst read", "Analyse") + " \u00b7 "
+                            + StudyReaderStage.shortCaption(explanation),
+                            explanation, "lesson-analyst-read");
                 }
                 addConceptVisual(scene, count);
                 // Coach's notes: one named group under the one primary;
@@ -3543,13 +3577,17 @@ final class LearnHub {
      * content description.
      */
     private void addBackButton(String description, Runnable action) {
-        Button back = a.button("\u2190", action);
+        // Back in full words (Lesson8), never an arrow alone:
+        // hairline exhibit row at the 56dp floor, no gold.
+        TextView back = TrequoUi.primaryButton(a,
+                "\u2190  " + description, action);
+        back.setTag("lesson-back");
         back.setContentDescription(description);
-        back.setBackground(null);
-        back.setTextColor(TrequoTheme.TEXT_MUTED);
-        back.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
-        back.setPadding(PremiumUi.dp(a, 2), PremiumUi.dp(a, 8), PremiumUi.dp(a, 12), PremiumUi.dp(a, 8));
-        a.body.addView(back, new LinearLayout.LayoutParams(-2, -2));
+        ExhibitRoom.exhibitCta(back, TrequoTheme.TEXT,
+                PremiumUi.HAIRLINE, false);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.bottomMargin = PremiumUi.dp(a, 12);
+        a.body.addView(back, lp);
     }
 
     /**
@@ -3564,11 +3602,25 @@ final class LearnHub {
         String lessonTitle = lesson.optString("title").trim(), track = lesson.optString("track").trim();
         // R2: caption becomes the feature headline. Outcome/why/principle are analyst
         // drawers, so the first viewport remains photograph + pitch + one idea.
-        a.body.addView(StudyReaderStage.featureHeader(a,
-                track.isEmpty() ? lessonTitle : track + "  ·  " + lessonTitle,
+        // Exhibit reading room (Lesson8): muted kicker, serif
+        // scene headline, outcome in full words on a plaque --
+        // no ghost numeral, gold kicker/rule or ellipsised
+        // standfirst from the broadcast feature header.
+        lessonHeader(track.isEmpty() ? lessonTitle
+                        : track + "  \u00b7  " + lessonTitle,
                 cap.isEmpty() ? lessonTitle : cap,
-                a.sceneIndex == 0 ? lesson.optString("outcome", "") : "",
-                a.sceneIndex + 1));
+                "lesson-scene-headline", 34);
+        String outcomeStandfirst = a.sceneIndex == 0
+                ? lesson.optString("outcome", "").trim() : "";
+        if (!outcomeStandfirst.isEmpty()
+                && !StudyReaderStage.repeatsText(
+                        StudyReaderStage.shortCaption(outcomeStandfirst),
+                        cap.isEmpty() ? lessonTitle : cap)
+                && !StudyReaderStage.repeatsText(outcomeStandfirst,
+                        cap.isEmpty() ? lessonTitle : cap)) {
+            lessonCallout(a.chrome("LEARNING OUTCOME", "LERNZIEL"),
+                    outcomeStandfirst, "lesson-scene-outcome");
+        }
         if (a.sceneIndex != 0) return;
         java.util.List<String> shown = new java.util.ArrayList<>();
         shown.add(cap.toLowerCase(Locale.ROOT));
@@ -3581,7 +3633,10 @@ final class LearnHub {
         if (!whyText.isEmpty() && !shown.contains(whyText.toLowerCase(Locale.ROOT))) {
             String citation = LearnHubText.visualCitation(why);
             String body = citation.isEmpty() ? whyText : whyText + "\n\n" + citation;
-            a.body.addView(StudyReaderStage.detail(a, "WHY IT MATTERS", whyText, body, false));
+            lessonDisclosure(a.body, a.chrome(
+                    "Why it matters", "Warum es z\u00e4hlt")
+                    + " \u00b7 " + StudyReaderStage.shortCaption(whyText),
+                    body, "lesson-why-it-matters");
             shown.add(whyText.toLowerCase(Locale.ROOT));
         }
         JSONArray points = lesson.optJSONArray("teachingPoints");
@@ -3589,7 +3644,10 @@ final class LearnHub {
         if (!principle.isEmpty() && !shown.contains(principle.toLowerCase(Locale.ROOT))) {
             // Collapsed by contract: an expanded drawer showed the principle twice (title and
             // body are the same authored sentence) — LessonStageTest pins one rendering.
-            a.body.addView(StudyReaderStage.detail(a, "CORE PRINCIPLE", principle, principle, false));
+            lessonDisclosure(a.body, a.chrome(
+                    "Core principle", "Kernprinzip")
+                    + " \u00b7 " + StudyReaderStage.shortCaption(principle),
+                    principle, "lesson-core-principle");
         }
         addRetrievalPrompt();
     }
@@ -3603,49 +3661,25 @@ final class LearnHub {
     private void addRow(String title, String value) {
         if (value == null || value.trim().isEmpty()) return;
         LinearLayout host = notesHost != null ? notesHost : a.body;
-        host.addView(StudyReaderStage.detail(a,
-                a.chrome("ANALYST NOTE", "NOTIZ"), title, value, false));
+        lessonDisclosure(host, title, value, "lesson-note");
     }
 
-    /** Label plus a separate fixed arrow, so a wrapped label never strands the arrow on its own line. */
-    private LinearLayout linkRow(String label, String arrow, int labelColor, boolean bold, int gravity, String description, Runnable action) {
-        LinearLayout r = new LinearLayout(a);
-        r.setGravity(android.view.Gravity.CENTER_VERTICAL | gravity);
-        r.setMinimumHeight(PremiumUi.dp(a, 48));
-        r.setClickable(true);
-        TrequoA11y.buttonRole(r);
-        r.setFocusable(true);
-        r.setContentDescription(description);
-        r.setOnClickListener(v -> action.run());
-        TextView t = TrequoUi.text(a, label, TrequoTheme.TEXT_BODY, labelColor, bold);
-        // Simplify (4 Dec 2026): the arrow takes the row's own colour — gold only where the
-        // row itself is the primary forward action (the next-scene arrow), muted elsewhere.
-        TextView ar = TrequoUi.text(a, arrow, TrequoTheme.TEXT_BODY, labelColor, true);
-        ar.setPadding(PremiumUi.dp(a, 8), 0, PremiumUi.dp(a, 2), 0);
-        // the label takes the remaining width and wraps; the arrow keeps its own fixed space at the end
-        t.setGravity(gravity == android.view.Gravity.END ? android.view.Gravity.END : android.view.Gravity.START);
-        if (arrow.equals("←")) { r.addView(ar); r.addView(t, new LinearLayout.LayoutParams(0, -2, 1f)); }
-        else { r.addView(t, new LinearLayout.LayoutParams(0, -2, 1f)); r.addView(ar, new LinearLayout.LayoutParams(-2, -2)); }
-        return r;
-    }
-
-    /** Quiet previous and next scene links at the end of the column. */
+    /** Scene ways in full words EN+DE (Lesson8): hairline
+     *  exhibit rows at the 56dp floor, never arrow-only links
+     *  with EN-only descriptions; gold stays on Your move. */
     private void addSceneLinks(int count) {
-        LinearLayout row = new LinearLayout(a);
-        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
         if (a.sceneIndex > 0) {
-            row.addView(linkRow("", "←", TrequoTheme.TEXT_SECONDARY, false, android.view.Gravity.START, "Previous scene", () -> { a.sceneIndex--; renderLesson(); }),
-                    new LinearLayout.LayoutParams(0, -2, 1f));
-        } else {
-            row.addView(new View(a), new LinearLayout.LayoutParams(0, 1, 1f));
+            lessonCta(a.chrome("Previous scene", "Vorherige Szene"),
+                    "lesson-scene-previous", false,
+                    () -> { a.sceneIndex--; renderLesson(); });
         }
         boolean more = a.sceneIndex + 1 < count;
-        row.addView(linkRow("", "→", TrequoTheme.accent(), true, android.view.Gravity.END,
-                more ? "Next scene" : "Go to your coaching decision", () -> { if (more) a.sceneIndex++; else a.lessonStep = 1; renderLesson(); }),
-                new LinearLayout.LayoutParams(0, -2, 1f));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-        lp.topMargin = PremiumUi.dp(a, 4);
-        a.body.addView(row, lp);
+        lessonCta(more ? a.chrome("Next scene", "N\u00e4chste Szene")
+                        : a.chrome("Go to your coaching decision",
+                                "Zu deiner Trainerentscheidung"),
+                "lesson-scene-next", false,
+                () -> { if (more) a.sceneIndex++;
+                        else a.lessonStep = 1; renderLesson(); });
     }
 
     private void addConceptVisual(JSONObject scene, int count) {
@@ -3655,13 +3689,33 @@ final class LearnHub {
         if (!view.setSpec(spec)) return;
         String citation = LearnHubText.visualCitation(spec);
         // The caption is already the feature headline above; the stage does not repeat it.
-        View stage = StudyReaderStage.sceneStage(a, a.sceneIndex + 1, Math.max(1, count),
-                "", view, 340);
+        // Framed artwork (Lesson8): square hairline frame on the
+        // room ground with a quiet scene caption in words EN+DE;
+        // no ghost numeral, pitch backdrop or broadcast lower-third.
+        LinearLayout stage = MockUi.col(a);
+        stage.setTag("lesson-concept-frame");
+        GradientDrawable frame = new GradientDrawable();
+        frame.setColor(ExhibitRoom.GROUND);
+        frame.setStroke(Math.max(1, PremiumUi.dp(a, 1)),
+                PremiumUi.HAIRLINE);
+        stage.setBackground(frame);
+        stage.setPadding(PremiumUi.dp(a, 14), PremiumUi.dp(a, 14),
+                PremiumUi.dp(a, 14), PremiumUi.dp(a, 14));
+        stage.addView(view, new LinearLayout.LayoutParams(
+                -1, PremiumUi.dp(a, 340)));
+        TextView caption = a.text(a.chrome("Scene ", "Szene ")
+                + (a.sceneIndex + 1) + " / " + Math.max(1, count),
+                14f, TrequoTheme.TEXT_MUTED, false);
+        caption.setTypeface(TrequoType.headlineUpright(a));
+        caption.setPadding(0, PremiumUi.dp(a, 12), 0, 0);
+        stage.addView(caption);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
-        params.setMargins(-PremiumUi.dp(a, 16), PremiumUi.dp(a, 18), -PremiumUi.dp(a, 16), PremiumUi.dp(a, 8));
+        params.setMargins(0, PremiumUi.dp(a, 18), 0, PremiumUi.dp(a, 8));
         a.body.addView(stage, params);
         if (!citation.isEmpty()) {
-            a.body.addView(StudyReaderStage.detail(a, "SOURCE", citation, citation, false));
+            lessonDisclosure(a.body, a.chrome("Source", "Quelle")
+                    + " \u00b7 " + StudyReaderStage.shortCaption(citation),
+                    citation, "lesson-concept-source");
         }
     }
 

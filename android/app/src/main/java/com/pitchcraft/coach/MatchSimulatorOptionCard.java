@@ -26,13 +26,20 @@ final class MatchSimulatorOptionCard {
      *  the selected hairline (rowChrome, set by the caller). */
     static LinearLayout optionCard(Context context, SimOption o, boolean isSub,
             boolean disabled, String numeral) {
+        return optionCard(context, o, isSub, disabled, numeral, false);
+    }
+
+    /** Selected option: gold hairline plus the visible selected
+     *  word beside its kind -- never colour or alpha alone. */
+    static LinearLayout optionCard(Context context, SimOption o, boolean isSub,
+            boolean disabled, String numeral, boolean selected) {
         LinearLayout card = new LinearLayout(context);
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
         int p = TrequoTheme.space(context, 3);
         card.setPadding(0, p, 0, p);
         card.setMinimumHeight(PremiumUi.dp(context, MatchLabExhibit.PLAQUE_MIN_DP));
-        MatchLabExhibit.rowChrome(card, false);
+        MatchLabExhibit.rowChrome(card, selected);
         card.setClickable(true);
         TrequoA11y.buttonRole(card);
         card.setFocusable(true);
@@ -45,6 +52,15 @@ final class MatchSimulatorOptionCard {
         }
         LinearLayout text = new LinearLayout(context);
         text.setOrientation(LinearLayout.VERTICAL);
+        boolean germanKind = AppLanguage.german(context);
+        TextView kind = TrequoUi.text(context,
+                kindWord(o, germanKind) + (selected
+                        ? "  \u00b7  " + MatchLabExhibit.playWord(
+                                "selected", germanKind) : ""),
+                TrequoTheme.TEXT_LABEL, TrequoTheme.TEXT_MUTED, true);
+        kind.setEllipsize(null);
+        kind.setTag("sim.option.kind");
+        text.addView(kind);
         TextView label = TrequoUi.text(context, o.label == null ? "" : o.label, 19f, disabled ? TrequoTheme.TEXT_MUTED : EditorialUi.CREAM, true);
         label.setTypeface(TrequoType.display(context));
         label.setEllipsize(null);
@@ -61,6 +77,7 @@ final class MatchSimulatorOptionCard {
                 + kindWord(o, german) + ". "
                 + (o.label == null ? "" : o.label)
                 + (detail.isEmpty() ? "" : ". " + detail)
+                + (selected ? (german ? ". Ausgewählt." : ". Selected.") : "")
                 + (disabled ? (german ? ". Nicht verfügbar." : ". Unavailable.") : ""));
         if (disabled) {
             card.setEnabled(false);

@@ -184,6 +184,15 @@ final class CoachKScreen {
         // headline) and closes on a foot: end-of-room in
         // words, next room, back to the gallery plan. The
         // gallery is a loop with no dead end, nothing folded.
+        // Coachk13 whole-family (caption, not repetition): rooms
+        // 03/04 repeated their room title as the interior head,
+        // four micro-labels repeated the programme, the privacy
+        // disclosure was one text wall, and the session-builder
+        // row stood stranded between rooms 04 and 05. Now every
+        // exhibit caption says something its room title does not,
+        // disclosure is three labelled plaque entries (always /
+        // only with sharing / never) under its head, and the
+        // session row hangs inside room 05's wall.
         // Coachk12 whole-family (room programme, one headline):
         // coachk11 raised the room title to 32, but the walls
         // still shouted over it -- challenge head 36, viva head
@@ -207,11 +216,16 @@ final class CoachKScreen {
             paintDeterministicReading();
         });
         setupSection = openRoom(4, german, this::paintConnect);
-        if (a instanceof MainActivity && SessionBuilderEntry.showInCoach())
-            SessionBuilderEntry.renderSecondaryRow((MainActivity) a, body, "coach");
         if (a instanceof MainActivity) {
             final MainActivity host = (MainActivity) a;
-            openRoom(5, german, () -> addToRoom(UpgradePanels.coachK(host)));
+            openRoom(5, german, () -> {
+                // Coachk13: session row inside room 05's wall,
+                // never stranded between rooms 04 and 05.
+                if (SessionBuilderEntry.showInCoach())
+                    SessionBuilderEntry.renderSecondaryRow(host,
+                            roomHost, "coach");
+                addToRoom(UpgradePanels.coachK(host));
+            });
         }
         if (reopenSection != null) {
             View target = "Set up Coach K".equals(reopenSection) ? setupSection
@@ -400,9 +414,11 @@ final class CoachKScreen {
                             + "and what is shared.";
             default: return german
                     ? "An dieser Wand: die Herausforderung von "
-                            + "heute, eine Entscheidung zum Festlegen."
-                    : "On this wall: today's challenge, one "
-                            + "decision to commit to.";
+                            + "heute und der Sitzungsbauer, eine "
+                            + "Entscheidung zum Festlegen."
+                    : "On this wall: today's challenge and the "
+                            + "session builder, one decision to "
+                            + "commit to.";
         }
     }
 
@@ -410,6 +426,68 @@ final class CoachKScreen {
      *  an exhibit caption under the room's one headline (32),
      *  never a second headline competing with it. */
     static final int EXHIBIT_HEAD_SP = 22;
+
+    /** Exhibit captions that earn their place (coachk13):
+     *  rooms 03/04 no longer repeat their room title as the
+     *  interior head -- the caption says what the room title
+     *  cannot. Pure pin. */
+    static String exhibitCaption(boolean german, int room) {
+        if (room == 3) return german
+                ? "Deine Worte, wortw\u00f6rtlich behalten."
+                : "Your words, kept verbatim.";
+        return german ? "Dein Endpunkt. Deine Wahl."
+                : "Your endpoint. Your choice.";
+    }
+
+    /** Disclosure in three labelled entries (coachk13): the
+     *  same privacy facts the one-paragraph wall carried,
+     *  partitioned always / only-with-sharing / never so the
+     *  viewer can find each boundary in seconds. Pure pin;
+     *  part 0 intro, 1 always, 2 sharing-only, 3 never,
+     *  4 question warning. */
+    static String disclosureLine(boolean german, int part) {
+        switch (part) {
+            case 0: return german
+                    ? "Coach K kann sich irren und sieht nur, "
+                            + "was die App aufzeichnet."
+                    : "Coach K can be wrong and only sees what "
+                            + "the app records.";
+            case 1: return german
+                    ? "Z\u00e4hlwerte und der Name deiner offenen "
+                            + "Lektion."
+                    : "Counts and the name of your open lesson.";
+            case 2: return german
+                    ? "Der Track-Name deiner offenen Lektion, "
+                            + "die Titel von bis zu 3 Lektionen, "
+                            + "deren abgeschlossenes Quiz unter "
+                            + "60 % lag, deine schriftliche Antwort "
+                            + "zur offenen Lektion (300 Zeichen), "
+                            + "deine vier Game-Model-Zeilen und dein "
+                            + "Sitzungsziel (je 200 Zeichen)."
+                    : "Your open lesson's track name, the titles "
+                            + "of up to 3 lessons where your "
+                            + "finished quiz was under 60%, your "
+                            + "written answer for the open lesson "
+                            + "(300 characters), your four Game "
+                            + "Model lines and your session "
+                            + "objective (200 characters each).";
+            case 3: return german
+                    ? "Spielprotokolle, Notizbuchtext, "
+                            + "Coaching-Cycle-Text, Spieler- und "
+                            + "Welfare-Daten."
+                    : "Match logs, notebook text, coaching-cycle "
+                            + "text, Players and Welfare data.";
+            default: return german
+                    ? "Was du in deine Frage tippst, wird wie "
+                            + "geschrieben gesendet, also lass Namen "
+                            + "und pers\u00f6nliche Details von "
+                            + "Spielern und Kindern weg."
+                    : "What you type in your question is sent as "
+                            + "written, so leave out names and "
+                            + "personal details of players and "
+                            + "children.";
+        }
+    }
 
     /** Every interior head in Coach K is this exhibit caption
      *  (coachk12): serif, one size, tagged per exhibit so the
@@ -620,7 +698,6 @@ final class CoachKScreen {
     private void paintVivaEntry() {
         LinearLayout card = wallBlock();
         card.setTag("coach-viva-room");
-        card.addView(TrequoUi.text(a, "Coach K · Viva", TrequoTheme.TEXT_LABEL, labelInk(), true));
         card.addView(exhibitHead(
                 tr("Defend the decision. Out loud.",
                         "Verteidige die Entscheidung. Laut."),
@@ -678,7 +755,8 @@ final class CoachKScreen {
                 figure.addView(text(a, tr("● Opponent", "● Gegner"),
                         TrequoTheme.TEXT_CAPTION, MUTED, false));
             } catch (Exception ignored) {
-                figure.addView(text(a, context.title, TrequoTheme.TEXT_HEADING, TrequoTheme.TEXT, true));
+                figure.addView(exhibitHead(context.title,
+                        "coach-exhibit-figure"));
             }
         } else {
             figure.addView(exhibitHead(context.title,
@@ -1158,9 +1236,6 @@ final class CoachKScreen {
         card.setTag("coach-thread-room");
         card.addView(exhibitHead(tr("The thread", "Der Faden"),
                 "coach-exhibit-thread"));
-        card.addView(TrequoUi.text(a, tr("Guided → Try → Feedback",
-                "Geführt → Versuchen → Rückmeldung"),
-                TrequoTheme.TEXT_LABEL, labelInk(), true));
         if (thread.unreadableSavedThread) {
             card.addView(text(a, tr("Your saved thread for this moment could not be read, so this "
                             + "visit starts fresh. Saving an attempt or revision will replace "
@@ -1334,7 +1409,7 @@ final class CoachKScreen {
         LinearLayout card = wallBlock();
         card.setTag("coach-memory-room");
         card.addView(exhibitHead(
-                tr("What Coach K remembers", "Was Coach K sich merkt"),
+                exhibitCaption(AppLanguage.german(a), 3),
                 "coach-exhibit-memory"));
         boolean sharing = "1".equals(kv.get(ProfileHub.COACH_SHARE_KEY, "0"));
         card.addView(text(a, sharing
@@ -1438,8 +1513,6 @@ final class CoachKScreen {
         }
         LinearLayout board = wallBlock();
         board.setTag("coach-evidence-room");
-        board.addView(TrequoUi.text(a, tr("Evidence board", "Belegtafel"),
-                TrequoTheme.TEXT_LABEL, labelInk(), true));
         board.addView(exhibitHead(
                 tr("What the board knows.", "Was die Tafel weiß."),
                 "coach-exhibit-board"));
@@ -1461,7 +1534,7 @@ final class CoachKScreen {
         LinearLayout connect = wallBlock();
         connect.setTag("coachk-setup-room");
         connect.addView(exhibitHead(
-                tr("Set up Coach K", "Coach K einrichten"),
+                exhibitCaption(AppLanguage.german(a), 4),
                 "coach-exhibit-connect"));
         connect.addView(text(a, configured()
                 ? tr("Endpoint saved · edit below", "Endpunkt gespeichert · unten bearbeiten")
@@ -1554,8 +1627,9 @@ final class CoachKScreen {
         // Save above, never on footnotes.
         LinearLayout disclosure = wallBlock();
         disclosure.setTag("coachk-disclosure-room");
-        disclosure.addView(TrequoUi.text(a, tr("Sharing", "Teilen"),
-                TrequoTheme.TEXT_LABEL, labelInk(), true));
+        disclosure.addView(exhibitHead(tr(
+                "What Coach K sees", "Was Coach K sieht"),
+                "coach-exhibit-disclosure"));
         final android.widget.Button shareToggle = plaqueButton(
                 button(a, shareLabel(), false, () -> { }), false);
         shareToggle.setTag("coachk-share-toggle");
@@ -1568,17 +1642,36 @@ final class CoachKScreen {
             TrequoA11y.announce(shareToggle, shareLabel());
         });
         disclosure.addView(shareToggle);
-        final TextView disc = text(a, tr(
-                "Coach K can be wrong and only sees what the app records. Always sent: counts and the name of your open lesson. Sent only if you turn sharing on: your open lesson's track name, the titles of up to 3 lessons where your finished quiz was under 60%, your written answer for the open lesson (300 characters), your four Game Model lines and your session objective (200 characters each). Never sent: match logs, notebook text, coaching-cycle text, Players and Welfare data. What you type in your question is sent as written, so leave out names and personal details of players and children.",
-                "Coach K kann sich irren und sieht nur, was die App aufzeichnet. Immer gesendet: Z\u00e4hlwerte und der Name deiner offenen Lektion. Nur bei eingeschaltetem Teilen gesendet: der Track-Name deiner offenen Lektion, die Titel von bis zu 3 Lektionen, deren abgeschlossenes Quiz unter 60 % lag, deine schriftliche Antwort zur offenen Lektion (300 Zeichen), deine vier Game-Model-Zeilen und dein Sitzungsziel (je 200 Zeichen). Nie gesendet: Spielprotokolle, Notizbuchtext, Coaching-Cycle-Text, Spieler- und Welfare-Daten. Was du in deine Frage tippst, wird wie geschrieben gesendet, also lass Namen und pers\u00f6nliche Details von Spielern und Kindern weg."),
-                TrequoTheme.TEXT_BODY, MUTED, false);
-        // Coachk9: what Coach K sees is privacy copy -- it
-        // stands open at body size, never behind a disclosure.
+        // Coachk13: disclosure as three labelled plaque
+        // entries under one head -- always / only with
+        // sharing / never -- same facts, no text wall.
+        // Privacy copy stands open, never folded.
+        final boolean german = AppLanguage.german(a);
+        LinearLayout disc = new LinearLayout(a);
+        disc.setOrientation(LinearLayout.VERTICAL);
         disc.setTag("coachk-disclosure-text");
-        disclosure.addView(TrequoUi.text(a, tr(
-                "What Coach K sees and what it does not",
-                "Was Coach K sieht und was nicht"),
-                TrequoTheme.TEXT_LABEL, labelInk(), true));
+        disc.addView(text(a, disclosureLine(german, 0),
+                TrequoTheme.TEXT_BODY, MUTED, false));
+        String[] discLabels = {
+                tr("Always sent", "Immer gesendet"),
+                tr("Only if you turn sharing on",
+                        "Nur bei eingeschaltetem Teilen"),
+                tr("Never sent", "Nie gesendet")};
+        String[] discTags = {"coachk-disclosure-always",
+                "coachk-disclosure-sharing",
+                "coachk-disclosure-never"};
+        for (int i = 0; i < 3; i++) {
+            TextView entry = text(a, disclosureLine(german, i + 1),
+                    TrequoTheme.TEXT_BODY, MUTED, false);
+            entry.setTag(discTags[i]);
+            disc.addView(TrequoUi.text(a, discLabels[i],
+                    TrequoTheme.TEXT_LABEL, labelInk(), true));
+            disc.addView(entry);
+        }
+        TextView warning = text(a, disclosureLine(german, 4),
+                TrequoTheme.TEXT_BODY, MUTED, false);
+        warning.setTag("coachk-disclosure-warning");
+        disc.addView(warning);
         disclosure.addView(disc);
         addToRoom(disclosure);
     }

@@ -254,4 +254,36 @@ public class LessonExhibitRedesignTest {
         assertTrue("exhibit CTA 56dp floor",
                 coachk.getMinimumHeight() >= PremiumUi.dp(a, 56));
     }
+
+    @Test public void sceneReadingRoomIsExhibit() {
+        MainActivity a = HubSmokeSupport.boot();
+        a.learn.openLesson("f-13");
+        ShadowLooper.idleMainLooper();
+        assertNotNull("step index in words",
+                tagged(a.body, "lesson-step-index"));
+        assertNotNull("serif scene headline",
+                tagged(a.body, "lesson-scene-headline"));
+        View next = tagged(a.body, "lesson-scene-next");
+        assertNotNull("scene way-on in words", next);
+        assertTrue("scene way-on clickable", next.isClickable());
+        assertTrue("scene way-on 56dp floor",
+                next.getMinimumHeight() >= PremiumUi.dp(a, 56));
+        assertTrue("scene way-on label kept in words",
+                next instanceof TextView
+                        && ((TextView) next).getText().toString()
+                                .contains("scene")
+                        || next instanceof TextView
+                        && ((TextView) next).getText().toString()
+                                .contains("decision"));
+        a.learn.renderTransferAssessment();
+        ShadowLooper.idleMainLooper();
+        View back = tagged(a.body, "lesson-back");
+        assertNotNull("back in words", back);
+        assertTrue("back clickable", back.isClickable());
+        assertTrue("back 56dp floor",
+                back.getMinimumHeight() >= PremiumUi.dp(a, 56));
+        assertTrue("back label kept in words", back instanceof TextView
+                && ((TextView) back).getText().toString()
+                        .contains("Assessment result"));
+    }
 }

@@ -194,9 +194,10 @@ final class MatchSimulatorTimelineView extends View {
         paint.setTextSize(PremiumUi.dpFloat(getContext(), 12));
         paint.setTextAlign(Paint.Align.CENTER);
         int totalMinutes = durationMs / 60_000;
-        for (int m = 15; m <= totalMinutes; m += 15) {
+        for (int m = 0; m <= totalMinutes; m += 15) {
             float x = xForMs(m * 60_000);
-            c.drawRect(x - PremiumUi.dpFloat(getContext(), 1), midY - PremiumUi.dpFloat(getContext(), 6), x + PremiumUi.dpFloat(getContext(), 1), midY + PremiumUi.dpFloat(getContext(), 6), paint);
+            float tick = PremiumUi.dpFloat(getContext(), m == 45 ? 10 : 6);
+            c.drawRect(x - PremiumUi.dpFloat(getContext(), 1), midY - tick, x + PremiumUi.dpFloat(getContext(), 1), midY + tick, paint);
             c.drawText(String.valueOf(m), x, getHeight() - PremiumUi.dpFloat(getContext(), 2), paint);
         }
         // Markers.
