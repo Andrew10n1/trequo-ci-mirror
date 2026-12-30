@@ -14,10 +14,11 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
 /**
- * Home environment doors premium restraint (nonstop 21:59 lane UI): the
- * photo door and the two slim doors carry sentence-case labels in muted
- * lavender, untracked; gold belongs to the Coach K slim rule alone, not
- * the photo label or motif. TalkBack names stay title + subtitle.
+ * Home environment doors (redesign16): the three degraded
+ * doors are numbered index entries in the exhibit grammar,
+ * sentence-case serif titles in title ink, untracked, no
+ * tile/photo/slim grammar, words in the frame language.
+ * TalkBack names stay title + next step, one stop each.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, qualifiers = "w411dp-h891dp")
@@ -42,29 +43,29 @@ public class HomeQuietChromeTest {
             if (!(v instanceof TextView)) continue;
             TextView t = (TextView) v;
             String text = t.getText() == null ? "" : t.getText().toString();
-            boolean shouted = text.equals("TAKTIKTAFEL")
-                    || text.equals("GESTALTEN / PRINZIPIEN") || text.equals("COACH K");
+            boolean shouted = text.equals("TACTICAL BOARD")
+                    || text.equals("GAME MODEL") || text.equals("COACH K");
             assertFalse("no shouted Home door chrome: " + text, shouted);
-            boolean doorLabel = text.equals("Taktiktafel")
-                    || text.equals("Gestalten / Prinzipien")
+            boolean doorLabel = text.equals("Tactical Board")
+                    || text.equals("Game Model")
                     || (text.equals("Coach K")
-                            && t.getCurrentTextColor() == PremiumUi.LABEL_MUTED_LAVENDER);
+                            && t.getCurrentTextColor() == HomeExhibit.INK_TITLE);
             if (doorLabel) {
                 quiet.add(text);
                 assertFalse("door label not all-caps: " + text, t.isAllCaps());
                 assertEquals("door label untracked: " + text, 0f, t.getLetterSpacing(), 0.001f);
-                assertEquals("door label quiet ink: " + text,
-                        PremiumUi.LABEL_MUTED_LAVENDER, t.getCurrentTextColor());
+                assertEquals("door label title ink: " + text,
+                        HomeExhibit.INK_TITLE, t.getCurrentTextColor());
             }
         }
         boolean doorsOk = doors.contains("env-treatment:spatial")
                 && doors.contains("env-treatment:workshop")
                 && doors.contains("env-treatment:intelligence");
         assertTrue("three Home doors present: " + doors, doorsOk);
-        boolean quietOk = quiet.contains("Taktiktafel")
-                && quiet.contains("Gestalten / Prinzipien") && quiet.contains("Coach K");
+        boolean quietOk = quiet.contains("Tactical Board")
+                && quiet.contains("Game Model") && quiet.contains("Coach K");
         assertTrue("quiet Home labels present: " + quiet, quietOk);
-        boolean spokenOk = spoken.contains("Tactical Board. Eine Spielsituation aufzeichnen")
+        boolean spokenOk = spoken.contains("Tactical Board. Record a match situation")
                 && spoken.contains("Game Model. Define how your team plays")
                 && spoken.contains("Coach K. Put your next decision to the test");
         assertTrue("TalkBack names preserved: " + spoken, spokenOk);

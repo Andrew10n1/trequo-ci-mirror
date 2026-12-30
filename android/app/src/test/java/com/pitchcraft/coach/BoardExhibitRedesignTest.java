@@ -392,9 +392,14 @@ public class BoardExhibitRedesignTest {
         View momentRow = (View) momentEdit.getParent();
         assertTrue("moment row doorway clickable",
                 momentRow.isClickable());
-        assertEquals("moment row spoken name",
-                String.valueOf(momentEdit.getContentDescription()),
-                String.valueOf(momentRow.getContentDescription()));
+        // One TalkBack stop (board15): the doorway row is
+        // touch-only; the Edit word is the spoken action.
+        assertEquals("moment row not a second stop",
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO,
+                momentRow.getImportantForAccessibility());
+        assertTrue("moment edit spoken",
+                String.valueOf(momentEdit.getContentDescription())
+                        .length() > 1);
         for (String label : new String[]{"Previous phase",
                 "Play", "Next phase", "+ Phase"}) {
             TextView cell = HubSmokeSupport.nonNull(label,
@@ -434,6 +439,66 @@ public class BoardExhibitRedesignTest {
                 speed.isEnabled() ? PremiumUi.CREAM
                         : ProToolUi.muted(),
                 speed.getCurrentTextColor());
+    }
+
+    @Test public void selectableCellsSpeakTheirState() {
+        // Board15 state grammar: rail, tool, formation and
+        // phase cells carry isSelected and speak context +
+        // ", selected" when on; sheet words are words, no
+        // glyph labels survive.
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("board");
+        int railSelected = 0, toolSelected = 0;
+        int formationSelected = 0, phaseSelected = 0;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            String cd = String.valueOf(v.getContentDescription());
+            if ("board-rail".equals(v.getTag())) {
+                LinearLayout rail = (LinearLayout) v;
+                for (int j = 0; j < rail.getChildCount(); j++) {
+                    TextView tab = (TextView) rail.getChildAt(j);
+                    if (tab.isSelected()) {
+                        railSelected++;
+                        assertTrue("rail speaks selected",
+                                String.valueOf(tab
+                                        .getContentDescription())
+                                        .endsWith(", selected"));
+                    }
+                }
+            }
+            if (v instanceof TextView
+                    && java.util.Arrays.asList("Select", "Us",
+                            "Them", "Erase").contains(
+                            String.valueOf(((TextView) v)
+                                    .getText()))
+                    && v.isSelected()) {
+                toolSelected++;
+                assertTrue("tool speaks selected",
+                        cd.endsWith(", selected"));
+            }
+            if (v instanceof TextView
+                    && String.valueOf(((TextView) v).getText())
+                            .matches("[0-9]-[0-9].*")
+                    && v.isSelected()) {
+                formationSelected++;
+                assertTrue("formation speaks selected",
+                        cd.endsWith(", selected"));
+            }
+            if (cd.startsWith("Phase ") && v.isSelected()) {
+                phaseSelected++;
+                assertTrue("phase speaks selected",
+                        cd.endsWith(", selected"));
+            }
+            if ("board-plaque-action".equals(v.getTag())) {
+                assertTrue("plaque word not glyph",
+                        String.valueOf(((TextView) v).getText())
+                                .length() > 1);
+            }
+        }
+        assertEquals("one rail tab selected", 1, railSelected);
+        assertEquals("one tool selected", 1, toolSelected);
+        assertTrue("at most one formation selected",
+                formationSelected <= 1);
+        assertEquals("one phase selected", 1, phaseSelected);
     }
 
     @Test public void libraryRoomIsPlaqueGrammar() {

@@ -76,7 +76,10 @@ public class CreateStudiosUiTest {
                 ((android.graphics.drawable.ColorDrawable)
                         rule.getBackground()).getColor());
         android.widget.LinearLayout raised = CreateStudiosUi.plate(c, true);
-        assertEquals(TrequoTokens.EXHIBIT_GOLD,
+        // Gold once per room (iteration 10, unit-512 R4 pin):
+        // raised is said by a full-ink lavender rule, not gold
+        // on every raised plate down the scroll.
+        assertEquals(TrequoTheme.TEXT,
                 ((android.graphics.drawable.ColorDrawable)
                         raised.getChildAt(0).getBackground()).getColor());
         // Choice row is a plaque index row, not a boxed chip.

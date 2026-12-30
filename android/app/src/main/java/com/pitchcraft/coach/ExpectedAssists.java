@@ -81,6 +81,9 @@ public final class ExpectedAssists {
         public final String team;
         public final String player;
         public final Double xg;
+        /** True when provider xG was present but unusable (non-finite or
+         *  outside [0,1]): counted as unknown, never clamped to 0 or 1. */
+        public final boolean xgInvalid;
         public final String keyPassId;
         public final String outcome;
 
@@ -90,8 +93,10 @@ public final class ExpectedAssists {
             this.type = clean(type);
             this.team = clean(team);
             this.player = clean(player);
-            this.xg = xg != null && Double.isFinite(xg)
-                    ? Math.max(0.0, Math.min(1.0, xg)) : null;
+            boolean usable = xg != null && Double.isFinite(xg)
+                    && xg >= 0.0 && xg <= 1.0;
+            this.xg = usable ? xg : null;
+            this.xgInvalid = xg != null && !usable;
             this.keyPassId = clean(keyPassId);
             this.outcome = clean(outcome);
         }
@@ -195,6 +200,8 @@ public final class ExpectedAssists {
         public final int crossTeam;
         public final int nonPassLink;
         public final int duplicateIds;
+        /** Shots whose provider xG was present but unusable (see Input). */
+        public final int invalidXg;
         /** resolved / shotsWithKeyPassId; NaN when no shot carries an id. */
         public final double linkageCoverage;
         /** credited / shots: share of all shots with a credited creator. */
@@ -211,7 +218,8 @@ public final class ExpectedAssists {
         Result(boolean valid, String reasonEn, String reasonDe, int shots, int shotsWithXg,
                int shotsWithKeyPassId, int resolved, int credited, int unresolved,
                int noKeyPass, int linkedNoXg, int selfLinked, int crossTeam,
-               int nonPassLink, int duplicateIds, double totalXg, double creditedXa,
+               int nonPassLink, int duplicateIds, int invalidXg,
+               double totalXg, double creditedXa,
                double unassistedXg, double unresolvedXg, double anomalyXg,
                List<PlayerLine> players, List<TeamLine> teams) {
             this.valid = valid;
@@ -230,6 +238,7 @@ public final class ExpectedAssists {
             this.crossTeam = crossTeam;
             this.nonPassLink = nonPassLink;
             this.duplicateIds = duplicateIds;
+            this.invalidXg = invalidXg;
             this.linkageCoverage = shotsWithKeyPassId == 0 ? Double.NaN
                     : (double) resolved / shotsWithKeyPassId;
             this.assistedShare = shots == 0 ? Double.NaN : (double) credited / shots;
@@ -255,7 +264,21 @@ public final class ExpectedAssists {
                             + "did not resolve in this file (linkage coverage %s, reliability %s).",
                     top.player, top.team, num(top.xa), top.keyPasses, num(top.xag),
                     num(top.xg), num(top.xa), credited, shots, noKeyPass, unresolved,
-                    AnalysisConfidence.percent(linkageCoverage), gradeLabel);
+                    AnalysisConfidence.percent(linkageCoverage), gradeLabel)
+                    + invalidNoteEn();
+        }
+
+        private String invalidNoteEn() {
+            return invalidXg == 0 ? "" : " " + invalidXg
+                    + " shot(s) carried unusable provider xG (outside [0,1] "
+                    + "or non-finite) and count as unknown, never clamped.";
+        }
+
+        private String invalidNoteDe() {
+            return invalidXg == 0 ? "" : " " + invalidXg
+                    + " Schuss/Schüsse trugen unverwertbares Anbieter-xG "
+                    + "(außerhalb [0,1] oder nicht endlich) und zählen als "
+                    + "unbekannt, nie geklemmt.";
         }
 
         public String headlineDe() {
@@ -270,7 +293,8 @@ public final class ExpectedAssists {
                             + "Zuverlässigkeit %s).",
                     top.player, top.team, num(top.xa), top.keyPasses, num(top.xag),
                     num(top.xg), num(top.xa), credited, shots, noKeyPass, unresolved,
-                    AnalysisConfidence.percent(linkageCoverage), gradeLabel);
+                    AnalysisConfidence.percent(linkageCoverage), gradeLabel)
+                    + invalidNoteDe();
         }
 
         /** Guided read: means / does-not-prove / next check, EN then DE. */
@@ -289,7 +313,8 @@ public final class ExpectedAssists {
                                     + "95%% ranges on each line are finishing variance around the "
                                     + "provider's numbers, not model uncertainty.",
                             num(creditedXa), credited,
-                            AnalysisConfidence.percent(linkageCoverage), gradeLabel),
+                            AnalysisConfidence.percent(linkageCoverage), gradeLabel)
+                            + invalidNoteEn(),
                     "Does not prove: overall creative quality, cause, or value of passes that "
                             + "created no shot — those earn 0 in this definition, unlike "
                             + "pass-level xA models. It is not adjusted for minutes, opponent, "
@@ -317,7 +342,8 @@ public final class ExpectedAssists {
                                     + "ca. 95%%-Spannen je Zeile sind Abschlussvarianz um die "
                                     + "Anbieterwerte, keine Modellunsicherheit.",
                             num(creditedXa), credited,
-                            AnalysisConfidence.percent(linkageCoverage), gradeLabel),
+                            AnalysisConfidence.percent(linkageCoverage), gradeLabel)
+                            + invalidNoteDe(),
                     "Beweist nicht: allgemeine Kreativqualität, Ursache oder den Wert von "
                             + "Pässen ohne anschließenden Schuss — die erhalten in dieser "
                             + "Definition 0, anders als bei passbezogenen xA-Modellen. Nicht "
@@ -415,6 +441,7 @@ public final class ExpectedAssists {
         int selfLinked = 0;
         int crossTeam = 0;
         int nonPassLink = 0;
+        int invalidXg = 0;
         double totalXg = 0.0;
         double creditedXa = 0.0;
         double unassistedXg = 0.0;
@@ -426,6 +453,7 @@ public final class ExpectedAssists {
             TeamAcc team = teamAcc(teams, shot.team);
             shooter.shots++;
             team.shots++;
+            if (shot.xgInvalid) invalidXg++;
             boolean goal = "Goal".equals(shot.outcome);
             if (goal) {
                 shooter.goals++;
@@ -573,9 +601,18 @@ public final class ExpectedAssists {
                         resolved);
             }
         }
+        if (!valid && invalidXg > 0) {
+            reasonEn += " " + invalidXg + " shot(s) carried unusable provider "
+                    + "xG (outside [0,1] or non-finite), counted as unknown, "
+                    + "never clamped to 0 or 1.";
+            reasonDe += " " + invalidXg + " Schuss/Schüsse trugen "
+                    + "unverwertbares Anbieter-xG (außerhalb [0,1] oder nicht "
+                    + "endlich), als unbekannt gezählt, nie auf 0 oder 1 geklemmt.";
+        }
         return new Result(valid, reasonEn, reasonDe, shots.size(), shotsWithXg,
                 shotsWithKeyPassId, resolved, credited, unresolved, noKeyPass,
                 linkedNoXg, selfLinked, crossTeam, nonPassLink, duplicateIds,
+                invalidXg,
                 totalXg, creditedXa, unassistedXg, unresolvedXg, anomalyXg,
                 valid ? playerLines : Collections.<PlayerLine>emptyList(),
                 valid ? teamLines : Collections.<TeamLine>emptyList());

@@ -1259,8 +1259,10 @@ final class HomeHub {
     }
 
     private void addHomeTools() {
+        // Redesign16: degraded tools hang at the one room
+        // gap under room 01, in the exhibit grammar.
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
-        p.topMargin = PremiumUi.dp(a, HomeExhibit.BLOCK_GAP_DP);
+        p.topMargin = PremiumUi.dp(a, HomeExhibit.ROOM_GAP_DP);
         a.body.addView(ExperienceCoachInsight.create(a, homeSnapshot(), CoachIntelligenceEvidence.ENV_HOME), p);
         new HomeEnvironmentMap(a, this).addEnvironmentMap();
     }

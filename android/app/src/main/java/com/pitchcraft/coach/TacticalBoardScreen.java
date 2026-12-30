@@ -277,7 +277,7 @@ final class TacticalBoardScreen {
      * handler and confirmation below is the one the pills called.
      */
     private View actionSheet() {
-        BoardActionRail.Action save = new BoardActionRail.Action("\u2713", BoardExhibit.word(a, "Save", "Speichern"),
+        BoardActionRail.Action save = new BoardActionRail.Action(BoardExhibit.word(a, "Save", "Speichern"),
                 BoardExhibit.word(a, "Save this scenario to the library", "Dieses Szenario in der Bibliothek speichern"), () -> {
                     if (board.saveScenario() < 0) {
                         a.toastError(BoardExhibit.word(a, "The saved scenario library could not be read, so nothing "
@@ -289,7 +289,7 @@ final class TacticalBoardScreen {
                     }
                 });
         BoardActionRail.Action[] companions = {
-            new BoardActionRail.Action("\u29C9", BoardExhibit.word(a, "Copy", "Kopieren"),
+            new BoardActionRail.Action(BoardExhibit.word(a, "Copy", "Kopieren"),
                     BoardExhibit.word(a, "Duplicate: save a copy of this scenario", "Duplizieren: eine Kopie dieses Szenarios speichern"), () -> {
                         if (board.duplicateScenario() < 0) {
                             a.toastError(BoardExhibit.word(a, "The saved scenario library could not be read, so no "
@@ -300,43 +300,42 @@ final class TacticalBoardScreen {
                             a.toast(BoardExhibit.word(a, "Saved a copy as \u201c", "Kopie gespeichert als \u201e") + board.scenarioName() + "\u201d.");
                         }
                     }),
-            new BoardActionRail.Action("+", BoardExhibit.word(a, "New", "Neu"),
+            new BoardActionRail.Action(BoardExhibit.word(a, "New", "Neu"),
                     BoardExhibit.word(a, "Start an empty scenario", "Ein leeres Szenario beginnen"), this::confirmNew),
         };
         BoardActionRail.Action[] exports = {
-            new BoardActionRail.Action("\u25A3",
-                    BoardExhibit.word(a, "Export", "Export"),
+            new BoardActionRail.Action(BoardExhibit.word(a, "Export", "Export"),
                     BoardExhibit.word(a, "Share the board as an image",
                             "Die Tafel als Bild teilen"),
                     () -> a.analyse.shareBoardImage(board)),
             // Lane 6: real MP4 (MediaCodec) beside the GIF; honest GIF fallback.
-            new BoardActionRail.Action("\u25B6", a.getString(R.string.coaching_board_mp4_share),
+            new BoardActionRail.Action(a.getString(R.string.coaching_board_mp4_share),
                     a.getString(R.string.coaching_board_mp4_share),
                     () -> a.analyse.shareBoardMp4(board)),
-            new BoardActionRail.Action("\u25D0", a.getString(R.string.coaching_board_gif_share),
+            new BoardActionRail.Action(a.getString(R.string.coaching_board_gif_share),
                     a.getString(R.string.coaching_board_gif_share),
                     () -> a.analyse.shareBoardGif(board)),
-            new BoardActionRail.Action("\u25A4", a.getString(R.string.coaching_board_pdf),
+            new BoardActionRail.Action(a.getString(R.string.coaching_board_pdf),
                     a.getString(R.string.coaching_board_pdf), this::exportPdf),
             // F-12: the default board carries the same JSON share/import as
             // the classic board did.
-            new BoardActionRail.Action("\u2197", a.getString(R.string.coaching_board_json_share),
+            new BoardActionRail.Action(a.getString(R.string.coaching_board_json_share),
                     a.getString(R.string.coaching_board_json_share), this::shareJson),
-            new BoardActionRail.Action("\u2199", a.getString(R.string.coaching_board_json_import),
+            new BoardActionRail.Action(a.getString(R.string.coaching_board_json_import),
                     a.getString(R.string.coaching_board_json_import), this::importJson),
         };
         BoardActionRail.Action[] scenario = {
-            new BoardActionRail.Action("\u25A6", a.getString(R.string.coaching_board_template),
+            new BoardActionRail.Action(a.getString(R.string.coaching_board_template),
                     a.getString(R.string.coaching_board_template), this::openTemplate),
-            new BoardActionRail.Action("\u270E", a.getString(R.string.coaching_board_rename_phase),
+            new BoardActionRail.Action(a.getString(R.string.coaching_board_rename_phase),
                     a.getString(R.string.coaching_board_rename_phase), this::renamePhase),
-            new BoardActionRail.Action("\u25C7", a.getString(R.string.coaching_board_save_model),
+            new BoardActionRail.Action(a.getString(R.string.coaching_board_save_model),
                     a.getString(R.string.coaching_board_save_model), this::saveToGameModel),
         };
         BoardActionRail.Action[] danger = {
-            new BoardActionRail.Action("\u2715", a.getString(R.string.coaching_board_delete_phase),
+            new BoardActionRail.Action(a.getString(R.string.coaching_board_delete_phase),
                     a.getString(R.string.coaching_board_delete_phase), this::deletePhase),
-            new BoardActionRail.Action("\u232B", a.getString(R.string.coaching_board_clear),
+            new BoardActionRail.Action(a.getString(R.string.coaching_board_clear),
                     a.getString(R.string.coaching_board_clear), this::clearBoard),
         };
         return BoardActionRail.sheet(a, save, companions, exports, scenario, danger);
@@ -636,7 +635,8 @@ final class TacticalBoardScreen {
             b.setFocusable(true);
             b.setSelected(on);
             TrequoA11y.buttonRole(b);
-            b.setContentDescription(a.getString(railCdRes[i]));
+            BoardActionRail.selectable(a, b,
+                    a.getString(railCdRes[i]), on);
             b.setOnClickListener(v -> {
                 railGroup = g;
                 paintTools();
@@ -656,8 +656,13 @@ final class TacticalBoardScreen {
         for (int i = 0; i < railView.getChildCount(); i++) {
             TextView b = (TextView) railView.getChildAt(i);
             boolean on = i == railGroup;
-            b.setSelected(on);
             BoardExhibit.railCell(b, on); // repaint = same cell grammar
+            int[] railCdRes = {R.string.board_rail_cd_place,
+                    R.string.board_rail_cd_movement,
+                    R.string.board_rail_cd_defence,
+                    R.string.board_rail_cd_space};
+            BoardActionRail.selectable(a, b,
+                    a.getString(railCdRes[i]), on);
         }
     }
 
@@ -860,15 +865,16 @@ final class TacticalBoardScreen {
             }, BoardExhibit.word(a, "Cancel", "Abbrechen"));
         });
         row.addView(edit);
-        // Doorway row (board14): the moment label read as
-        // the action but only the Edit word answered; the
-        // whole plaque row now opens the same sheet, with
-        // the same spoken name. Edit word stays.
+        // Doorway row (board14, board15): the whole plaque
+        // row opens the same sheet on touch, but it is one
+        // TalkBack stop, not two -- the row itself stays
+        // out of the accessibility tree and the Edit word
+        // inside it is the single spoken action.
         row.setClickable(true);
-        row.setFocusable(true);
+        row.setFocusable(false);
+        row.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         TrequoTheme.pressFeedback(row);
-        TrequoA11y.buttonRole(row);
-        row.setContentDescription(edit.getContentDescription());
         row.setOnClickListener(v -> edit.performClick());
         room.addView(row);
         return room;
@@ -1006,9 +1012,9 @@ final class TacticalBoardScreen {
             if (i != board.activePhase()) {
                 phase.setTextColor(ProToolUi.muted());
             }
-            phase.setSelected(i == board.activePhase());
-            phase.setContentDescription("Phase " + (i + 1)
-                    + " / " + board.phaseCount());
+            BoardActionRail.selectable(a, phase,
+                    "Phase " + (i + 1) + " / " + board.phaseCount(),
+                    i == board.activePhase());
             timeline.addView(phase, ProToolUi.lp(-2, -2, a, 0, 0, 6, 0));
         }
         // Word cell, not a bare + glyph (board14).

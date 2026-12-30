@@ -79,10 +79,11 @@ public class LaneCTransformTest {
         MainActivity a = HubSmokeSupport.boot();
         a.showPage("create");
         int words = visibleWords(a.body);
-        // Measured 251 at 5b6a240b (CI #1035): bento + problem door +
-        // reference plates + teaching-week/set-piece band. The original
-        // 60-word budget predates that composition and was never met;
-        // ratchet at the measured level, transform remains open.
+        // 561 visible words at 1388fdb2 (unit-512 R4): week
+        // load/cue/commit + routine detail stood all-visible.
+        // Iteration 15 folds that detail behind two disclosure
+        // rows (in-tree GONE + spoken whole); budget stays 285,
+        // not ratcheted up to the text wall.
         assertTrue("create visible words " + words, words <= 285); // fix162 Create plates (drill/constraint)
         assertTrue(HubSmokeSupport.hasText(a.body, "Tactical board"));
     }

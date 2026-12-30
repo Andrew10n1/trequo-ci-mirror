@@ -5,6 +5,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -389,6 +390,126 @@ final class HomeExhibit {
     static String issueFocus(boolean german, String focus) {
         return (german ? "Fokus von gestern: "
                 : "Yesterday's focus: ") + focus;
+    }
+
+    // Redesign16 (whole family, degraded Home is still
+    // the gallery): room 01's tools below the unavailable
+    // statement were the last foreign surfaces in the Home
+    // family -- the compact insight (accent rule, tracked
+    // sans kicker, caption sans, EVIDENCE dot meter, accent
+    // Detail + chevron, EN-only chrome) and the environment
+    // map (section title + sectionHead 00, old a.button
+    // doors, filled-dot load marker, boxed custom-load
+    // input, photo/slim tiles with German labels in the EN
+    // frame and English subtitles in the DE frame). Both
+    // are now rooms in the one grammar: insight as a wall
+    // label + statement + evidence sentence + plaque
+    // disclosure, route as room 02 index entries + load
+    // cells + plaque doors, state as words EN+DE. Gold
+    // stays the hero frame hairline only; no accent, no
+    // dots, no chevron, no tile. The shared intelligence
+    // detail drawer keeps its own grammar (named exception,
+    // owned by CoachK/Learn/Profile lanes).
+    /** Compact-insight wall label, EN+DE; EN verbatim. Pure. */
+    static String insightLabel(boolean german, String env) {
+        String e = env == null ? "" : env;
+        if (german) return "TREQUO INTELLIGENZ \u00B7 "
+                + ("HOME".equals(e) ? "STARTSEITE" : e);
+        return "TREQUO INTELLIGENCE \u00B7 " + e;
+    }
+
+    /** Evidence count as a sentence with denominator,
+     *  EN+DE; replaces the dot meter. Pure. */
+    static String evidenceLine(boolean german, int present,
+                               int total) {
+        return german
+                ? "Belege: " + present + " von " + total
+                        + " Bereichen vorhanden."
+                : "Evidence: " + present + " of " + total
+                        + " areas present.";
+    }
+
+    /** Insight spoken block, EN+DE; EN prefix verbatim. Pure. */
+    static String insightCd(boolean german, String connection,
+                            int present, int total) {
+        return (german
+                ? "Trequo Intelligenz, kompakte Zusammenfassung. "
+                : "Trequo intelligence, compact summary. ")
+                + connection + " "
+                + evidenceLine(german, present, total);
+    }
+
+    /** Insight disclosure door words, state as a word. Pure. */
+    static String insightDetailLabel(boolean german,
+                                     boolean open) {
+        if (german) return open ? "Details verbergen"
+                : "Details zeigen";
+        return open ? "Hide detail" : "Show detail";
+    }
+
+    /** Degraded-route decision line, EN+DE. Pure. */
+    static String decisionLine(boolean german, int due,
+                               int struggling) {
+        if (due > 0) return german
+                ? due + (due == 1 ? " Situation zu wiederholen"
+                        : " Situationen zu wiederholen")
+                : due + (due == 1 ? " situation to review"
+                        : " situations to review");
+        if (struggling > 0) return german
+                ? struggling + (struggling == 1
+                        ? " Situation zu \u00FCben"
+                        : " Situationen zu \u00FCben")
+                : struggling + (struggling == 1
+                        ? " situation to practise"
+                        : " situations to practise");
+        return german ? "Keine Wiederholung f\u00E4llig"
+                : "No review due";
+    }
+
+    /** Load-cell words: selected state as a word, EN+DE. Pure. */
+    static String loadLabel(boolean german, String base,
+                            boolean selected) {
+        return selected
+                ? base + (german ? " \u2014 ausgew\u00E4hlt"
+                        : " \u2014 selected")
+                : base;
+    }
+
+    /** Route entry detail: the next-step clause after
+     *  the lane name, whole EN+DE. Pure. */
+    static String routeDetail(String next) {
+        if (next == null) return "";
+        int dash = next.indexOf(" \u2014 ");
+        return dash > 0 ? next.substring(dash + 3) : next;
+    }
+
+    /** Environment door title, EN+DE. Pure. */
+    static String envDoorTitle(boolean german, String kind) {
+        if ("spatial".equals(kind))
+            return german ? "Taktiktafel" : "Tactical Board";
+        if ("workshop".equals(kind))
+            return german ? "Gestalten / Prinzipien"
+                    : "Game Model";
+        return "Coach K";
+    }
+
+    /** Environment door next step, EN+DE. Pure. */
+    static String envDoorDetail(boolean german, String kind) {
+        if ("spatial".equals(kind)) return german
+                ? "Eine Spielsituation aufzeichnen"
+                : "Record a match situation";
+        if ("workshop".equals(kind)) return german
+                ? "Lege fest, wie deine Mannschaft spielt"
+                : "Define how your team plays";
+        return german
+                ? "Stelle deine n\u00E4chste Entscheidung auf die Probe"
+                : "Put your next decision to the test";
+    }
+
+    /** Environment door spoken words, EN+DE. Pure. */
+    static String envDoorCd(boolean german, String kind) {
+        return envDoorTitle(german, kind) + ". "
+                + envDoorDetail(german, kind);
     }
 
     /** Visible detail of an index entry: the description
@@ -1208,6 +1329,38 @@ final class HomeExhibit {
         leading(t, BODY_SP);
         t.setPadding(PremiumUi.dp(c, COPY_COL_DP), 0,
                 PremiumUi.dp(c, MEASURE_DP), 0);
+        return t;
+    }
+
+    /** Custom-load input (degraded room 02): serif words
+     *  in the copy column over one hairline, square, no
+     *  boxed field; hint is the spoken label. Replaces
+     *  the boxed a.edit field (redesign16). */
+    static EditText loadInput(Context c, String hint) {
+        EditText t = new EditText(c);
+        t.setTag("home-load-input");
+        t.setHint(hint);
+        t.setContentDescription(hint);
+        t.setTextSize(PLAQUE_SP);
+        voice(t);
+        t.setTextColor(INK_TITLE);
+        t.setHintTextColor(INK_LABEL);
+        t.setSingleLine(true);
+        t.setMinHeight(PremiumUi.dp(c, PLAQUE_MIN_DP));
+        t.setMinimumHeight(PremiumUi.dp(c, PLAQUE_MIN_DP));
+        t.setGravity(hangGravity());
+        t.setPadding(PremiumUi.dp(c, COPY_COL_DP),
+                PremiumUi.dp(c, PLAQUE_PAD_DP),
+                PremiumUi.dp(c, MEASURE_DP),
+                PremiumUi.dp(c, PLAQUE_PAD_DP));
+        GradientDrawable line = new GradientDrawable();
+        line.setColor(TrequoTheme.BORDER);
+        LayerDrawable layers = new LayerDrawable(
+                new android.graphics.drawable.Drawable[]{line});
+        layers.setLayerGravity(0, Gravity.BOTTOM);
+        layers.setLayerHeight(0,
+                Math.max(1, PremiumUi.dp(c, 1)));
+        t.setBackground(layers);
         return t;
     }
 

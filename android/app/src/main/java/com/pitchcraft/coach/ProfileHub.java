@@ -251,6 +251,78 @@ final class ProfileHub {
         return wrap;
     }
 
+
+    /** Plaque note (profile16): the footnote joins the room --
+     *  italic plaque line on the ground, never 12sp small-sans
+     *  under an exhibit plate. Same words, readable at XL. */
+    private View plaqueNote(String text) {
+        LinearLayout wrap = a.column(a);
+        wrap.setTag("profile-plaque-note");
+        wrap.setPadding(0, PremiumUi.dp(a, 8), 0, PremiumUi.dp(a, 12));
+        TextView note = EditorialUi.italic(a, text, 14,
+                TrequoTheme.TEXT_SECONDARY);
+        wrap.addView(note);
+        return wrap;
+    }
+
+    /** Plaque edit (profile16): a stored-record field under a
+     *  serif label, hairline above, one spoken label on the
+     *  field itself. The shared a.edit field is unchanged;
+     *  only its Profile mounting joins the exhibit grammar.
+     *  Returns the field so callers keep their read/write. */
+    private EditText addPlaqueEdit(LinearLayout parent,
+            String label, String hint) {
+        LinearLayout wrap = a.column(a);
+        wrap.setTag("profile-plaque-edit");
+        wrap.addView(AnalyseHubArt.rule(a));
+        TextView head = TrequoUi.text(a, label, 18,
+                TrequoTheme.TEXT, true);
+        head.setTypeface(TrequoType.headline(a));
+        head.setMaxLines(2);
+        head.setPadding(0, PremiumUi.dp(a, 12), 0,
+                PremiumUi.dp(a, 4));
+        head.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        wrap.addView(head);
+        EditText field = a.edit(hint);
+        field.setContentDescription(label);
+        field.setMinimumHeight(PremiumUi.dp(a, 56));
+        wrap.addView(field);
+        parent.addView(wrap);
+        return field;
+    }
+
+    /** Section isolation (profile16): one room that cannot
+     *  build -- stubbed asset, unreadable store, missing
+     *  record -- must not blank the whole family behind the
+     *  route error card (train62 mirror frame). The failed
+     *  room's partial views are removed, its plate numeral
+     *  is handed back, and an honest unavailable plaque
+     *  stands in its place EN+DE; every other room renders.
+     *  The failure is logged with its section key, never
+     *  swallowed silently. */
+    private void guardSection(String key, Runnable build) {
+        int mark = a.body.getChildCount();
+        int plateMark = deepPlate;
+        try {
+            build.run();
+        } catch (RuntimeException failure) {
+            android.util.Log.e("Trequo",
+                    "Profile section failed: " + key, failure);
+            while (a.body.getChildCount() > mark) {
+                a.body.removeViewAt(mark);
+            }
+            deepPlate = plateMark;
+            LinearLayout room = a.column(a);
+            room.setTag("profile-section-unavailable");
+            room.addView(exhibitPlate(ProfileDeepExhibit
+                    .sectionUnavailableTitle(german())));
+            room.addView(plaqueNote(ProfileDeepExhibit
+                    .sectionUnavailableLine(german())));
+            a.body.addView(room);
+        }
+    }
+
     void renderPlayers() {
         a.body.removeAllViews();
         // Profile7: the Players sub-room joins the exhibit
@@ -265,28 +337,31 @@ final class ProfileHub {
         // Clarity fold: squad, tactics, season and decisions are the four doors
         // of My team — one home per job, no duplicated entries elsewhere.
         LinearLayout doors = a.column(a);
+        doors.setTag("profile-players-doors");
+        // Profile16: the four My-team doors join the plaque
+        // index (serif title, italic caption, hairline, 72dp
+        // floor, one spoken stop) -- the slimEntry accent-rule
+        // row with its gold Today rule was the last old-menu
+        // grammar in the family. Titles, captions and routes
+        // are exactly the old doors'; gold stays once.
         // Squad is this page's own content below, so its door scrolls there instead of
         // re-opening the page it already sits on.
         View squad = PlayerDevelopmentView.create(a);
-        doors.addView(ExperienceEnvironmentEntry.slimEntry(a, lab("My team \u00B7 Squad", "Meine Mannschaft \u00B7 Kader"), lab("Squad", "Kader"),
-                lab("Players, development, welfare", "Spieler, Entwicklung, Wohlergehen"), "people", false, () -> {
+        doors.addView(plaqueAction(lab("Squad", "Kader"),
+                lab("My team \u00B7 Squad \u00B7 Players, development, welfare", "Meine Mannschaft \u00B7 Kader \u00B7 Spieler, Entwicklung, Wohlergehen"), () -> {
                     if (a.pageScroll != null) a.pageScroll.post(() -> a.pageScroll.smoothScrollTo(0, squad.getTop()));
-                }), -1);
-        doors.addView(ExperienceEnvironmentEntry.doorHairline(a));
-        doors.addView(ExperienceEnvironmentEntry.slimEntry(a, lab("My team \u00B7 Tactics", "Meine Mannschaft \u00B7 Taktik"), lab("Tactics", "Taktik"),
-                lab("Shape and principles in play", "Formation und Prinzipien im Spiel"), "tactics", false, () -> a.showPage("model")), -1);
-        doors.addView(ExperienceEnvironmentEntry.doorHairline(a));
-        doors.addView(ExperienceEnvironmentEntry.slimEntry(a, lab("My team \u00B7 Season", "Meine Mannschaft \u00B7 Saison"), lab("Season", "Saison"),
-                lab("Fixtures and the coaching cycle", "Spiele und der Coaching-Zyklus"), "season", false, () -> a.showPage("study")), -1);
-        doors.addView(ExperienceEnvironmentEntry.doorHairline(a));
-        doors.addView(ExperienceEnvironmentEntry.slimEntry(a, lab("My team \u00B7 Decisions", "Meine Mannschaft \u00B7 Entscheidungen"), lab("Decisions", "Entscheidungen"),
-                lab("Today's decision, then GameLab", "Die Entscheidung von heute, dann GameLab"), "decide", false, () -> a.showPage("decide")), -1);
+                }));
+        doors.addView(plaqueAction(lab("Tactics", "Taktik"),
+                lab("My team \u00B7 Tactics \u00B7 Shape and principles in play", "Meine Mannschaft \u00B7 Taktik \u00B7 Formation und Prinzipien im Spiel"), () -> a.showPage("model")));
+        doors.addView(plaqueAction(lab("Season", "Saison"),
+                lab("My team \u00B7 Season \u00B7 Fixtures and the coaching cycle", "Meine Mannschaft \u00B7 Saison \u00B7 Spiele und der Coaching-Zyklus"), () -> a.showPage("study")));
+        doors.addView(plaqueAction(lab("Decisions", "Entscheidungen"),
+                lab("My team \u00B7 Decisions \u00B7 Today's decision, then GameLab", "Meine Mannschaft \u00B7 Entscheidungen \u00B7 Die Entscheidung von heute, dann GameLab"), () -> a.showPage("decide")));
         // Heute link: the date greeting carries today's decision straight into
         // the Decide flow — one tap from the front door, no second door.
         if (decisionDueToday()) {
-            doors.addView(ExperienceEnvironmentEntry.doorHairline(a));
-            doors.addView(ExperienceEnvironmentEntry.slimEntry(a, lab("Today", "Heute"), lab("Today's decision", "Die Entscheidung von heute"),
-                    lab("Open the Decide flow", "Den Entscheidungs-Ablauf \u00F6ffnen"), "decide", true, () -> a.showPage("decide")), -1);
+            doors.addView(plaqueAction(lab("Today", "Heute"),
+                    lab("Today \u00B7 Today's decision \u00B7 Open the Decide flow", "Heute \u00B7 Die Entscheidung von heute \u00B7 Den Entscheidungs-Ablauf \u00F6ffnen"), () -> a.showPage("decide")));
         }
         a.body.addView(doors);
         a.body.addView(squad);
@@ -306,33 +381,45 @@ final class ProfileHub {
 
     void renderProfile() {
         deepPlate = ProfileDeepExhibit.FIRST_PLATE;
-        ProfileEvidence.Summary summary = ProfileEvidence.compute(a.curriculum.tracks(), new StoreKeyValue(a.store));
+        ProfileEvidence.Summary summary;
+        try {
+            summary = ProfileEvidence.compute(a.curriculum.tracks(), new StoreKeyValue(a.store));
+        } catch (RuntimeException failure) {
+            // Stubbed/unreadable curriculum: an empty record,
+            // honestly counted as zero, never a blank family.
+            android.util.Log.e("Trequo", "Profile summary failed", failure);
+            summary = new ProfileEvidence.Summary();
+        }
+        final ProfileEvidence.Summary profileSummary = summary;
         // R4 premium rework: editorial masthead over the photographic hero.
         // Round-5 mockup: paper cover with photo, numerals and skill bands; the classic evidence sections follow.
-        MockProfile.add(a, summary, missionAxes(competencyModel(), System.currentTimeMillis()),
-                new SavedAnalysisStore(new StoreKeyValue(a.store)).count());
+        guardSection("hero", () -> MockProfile.add(a, profileSummary, missionAxes(competencyModel(), System.currentTimeMillis()),
+                new SavedAnalysisStore(new StoreKeyValue(a.store)).count()));
         // Below-hero violet band (rail, honesty line, next step):
         // MockProfile owns the hero ground and its continuation.
-        MockProfile.belowHero(a, summary);
+        guardSection("below-hero", () -> MockProfile.belowHero(a, profileSummary));
         // Your file: evidence of learning first, as an editorial record. Big moments lead;
         // qualifications and admin sit quiet underneath (see the Verwaltung row below).
-        renderProofSection(summary);
+        guardSection("proof", () -> renderProofSection(profileSummary));
         // Profile13: saved findings sit under their own
         // numbered plate, not an unnumbered English caps
         // kicker; the plate only appears once a finding is
         // saved, so an empty file stays quiet.
-        if (SavedAnalysesSection.hasSaved(a)) {
-            a.body.addView(exhibitPlate(plate("saved-findings")));
-        }
-        SavedAnalysesSection.render(a);
+        guardSection("saved-findings", () -> {
+            if (SavedAnalysesSection.hasSaved(a)) {
+                a.body.addView(exhibitPlate(plate("saved-findings")));
+            }
+            SavedAnalysesSection.render(a);
+        });
         // R4: the SkillGate ladder was written but never mounted, so the profile showed the
         // next lesson without saying which evidence is still missing.
-        renderSkillGateLadder();
+        guardSection("skillgate", this::renderSkillGateLadder);
         // The manager file's career history: the UEFA licence ladder as a table,
         // read from the qualifications already recorded in the portfolio.
         // Lane D de-text: licence pathway + studios archive fold behind one
         // row so the mission map and the one next-step pill are not buried
         // under two more sections. Both sections build exactly as before.
+        guardSection("licence-studios", () -> {
         final int licenceMark = a.body.getChildCount();
         renderLicencePathway();
         // Transform lane 7b (11 Dec 2026): season archive, cross-match trends, the two
@@ -340,10 +427,12 @@ final class ProfileHub {
         // hub only wires the stored data in.
         renderStudiosArchive();
         foldProfileSection(licenceMark, "profile.licence-studios", "licence-studios");
+        });
         // Lane 9 honest encoding, superset of PR #62 FP-19: present/4 is kept as
         // the coverage ring only. Radius = recency-weighted judged level / 3
         // where judged evidence exists; no base radius and a recorded weakness
         // never enlarges the polygon. Ghost = previous real stored snapshot.
+        guardSection("mission-evidence", () -> {
         DashboardCompetencyModel.Model competency = competencyModel();
         long radarNow = System.currentTimeMillis();
         List<ProfileMissionModel.Axis> missionAxes = missionAxes(competency, radarNow);
@@ -391,7 +480,7 @@ final class ProfileHub {
         // index under its own plate, not an unlabelled gold-bar
         // chart; same counts, gold stays once in Exhibit 02.
         a.body.addView(exhibitPlate(plate("track-index")));
-        a.body.addView(new ProfileHubArt.Progress(a, summary, german()),
+        a.body.addView(new ProfileHubArt.Progress(a, profileSummary, german()),
                 new LinearLayout.LayoutParams(-1, -2));
         // The destinations stay, as one ruled list (hairlines, no cards) in the order people reach for them.
         // Demoted in this lane (demote, never delete): Coach K is a principal tab already, and Cloud Sync
@@ -413,16 +502,17 @@ final class ProfileHub {
                 a.getString(R.string.deep_profile_settings_backup_sub), () -> a.showPage("settings")));
         more.addView(AnalyseHubArt.rule(a));
         a.body.addView(more);
+        });
         // Lane D de-text: the evidence/review/attributes/sources/growth tail
         // folds behind one row after the destinations list. Every section
         // still renders, in the same order, inside the fold.
         final int tailMark = a.body.getChildCount();
-        renderEvidenceProfile();
-        renderWeeklyReview();
-        renderCoachingAttributes();
-        renderSources();
+        guardSection("evidence-profile", this::renderEvidenceProfile);
+        guardSection("weekly-review", this::renderWeeklyReview);
+        guardSection("attributes", this::renderCoachingAttributes);
+        guardSection("sources", this::renderSources);
         // Growth & progress lives on the Profile page now (the old growth page was folded in).
-        renderGrowthSection();
+        guardSection("growth", this::renderGrowthSection);
         foldProfileSection(tailMark, "profile.evidence-tail", "evidence-tail");
         // Bottom clearance: the last fold sat under the anchored nav pill
         // with no peek of what follows (render rd-new-profile).
@@ -561,8 +651,7 @@ final class ProfileHub {
                             SkillRating.band(at.n, 0), at.n, at.source, german())));
         }
         LinearLayout card = plaqueBody();
-        a.addTextTo(card, lab("Ratings are estimates from the evidence named on each line; they grow as evidence is added.", "Werte sind Sch\u00E4tzungen aus den je Zeile genannten Nachweisen; sie wachsen mit neuen Nachweisen."),
-                12, TrequoTheme.TEXT_MUTED, false);
+        card.addView(plaqueNote(lab("Ratings are estimates from the evidence named on each line; they grow as evidence is added.", "Werte sind Sch\u00E4tzungen aus den je Zeile genannten Nachweisen; sie wachsen mit neuen Nachweisen.")));
         a.body.addView(card);
         a.body.addView(plaqueAction(lab("Run skills diagnostic \u2192", "F\u00E4higkeiten-Diagnose starten \u2192"), "", () -> a.showPage("diagnostic")));
     }
@@ -573,13 +662,15 @@ final class ProfileHub {
      */
     private void renderSources() {
         a.body.addView(exhibitPlate(plate("sources"), true));
-        a.addText(lab("Official pages only (see content/trusted-sources.json). The quote must appear word for word on the page.", "Nur offizielle Seiten (siehe content/trusted-sources.json). Das Zitat muss Wort f\u00FCr Wort auf der Seite stehen."));
-        final android.widget.EditText url = a.edit("https://www.fifa.com/...");
-        final android.widget.EditText claim = a.edit(lab("The claim this supports", "Die Aussage, die das st\u00FCtzt"));
-        final android.widget.EditText quote = a.edit(lab("Exact quote from the page (20+ characters)", "Genaues Zitat von der Seite (20+ Zeichen)"));
-        a.body.addView(url);
-        a.body.addView(claim);
-        a.body.addView(quote);
+        a.body.addView(plaqueNote(lab("Official pages only (see content/trusted-sources.json). The quote must appear word for word on the page.", "Nur offizielle Seiten (siehe content/trusted-sources.json). Das Zitat muss Wort f\u00FCr Wort auf der Seite stehen.")));
+        final android.widget.EditText url = addPlaqueEdit(a.body,
+                lab("Official page", "Offizielle Seite"), "https://www.fifa.com/...");
+        final android.widget.EditText claim = addPlaqueEdit(a.body,
+                lab("Claim", "Aussage"),
+                lab("The claim this supports", "Die Aussage, die das st\u00FCtzt"));
+        final android.widget.EditText quote = addPlaqueEdit(a.body,
+                lab("Exact quote", "Genaues Zitat"),
+                lab("Exact quote from the page (20+ characters)", "Genaues Zitat von der Seite (20+ Zeichen)"));
         final android.widget.TextView status = TrequoA11y.liveRegion(a.text("", TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false));
         a.body.addView(status);
         a.body.addView(plaqueAction(lab("Check source", "Quelle pr\u00FCfen"), lab("Fetch the page and look for the quote", "Seite laden und das Zitat suchen"), () -> {
@@ -625,10 +716,11 @@ final class ProfileHub {
             }).start();
         }));
         LinearLayout sourced = plaqueBody();
+        int sourcedRow = 1;
         for (TrustedSourceFetcher.Record r : TrustedSourceFetcher.load(new StoreKeyValue(a.store))) {
             if (r.status.equals(TrustedSourceFetcher.VERIFIED)) {
-                a.addTextTo(sourced, lab("Supports \"", "St\u00FCtzt \"") + r.claim + "\" \u00B7 " + r.domain + " \u00B7 " + r.date, 13,
-                        TrequoTheme.TEXT, false);
+                sourced.addView(evidenceRow(sourcedRow++,
+                        lab("Supports \"", "St\u00FCtzt \"") + r.claim + "\" \u00B7 " + r.domain + " \u00B7 " + r.date));
             }
         }
         a.body.addView(sourced);
@@ -1084,7 +1176,7 @@ final class ProfileHub {
         renderGoals();
 
         a.body.addView(exhibitPlate(plate("evidence-track"), true));
-        a.addTextTo(a.body, lab("A finished quiz is a check at a point in time, not demonstrated understanding. The competency map above shows what the saved evidence can and cannot say.", "Ein fertiges Quiz ist eine Momentaufnahme, kein nachgewiesenes Verstehen. Die Kompetenzkarte oben zeigt, was die gespeicherten Nachweise sagen k\u00F6nnen \u2014 und was nicht."), 12, TrequoTheme.TEXT_MUTED, false);
+        a.body.addView(plaqueNote(lab("A finished quiz is a check at a point in time, not demonstrated understanding. The competency map above shows what the saved evidence can and cannot say.", "Ein fertiges Quiz ist eine Momentaufnahme, kein nachgewiesenes Verstehen. Die Kompetenzkarte oben zeigt, was die gespeicherten Nachweise sagen k\u00F6nnen \u2014 und was nicht.")));
         for (int i = 0; i < summary.tracks.size(); i++) {
             ProfileEvidence.Track track = summary.tracks.get(i);
             StringBuilder detail = new StringBuilder(ProfileDeepExhibit.trackLine(
@@ -1105,8 +1197,8 @@ final class ProfileHub {
         a.body.addView(exhibitPlate(plate("goals"), true));
         List<CoachGoals.Goal> goals = CoachGoals.read(a.store.get(CoachGoals.KEY, ""));
         if (goals.isEmpty()) {
-            a.addTextTo(a.body, ProfileDeepExhibit.goalsEmptyLine(CoachGoals.MAX_OPEN, german()),
-                    13, TrequoTheme.TEXT_MUTED, false);
+            a.body.addView(plaqueNote(
+                    ProfileDeepExhibit.goalsEmptyLine(CoachGoals.MAX_OPEN, german())));
         }
         for (int i = 0; i < goals.size(); i++) {
             final int index = i;
@@ -1183,8 +1275,9 @@ final class ProfileHub {
             if (i < goals.size() - 1) a.body.addView(AnalyseHubArt.rule(a));
         }
         if (CoachGoals.openCount(goals) < CoachGoals.MAX_OPEN && goals.size() < CoachGoals.MAX_TOTAL) {
-            EditText input = a.edit(lab("A goal, for example: ask better questions in training", "Ein Ziel, zum Beispiel: bessere Fragen im Training stellen"));
-            a.body.addView(input);
+            EditText input = addPlaqueEdit(a.body,
+                    lab("New goal", "Neues Ziel"),
+                    lab("A goal, for example: ask better questions in training", "Ein Ziel, zum Beispiel: bessere Fragen im Training stellen"));
             // Secondary, not primary (10/10 polish, 4 Dec 2026): the next-step pill above is this
             // screen's one primary action; adding a goal is a quiet admin act, not a second one.
             a.body.addView(plaqueAction(lab("Add goal", "Ziel hinzuf\u00FCgen"), "", () -> {
@@ -1197,9 +1290,10 @@ final class ProfileHub {
                 a.showPage("profile");
             }), new LinearLayout.LayoutParams(-1, -2));
         } else if (CoachGoals.openCount(goals) >= CoachGoals.MAX_OPEN) {
-            a.addTextTo(a.body, ProfileDeepExhibit.goalsFullLine(CoachGoals.MAX_OPEN, german()), 12, TrequoTheme.TEXT_MUTED, false);
+            a.body.addView(plaqueNote(
+                    ProfileDeepExhibit.goalsFullLine(CoachGoals.MAX_OPEN, german())));
         }
-        a.addTextTo(a.body, lab("Goals stay on this device and are not sent to Coach K.", "Ziele bleiben auf diesem Ger\u00E4t und gehen nicht an Coach K."), 12, TrequoTheme.TEXT_MUTED, false);
+        a.body.addView(plaqueNote(lab("Goals stay on this device and are not sent to Coach K.", "Ziele bleiben auf diesem Ger\u00E4t und gehen nicht an Coach K.")));
     }
 
     /** Counts only. Depends on GameModelSummary from the Game Model lane (not in the 30664ea snapshot when written). */
@@ -1326,8 +1420,8 @@ final class ProfileHub {
                     () -> a.showPage("learn")));
             return;
         }
-        a.addTextTo(a.body, lab("Each line is an AI estimate made at the time of that attempt. It is not a validated score. Only the last 10 attempts per lesson are kept, so older ones may be gone.",
-                    "Jede Zeile ist eine KI-Sch\u00E4tzung aus der Zeit jenes Versuchs. Sie ist keine gepr\u00FCfte Note. Nur die letzten 10 Versuche je Lektion bleiben, \u00E4ltere k\u00F6nnen fehlen."), 12, TrequoTheme.TEXT_MUTED, false);
+        a.body.addView(plaqueNote(lab("Each line is an AI estimate made at the time of that attempt. It is not a validated score. Only the last 10 attempts per lesson are kept, so older ones may be gone.",
+                    "Jede Zeile ist eine KI-Sch\u00E4tzung aus der Zeit jenes Versuchs. Sie ist keine gepr\u00FCfte Note. Nur die letzten 10 Versuche je Lektion bleiben, \u00E4ltere k\u00F6nnen fehlen.")));
         int shown = Math.min(entries.size(), 5);
         StringBuilder rest = new StringBuilder();
         for (int i = 0; i < entries.size(); i++) {
@@ -1377,10 +1471,11 @@ final class ProfileHub {
             a.analyse.renderCycleEvidence(cycle, 4);
             String next = a.analyse.workflowNextPage(cycle);
             if ("growth".equals(next)) {
-                EditText reflection = a.edit(lab("What would you keep, change or look for next time?", "Was w\u00FCrdest du behalten, \u00E4ndern oder n\u00E4chstes Mal suchen?"));
+                EditText reflection = addPlaqueEdit(a.body,
+                        lab("Reflection", "Reflexion"),
+                        lab("What would you keep, change or look for next time?", "Was w\u00FCrdest du behalten, \u00E4ndern oder n\u00E4chstes Mal suchen?"));
                 reflection.setMinLines(3);
                 DraftField.attach(a.store, reflection, "cycle.reflection");
-                a.body.addView(reflection);
                 a.body.addView(plaqueAction(lab("Complete cycle with reflection", "Zyklus mit Reflexion abschlie\u00DFen"), "", () -> completeWorkflowCycle(cycle, reflection.getText().toString())));
             } else {
                 a.body.addView(plaqueAction(lab("Continue to ", "Weiter zu ") + a.analyse.workflowStepName(next) + " \u2192", "", () -> a.showPage(next)));
@@ -1442,14 +1537,16 @@ final class ProfileHub {
                 honestyLine.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
                 cycleCard.addView(honestyLine);
             }
-            EditText scenario = a.edit(lab("Changed-condition scenario (opponent, space or player numbers)", "Szenario mit ge\u00E4nderten Bedingungen (Gegner, Raum oder Spielerzahlen)"));
+            EditText scenario = addPlaqueEdit(cycleCard,
+                    lab("Changed-condition scenario", "Szenario mit ge\u00E4nderten Bedingungen"),
+                    lab("Changed-condition scenario (opponent, space or player numbers)", "Szenario mit ge\u00E4nderten Bedingungen (Gegner, Raum oder Spielerzahlen)"));
             scenario.setMinLines(2);
             scenario.setText(assessment == null ? "" : assessment.optString("scenario"));
-            cycleCard.addView(scenario);
-            EditText adaptation = a.edit(lab("How would you adapt, and what evidence would guide you?", "Wie w\u00FCrdest du dich anpassen, und welche Nachweise w\u00FCrden dich leiten?"));
+            EditText adaptation = addPlaqueEdit(cycleCard,
+                    lab("Your adaptation", "Deine Anpassung"),
+                    lab("How would you adapt, and what evidence would guide you?", "Wie w\u00FCrdest du dich anpassen, und welche Nachweise w\u00FCrden dich leiten?"));
             adaptation.setMinLines(3);
             adaptation.setText(assessment == null ? "" : assessment.optString("response"));
-            cycleCard.addView(adaptation);
             TextView status = TrequoA11y.liveRegion(a.text("", 13, TrequoTheme.TEXT_MUTED, false));
             cycleCard.addView(status);
             Button assess = a.button(assessment == null

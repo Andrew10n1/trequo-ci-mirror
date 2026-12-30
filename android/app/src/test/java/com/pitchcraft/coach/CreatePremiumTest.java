@@ -53,10 +53,10 @@ public class CreatePremiumTest {
     }
 
     @Test
-    public void plaqueIndexIsFiveRowsAboveTouchFloor() {
-        // Whole-family redesign iteration 13: one door per
-        // destination; session is the gold primary, index = 5.
-        assertEquals(5, CreateBentoView.PLAQUE_COUNT);
+    public void plaqueIndexIsSixRowsAboveTouchFloor() {
+        // Whole-family redesign iteration 15: complete index,
+        // Session builder restored as plaque 01 (unit-512 R4).
+        assertEquals(6, CreateBentoView.PLAQUE_COUNT);
         assertTrue(CreateBentoView.plaqueRowDp(1f) >= 72);
         assertTrue(CreateBentoView.plaqueRowDp(0.85f) >= 48);
         assertTrue(CreateBentoView.plaqueRowDp(1.3f)
@@ -67,12 +67,12 @@ public class CreatePremiumTest {
     public void indexHeadAndFirstPlaquePeekWholeAboveDock() {
         // Whole-family redesign: compact serif index head (not the
         // 92dp scaled peek void) + plaque row 01 reserved whole.
-        assertEquals(76, CreateBentoView.indexHeadDp(1f));
-        assertEquals(114, CreateBentoView.indexHeadDp(2f));
-        assertEquals(72, CreateBentoView.indexPeekDp(1f));
-        assertEquals(94, CreateBentoView.indexPeekDp(2f));
-        assertEquals(447, CreateBentoView.heroHeightDp(891, 0, 1f));
+        assertEquals(140, CreateBentoView.indexHeadDp(1f));
+        assertEquals(210, CreateBentoView.indexHeadDp(2f));
+        assertEquals(88, CreateBentoView.indexPeekDp(1f));
+        assertEquals(110, CreateBentoView.indexPeekDp(2f));
+        assertEquals(343, CreateBentoView.heroHeightDp(891, 0, 1f));
         assertTrue("XL hero keeps artwork",
-                CreateBentoView.heroHeightDp(891, 0, 2f) >= 300);
+                CreateBentoView.heroHeightDp(891, 0, 2f) >= 240);
     }
 }

@@ -11,22 +11,27 @@
     <string name="create_bento_continue_plan">Continue the plan</string>
     <string name="create_bento_primary_cd_start">Session. Start a session</string>
     <string name="create_bento_primary_cd_continue">Session. Continue the plan</string>
-    <string name="create_bento_tools_count">5 tools</string>
+    <string name="create_bento_tools_count">6 tools</string>
     <string name="create_rooms_title">Three rooms</string>
     <string name="create_rooms_line">Plan and problem · Reference and week</string>
     <string name="create_room_plan_problem">Plan and problem</string>
     <string name="create_room_reference_week">Reference and week</string>
-    <string name="create_bento_peek_cd">Workshop. 5 tools below.</string>
+    <string name="create_bento_peek_cd">Workshop. 6 tools below.</string>
     <plurals name="create_bento_peek_plan">
         <item quantity="one">%1$d block · %2$d minutes planned</item>
         <item quantity="other">%1$d blocks · %2$d minutes planned</item>
     </plurals>
     <plurals name="create_bento_peek_cd_plan">
-        <item quantity="one">Workshop. 5 tools below. %1$d block, %2$d minutes planned.</item>
-        <item quantity="other">Workshop. 5 tools below. %1$d blocks, %2$d minutes planned.</item>
+        <item quantity="one">Workshop. 6 tools below. %1$d block, %2$d minutes planned.</item>
+        <item quantity="other">Workshop. 6 tools below. %1$d blocks, %2$d minutes planned.</item>
     </plurals>
     <string name="create_bento_plan_kicker">Plan</string>
     <string name="create_bento_session_builder">Session builder</string>
+    <string name="create_bento_session_sub">Chapters, minutes, focus</string>
+    <string name="create_week_detail_show">Show load, cues and commitments</string>
+    <string name="create_week_detail_hide">Hide load, cues and commitments</string>
+    <string name="create_routine_detail_show">Show routine detail</string>
+    <string name="create_routine_detail_hide">Hide routine detail</string>
     <plurals name="create_bento_plan_sub">
         <item quantity="one">%1$d block · %2$d min</item>
         <item quantity="other">%1$d blocks · %2$d min</item>

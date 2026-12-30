@@ -50,7 +50,10 @@ public class LayoutElevationTest {
                 total >= 891 - TrequoTokens.NAV_PILL_DP);
         assertTrue("hero is the subject, not a strip", hero >= 320);
         // Short viewport: hero floors, page scrolls, copy never crushed.
-        assertEquals(252, CreateBentoView.heroHeightDp(640, 24));
+        // Iteration 15 honest reserve: short viewport floors at
+        // 220 and scrolls; plaque 01 is whole on scroll, never
+        // sliced at the 411 reference frame (unit-512 R4).
+        assertEquals(220, CreateBentoView.heroHeightDp(640, 24));
     }
 
     @Test

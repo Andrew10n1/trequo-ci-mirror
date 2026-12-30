@@ -135,6 +135,43 @@ public class ExpectedAssistsTest {
     }
 
     @Test
+    public void invalidProviderXgIsUnknownNeverClamped() {
+        // 1.5 must not credit 1.00 xA, -0.20 must not read as recorded
+        // 0.00, NaN must not poison totals: all three count unknown.
+        ExpectedAssists.Result r = ExpectedAssists.compute(Arrays.asList(
+                ExpectedAssists.Input.pass("p1", "A", "Creator One"),
+                ExpectedAssists.Input.shot("s1", "A", "Shooter One", 1.5, "p1", "Goal"),
+                ExpectedAssists.Input.shot("s2", "A", "Shooter One", -0.20, "p1", ""),
+                ExpectedAssists.Input.shot("s3", "A", "Shooter Two", Double.NaN, "p1", ""),
+                ExpectedAssists.Input.shot("s4", "A", "Shooter Two", 0.25, "p1", "")));
+        assertTrue(r.valid);
+        assertEquals(3, r.invalidXg);
+        assertEquals(3, r.linkedNoXg);
+        assertEquals(1, r.credited);
+        assertEquals(0.25, r.creditedXa, 1e-9);
+        assertEquals(0.25, r.totalXg, 1e-9);
+        assertEquals(1, r.shotsWithXg);
+        assertTrue(r.headlineEn().contains("3 shot(s) carried unusable provider xG"));
+        assertTrue(r.headlineDe().contains("unverwertbares Anbieter-xG"));
+        assertTrue(r.guidedEn()[0].contains("never clamped"));
+        assertTrue(r.guidedDe()[0].contains("nie geklemmt"));
+        // Recorded 0.00 stays usable; only out-of-range is invalid.
+        ExpectedAssists.Result zero = ExpectedAssists.compute(Arrays.asList(
+                ExpectedAssists.Input.pass("p1", "A", "Creator One"),
+                ExpectedAssists.Input.shot("s1", "A", "Shooter One", 0.0, "p1", "")));
+        assertEquals(0, zero.invalidXg);
+        assertEquals(1, zero.credited);
+        // All-invalid linkage refuses with the count, EN+DE.
+        ExpectedAssists.Result refused = ExpectedAssists.compute(Arrays.asList(
+                ExpectedAssists.Input.pass("p1", "A", "Creator One"),
+                ExpectedAssists.Input.shot("s1", "A", "Shooter One", 1.5, "p1", "")));
+        assertFalse(refused.valid);
+        assertEquals(1, refused.invalidXg);
+        assertTrue(refused.reasonEn.contains("unusable provider xG"));
+        assertTrue(refused.reasonDe.contains("unverwertbares Anbieter-xG"));
+    }
+
+    @Test
     public void emptyAndXgLessLinkageRefuseWithoutThrowing() {
         assertFalse(ExpectedAssists.compute(null).valid);
         assertFalse(ExpectedAssists.compute(new ArrayList<ExpectedAssists.Input>()).valid);

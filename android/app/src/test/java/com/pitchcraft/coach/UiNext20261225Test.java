@@ -7,10 +7,10 @@ import static org.junit.Assert.*;
 public class UiNext20261225Test {
 
     @Test public void createNormalGeometryUnchanged() {
-        assertEquals(503, CreateBentoView.heroHeightDp(891, 0)); // thumb row starts below dock, never sliced
+        assertEquals(343, CreateBentoView.heroHeightDp(891, 0)); // iteration 15 honest reserve: plaque 01 ends flush at dock top, never sliced (unit-512 R4)
         assertEquals(CreateBentoView.heroHeightDp(891, 0),
                 CreateBentoView.heroHeightDp(891, 0, 1f));
-        assertEquals(252, CreateBentoView.heroHeightDp(640, 24)); // short window: hero gives back, peek whole
+        assertEquals(220, CreateBentoView.heroHeightDp(640, 24)); // short window: hero floors, page scrolls
         assertTrue(CreateBentoView.firstViewportTotalDp(891, 0, 1f) <= 891);
     }
 
@@ -21,7 +21,7 @@ public class UiNext20261225Test {
         assertTrue("hero shrinks, CTA does not leave",
                 CreateBentoView.heroHeightDp(891, 0, 1.3f)
                         < CreateBentoView.heroHeightDp(891, 0, 1f));
-        assertTrue(CreateBentoView.heroHeightDp(891, 0, 1.3f) >= 320);
+        assertTrue(CreateBentoView.heroHeightDp(891, 0, 1.3f) >= 260);
     }
 
     @Test public void residualDockGeometry20261229() {

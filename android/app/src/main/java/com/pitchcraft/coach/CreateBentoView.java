@@ -49,7 +49,7 @@ final class CreateBentoView {
     // into the second viewport. First viewport geometry untouched.
     static final int[] TILE_NOMINAL_DP = {176, 168, 168, 124};
     /** Plaque index below the fold: one numbered hairline row per tool. */
-    static final int PLAQUE_COUNT = 5;
+    static final int PLAQUE_COUNT = 6;
     /** Hub rooms (iteration 14): tools, plan/problem, reference/week. */
     static final int ROOM_COUNT = 3;
     static final int PLAQUE_ROW_DP = 72;
@@ -107,7 +107,12 @@ final class CreateBentoView {
      *  left a bold-sans label over empty room and sliced plaque
      *  row 01 under the dock. Iteration 14 adds the itinerary line,
      *  so the reserve grows 56 -> 76 and the hero yields it. Pure. */
-    static final int INDEX_HEAD_DP = 76;
+    // Iteration 15 (unit-512 R4): reserve is the measured head
+    // (rule + paddings + serif title + itinerary + guided line
+    // ~= 140dp at 1f), not the 76dp the copy outgrew -- the
+    // under-reserve is what sliced plaque row 01 under the dock
+    // at 411 (2760px > dockTop 2469px). Hero yields the truth.
+    static final int INDEX_HEAD_DP = 140;
     static int indexHeadDp(float fontScale) {
         float fs = Math.min(1.5f, Math.max(1f, fontScale));
         return Math.round(INDEX_HEAD_DP * fs);
@@ -117,7 +122,9 @@ final class CreateBentoView {
      *  grammar); reserve caps at 1.3x so XL keeps a hero and the
      *  row grows by scrolling instead of crushing the artwork. */
     static int indexPeekDp(float fontScale) {
-        return plaqueRowDp(Math.min(1.3f, fontScale));
+        // Measured row: 72dp floor + rule + line paddings the
+        // floor does not cover (~88dp at 1f, unit-512 R4).
+        return plaqueRowDp(Math.min(1.3f, fontScale)) + 16;
     }
 
     /** Pure: headline never clips at 320dp / XL / DE ("Erstellen."
@@ -138,7 +145,10 @@ final class CreateBentoView {
     }
 
     static int heroHeightDp(int viewportDp, int topInsetDp, float fontScale) {
-        int heroDp = viewportDp - TrequoTokens.NAV_PILL_DP + 24
+        // No +24 fudge (iteration 15): it targeted the plaque
+        // end 24dp inside the dock band. Model total now ends
+        // flush at the dock top (891 -> 823 = 891 - NAV_PILL).
+        int heroDp = viewportDp - TrequoTokens.NAV_PILL_DP
                 - belowHeroDp(fontScale);
         return Math.max(220, Math.min(560, heroDp - HEAD_RESERVE_DP));
     }
@@ -370,7 +380,7 @@ final class CreateBentoView {
         peekRooms.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
         peekLine.addView(peekRooms);
         // Guided index head (iteration 13): the count names
-        // the five tools below and the line under it names
+        // the six tools below and the line under it names
         // the one next step in words, EN+DE -- no plan, the
         // session door above; plan standing, continue it
         // there. The index itself never repeats that door.
@@ -401,22 +411,29 @@ final class CreateBentoView {
         // exhibit. Five numbered hairline rows, serif title, quiet
         // live sub, one arrow -- the bento/photo/flat tile grid was
         // a second genre (Data/Loud) spent under the exhibit shell.
-        // One door per destination (iteration 13): the session
-        // stood three times in this room (gold primary, plaque
-        // 01, plan plaque tap) plus a closing door at the foot;
-        // the primary above is its one door, so the index lists
-        // only the tools that have no other door in the room.
-        root.addView(plaqueRow("01", s(R.string.create_bento_analyse_clip),
+        // Six tools, complete index (iteration 15, unit-512 R4):
+        // iteration 13 dropped the Session builder plaque to
+        // honour one-door-per-destination, but the index then
+        // lied by omission -- the coach's main tool was absent
+        // from the tool index and the count read 5. The primary
+        // above is the act-now door (start/continue); plaque 01
+        // is the named tool in the index. Both open "session";
+        // the plan plaque below stays data, not a third door.
+        root.addView(plaqueRow("01", s(R.string.create_bento_session_builder),
+                blocks == 0 ? s(R.string.create_bento_session_sub)
+                        : q(R.plurals.create_bento_plan_sub, blocks, blocks, minutes),
+                "session"));
+        root.addView(plaqueRow("02", s(R.string.create_bento_analyse_clip),
                 s(R.string.create_bento_matches_footage), "clipimport"));
-        root.addView(plaqueRow("02", s(R.string.create_bento_djugend),
+        root.addView(plaqueRow("03", s(R.string.create_bento_djugend),
                 s(R.string.create_bento_djugend_sub), "djugend"));
-        root.addView(plaqueRow("03", s(R.string.create_bento_game_model),
+        root.addView(plaqueRow("04", s(R.string.create_bento_game_model),
                 s(R.string.create_bento_game_model_sub), "modelstudio"));
-        root.addView(plaqueRow("04", s(R.string.create_bento_new_drill),
+        root.addView(plaqueRow("05", s(R.string.create_bento_new_drill),
                 ownDrills == 0 ? s(R.string.create_bento_new_drill_sub)
                         : q(R.plurals.create_bento_own_drills, ownDrills, ownDrills),
                 "drillnew"));
-        root.addView(plaqueRow("05", s(R.string.create_bento_coach_k),
+        root.addView(plaqueRow("06", s(R.string.create_bento_coach_k),
                 s(R.string.create_bento_coach_k_sub), "coach"));
         return root;
     }

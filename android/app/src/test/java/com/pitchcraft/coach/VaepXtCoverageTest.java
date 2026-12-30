@@ -122,6 +122,34 @@ public class VaepXtCoverageTest {
     }
 
     @Test
+    public void invalidShotXgIsMissingNotValuedAtClampedOne() {
+        // xG 1.5 / NaN shots: counted shotMissingXg, never valued, and
+        // the xT total carries only the valued pass (+0.04 gradient).
+        List<StatsBombStore.Event> events = new ArrayList<>();
+        events.add(valuedPass("Home", "P"));
+        for (double bad : new double[]{1.5, Double.NaN, -0.2}) {
+            StatsBombStore.Event shot = event("Shot", "Home", "P");
+            shot.x = 105.0;
+            shot.y = 40.0;
+            shot.xg = bad;
+            events.add(shot);
+            assertFalse(ExpectedThreat.isValued(gradientFit(), shot));
+        }
+        VaepXtCoverage.XtCoverage home = VaepXtCoverage.xtCoverage(
+                gradientFit(), events, "Home");
+        assertEquals(4, home.eligible);
+        assertEquals(1, home.valued);
+        assertEquals(3, home.shotMissingXg);
+        assertEquals(0.04, home.total, 1e-9);
+        String en = VaepXtCoverage.reading(gradientFit(), events,
+                "Home", "Away", false);
+        String de = VaepXtCoverage.reading(gradientFit(), events,
+                "Home", "Away", true);
+        assertTrue(en.contains("shots without usable provider xG"));
+        assertTrue(de.contains("ohne verwertbares Anbieter-xG"));
+    }
+
+    @Test
     public void comparableOnlyAtNinetyPercentAndFiftyEligible() {
         List<StatsBombStore.Event> events = new ArrayList<>();
         for (int i = 0; i < 54; i++) events.add(valuedPass("Home", "P"));

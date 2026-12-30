@@ -71,12 +71,42 @@ function validate({ track, drills, library, translations }) {
   }
 
   const trLessons = (translations && translations.lessons) || {};
+  let quizItems = 0;
+  const words = (s) => (s || "").trim().split(/\s+/).filter(Boolean).length;
   for (const l of lessons) {
     const en = trLessons[l.id] && trLessons[l.id].en;
     if (!en || !en.title || !en.claim || !en.parts
         || !en.parts.why || !en.parts.example || !en.parts.check || !en.parts.lookFor) {
       failures.push(`lesson ${l.id} lacks full EN curated parity`);
     }
+    // Graded quiz (content64): exactly 2 items per lesson, DE primary in the
+    // track file, EN structured mirror in the overlay parts.quiz. Fail-closed:
+    // a missing EN sync is a failure, never a silently German-only quiz.
+    const quiz = Array.isArray(l.quiz) ? l.quiz : [];
+    const enQuiz = en && en.parts && Array.isArray(en.parts.quiz) ? en.parts.quiz : [];
+    if (quiz.length !== 2) failures.push(`lesson ${l.id} quiz ${quiz.length} != 2`);
+    if (enQuiz.length !== quiz.length) {
+      failures.push(`lesson ${l.id} EN quiz ${enQuiz.length} != DE quiz ${quiz.length} (overlay sync owed)`);
+    }
+    quiz.forEach((item, i) => {
+      quizItems++;
+      const opts = Array.isArray(item.opts) ? item.opts : [];
+      if (!item.q || opts.length !== 4 || opts.some((o) => !(o || "").trim())
+          || !(item.correct >= 0 && item.correct < 4) || words(item.why) < 40) {
+        failures.push(`lesson ${l.id} quiz[${i}] DE structure/why-floor`);
+      }
+      const enItem = enQuiz[i];
+      if (enItem) {
+        const enOpts = Array.isArray(enItem.opts) ? enItem.opts : [];
+        if (!enItem.q || enOpts.length !== 4 || enOpts.some((o) => !(o || "").trim())
+            || enItem.correct !== item.correct || words(enItem.why) < 40) {
+          failures.push(`lesson ${l.id} quiz[${i}] EN parity/why-floor`);
+        }
+      }
+    });
+  }
+  if (lessons.length === 18 && quizItems !== 36) {
+    failures.push(`quiz items ${quizItems} != 36`);
   }
   const trDrills = (translations && translations.drills && translations.drills.items) || {};
   for (const d of drillList) {
@@ -102,7 +132,7 @@ function validate({ track, drills, library, translations }) {
     failures.push("translations status must keep the checked-for-personal-use label");
   }
   return { failures, counts: { lessons: lessons.length, drills: drillList.length,
-    plannable: plannable.length, blocked: blocked.length } };
+    plannable: plannable.length, blocked: blocked.length, quizItems } };
 }
 
 function loadRepo(root) {

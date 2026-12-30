@@ -387,4 +387,72 @@ public class HomeExhibitRedesignTest {
         // Control cells keep the plaque touch floor.
         assertTrue(HomeExhibit.PLAQUE_MIN_DP >= 48);
     }
+    @Test public void redesign16DegradedHomePins() {
+        // Insight wall label EN verbatim, DE whole.
+        assertEquals("TREQUO INTELLIGENCE \u00B7 HOME",
+                HomeExhibit.insightLabel(false, "HOME"));
+        assertTrue(HomeExhibit.insightLabel(true, "HOME")
+                .contains("STARTSEITE"));
+        // Evidence as a sentence with denominator, no dots.
+        assertEquals("Evidence: 2 of 4 areas present.",
+                HomeExhibit.evidenceLine(false, 2, 4));
+        assertEquals("Belege: 1 von 4 Bereichen vorhanden.",
+                HomeExhibit.evidenceLine(true, 1, 4));
+        assertTrue(HomeExhibit.insightCd(false, "C.", 2, 4)
+                .startsWith("Trequo intelligence, "
+                        + "compact summary. C."));
+        assertTrue(HomeExhibit.insightCd(true, "C.", 1, 4)
+                .contains("kompakte Zusammenfassung"));
+        // Disclosure state as a word EN+DE, no chevron.
+        assertEquals("Show detail",
+                HomeExhibit.insightDetailLabel(false, false));
+        assertEquals("Hide detail",
+                HomeExhibit.insightDetailLabel(false, true));
+        assertTrue(HomeExhibit.insightDetailLabel(true, false)
+                .contains("zeigen"));
+        assertFalse(HomeExhibit.insightDetailLabel(true, true)
+                .contains("\u203A"));
+        // Decision line EN+DE, singular/plural/empty.
+        assertEquals("1 situation to review",
+                HomeExhibit.decisionLine(false, 1, 0));
+        assertTrue(HomeExhibit.decisionLine(true, 2, 0)
+                .contains("Situationen"));
+        assertEquals("No review due",
+                HomeExhibit.decisionLine(false, 0, 0));
+        assertTrue(HomeExhibit.decisionLine(true, 0, 0)
+                .contains("Keine Wiederholung"));
+        // Load selected state as a word, never a dot marker.
+        assertEquals("25 min today",
+                HomeExhibit.loadLabel(false, "25 min today",
+                        false));
+        assertTrue(HomeExhibit.loadLabel(false, "25 min today",
+                true).contains("selected"));
+        assertTrue(HomeExhibit.loadLabel(true, "25 Min. heute",
+                true).contains("hlt"));
+        assertFalse(HomeExhibit.loadLabel(false, "25 min today",
+                true).contains("\u25CF"));
+        // Route detail keeps the next-step clause whole.
+        assertEquals("next step: continue",
+                HomeExhibit.routeDetail(
+                        "Licence path \u2014 next step: continue"));
+        assertEquals("Whole", HomeExhibit.routeDetail("Whole"));
+        // Environment doors follow the frame language.
+        assertEquals("Tactical Board",
+                HomeExhibit.envDoorTitle(false, "spatial"));
+        assertEquals("Taktiktafel",
+                HomeExhibit.envDoorTitle(true, "spatial"));
+        assertEquals("Game Model",
+                HomeExhibit.envDoorTitle(false, "workshop"));
+        assertTrue(HomeExhibit.envDoorTitle(true, "workshop")
+                .contains("Gestalten"));
+        assertEquals("Coach K",
+                HomeExhibit.envDoorTitle(false, "intelligence"));
+        assertEquals("Tactical Board. "
+                        + "Record a match situation",
+                HomeExhibit.envDoorCd(false, "spatial"));
+        assertTrue(HomeExhibit.envDoorCd(true, "intelligence")
+                .startsWith("Coach K."));
+        assertTrue(HomeExhibit.envDoorDetail(true, "workshop")
+                .contains("Mannschaft"));
+    }
 }

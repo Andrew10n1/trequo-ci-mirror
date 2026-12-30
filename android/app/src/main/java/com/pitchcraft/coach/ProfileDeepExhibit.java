@@ -1144,4 +1144,24 @@ final class ProfileDeepExhibit {
     static String syncCancel(boolean german) {
         return label("Cancel", "Abbrechen", german);
     }
+
+    /** Unavailable-room plate title (profile16). Pure. */
+    static String sectionUnavailableTitle(boolean german) {
+        return label("This room is unavailable",
+                "Dieser Raum ist nicht verf\u00FCgbar", german);
+    }
+
+    /** Unavailable-room plaque line (profile16): honest,
+     *  stored work untouched, rest of the file still open. */
+    static String sectionUnavailableLine(boolean german) {
+        return label("This part of your file could not be "
+                        + "built just now. Your saved work is "
+                        + "untouched and the rest of your file "
+                        + "is still open below.",
+                "Dieser Teil deiner Akte konnte gerade nicht "
+                        + "aufgebaut werden. Deine gespeicherte "
+                        + "Arbeit ist unver\u00E4ndert und der Rest "
+                        + "deiner Akte ist unten weiter offen.",
+                german);
+    }
 }

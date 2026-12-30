@@ -10,22 +10,27 @@
     <string name="create_bento_continue_plan">Plan fortsetzen</string>
     <string name="create_bento_primary_cd_start">Einheit starten.</string>
     <string name="create_bento_primary_cd_continue">Einheitenplan fortsetzen.</string>
-    <string name="create_bento_tools_count">5 Werkzeuge</string>
+    <string name="create_bento_tools_count">6 Werkzeuge</string>
     <string name="create_rooms_title">Drei Räume</string>
     <string name="create_rooms_line">Plan und Problem · Referenz und Woche</string>
     <string name="create_room_plan_problem">Plan und Problem</string>
     <string name="create_room_reference_week">Referenz und Woche</string>
-    <string name="create_bento_peek_cd">Werkstatt. 5 Werkzeuge unten.</string>
+    <string name="create_bento_peek_cd">Werkstatt. 6 Werkzeuge unten.</string>
     <plurals name="create_bento_peek_plan">
         <item quantity="one">%1$d Block · %2$d Minuten geplant</item>
         <item quantity="other">%1$d Blöcke · %2$d Minuten geplant</item>
     </plurals>
     <plurals name="create_bento_peek_cd_plan">
-        <item quantity="one">Werkstatt. 5 Werkzeuge unten. %1$d Block, %2$d Minuten geplant.</item>
-        <item quantity="other">Werkstatt. 5 Werkzeuge unten. %1$d Blöcke, %2$d Minuten geplant.</item>
+        <item quantity="one">Werkstatt. 6 Werkzeuge unten. %1$d Block, %2$d Minuten geplant.</item>
+        <item quantity="other">Werkstatt. 6 Werkzeuge unten. %1$d Blöcke, %2$d Minuten geplant.</item>
     </plurals>
     <string name="create_bento_plan_kicker">Planen</string>
     <string name="create_bento_session_builder">Einheitenplaner</string>
+    <string name="create_bento_session_sub">Kapitel, Minuten, Fokus</string>
+    <string name="create_week_detail_show">Belastung, Hinweise und Zusagen zeigen</string>
+    <string name="create_week_detail_hide">Belastung, Hinweise und Zusagen ausblenden</string>
+    <string name="create_routine_detail_show">Routinedetails zeigen</string>
+    <string name="create_routine_detail_hide">Routinedetails ausblenden</string>
     <plurals name="create_bento_plan_sub">
         <item quantity="one">%1$d Block · %2$d Min.</item>
         <item quantity="other">%1$d Blöcke · %2$d Min.</item>

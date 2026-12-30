@@ -245,6 +245,15 @@ final class CreateHub {
         hideChildren(load);
         load.setFocusable(true);
         p.addView(load);
+        // De-text (iteration 15, unit-512 R4: 561 visible words):
+        // the week stands as an index -- code + focus per day --
+        // and load/cue/commit fold behind one disclosure row.
+        // Nothing is deleted: detail stays in the tree (GONE),
+        // in each plaque's spoken description, and one tap away.
+        List<View> weekDetail = new ArrayList<>();
+        p.addView(disclosureRow(R.string.create_week_detail_show,
+                R.string.create_week_detail_hide, weekDetail,
+                "create-week-detail-toggle"));
         int dayIndex = 0;
         for (PeriodisationWeekBuilder.DayPlan d : w.days()) {
             String code = d.day().name().replace("MD_MINUS_", "MD-")
@@ -259,7 +268,7 @@ final class CreateHub {
                     a.getString(R.string.create_week_load_units,
                             d.loadUnits(), d.intensityCapPercent()),
                     a.getString(WEEK_CUE[dayIndex]),
-                    a.getString(WEEK_COMMIT[dayIndex])));
+                    a.getString(WEEK_COMMIT[dayIndex]), weekDetail));
             dayIndex++;
         }
         for (String warning : w.warnings()) {
@@ -286,6 +295,13 @@ final class CreateHub {
                 a.getString(R.string.create_hub_teaching_tradeoff)));
 
         p.addView(PremiumUi.sectionHead(a, a.getString(R.string.create_hub_set_piece_shelf)));
+        // Same de-text grammar: routine names stand as the
+        // index; line/cue/trigger/counter/basis fold behind
+        // one disclosure row, spoken whole on each plaque.
+        List<View> routineDetail = new ArrayList<>();
+        p.addView(disclosureRow(R.string.create_routine_detail_show,
+                R.string.create_routine_detail_hide, routineDetail,
+                "create-routine-detail-toggle"));
         int i = 0;
         for (SetPieceRoutines.Routine r : SetPieceRoutines.library()) {
             LinearLayout routine = CreateStudiosUi.plate(a, false);
@@ -303,21 +319,24 @@ final class CreateHub {
                     android.text.Layout.HYPHENATION_FREQUENCY_NONE);
             head.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
             routine.addView(head);
-            // Coaching cue stands on the plaque whole
-            // (iteration 9): it was spoken-only, so sighted
-            // coaches never saw how to coach the routine.
-            routine.addView(CreateStudiosUi.caption(a, routineText(r, 1)));
-            routine.addView(CreateStudiosUi.caption(a, routineText(r, 2)));
-            // Trigger, counter and basis stood in the data and
-            // nowhere on the plaque (iteration 10): a routine
-            // without when-to-use-it is a poster, not a tool.
-            routine.addView(CreateStudiosUi.caption(a,
+            // Detail folds (iteration 15): cue/trigger/counter/
+            // basis stand whole one tap away and in the spoken
+            // description -- visible all at once they made the
+            // shelf a text wall (561 visible words, unit-512).
+            LinearLayout detail = a.column(a);
+            detail.setTag("create-routine-detail");
+            detail.addView(CreateStudiosUi.caption(a, routineText(r, 1)));
+            detail.addView(CreateStudiosUi.caption(a, routineText(r, 2)));
+            detail.addView(CreateStudiosUi.caption(a,
                     a.getString(R.string.create_routine_trigger, routineText(r, 3))));
-            routine.addView(CreateStudiosUi.caption(a,
+            detail.addView(CreateStudiosUi.caption(a,
                     a.getString(R.string.create_routine_counter, routineText(r, 4))));
-            routine.addView(CreateStudiosUi.label(a,
+            detail.addView(CreateStudiosUi.label(a,
                     a.getString(R.string.create_routine_basis),
                     TrequoTheme.TEXT_MUTED));
+            detail.setVisibility(View.GONE);
+            routineDetail.add(detail);
+            routine.addView(detail);
             routine.setContentDescription(a.getString(R.string.create_hub_routine_cd,
                     routineText(r, 0), routineText(r, 1), routineText(r, 2))
                     + " " + a.getString(R.string.create_routine_trigger, routineText(r, 3))
@@ -410,8 +429,35 @@ final class CreateHub {
         return a.getString(ids[at][part]);
     }
 
+    /** One quiet 48dp disclosure row (door-why grammar):
+     *  expandable role for TalkBack, label swaps show/hide,
+     *  every folded detail container toggles together. */
+    private View disclosureRow(int showId, int hideId,
+                               List<View> details, String tag) {
+        TextView row = a.text(a.getString(showId), PremiumUi.BODY_SP,
+                TrequoTheme.TEXT_SECONDARY, true);
+        row.setTag(tag);
+        row.setClickable(true);
+        row.setFocusable(true);
+        row.setMinHeight(PremiumUi.dp(a, 48));
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setContentDescription(a.getString(showId));
+        TrequoA11y.expandableRole(row, () -> !details.isEmpty()
+                && details.get(0).getVisibility() == View.VISIBLE);
+        row.setOnClickListener(v -> {
+            boolean show = details.isEmpty()
+                    || details.get(0).getVisibility() != View.VISIBLE;
+            for (View d : details) {
+                d.setVisibility(show ? View.VISIBLE : View.GONE);
+            }
+            row.setText(show ? hideId : showId);
+            row.setContentDescription(a.getString(show ? hideId : showId));
+        });
+        return row;
+    }
+
     private View plaqueLine(int index, String code, String focus, String load,
-                            String cue, String commit) {
+                            String cue, String commit, List<View> detailSink) {
         LinearLayout row = a.column(a);
         row.setTag("create-plaque-surface");
         row.setPadding(0, PremiumUi.dp(a, TrequoTokens.SPACE_ROW_DP),
@@ -426,9 +472,14 @@ final class CreateHub {
         f.setSingleLine(false);
         f.setEllipsize(null);
         row.addView(f);
-        row.addView(CreateStudiosUi.caption(a, load));
-        row.addView(CreateStudiosUi.caption(a, cue));
-        row.addView(CreateStudiosUi.caption(a, commit));
+        LinearLayout detail = a.column(a);
+        detail.setTag("create-week-detail");
+        detail.addView(CreateStudiosUi.caption(a, load));
+        detail.addView(CreateStudiosUi.caption(a, cue));
+        detail.addView(CreateStudiosUi.caption(a, commit));
+        detail.setVisibility(View.GONE);
+        detailSink.add(detail);
+        row.addView(detail);
         row.setContentDescription(code + ". " + focus + ". " + load
                 + ". " + cue + " " + commit);
         hideChildren(row);

@@ -238,16 +238,17 @@ final class TacticalBoardLibrary {
                     | android.view.Gravity.END);
             actions.addView(moreAction, new LinearLayout.LayoutParams(-2, -2));
             cell.addView(actions, ProToolUi.lp(-1, -2, a, 0, 6, 0, 0));
-            // Doorway cell (board14): thumb and name read
-            // as the scenario; tapping them opens it via
-            // the same Open action (confirm included),
-            // instead of only the Open word answering.
+            // Doorway cell (board14, board15): thumb and
+            // name open the scenario on touch via the same
+            // Open action (confirm included), but the cell
+            // is one TalkBack stop, not three -- it stays
+            // out of the accessibility tree; Open and More
+            // inside it are the spoken actions.
             cell.setClickable(true);
-            cell.setFocusable(true);
+            cell.setFocusable(false);
+            cell.setImportantForAccessibility(
+                    android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             TrequoTheme.pressFeedback(cell);
-            TrequoA11y.buttonRole(cell);
-            cell.setContentDescription(
-                    openAction.getContentDescription());
             cell.setOnClickListener(v -> openAction.performClick());
             GridLayout.LayoutParams gp = new GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED, 1f), GridLayout.spec(GridLayout.UNDEFINED, 1f));
             gp.width = 0;

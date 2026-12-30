@@ -498,4 +498,21 @@ public class ProfileDeepExhibitTest {
                 .disclosureParagraphs("  ").length);
         assertEquals(0, ProfileDeepExhibit.GOLD_BELOW_FIRST_ROOM);
     }
+
+    @Test public void unavailableRoomSpeaksBothLanguages() {
+        // Profile16: one failed room stands as an honest
+        // unavailable plaque EN+DE, never the whole-family
+        // error card; saved work named untouched.
+        assertEquals("This room is unavailable",
+                ProfileDeepExhibit.sectionUnavailableTitle(false));
+        assertEquals("Dieser Raum ist nicht verf\u00FCgbar",
+                ProfileDeepExhibit.sectionUnavailableTitle(true));
+        assertTrue(ProfileDeepExhibit
+                .sectionUnavailableLine(false)
+                .contains("saved work is untouched"));
+        assertTrue(ProfileDeepExhibit
+                .sectionUnavailableLine(true)
+                .contains("unver\u00E4ndert"));
+        assertEquals(0, ProfileDeepExhibit.GOLD_BELOW_FIRST_ROOM);
+    }
 }

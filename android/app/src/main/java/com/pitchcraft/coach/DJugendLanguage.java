@@ -65,6 +65,13 @@ final class DJugendLanguage {
     static LessonLanguageControl forLesson(Context c, String lessonId, String titleDe,
                                            String objectiveDe, String whyDe, String exampleDe,
                                            String checkDe, String lookForDe) {
+        return forLesson(c, lessonId, titleDe, objectiveDe, whyDe, exampleDe,
+                checkDe, lookForDe, "");
+    }
+
+    static LessonLanguageControl forLesson(Context c, String lessonId, String titleDe,
+                                           String objectiveDe, String whyDe, String exampleDe,
+                                           String checkDe, String lookForDe, String quizDe) {
         final LessonLanguageControl control = forItem(c, new JSONObject(), new JSONArray(),
                 lessonId, titleDe, objectiveDe);
         if (control == null) return null;
@@ -72,6 +79,7 @@ final class DJugendLanguage {
         control.addField("example", exampleDe);
         control.addField("check", checkDe);
         control.addField("lookFor", lookForDe);
+        if (quizDe != null && !quizDe.trim().isEmpty()) control.addField("quiz", quizDe);
         final Context app = c.getApplicationContext();
         final JSONObject root = testRootOverride;
         if (root != null) {
@@ -100,6 +108,7 @@ final class DJugendLanguage {
             for (String key : new String[]{"why", "example", "check", "lookFor"}) {
                 side.put(key, parts == null ? "" : parts.optString(key, ""));
             }
+            side.put("quiz", quizText(parts == null ? null : parts.optJSONArray("quiz")));
             JSONObject entry = new JSONObject();
             entry.put("primary", LessonTranslations.DE);
             entry.put("en", side);
@@ -108,6 +117,25 @@ final class DJugendLanguage {
             return new JSONObject();
         }
         return out;
+    }
+
+    /** Formats structured EN quiz items as plain text for the language sheet. */
+    static String quizText(JSONArray quiz) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; quiz != null && i < quiz.length(); i++) {
+            JSONObject item = quiz.optJSONObject(i);
+            if (item == null) continue;
+            if (sb.length() > 0) sb.append("\n\n");
+            sb.append("Quiz ").append(i + 1).append(": ").append(item.optString("q"));
+            JSONArray opts = item.optJSONArray("opts");
+            for (int j = 0; opts != null && j < opts.length(); j++) {
+                sb.append("\n").append(j + 1).append(". ").append(opts.optString(j));
+            }
+            int correct = item.optInt("correct", -1);
+            sb.append("\n").append(opts == null ? "" : opts.optString(correct));
+            sb.append("\n").append(item.optString("why"));
+        }
+        return sb.toString();
     }
 
     static final String FILE = "translations/djugend.json";

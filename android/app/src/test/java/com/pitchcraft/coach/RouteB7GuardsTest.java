@@ -68,7 +68,11 @@ public class RouteB7GuardsTest {
         pins("GameLabScreenCopy.java", "Remove this principle?");
         pins("GameLabScreen.java",
                 "ActivityStage.confirmSheetDestructive(context, GameLabScreenCopy.copy(german, GameLabScreenCopy.C_REMOVE_TITLE)");
-        pins("CreateHub.java", "Remove this chapter?");
+        // Copy lives in strings_create_bento (EN+DE); pin the
+        // destructive confirm-sheet call that uses it, as with
+        // GameLabScreen above (unit-512 R5).
+        pins("CreateHub.java",
+                "ActivityStage.confirmSheetDestructive(a, a.getString(R.string.create_hub_remove_title)");
     }
 
     @Test public void draftFieldsCarryStableLabels() throws Exception {

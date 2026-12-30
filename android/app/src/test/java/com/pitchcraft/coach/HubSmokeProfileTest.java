@@ -362,4 +362,56 @@ public class HubSmokeProfileTest {
         assertTrue(!HubSmokeSupport.hasText(a.body,
                 "Lower bar: proficient or higher"));
     }
+
+    @Test public void roomsIsolatedAndResiduesPlaque() {
+        // Profile16: no whole-family error card, footnotes are
+        // plaque notes, record fields sit under serif plaque
+        // labels with a spoken label, Players doors are plaque
+        // rows (no slimEntry accent/gold grammar).
+        MainActivity a = profile();
+        assertTrue("no error card",
+                !HubSmokeSupport.hasText(a.body,
+                        "This page could not open"));
+        int notes = 0, edits = 0;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            if ("profile-plaque-note".equals(v.getTag())) notes++;
+            if ("profile-plaque-edit".equals(v.getTag())) {
+                edits++;
+                boolean spoken = false;
+                for (View inner : HubSmokeSupport.all(
+                        (android.view.ViewGroup) v)) {
+                    if (inner instanceof android.widget.EditText
+                            && inner.getContentDescription() != null
+                            && inner.getContentDescription()
+                                    .length() > 0) spoken = true;
+                }
+                assertTrue("plaque edit spoken label", spoken);
+            }
+        }
+        assertTrue("plaque notes: " + notes, notes >= 3);
+        assertTrue("plaque edits: " + edits, edits >= 4);
+        assertTrue(HubSmokeSupport.tap(HubSmokeSupport.nonNull(
+                "Players & Welfare", HubSmokeSupport.descStarting(
+                        a.body, "Players & Welfare"))));
+        assertEquals("players", a.page);
+        HubSmokeSupport.nonNull("players doors",
+                a.body.findViewWithTag("profile-players-doors"));
+        int doors = 0;
+        float density = a.getResources().getDisplayMetrics().density;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            if ("profile-plaque-action".equals(v.getTag())) {
+                doors++;
+                assertTrue("players door below 72dp floor",
+                        v.getMinimumHeight()
+                                >= Math.round(72 * density) - 1
+                                || v instanceof android.widget.Button);
+            }
+        }
+        assertTrue("players plaque doors: " + doors, doors >= 5);
+        for (String t : new String[]{"Squad", "Tactics",
+                "Season", "Decisions"}) {
+            HubSmokeSupport.nonNull(t,
+                    HubSmokeSupport.descStarting(a.body, t));
+        }
+    }
 }

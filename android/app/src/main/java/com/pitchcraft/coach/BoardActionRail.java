@@ -23,15 +23,16 @@ final class BoardActionRail {
     private BoardActionRail() {
     }
 
-    /** One board action: glyph, exact visible label, TalkBack label, handler. */
+    /** One board action: exact visible label, TalkBack label,
+     *  handler. No glyph (board15): the sheet rows read as
+     *  numeral + word; the dead glyph field every action
+     *  still carried was the tile grammar's last remnant. */
     static final class Action {
-        final String glyph;
         final String label;
         final String description;
         final Runnable handler;
 
-        Action(String glyph, String label, String description, Runnable handler) {
-            this.glyph = glyph;
+        Action(String label, String description, Runnable handler) {
             this.label = label;
             this.description = description == null ? label : description;
             this.handler = handler;
@@ -90,6 +91,23 @@ final class BoardActionRail {
     }
 
     /**
+     * Selectable-cell state grammar (board15): every cell
+     * that can be on -- rail tab, tool, formation, opponent,
+     * phase -- carries isSelected for TalkBack and speaks
+     * its exact label plus ", selected" / ", ausgew\u00e4hlt"
+     * when on, EN+DE. Before, only the rail/phase set the
+     * flag and no cell spoke its state, so the violet
+     * underline was the only, sighted-only, state signal.
+     */
+    static void selectable(Context c, TextView cell,
+            String spoken, boolean on) {
+        cell.setSelected(on);
+        cell.setContentDescription(spoken + (on
+                ? ", " + BoardExhibit.word(c, "selected",
+                        "ausgew\u00e4hlt") : ""));
+    }
+
+    /**
      * Quiet board label: sentence case, untracked, not all-caps.
      * ProToolUi.label is the tracked-uppercase factory other
      * surfaces still use; board chrome opts out via this helper.
@@ -128,6 +146,8 @@ final class BoardActionRail {
                 cells[i + 1] = ProToolUi.chip(c, f, f.equals(formation),
                         () -> onFormation.accept(f));
                 squareChip(c, cells[i + 1], f.equals(formation));
+                selectable(c, cells[i + 1], f,
+                        f.equals(formation));
             }
             // Explicit two lines: one line breaks mid-word
             // ("Oppo/nent") in the 320dp/XL grid cell.
@@ -135,8 +155,9 @@ final class BoardActionRail {
             cells[cells.length - 1] = ProToolUi.chip(c,
                     german ? "Gegner\n4-4-2" : "Rival\n4-4-2",
                     withOpponent, onOpponent);
-            cells[cells.length - 1].setContentDescription(
-                    german ? "Gegner 4-4-2" : "Opponent 4-4-2");
+            selectable(c, cells[cells.length - 1],
+                    german ? "Gegner 4-4-2" : "Opponent 4-4-2",
+                    withOpponent);
             squareChip(c, cells[cells.length - 1], withOpponent);
             row.addView(BoardLayout.grid(c, cells,
                     BoardLayout.formationColumns(BoardLayout.widthDp(c),
@@ -148,6 +169,7 @@ final class BoardActionRail {
         for (String f : BoardFormations.NAMES) {
             TextView chip = ProToolUi.chip(c, f, f.equals(formation), () -> onFormation.accept(f));
             squareChip(c, chip, f.equals(formation));
+            selectable(c, chip, f, f.equals(formation));
             capFormationText(c, chip);
             row.addView(chip, ProToolUi.lp(-2, -2, c, 0, 0, 6, 0));
         }
@@ -155,6 +177,8 @@ final class BoardActionRail {
                 AppLanguage.german(c) ? "Gegner 4-4-2" : "Opponent 4-4-2",
                 withOpponent, onOpponent);
         squareChip(c, opponent, withOpponent);
+        selectable(c, opponent, AppLanguage.german(c)
+                ? "Gegner 4-4-2" : "Opponent 4-4-2", withOpponent);
         capFormationText(c, opponent);
         row.addView(opponent);
     }
@@ -193,6 +217,10 @@ final class BoardActionRail {
             // Plaque index cell, not a chip: serif word on a
             // hairline, violet underline selected, no gold.
             squareChip(c, chips[i], id.equals(active));
+            selectable(c, chips[i],
+                    TacticalBoardTools.toolLabel(id,
+                            AppLanguage.german(c)),
+                    id.equals(active));
         }
         tools.addView(BoardLayout.grid(c, chips,
                 BoardLayout.toolColumns(BoardLayout.widthDp(c), BoardLayout.fontScale(c))));

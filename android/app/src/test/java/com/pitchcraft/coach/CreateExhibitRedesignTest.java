@@ -32,14 +32,14 @@ public class CreateExhibitRedesignTest {
 
     @Test
     public void indexGeometryPeeksFirstPlaqueWhole() {
-        assertEquals(76, CreateBentoView.INDEX_HEAD_DP);
-        assertEquals(72, CreateBentoView.indexPeekDp(1f));
+        assertEquals(140, CreateBentoView.INDEX_HEAD_DP);
+        assertEquals(88, CreateBentoView.indexPeekDp(1f));
         // Below-hero reserve = row + primary + row + head + section
         // + first plaque row, so row 01 ends above the dock band.
-        assertEquals(16 + 56 + 16 + 76 + 40 + 72,
+        assertEquals(16 + 56 + 16 + 140 + 40 + 88,
                 CreateBentoView.belowHeroDp(1f));
-        assertEquals(447, CreateBentoView.heroHeightDp(891, 0, 1f));
-        assertTrue(CreateBentoView.heroHeightDp(891, 0, 2f) >= 300);
+        assertEquals(343, CreateBentoView.heroHeightDp(891, 0, 1f));
+        assertTrue(CreateBentoView.heroHeightDp(891, 0, 2f) >= 240);
         assertTrue(CreateBentoView.plaqueRowDp(1f) >= 48);
     }
 
@@ -506,12 +506,13 @@ public class CreateExhibitRedesignTest {
                 new android.content.res.Configuration(c.getResources().getConfiguration());
         de.setLocale(java.util.Locale.GERMAN);
         Context deCtx = c.createConfigurationContext(de);
-        // Iteration 13: session door stands once (gold primary);
-        // the plaque index lists the five tools with no other
-        // door in the room, count + next step in both languages.
-        assertEquals(5, CreateBentoView.PLAQUE_COUNT);
-        assertEquals("5 tools", c.getString(R.string.create_bento_tools_count));
-        assertEquals("5 Werkzeuge", deCtx.getString(R.string.create_bento_tools_count));
+        // Iteration 15 (unit-512 R4): the index is complete --
+        // six tools including the Session builder plaque; the
+        // primary above is the act-now door, not a substitute
+        // for naming the tool. Count + next step EN+DE.
+        assertEquals(6, CreateBentoView.PLAQUE_COUNT);
+        assertEquals("6 tools", c.getString(R.string.create_bento_tools_count));
+        assertEquals("6 Werkzeuge", deCtx.getString(R.string.create_bento_tools_count));
         assertEquals("No plan yet \u2014 next step: start a session above",
                 c.getString(R.string.create_index_no_plan));
         assertEquals("next step: continue the plan above",

@@ -9,7 +9,9 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -33,6 +35,8 @@ final class DJugendTrack {
     private final Runnable redraw;
     private final Set<String> open;
     private String chosenOption;
+    /** Graded quiz choices, key lessonId:index, value chosen option index. */
+    private final Map<String, Integer> quizChoices = new HashMap<>();
 
     DJugendTrack(MainActivity a, Runnable redraw, Set<String> open) {
         this.a = a;
@@ -77,9 +81,11 @@ final class DJugendTrack {
             body.add(line(a.getString(R.string.djugend_lbl_check), l.optString("check")));
             body.add(line(a.getString(R.string.djugend_lbl_lookfor), l.optString("lookFor")));
             body.add(line(a.getString(R.string.djugend_lbl_basis), basisLabels(l.optJSONArray("basis"), sources)));
+            addQuiz(body, l);
             LessonLanguageControl language = DJugendLanguage.forLesson(a, l.optString("id"),
                     l.optString("title"), l.optString("objective"), l.optString("why"),
-                    l.optString("example"), l.optString("check"), l.optString("lookFor"));
+                    l.optString("example"), l.optString("check"), l.optString("lookFor"),
+                    quizText(l));
             if (language != null) {
                 body.add(language.iconView());
                 body.add(language.sheetView());
@@ -90,6 +96,59 @@ final class DJugendTrack {
         a.body.addView(CreateStudiosUi.drawer(a, open, "dj-lessons",
                 a.getString(R.string.djugend_section_track), a.getResources().getQuantityString(R.plurals.djugend_menu_lessons_summary, lessons == null ? 0 : lessons.length(), lessons == null ? 0 : lessons.length()),
                 false, rows.toArray(new View[0])));
+    }
+
+    /**
+     * Graded check per lesson (content64): two questions, four options each,
+     * tap to commit, then correct/wrong plus the guided explanation. Choice
+     * state lives in quizChoices so a redraw keeps the feedback visible.
+     */
+    private void addQuiz(List<View> body, JSONObject lesson) {
+        JSONArray quiz = lesson.optJSONArray("quiz");
+        String lessonId = lesson.optString("id");
+        for (int i = 0; quiz != null && i < quiz.length(); i++) {
+            JSONObject item = quiz.optJSONObject(i);
+            if (item == null) continue;
+            body.add(CreateStudiosUi.caption(a, "Quiz " + (i + 1) + ": " + item.optString("q")));
+            JSONArray opts = item.optJSONArray("opts");
+            String key = lessonId + ":" + i;
+            for (int j = 0; opts != null && j < opts.length(); j++) {
+                final int choice = j;
+                body.add(a.button(opts.optString(j), () -> {
+                    quizChoices.put(key, choice);
+                    redraw.run();
+                }));
+            }
+            Integer chosen = quizChoices.get(key);
+            if (chosen != null) {
+                int correct = item.optInt("correct", -1);
+                String verdict = a.getString(chosen == correct
+                        ? R.string.datadepth_correct : R.string.datadepth_wrong);
+                String answer = opts == null ? "" : opts.optString(correct);
+                body.add(CreateStudiosUi.caption(a, verdict + " " + answer
+                        + "\n" + item.optString("why")));
+            }
+        }
+    }
+
+    /** Plain-text quiz (question, options, answer, explanation) for the EN sheet. */
+    private static String quizText(JSONObject lesson) {
+        JSONArray quiz = lesson.optJSONArray("quiz");
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; quiz != null && i < quiz.length(); i++) {
+            JSONObject item = quiz.optJSONObject(i);
+            if (item == null) continue;
+            if (sb.length() > 0) sb.append("\n\n");
+            sb.append("Quiz ").append(i + 1).append(": ").append(item.optString("q"));
+            JSONArray opts = item.optJSONArray("opts");
+            for (int j = 0; opts != null && j < opts.length(); j++) {
+                sb.append("\n").append(j + 1).append(". ").append(opts.optString(j));
+            }
+            int correct = item.optInt("correct", -1);
+            sb.append("\n").append(opts == null ? "" : opts.optString(correct));
+            sb.append("\n").append(item.optString("why"));
+        }
+        return sb.toString();
     }
 
     /** One decision: situation, four answers, feedback with its basis after a choice. */

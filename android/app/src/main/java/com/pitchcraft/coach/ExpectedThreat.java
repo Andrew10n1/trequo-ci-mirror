@@ -284,6 +284,7 @@ final class ExpectedThreat {
 
     static Fit fit(List<StatsBombStore.Event> events, int matchCount) {
         int[] shots = new int[ZONES];
+        int[] xgShots = new int[ZONES];
         double[] shotXg = new double[ZONES];
         int[] moves = new int[ZONES];
         int[] turnovers = new int[ZONES];
@@ -297,8 +298,14 @@ final class ExpectedThreat {
                 if ("Shot".equals(e.type)) {
                     int z = zoneOf(e.x, e.y);
                     shots[z]++;
-                    shotXg[z] += e.xg == null ? 0.0 : Math.max(0.0, e.xg.doubleValue());
-                    if (e.xg != null && e.xg.doubleValue() > 0) xgShotCount++;
+                    // Unusable provider xG (non-finite, <=0, >1) is unknown:
+                    // it must not enter the grid as 0, 1, or a NaN poison,
+                    // and does not count toward the xG-shot floor.
+                    if (usableShotXg(e)) {
+                        shotXg[z] += e.xg.doubleValue();
+                        xgShots[z]++;
+                        xgShotCount++;
+                    }
                     actions++;
                     shotCount++;
                 } else if (("Pass".equals(e.type) || "Carry".equals(e.type))
@@ -348,7 +355,9 @@ final class ExpectedThreat {
                 : (double) totalShots / totalOutcomes;
         double globalMoveRate = totalOutcomes == 0 ? 0.0
                 : (double) totalMoves / totalOutcomes;
-        double globalMeanXg = totalShots == 0 ? 0.0 : totalXg / totalShots;
+        // Mean over usable-xG shots only: unknown xG is not a recorded 0,
+        // so it must not dilute the mean it never contributed to.
+        double globalMeanXg = xgShotCount == 0 ? 0.0 : totalXg / xgShotCount;
         double[] shotProb = new double[ZONES];
         double[] moveProb = new double[ZONES];
         double[] meanXg = new double[ZONES];
@@ -361,7 +370,7 @@ final class ExpectedThreat {
             // to ~mean xG everywhere — lane 4 fix, see class Javadoc).
             moveProb[z] = (moves[z] + SMOOTHING_ALPHA * globalMoveRate)
                     / (total + SMOOTHING_ALPHA);
-            meanXg[z] = (shotXg[z] + 5.0 * globalMeanXg) / (shots[z] + 5.0);
+            meanXg[z] = (shotXg[z] + 5.0 * globalMeanXg) / (xgShots[z] + 5.0);
         }
         double[] values = new double[ZONES];
         for (int iter = 0; iter < MAX_ITERATIONS; iter++) {
@@ -563,8 +572,7 @@ final class ExpectedThreat {
             return false;
         }
         if ("Shot".equals(e.type)) {
-            return e.xg != null && Double.isFinite(e.xg)
-                    && e.xg.doubleValue() > 0.0;
+            return usableShotXg(e);
         }
         if ("Carry".equals(e.type)
                 || ("Pass".equals(e.type)
@@ -574,6 +582,12 @@ final class ExpectedThreat {
         }
         // An incomplete pass is valued from its start zone alone.
         return "Pass".equals(e.type);
+    }
+
+    /** Provider xG a shot can be valued/fitted on: finite, in (0,1]. */
+    static boolean usableShotXg(StatsBombStore.Event e) {
+        return e != null && e.xg != null && Double.isFinite(e.xg)
+                && e.xg.doubleValue() > 0.0 && e.xg.doubleValue() <= 1.0;
     }
 
     static double valueOf(Fit fit, StatsBombStore.Event e) {

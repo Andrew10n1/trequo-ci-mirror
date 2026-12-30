@@ -155,8 +155,10 @@ final class VaepXtCoverage {
                     continue;
                 }
                 if (shot && (e.xg == null || !Double.isFinite(e.xg)
-                        || e.xg.doubleValue() <= 0.0)) {
-                    // Provider xG absent is unknown, never a recorded 0.
+                        || e.xg.doubleValue() <= 0.0
+                        || e.xg.doubleValue() > 1.0)) {
+                    // Provider xG absent/unusable is unknown, never a
+                    // recorded 0 and never clamped to 1.
                     shotMissingXg++;
                     continue;
                 }
@@ -223,7 +225,7 @@ final class VaepXtCoverage {
                         .append(s.noLocation).append(" ohne Ort, ")
                         .append(s.missingEnd).append(" ohne Endpunkt, ")
                         .append(s.shotMissingXg)
-                        .append(" Schüsse ohne Anbieter-xG")
+                        .append(" Schüsse ohne verwertbares Anbieter-xG")
                         .append(s.unvaluedNoFit > 0
                                 ? ", " + s.unvaluedNoFit
                                         + " vollständig, aber ohne Raster unbewertet"
@@ -265,7 +267,7 @@ final class VaepXtCoverage {
                         .append(s.noLocation).append(" no location, ")
                         .append(s.missingEnd).append(" no end point, ")
                         .append(s.shotMissingXg)
-                        .append(" shots without provider xG")
+                        .append(" shots without usable provider xG")
                         .append(s.unvaluedNoFit > 0
                                 ? ", " + s.unvaluedNoFit
                                         + " complete but unvalued (no grid)"
