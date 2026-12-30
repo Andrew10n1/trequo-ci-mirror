@@ -458,30 +458,30 @@ final class CoachKScreen {
     static String programmeLine(boolean german, int number) {
         switch (number) {
             case 1: return german
-                    ? Der Moment, der gef\u00fchrte "
+                    ? "Der Moment, der gef\u00fchrte "
                             + "Gang, deine Herausforderung, der Faden."
-                    : The moment, the guided walk, "
+                    : "The moment, the guided walk, "
                             + "your challenge, the thread.";
             case 2: return german
-                    ? Eine Entscheidung, laut "
+                    ? "Eine Entscheidung, laut "
                             + "verteidigt, Zug um Zug."
-                    : One decision, defended out "
+                    : "One decision, defended out "
                             + "loud, turn by turn.";
             case 3: return german
-                    ? Was gemerkt ist und was die "
+                    ? "Was gemerkt ist und was die "
                             + "Belegtafel wei\u00df."
-                    : What is remembered, and what "
+                    : "What is remembered, and what "
                             + "the evidence board knows.";
             case 4: return german
-                    ? Dein Endpunkt, dein Token "
+                    ? "Dein Endpunkt, dein Token "
                             + "und was geteilt wird."
-                    : Your endpoint, your token, "
+                    : "Your endpoint, your token, "
                             + "and what is shared.";
             default: return german
-                    ? Die Herausforderung von "
+                    ? "Die Herausforderung von "
                             + "heute und der Sitzungsbauer, eine "
                             + "Entscheidung zum Festlegen."
-                    : Today's challenge and the "
+                    : "Today's challenge and the "
                             + "session builder, one decision to "
                             + "commit to.";
         }
