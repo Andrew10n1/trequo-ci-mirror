@@ -1358,14 +1358,13 @@ final class ProfileHub {
             words.addView(goalText);
             TextView goalState = EditorialUi.italic(a,
                     ProfileDeepExhibit.goalStateWord(goal.done, german()),
-                    13, TrequoTheme.TEXT_SECONDARY);
+                    14, TrequoTheme.TEXT_SECONDARY);
             goalState.setPadding(0, PremiumUi.dp(a, 2), 0, 0);
             words.addView(goalState);
             row.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
             TextView done = TrequoUi.text(a,
                     ProfileDeepExhibit.goalActionWord(goal.done, german()),
-                    13, TrequoTheme.TEXT, true);
-            done.setMaxLines(2);
+                    14, TrequoTheme.TEXT, true);
             done.setMinHeight(PremiumUi.dp(a, TrequoTokens.TOUCH_MIN_DP));
             done.setMinWidth(PremiumUi.dp(a, TrequoTokens.TOUCH_MIN_DP));
             done.setGravity(Gravity.CENTER);

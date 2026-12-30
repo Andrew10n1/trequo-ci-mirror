@@ -769,10 +769,6 @@ final class CoachKScreen {
                         sv.getHeight())) sv.scrollTo(0, y);
                 else sv.smoothScrollTo(0, y);
                 target.requestFocus();
-                target.performAccessibilityAction(
-                        android.view.accessibility
-                                .AccessibilityNodeInfo
-                                .ACTION_ACCESSIBILITY_FOCUS, null);
             });
         }
     }

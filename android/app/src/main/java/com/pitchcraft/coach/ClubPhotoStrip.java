@@ -101,6 +101,17 @@ final class ClubPhotoStrip {
         final Runnable tick = new Runnable() {
             @Override public void run() {
                 if (!attached || spotCount < 1) return;
+                // Redesign19: never rotate the plate out
+                // from under a TalkBack reader focused on
+                // it or its credit -- wait one cycle.
+                if ((band != null
+                                && band.isAccessibilityFocused())
+                        || (credit != null
+                                && credit
+                                        .isAccessibilityFocused())) {
+                    ui.postDelayed(this, ROTATE_MS);
+                    return;
+                }
                 advance(1);
                 ui.postDelayed(this, ROTATE_MS);
             }
@@ -128,9 +139,14 @@ final class ClubPhotoStrip {
             // plain number at the row end, never a badge.
             // Hairline rule like every room head (redesign6):
             // room 04 was the only room opening without one.
+            // Redesign19: room 04's counted head carries
+            // its meta like every other room; the counter
+            // stays a plain number at the row end.
             LinearLayout head = HomeExhibit.roomHeadCounted(a,
                     "04", a.getString(
-                            R.string.lint_a_club_photo_head));
+                            R.string.lint_a_club_photo_head),
+                    HomeExhibit.roomMeta("de".equals(
+                            Locale.getDefault().getLanguage()), 4));
             root.addView(head);
             counter = (TextView) head.findViewWithTag(
                     "home-room-counter");
@@ -197,7 +213,11 @@ final class ClubPhotoStrip {
             band.setContentDescription(band.getContext().getString(R.string.cd_club_photo_next));
             // Clickable only once a Commons photo (with a source page)
             // is actually shown; show() re-enables it then.
+            // Redesign19: while it is not a door it is not
+            // a keyboard stop either -- the credit words
+            // stay readable plain text.
             credit.setClickable(false);
+            credit.setFocusable(false);
             root.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
                 @Override public void onViewAttachedToWindow(View v) { attached = true; restartTimer(); }
                 @Override public void onViewDetachedFromWindow(View v) { attached = false; ui.removeCallbacks(tick); }
@@ -317,12 +337,17 @@ final class ClubPhotoStrip {
                                 : "Photo supplied for Trequo. Not affiliated with the club or the person shown.");
                 counter.setText(counter.getContext().getString(R.string.ui_two_parts_slash,
                         String.valueOf(pick + 1), String.valueOf(size)));
+                // Redesign19: spoken position matches the
+                // visible counter (decorative for TalkBack).
                 band.setContentDescription((germanCredit ? "Foto von " : "Photo of ")
-                        + spot.subject + ". " + creditLine
+                        + spot.subject + ". " + creditLine + " "
+                        + HomeExhibit.clubPosition(germanCredit,
+                                pick, size)
                         + (germanCredit
                                 ? " Doppelt tippen f\u00FCr das n\u00E4chste Foto."
                                 : " Double tap for the next photo."));
                 credit.setClickable(shownCommons != null);
+                credit.setFocusable(shownCommons != null);
                 final String file = files.isEmpty() ? null : files.get(pick);
                 final ClubPhotoFeed.Photo commonsPhoto = shownCommons;
                 final int my = ++token;

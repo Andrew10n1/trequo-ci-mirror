@@ -1171,9 +1171,14 @@ final class HomeHub {
             LinearLayout card = a.column(a);
             card.setTag("home-mission-entry");
             boolean german = "de".equals(Locale.getDefault().getLanguage());
+            // Redesign19: room 10 was the last empty-meta
+            // head -- the mission's real minutes (or its
+            // job, when the scheduler named none) hang
+            // under the title like every other room.
             card.addView(HomeExhibit.roomHead(a, "10",
                     german ? "Die heutige Mission" : "Today's mission",
-                    ""));
+                    HomeExhibit.missionMeta(german,
+                            (int) Math.round(mission.minutes))));
             TextView title = HomeExhibit.indexTitle(a,
                     mission.title == null
                             || mission.title.isEmpty()

@@ -534,4 +534,49 @@ public class HomeExhibitRedesignTest {
         assertEquals(0, HomeExhibit.PLAQUE_RADIUS_DP);
         assertEquals(15, HomeExhibit.ROOM_COUNT);
     }
+
+    @Test public void redesign19OneSpokenGalleryPins() {
+        // Rooms 04/10 complete the labelled heads EN+DE;
+        // mission minutes are the scheduler's real ones,
+        // never invented when unnamed.
+        for (int room : new int[]{4, 10}) {
+            assertFalse(HomeExhibit.roomMeta(false, room)
+                    .isEmpty());
+            assertFalse(HomeExhibit.roomMeta(true, room)
+                    .isEmpty());
+            assertFalse(HomeExhibit.roomMeta(false, room)
+                    .equals(HomeExhibit.roomMeta(true, room)));
+        }
+        assertTrue(HomeExhibit.missionMeta(false, 12)
+                .startsWith("12 min"));
+        assertTrue(HomeExhibit.missionMeta(true, 12)
+                .startsWith("12 Min."));
+        assertFalse(HomeExhibit.missionMeta(false, 0)
+                .contains("min"));
+        assertFalse(HomeExhibit.missionMeta(true, -3)
+                .contains("Min."));
+        // Disclosure state is a visible word EN+DE, both
+        // states, label kept whole at the front.
+        assertEquals("Why this session \u2014 collapsed",
+                HomeExhibit.disclosureLabel(
+                        "Why this session", false, false));
+        assertEquals("Why this session \u2014 expanded",
+                HomeExhibit.disclosureLabel(
+                        "Why this session", false, true));
+        assertTrue(HomeExhibit.disclosureLabel(
+                "Warum", true, false).endsWith("geschlossen"));
+        assertTrue(HomeExhibit.disclosureLabel(
+                "Warum", true, true)
+                .endsWith("ge\u00F6ffnet"));
+        // Spoken club position matches the visible
+        // counter, clamped, EN+DE with denominator.
+        assertEquals("Photo 1 of 5 at this place.",
+                HomeExhibit.clubPosition(false, 0, 5));
+        assertEquals("Photo 5 of 5 at this place.",
+                HomeExhibit.clubPosition(false, 99, 5));
+        assertTrue(HomeExhibit.clubPosition(true, 1, 3)
+                .contains("2 von 3"));
+        assertEquals(15, HomeExhibit.ROOM_COUNT);
+        assertEquals(0, HomeExhibit.PLAQUE_RADIUS_DP);
+    }
 }

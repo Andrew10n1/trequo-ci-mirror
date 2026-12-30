@@ -633,4 +633,44 @@ public class CreateExhibitRedesignTest {
                 routineToggle > 0 && lastRoutine > 0
                         && routineToggle > lastRoutine);
     }
+
+    @Test
+    public void cataloguePaintingsHangEveryIndexRow() {
+        // Iteration 18 gallery catalogue: all six tools and all
+        // three reference doors hang a framed native painting
+        // beside their wall label -- no text-only index rows, no
+        // asset that can stub to a void. Painting geometry stays
+        // under the text column so hero/peek pins are unchanged.
+        assertEquals(84, CreateBentoView.CATALOGUE_W_DP);
+        assertEquals(56, CreateBentoView.CATALOGUE_H_DP);
+        assertTrue(CreateBentoView.CATALOGUE_H_DP
+                <= CreateBentoView.plaqueRowDp(1f));
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("create");
+        for (String kind : new String[]{"session", "clipimport",
+                "djugend", "modelstudio", "drillnew", "coach",
+                "library", "notebook", "constraint"}) {
+            View painting = a.body.findViewWithTag(
+                    "create-catalogue-" + kind);
+            assertTrue(kind + " painting present", painting != null);
+            assertTrue(kind + " decorative",
+                    painting.getImportantForAccessibility()
+                            == View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            assertTrue(kind + " not a target",
+                    !painting.isClickable() && !painting.isFocusable());
+            assertEquals(kind + " width", PremiumUi.dp(a, 84),
+                    painting.getLayoutParams().width);
+            assertEquals(kind + " height", PremiumUi.dp(a, 56),
+                    painting.getLayoutParams().height);
+        }
+        // Rows still speak once and stay the tap target.
+        for (String page : new String[]{"session", "clipimport",
+                "djugend", "modelstudio", "drillnew", "coach"}) {
+            View row = a.body.findViewWithTag("create-plaque-" + page);
+            assertTrue(page + " row clickable", row.isClickable());
+            assertTrue(page + " row spoken",
+                    String.valueOf(row.getContentDescription())
+                            .contains("."));
+        }
+    }
 }

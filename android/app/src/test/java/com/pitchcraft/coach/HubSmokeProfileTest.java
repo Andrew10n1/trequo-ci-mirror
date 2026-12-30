@@ -456,4 +456,36 @@ public class HubSmokeProfileTest {
         assertTrue("licence spoken rows: " + licenceSpoken,
                 licenceSpoken >= 4);
     }
+
+    @Test public void firstRoomReadsWholeNoTruncationNoCaption() {
+        // Profile19: plates/honesty are italic plaque lines,
+        // plaque + index values wrap whole (no maxLines /
+        // ellipsize / single-line cap), seam is a hairline.
+        MainActivity a = profile();
+        for (String tag : new String[]{"profile-kicker",
+                "profile-exhibit-plate", "profile-skills-plate",
+                "profile-honesty-line", "profile-paper-seam",
+                "profile-next-step"}) {
+            HubSmokeSupport.nonNull(tag, a.body.findViewWithTag(tag));
+        }
+        int values = 0;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            if ("profile-index-value".equals(v.getTag())) {
+                values++;
+                TextView t = (TextView) v;
+                assertTrue("index value ellipsised",
+                        t.getEllipsize() == null);
+                assertTrue("index value single-line",
+                        t.getMaxLines() > 1);
+            }
+            if ("profile-next-step".equals(v.getTag())) {
+                TextView t = (TextView) v;
+                assertTrue("plaque ellipsised",
+                        t.getEllipsize() == null);
+                assertTrue("plaque capped",
+                        t.getMaxLines() > 2);
+            }
+        }
+        assertTrue("index values present: " + values, values >= 1);
+    }
 }

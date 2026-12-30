@@ -530,6 +530,9 @@ final class MockHome {
         title.setTypeface(TrequoType.headlineUpright(a));
         title.setLetterSpacing(0f);
         title.setTag("home-cover-title");
+        // Redesign19: the framed work's title is Home's
+        // first heading; room titles follow it.
+        TrequoA11y.heading(title);
         // Renders-978: natural leading measured 232px/77dp
         // line-top to line-top at 52sp, a 147px/49dp empty band
         // between the lines -- taller than the 39dp cap, so the

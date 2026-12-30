@@ -194,12 +194,12 @@ final class SavedAnalysesSection {
         return wrap;
     }
 
-    /** Muted caption line on the plaque, never its own
-     *  TalkBack stop (the row speaks once). */
+    /** Italic plaque line, never caption grammar and never
+     *  its own TalkBack stop (the row speaks once). */
     private static TextView quietLine(MainActivity a, String text) {
-        TextView line = TrequoUi.text(a, text,
-                TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED,
-                false);
+        TextView line = EditorialUi.italic(a, text, 14,
+                TrequoTheme.TEXT_SECONDARY);
+        line.setTag("saved-finding-plaque-line");
         line.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
         line.setImportantForAccessibility(
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -259,21 +259,19 @@ final class SavedAnalysesSection {
             SavedAnalysisStore store, SavedAnalysisStore.Saved s) {
         LinearLayout content = new LinearLayout(a);
         content.setOrientation(LinearLayout.VERTICAL);
-        content.addView(TrequoUi.text(a,
+        content.addView(EditorialUi.italic(a,
                 a.getString(R.string.finding_status_line,
                         statusLabel(a, s.status)),
-                TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED,
-                true));
+                14, TrequoTheme.TEXT_SECONDARY));
         TextView note = EditorialUi.italic(a, s.note, 16,
                 TrequoTheme.TEXT);
         note.setPadding(0, PremiumUi.dp(a, 8), 0, 0);
         content.addView(note);
         if (!s.nextCheck.isEmpty()) {
-            content.addView(TrequoUi.text(a,
+            content.addView(EditorialUi.italic(a,
                     a.getString(R.string.finding_next_check,
                             s.nextCheck),
-                    TrequoTheme.TEXT_CAPTION,
-                    TrequoTheme.TEXT_SECONDARY, false));
+                    14, TrequoTheme.TEXT_SECONDARY));
         }
         for (String line : s.evidenceLines) {
             TextView evidence = EditorialUi.italic(a, line, 14,

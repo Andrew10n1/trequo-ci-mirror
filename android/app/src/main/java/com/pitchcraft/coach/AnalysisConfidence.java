@@ -320,9 +320,30 @@ final class AnalysisConfidence {
         }
     }
 
+    /** A coverage share is usable only as a finite value in [0,1]. NaN is
+     *  the documented unknown sentinel; any other unusable value (outside
+     *  [0,1], infinite) is invalid, never clamped to 0% or 100%. */
+    static boolean usableCoverage(double coverage) {
+        return Double.isFinite(coverage) && coverage >= 0.0 && coverage <= 1.0;
+    }
+
+    static boolean invalidCoverage(double coverage) {
+        return !Double.isNaN(coverage) && !usableCoverage(coverage);
+    }
+
+    private static String invalidCoverageNote(boolean german) {
+        return german
+                ? " Der Abdeckungswert war unverwertbar (au\u00dferhalb [0,1] oder "
+                        + "nicht endlich), als unbekannt behandelt, nie auf 0 % oder "
+                        + "100 % geklemmt."
+                : " The coverage value was unusable (outside [0,1] or non-finite), "
+                        + "treated as unknown, never clamped to 0% or 100%.";
+    }
+
     /**
      * Grade from n and coverage (share of the intended data actually
-     * present, 0-1). Coverage NaN means unknown and caps the grade at
+     * present, 0-1). Coverage NaN (unknown) or unusable (outside [0,1]
+     * or infinite, never clamped) caps the grade at
      * moderate: unknown completeness must not read as complete.
      * Thresholds: n under 10 very low, under 30 low, under 100 moderate;
      * coverage under 50% very low, under 80% low, under 95% moderate.
@@ -333,10 +354,12 @@ final class AnalysisConfidence {
                 : n < 30 ? Grade.LOW
                 : n < 100 ? Grade.MODERATE : Grade.HIGH;
         Grade cap;
-        if (Double.isNaN(coverage)) {
+        if (!usableCoverage(coverage)) {
+            // Unknown (NaN) or invalid: completeness is not proven, so the
+            // grade caps at moderate either way.
             cap = Grade.MODERATE;
         } else {
-            double c = clamp01(coverage);
+            double c = coverage;
             if (c <= 0.0) return Grade.INSUFFICIENT;
             cap = c < 0.50 ? Grade.VERY_LOW
                     : c < 0.80 ? Grade.LOW
@@ -364,11 +387,12 @@ final class AnalysisConfidence {
                 ? AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_THIS_READING) : what;
         String label = coverageLabel == null || coverageLabel.isEmpty()
                 ? AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_COVERAGE_LABEL) : coverageLabel;
-        String coverageText = Double.isNaN(coverage)
-                ? AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_COVERAGE_UNKNOWN, label)
-                : label + " " + percent(coverage, german);
+        String coverageText = usableCoverage(coverage)
+                ? label + " " + percent(coverage, german)
+                : AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_COVERAGE_UNKNOWN, label);
         return AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_RELIABILITY, name,
-                grade(n, coverage).labelFor(german), Math.max(0, n), coverageText);
+                grade(n, coverage).labelFor(german), Math.max(0, n), coverageText)
+                + (invalidCoverage(coverage) ? invalidCoverageNote(german) : "");
     }
 
     // ------------------------------------------------------------ calibration
@@ -623,10 +647,11 @@ final class AnalysisConfidence {
                 sourceLabel == null || sourceLabel.isEmpty()
                         ? AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_METHODS_SOURCE_MISSING)
                         : sourceLabel));
-        String coverageText = Double.isNaN(coverage)
-                ? AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_METHODS_COVERAGE_UNKNOWN)
-                : AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_METHODS_COVERAGE,
-                        percent(coverage, german));
+        String coverageText = usableCoverage(coverage)
+                ? AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_METHODS_COVERAGE,
+                        percent(coverage, german))
+                : AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_METHODS_COVERAGE_UNKNOWN)
+                        + (invalidCoverage(coverage) ? invalidCoverageNote(german) : "");
         sb.append(AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_METHODS_SAMPLE,
                 Math.max(0, n), coverageText));
         sb.append(AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_METHODS_GRADE,

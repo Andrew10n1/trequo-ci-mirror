@@ -24,6 +24,7 @@ final class TacticalBoardScreen {
 
     private TextView title, kicker, readout, phaseCaption;
     private LinearLayout timeline;
+    private android.widget.HorizontalScrollView timelineScroll;
     private LinearLayout formations;
     private LinearLayout tools;
     private TextView undoButton, redoButton, labelButton, deleteButton, playButton;
@@ -904,11 +905,23 @@ final class TacticalBoardScreen {
         head.addView(timeText);
         panel.addView(head);
         timeline = ProToolUi.row(a);
-        // Phase chips sliced at 320dp must read "scrolls", not broken: fading edge + end padding, as formations.
-        android.widget.HorizontalScrollView tScroll = ProToolUi.hscroll(a, timeline);
-        tScroll.setHorizontalFadingEdgeEnabled(true); tScroll.setFadingEdgeLength(PremiumUi.dp(a, 24));
-        tScroll.setClipToPadding(false); timeline.setPadding(0, 0, PremiumUi.dp(a, 24), 0);
-        panel.addView(tScroll, ProToolUi.lp(-1, -2, a, 0, 6, 0, 0));
+        // Phase strip reads as a sequence (board18): the
+        // same state-aware More/Start cue as formations --
+        // a fading edge alone is sighted-only, so clipped
+        // phases read as broken at 320dp and were invisible
+        // to TalkBack. 64dp end padding so the last phase
+        // scrolls clear of the cue, as formations do.
+        timelineScroll = ProToolUi.hscroll(a, timeline);
+        timelineScroll.setHorizontalFadingEdgeEnabled(true);
+        timelineScroll.setFadingEdgeLength(PremiumUi.dp(a, 48));
+        timelineScroll.setClipToPadding(false);
+        timeline.setPadding(0, 0, PremiumUi.dp(a, 64), 0);
+        panel.addView(BoardActionRail.stripCue(a, timelineScroll,
+                "board-phase-fade", "board-phase-more",
+                "More phases", "Weitere Phasen",
+                "Back to the first phases",
+                "Zur\u00fcck zu den ersten Phasen"),
+                ProToolUi.lp(-1, -2, a, 0, 6, 0, 0));
         // Pose caption: which phase the framed board is
         // showing, in words under the numeral index -- the
         // animation poses read as a sequence, not bare
@@ -978,6 +991,10 @@ final class TacticalBoardScreen {
                             : "Play the phases in order",
                     playing ? "Wiedergabe anhalten"
                             : "Die Phasen der Reihe nach abspielen"));
+            // Boundary state follows the pose while playing
+            // (board18), not only on settle: Previous/Next/
+            // Restart enable exactly when a tap would move.
+            syncTransport();
             if (!playing) sync();
         });
         panel.setLayoutParams(ProToolUi.lp(-1, -2, a, 0, 0, 0, 8));
@@ -1012,8 +1029,21 @@ final class TacticalBoardScreen {
             if (i != board.activePhase()) {
                 phase.setTextColor(ProToolUi.muted());
             }
+            // Phase index speaks names (board18): a coach-
+            // named phase was silent in the strip -- only
+            // the active caption named it -- so TalkBack
+            // heard bare numerals for a named sequence.
+            // Default "Phase N" names are not repeated.
+            String storedName = board.phaseNameAt(i);
+            boolean defaultName = storedName.equals(
+                    "Phase " + (i + 1));
             BoardActionRail.selectable(a, phase,
-                    "Phase " + (i + 1) + " / " + board.phaseCount(),
+                    "Phase " + (i + 1)
+                            + (AppLanguage.german(a)
+                                    ? " von " : " of ")
+                            + board.phaseCount()
+                            + (storedName.isEmpty() || defaultName
+                                    ? "" : " \u00b7 " + storedName),
                     i == board.activePhase());
             timeline.addView(phase, ProToolUi.lp(-2, -2, a, 0, 0, 6, 0));
         }
@@ -1027,6 +1057,33 @@ final class TacticalBoardScreen {
         BoardExhibit.indexCell(addPhase, false, 19);
         timeline.addView(addPhase);
         timeline.getChildAt(timeline.getChildCount() - 1).setContentDescription(timeline.getChildAt(timeline.getChildCount() - 1).getContext().getString(R.string.cd_add_phase));
+        // Selected phase stays in frame (board18): adding
+        // or stepping to a late phase left the strip at
+        // its start, so no selected cell was visible while
+        // the caption claimed a late phase. Instant scroll
+        // (no new motion), only when the active cell is
+        // outside the strip clear of the 64dp cue.
+        if (timelineScroll != null) {
+            final int active = board.activePhase();
+            timelineScroll.post(() -> {
+                if (active < 0
+                        || active >= timeline.getChildCount()) {
+                    return;
+                }
+                View cell = timeline.getChildAt(active);
+                int width = timelineScroll.getWidth();
+                if (width <= 0 || cell.getWidth() <= 0) return;
+                int cue = PremiumUi.dp(a, 64);
+                int x = timelineScroll.getScrollX();
+                if (cell.getLeft() < x) {
+                    timelineScroll.scrollTo(Math.max(0,
+                            cell.getLeft() - PremiumUi.dp(a, 8)), 0);
+                } else if (cell.getRight() > x + width - cue) {
+                    timelineScroll.scrollTo(cell.getRight()
+                            - width + cue + PremiumUi.dp(a, 8), 0);
+                }
+            });
+        }
     }
 
     private View editRow() {
@@ -1131,17 +1188,66 @@ final class TacticalBoardScreen {
                 Math.round(board.playbackPosition()) + 1, board.phaseCount()));
         BoardExhibit.stateEnabled(playButton, board.phaseCount() > 1);
         if (prevPhaseButton != null) {
-            BoardExhibit.stateEnabled(prevPhaseButton, board.phaseCount() > 1);
-            BoardExhibit.stateEnabled(nextPhaseButton, board.phaseCount() > 1);
-            BoardExhibit.stateEnabled(restartButton, board.phaseCount() > 1);
-            // Speed joins the state grammar (board12): it
-            // stayed cream and live on a one-phase board
-            // while Restart/transport beside it read muted
-            // and dead, so the row contradicted itself.
-            BoardExhibit.stateEnabled(speedButton, board.phaseCount() > 1);
+            syncTransport();
             float sp = board.playbackSpeed();
             speedButton.setText(speedButton.getContext().getString(R.string.lint_b_speed_labelled,
                     sp == Math.round(sp) ? String.valueOf(Math.round(sp)) : String.valueOf(sp)));
+        }
+    }
+
+    /**
+     * Transport boundary truth (board18): Previous at the
+     * first phase, Next at the last and Restart at the
+     * start were cream, live and dead -- tap clamped and
+     * nothing moved, the last dead controls under the
+     * rope after the formation cue (board17). Now each
+     * row enables exactly when a tap would move the pose
+     * (fractional playback counts: stepping from a blend
+     * still moves), reads muted at the boundary, and
+     * speaks the reason EN+DE. Play wraps from the last
+     * phase and Speed always cycles, so both stay live
+     * whenever a sequence exists; their spoken names are
+     * unchanged. No layout, order or handler change.
+     */
+    private void syncTransport() {
+        if (prevPhaseButton == null) return;
+        int count = board.phaseCount();
+        float pos = board.playbackPosition();
+        boolean multi = count > 1;
+        boolean canPrev = multi && pos > 0.01f;
+        boolean canNext = multi && pos < count - 1 - 0.01f;
+        BoardExhibit.stateEnabled(prevPhaseButton, canPrev);
+        prevPhaseButton.setContentDescription(
+                BoardExhibit.word(a, "Previous phase",
+                        "Vorherige Phase")
+                        + (multi && !canPrev
+                                ? BoardExhibit.word(a,
+                                        ", first phase",
+                                        ", erste Phase") : ""));
+        BoardExhibit.stateEnabled(nextPhaseButton, canNext);
+        nextPhaseButton.setContentDescription(
+                BoardExhibit.word(a, "Next phase",
+                        "N\u00e4chste Phase")
+                        + (multi && !canNext
+                                ? BoardExhibit.word(a,
+                                        ", last phase",
+                                        ", letzte Phase") : ""));
+        boolean canRestart = multi
+                && (pos > 0.01f || board.isPlaying());
+        BoardExhibit.stateEnabled(restartButton, canRestart);
+        restartButton.setContentDescription(
+                BoardExhibit.word(a,
+                        "Restart playback from the first phase",
+                        "Wiedergabe ab der ersten Phase neu starten")
+                        + (multi && !canRestart
+                                ? BoardExhibit.word(a,
+                                        ", already at the first phase",
+                                        ", bereits bei der ersten Phase")
+                                : ""));
+        // Speed joins the state grammar (board12): live
+        // exactly when a sequence exists to speed up.
+        if (speedButton != null) {
+            BoardExhibit.stateEnabled(speedButton, multi);
         }
     }
 

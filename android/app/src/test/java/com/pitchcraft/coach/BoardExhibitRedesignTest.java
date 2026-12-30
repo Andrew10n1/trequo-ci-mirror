@@ -762,6 +762,110 @@ public class BoardExhibitRedesignTest {
         }
     }
 
+    @Test public void timelineTruthNoDeadTransport() {
+        // Board18: transport rows enable exactly when a
+        // tap would move the pose and speak the boundary
+        // reason; the phase strip carries the same
+        // state-aware cue as formations and speaks coach
+        // phase names; gold stays on the rail tab only.
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("board");
+        PitchBoardView board = null;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            if (v instanceof PitchBoardView) {
+                board = (PitchBoardView) v;
+            }
+        }
+        HubSmokeSupport.nonNull("board", board);
+        while (board.phaseCount() < 3) {
+            HubSmokeSupport.nonNull("add phase",
+                    findText(a, "+ Phase")).performClick();
+        }
+        // Adding phases lands on the last one.
+        assertEquals(2, board.activePhase());
+        TextView prev = HubSmokeSupport.nonNull("prev",
+                findText(a, "Previous phase"));
+        TextView next = HubSmokeSupport.nonNull("next",
+                findText(a, "Next phase"));
+        TextView restart = HubSmokeSupport.nonNull("restart",
+                findText(a, "Restart"));
+        assertTrue("prev live at last phase", prev.isEnabled());
+        assertTrue("next dead at last phase", !next.isEnabled());
+        assertTrue("next speaks reason",
+                String.valueOf(next.getContentDescription())
+                        .endsWith(", last phase"));
+        assertTrue("restart live at last phase",
+                restart.isEnabled());
+        assertNotEquals("next never gold",
+                PremiumUi.MARK_GOLD, next.getCurrentTextColor());
+        // Named phase is spoken in the strip index.
+        board.renamePhase("Pressing trap");
+        boolean namedSpoken = false;
+        boolean selectedSpoken = false;
+        TextView phaseMore = null;
+        View phaseFade = null;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            String cd = String.valueOf(v.getContentDescription());
+            if (cd.contains("Pressing trap")) namedSpoken = true;
+            if (cd.startsWith("Phase 3 of 3")
+                    && cd.endsWith(", selected")) {
+                selectedSpoken = true;
+            }
+            if ("board-phase-more".equals(v.getTag())) {
+                phaseMore = (TextView) v;
+            }
+            if ("board-phase-fade".equals(v.getTag())) {
+                phaseFade = v;
+            }
+        }
+        assertTrue("phase name spoken in strip", namedSpoken);
+        assertTrue("selected phase spoken with count",
+                selectedSpoken);
+        HubSmokeSupport.nonNull("phase cue present", phaseMore);
+        if (phaseMore.getVisibility() == View.VISIBLE) {
+            String word = String.valueOf(phaseMore.getText());
+            String cd = String.valueOf(
+                    phaseMore.getContentDescription());
+            assertTrue("phase cue word/direction agree",
+                    ("More".equals(word)
+                            && "More phases".equals(cd))
+                    || ("Start".equals(word)
+                            && "Back to the first phases"
+                                    .equals(cd)));
+        } else {
+            assertTrue("hidden phase cue hides fade",
+                    phaseFade == null
+                            || phaseFade.getVisibility()
+                                    != View.VISIBLE);
+        }
+        // Step to the middle: both directions live, plain
+        // spoken names; then to the start: Previous and
+        // Restart read dead with their reasons.
+        prev.performClick();
+        assertEquals(1, board.activePhase());
+        assertTrue("prev live mid-sequence", prev.isEnabled());
+        assertTrue("next live mid-sequence", next.isEnabled());
+        assertEquals("Previous phase",
+                String.valueOf(prev.getContentDescription()));
+        prev.performClick();
+        assertEquals(0, board.activePhase());
+        assertTrue("prev dead at first phase", !prev.isEnabled());
+        assertTrue("prev speaks reason",
+                String.valueOf(prev.getContentDescription())
+                        .endsWith(", first phase"));
+        assertTrue("restart dead at start", !restart.isEnabled());
+        assertTrue("restart speaks reason",
+                String.valueOf(restart.getContentDescription())
+                        .contains("already at the first phase"));
+        assertTrue("next live at first phase", next.isEnabled());
+        // Disabled words disable their plaque doorways.
+        assertEquals("prev row follows word", prev.isEnabled(),
+                ((View) prev.getParent()).isClickable());
+        assertEquals("restart row follows word",
+                restart.isEnabled(),
+                ((View) restart.getParent()).isClickable());
+    }
+
     private static void collect(View v, java.util.List<View> out) {
         out.add(v);
         if (v instanceof android.view.ViewGroup) {

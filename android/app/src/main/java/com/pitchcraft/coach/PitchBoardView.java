@@ -239,6 +239,17 @@ final class PitchBoardView extends View {
         return current().optString("name", "Phase " + (phaseIndex + 1));
     }
 
+    /** Stored name of any phase (board18): the timeline
+     *  index speaks the coach's phase names, not only the
+     *  active phase's caption. Default names stay stored
+     *  as "Phase N"; callers decide when to speak them. */
+    String phaseNameAt(int index) {
+        JSONObject phase = index >= 0 && index < phases.length()
+                ? phases.optJSONObject(index) : null;
+        return phase == null ? ""
+                : phase.optString("name", "Phase " + (index + 1));
+    }
+
     JSONObject snapshot() {
         try {
             return new JSONObject().put("phase", phaseIndex).put("phases", new JSONArray(phases.toString()));

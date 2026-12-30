@@ -1132,8 +1132,9 @@ final class GuidedMatchAnalysisScreen {
     }
 
     private void styleChoice(TextView tab, String label, boolean selected) {
-        tab.setText(label + (selected ? " \u00b7 "
-                + MatchLabExhibit.guidedWord("selected", german()) : ""));
+        String display = selected ? label + " \u00b7 "
+                + MatchLabExhibit.guidedWord("selected", german()) : label;
+        tab.setText(display);
         tab.setTextColor(selected ? PremiumUi.CREAM
                 : TrequoTheme.TEXT_MUTED);
         tab.setBackground(selected

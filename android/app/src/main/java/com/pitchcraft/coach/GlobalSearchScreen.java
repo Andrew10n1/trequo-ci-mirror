@@ -1086,9 +1086,6 @@ final class GlobalSearchScreen {
         if (android.os.Build.VERSION.SDK_INT >= 28) {
             heading.setScreenReaderFocusable(true);
         }
-        heading.post(() -> heading.performAccessibilityAction(
-                AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS,
-                null));
     }
 
     private void show() {

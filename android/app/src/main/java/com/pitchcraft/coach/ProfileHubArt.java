@@ -46,7 +46,6 @@ final class ProfileHubArt {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(0, TrequoTheme.space(c, 5), 0, 0);
         TextView t = EditorialUi.label(c, label, labelInk());
-        t.setMaxLines(4);
         t.setPadding(0, 0, 0, TrequoTheme.space(c, 2));
         TrequoA11y.heading(t);
         box.addView(t);
@@ -238,18 +237,12 @@ final class ProfileHubArt {
             TextView title = TrequoUi.text(c, name, 20,
                     TrequoTheme.TEXT, true);
             title.setTypeface(TrequoType.headline(c));
-            title.setMaxLines(2);
-            title.setEllipsize(
-                    android.text.TextUtils.TruncateAt.END);
             title.setImportantForAccessibility(
                     IMPORTANT_FOR_ACCESSIBILITY_NO);
             words.addView(title);
             if (!line.isEmpty()) {
                 TextView detail = EditorialUi.italic(c, line, 14,
                         TrequoTheme.TEXT_SECONDARY);
-                detail.setMaxLines(3);
-                detail.setEllipsize(
-                        android.text.TextUtils.TruncateAt.END);
                 detail.setPadding(0, PremiumUi.dp(c, 4), 0, 0);
                 detail.setImportantForAccessibility(
                         IMPORTANT_FOR_ACCESSIBILITY_NO);

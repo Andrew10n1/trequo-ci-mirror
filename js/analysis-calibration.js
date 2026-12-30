@@ -78,8 +78,17 @@ const AnalysisCalibration = {
   reliability(input) {
     const src = input && typeof input === "object" ? input : {};
     const n = this._isNum(src.n) && src.n > 0 ? Math.floor(src.n) : 0;
-    const coverage = this._isNum(src.coverage) ? this._clamp(src.coverage, 0, 1) : null;
-    const missingness = this._isNum(src.missingness) ? this._clamp(src.missingness, 0, 1) : null;
+    // A share is usable only as a finite value in [0,1]. A supplied but
+    // unusable value (1.5, -0.2, Infinity, a string) is invalid: treated
+    // as unknown and capped below, never clamped to 0% or 100% -- clamping
+    // 1.5 to full coverage or -0.5 missingness to none would invent the
+    // completeness the grade is meant to check.
+    const usableShare = (v) => this._isNum(v) && v >= 0 && v <= 1;
+    const supplied = (v) => v !== undefined && v !== null;
+    const coverage = usableShare(src.coverage) ? src.coverage : null;
+    const missingness = usableShare(src.missingness) ? src.missingness : null;
+    const invalidCoverage = supplied(src.coverage) && coverage === null;
+    const invalidMissingness = supplied(src.missingness) && missingness === null;
     const reasons = [];
     let rank = n >= 200 ? 0 : n >= 50 ? 1 : n >= 15 ? 2 : 3; // 0=A .. 3=D
     reasons.push(
@@ -100,6 +109,14 @@ const AnalysisCalibration = {
       else if (missingness > 0.1) { rank = Math.min(3, rank + 1); reasons.push(`${(missingness * 100).toFixed(0)}% missing the needed field (over 10%, one grade off)`); }
       else if (missingness > 0) reasons.push(`${(missingness * 100).toFixed(0)}% missing the needed field`);
     }
+    if (invalidCoverage) {
+      rank = Math.max(rank, 2);
+      reasons.push("coverage value unusable (outside 0-100% or non-finite), treated as unknown and capped at C, never clamped to 0% or 100%");
+    }
+    if (invalidMissingness) {
+      rank = Math.max(rank, 2);
+      reasons.push("missingness value unusable (outside 0-100% or non-finite), treated as unknown and capped at C, never clamped to 0% or 100%");
+    }
     const grade = "ABCD"[rank];
     const words = {
       A: "large, near-complete sample — the number can bear weight",
@@ -108,7 +125,7 @@ const AnalysisCalibration = {
       D: "very small or very incomplete sample — a question, not evidence",
     };
     return {
-      grade, n, coverage, missingness, reasons,
+      grade, n, coverage, missingness, invalidCoverage, invalidMissingness, reasons,
       label: `reliability ${grade} (${words[grade]})`,
       caveat: "The grade covers sample size, coverage and missingness only — not coding accuracy, representativeness, or model quality.",
     };

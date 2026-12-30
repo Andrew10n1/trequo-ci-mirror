@@ -263,6 +263,67 @@ final class HomeExhibit {
     // the hero frame hairline only; the empty plate
     // takes no gold and no warning ink.
 
+    // Redesign19 (whole family, one spoken gallery, every
+    // state named): redesign18 labelled every room head
+    // it could see, but the conditional rooms still broke
+    // the grammar -- room 10 (today's mission) opened
+    // with the last empty meta, room 04's counted head
+    // carried a counter instead of a meta, and no room
+    // title was a TalkBack heading, so heading
+    // navigation found no rooms at all on Home. The
+    // stateful doors spoke as plain buttons: load cells
+    // (one of three), follow rows and pin/skip cells
+    // carried selected ink + a state word but no
+    // checkable semantics, and disclosures hid their
+    // open/closed state from sighted eyes entirely
+    // (spoken word only, block selected instead of the
+    // door). Now every room head carries meta + heading
+    // semantics, every stateful door carries its live
+    // checkable/expandable role, and a disclosure shows
+    // its state as a visible word EN+DE. Gold stays the
+    // hero frame hairline only; no geometry moves except
+    // the two completed heads (04/10) growing their
+    // meta line like every other room.
+
+    /** Room 10 meta: the mission's real minutes when the
+     *  scheduler named them, else its job in one quiet
+     *  sentence -- never an invented duration. Pure. */
+    static String missionMeta(boolean german, int minutes) {
+        if (minutes > 0) return minutes + (german
+                ? " Min. \u00B7 aus deinen Belegen gew\u00E4hlt"
+                : " min \u00B7 chosen from your evidence");
+        return german
+                ? "Aus deinen Belegen gew\u00E4hlt"
+                : "Chosen from your evidence";
+    }
+
+    /** Disclosure door words, visible: label plus its
+     *  open/closed state as a word, EN+DE -- the state
+     *  was spoken-only, so sighted eyes had to guess
+     *  whether the room below was open. Pure. */
+    static String disclosureLabel(String label,
+                                  boolean german,
+                                  boolean expanded) {
+        return label + " \u2014 " + (german
+                ? (expanded ? "ge\u00F6ffnet" : "geschlossen")
+                : (expanded ? "expanded" : "collapsed"));
+    }
+
+    /** Club plate position, spoken: the counter beside
+     *  room 04's title is decorative, so the band's
+     *  spoken words carry the same position EN+DE.
+     *  Pure; pick is 0-based, size the spot's set. */
+    static String clubPosition(boolean german, int pick,
+                               int size) {
+        int total = Math.max(1, size);
+        int at = Math.max(1, Math.min(total, pick + 1));
+        return german
+                ? "Foto " + at + " von " + total
+                        + " an diesem Ort."
+                : "Photo " + at + " of " + total
+                        + " at this place.";
+    }
+
     /** Room meta line EN+DE for the rooms that opened
      *  with an empty meta (05/11/13/14/15) and the
      *  degraded room 01: the job of the room in one
@@ -273,9 +334,13 @@ final class HomeExhibit {
             case 1: return german
                     ? "Keine Lektion wird gezeigt, solange die Inhalte fehlen"
                     : "No lesson is shown while the content is missing";
+            case 4: return german
+                    ? "Ein Ort nach dem anderen, mit Quelle"
+                    : "One place at a time, with its source";
             case 5: return german
                     ? "Eine Einheit aus deiner n\u00E4chsten Situation"
                     : "One session from your next situation";
+            case 10: return missionMeta(german, 0);
             case 11: return german
                     ? "Nur gespeicherte Belege, nichts Gesch\u00E4tztes"
                     : "Stored evidence only, nothing estimated";
@@ -942,6 +1007,10 @@ final class HomeExhibit {
         t.setTextColor(INK_TITLE);
         wholeWords(t);
         leading(t, ROOM_TITLE_SP);
+        // Redesign19: the room title is the gallery's
+        // heading -- TalkBack heading navigation walks
+        // room to room, numeral decorative, meta plain.
+        TrequoA11y.heading(t);
         copy.addView(t);
         if (meta != null && !meta.isEmpty()) {
             TextView m = new TextView(c);
@@ -1004,6 +1073,9 @@ final class HomeExhibit {
         TextView t = plaque(c, label,
                 selected ? INK_TITLE : INK_STATE_OFF, action);
         t.setSelected(selected);
+        // Redesign19: a state door announces checkable
+        // with its live state, not as a plain button.
+        TrequoA11y.checkableRole(t, false, () -> selected);
         return t;
     }
 
@@ -1036,6 +1108,10 @@ final class HomeExhibit {
                 PremiumUi.dp(c, PLAQUE_PAD_DP));
         t.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.TOP);
         t.setSelected(selected);
+        // Redesign19: load is one choice of three --
+        // radio semantics with the live checked state,
+        // the state word in the label stays visible.
+        TrequoA11y.checkableRole(t, true, () -> selected);
         return t;
     }
 
@@ -1063,7 +1139,9 @@ final class HomeExhibit {
         t.setBackground(hairlineTop(c));
         t.setSelected(selected);
         t.setClickable(true);
-        TrequoA11y.buttonRole(t);
+        // Redesign19: pin/skip is a toggle -- checkable
+        // semantics, state word in the label stays.
+        TrequoA11y.checkableRole(t, false, () -> selected);
         t.setFocusable(true);
         t.setContentDescription(cd);
         t.setOnClickListener(v -> action.run());
@@ -1107,6 +1185,18 @@ final class HomeExhibit {
     static LinearLayout roomHeadCounted(Context c,
                                         String numeral,
                                         String title) {
+        return roomHeadCounted(c, numeral, title, "");
+    }
+
+    /** Counted head with its meta line (redesign19):
+     *  room 04 carried a counter instead of a meta, so
+     *  its head stood shorter than every other room's
+     *  and never named its job. Same grammar as
+     *  roomHead, counter at the title row's end. */
+    static LinearLayout roomHeadCounted(Context c,
+                                        String numeral,
+                                        String title,
+                                        String meta) {
         LinearLayout head = new LinearLayout(c);
         head.setOrientation(LinearLayout.VERTICAL);
         head.addView(rule(c));
@@ -1126,6 +1216,8 @@ final class HomeExhibit {
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         row.addView(num, new LinearLayout.LayoutParams(
                 PremiumUi.dp(c, INDEX_NUMERAL_COL_DP), -2));
+        LinearLayout copy = new LinearLayout(c);
+        copy.setOrientation(LinearLayout.VERTICAL);
         TextView t = new TextView(c);
         t.setText(title);
         t.setTextSize(ROOM_TITLE_SP);
@@ -1133,7 +1225,20 @@ final class HomeExhibit {
         t.setTextColor(INK_TITLE);
         wholeWords(t);
         leading(t, ROOM_TITLE_SP);
-        row.addView(t, new LinearLayout.LayoutParams(0, -2, 1f));
+        TrequoA11y.heading(t);
+        copy.addView(t);
+        if (meta != null && !meta.isEmpty()) {
+            TextView m = new TextView(c);
+            m.setText(meta);
+            m.setTextSize(ROOM_META_SP);
+            m.setTextColor(INK_LABEL);
+            voice(m);
+            wholeWords(m);
+            leading(m, ROOM_META_SP);
+            m.setPadding(0, PremiumUi.dp(c, COPY_GAP_DP), 0, 0);
+            copy.addView(m);
+        }
+        row.addView(copy, new LinearLayout.LayoutParams(0, -2, 1f));
         TextView counter = new TextView(c);
         counter.setTag("home-room-counter");
         counter.setTextSize(WALL_LABEL_SP);
@@ -1228,6 +1333,10 @@ final class HomeExhibit {
         LinearLayout entry = indexEntry(c, numeral, title,
                 detail, selected, cd, action);
         entry.setSelected(selected);
+        // Redesign19: follow is a toggle -- checkable
+        // semantics over the button role indexEntry set.
+        TrequoA11y.checkableRole(entry, false,
+                () -> selected);
         return entry;
     }
 
@@ -1439,13 +1548,22 @@ final class HomeExhibit {
         if (tag != null) block.setTag(tag);
         TextView words = bodyText(c, body);
         words.setVisibility(View.GONE);
-        TextView door = plaqueAction(c, label, () -> { });
+        // Redesign19: state is a visible word on the
+        // door and live expandable semantics under it;
+        // the door (not the block) carries selected.
+        TextView door = plaqueAction(c,
+                disclosureLabel(label, german, false),
+                () -> { });
         door.setContentDescription(
                 disclosureCd(label, german, false));
+        TrequoA11y.expandableRole(door,
+                () -> words.getVisibility() == View.VISIBLE);
         door.setOnClickListener(v -> {
             boolean open = words.getVisibility() != View.VISIBLE;
             words.setVisibility(open ? View.VISIBLE : View.GONE);
             block.setSelected(open);
+            door.setSelected(open);
+            door.setText(disclosureLabel(label, german, open));
             door.setContentDescription(
                     disclosureCd(label, german, open));
         });

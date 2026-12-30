@@ -115,6 +115,32 @@ test("reliability: coverage and missingness downgrade and cap", () => {
   assert.match(r.caveat, /not coding accuracy/);
 });
 
+test("reliability: unusable coverage/missingness is unknown, never clamped", () => {
+  // 1.5 coverage used to clamp to 100% and grade A; -0.5 missingness to 0%.
+  const over = C.reliability({ n: 500, coverage: 1.5 });
+  assert.equal(over.coverage, null);
+  assert.equal(over.invalidCoverage, true);
+  assert.equal(over.grade, "C");
+  assert.ok(over.reasons.some((x) => /coverage value unusable.*never clamped/.test(x)));
+  const under = C.reliability({ n: 500, missingness: -0.5 });
+  assert.equal(under.missingness, null);
+  assert.equal(under.invalidMissingness, true);
+  assert.equal(under.grade, "C");
+  assert.ok(under.reasons.some((x) => /missingness value unusable.*never clamped/.test(x)));
+  for (const bad of [Infinity, -Infinity, NaN, "0.9"]) {
+    const r = C.reliability({ n: 500, coverage: bad });
+    assert.equal(r.invalidCoverage, true, String(bad));
+    assert.equal(r.grade, "C", String(bad));
+  }
+  // Absent stays absent (no penalty invented), boundaries stay usable.
+  const absent = C.reliability({ n: 500 });
+  assert.equal(absent.invalidCoverage, false);
+  assert.equal(absent.grade, "A");
+  assert.equal(C.reliability({ n: 500, coverage: 1, missingness: 0 }).grade, "A");
+  // Wilson passes coverage through the same gate.
+  assert.equal(C.wilson(50, 100, { coverage: 1.5 }).reliability.grade, "C");
+});
+
 /* ---- Shrinkage ---- */
 
 test("shrinkRate: small samples move most toward the stated prior", () => {

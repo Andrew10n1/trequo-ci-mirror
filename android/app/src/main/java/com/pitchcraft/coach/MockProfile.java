@@ -23,7 +23,13 @@ import java.util.List;
  *  rows, gold exactly once (plaque arrow).
  *  Profile8 (2026-12-30): Skills index domain names speak
  *  the room's language -- the rows read English domain
- *  names beside a German measured word. */
+ *  names beside a German measured word.
+ * Profile19 (2026-12-31): the first room reads whole at
+ * every width -- no 12sp mono plate/kicker/numeral, no
+ * caption honesty line, no ellipsised plaque/invitation/
+ * index value, no same-colour seam void. Plates are
+ * italic plaque lines, index value stands under its
+ * title as a wall label, gold still once (plaque arrow). */
 final class MockProfile {
     private MockProfile() {
     }
@@ -107,7 +113,11 @@ final class MockProfile {
         head.setTag("profile-room");
         ExhibitPainter.mountExhibitBand(head, a, W.bg, W.fg, frameTopPx,
                 frameHeightDp, ph, reflection);
-        TextView kicker = MockUi.kicker(a, german ? "Profil" : "Profile", W.fg);
+        TextView kicker = EditorialUi.italic(a,
+                german ? "Profil" : "Profile", 14,
+                MockUi.alpha(W.fg, 0.82f));
+        kicker.setTag("profile-kicker");
+        heading(kicker);
         FrameLayout.LayoutParams kLp = MockUi.fl(-1, -2, Gravity.TOP);
         kLp.setMargins(PremiumUi.dp(a, 24), top + PremiumUi.dp(a, 16),
                 PremiumUi.dp(a, 96), 0);
@@ -131,11 +141,11 @@ final class MockProfile {
         // through 'Exhibit 02' at 320-XL (re-judge 980700fa).
         // No scroll cue here: at XL it sat under the headline
         // descenders; the rows below already signal scroll.
-        TextView exhibit = MockUi.mono(a, german ? "Exponat 02" : "Exhibit 02",
-                12, MockUi.alpha(W.fg, 0.66f));
-        exhibit.setLetterSpacing(0f);
-        exhibit.setEllipsize(null);
-        exhibit.setSingleLine(true);
+        TextView exhibit = EditorialUi.italic(a,
+                german ? "Exponat 02" : "Exhibit 02", 14,
+                MockUi.alpha(W.fg, 0.82f));
+        exhibit.setTag("profile-exhibit-plate");
+        heading(exhibit);
         exhibit.setPadding(0, 0, 0, PremiumUi.dp(a, 6));
         name.addView(exhibit, 0);
         // The one next step lives in the room as its plaque row
@@ -146,12 +156,11 @@ final class MockProfile {
                 () -> a.showPage("learn"));
         ExhibitRoom.exhibitCta(plaque, W.fg, W.hairline(), true);
         plaque.setTag("profile-next-step");
-        // Spoken text stays the full next step even when the
-        // visible DE label ellipsises at 320/XL; height is the
-        // geometry reserve, so wrap never strikes the floor.
+        // Visible label wraps whole at 320/XL/DE (never
+        // ellipsised); spoken text is the same full next
+        // step; height is the geometry reserve, so wrap
+        // never strikes the floor.
         plaque.setContentDescription(next);
-        plaque.setMaxLines(2);
-        plaque.setEllipsize(android.text.TextUtils.TruncateAt.END);
         plaque.setMinHeight(PremiumUi.dp(a,
                 ProfileExhibitGeometry.plaqueRowDp(
                         next.length(), widthDp, fontScale)));
@@ -190,9 +199,10 @@ final class MockProfile {
         sr.setMargins(PremiumUi.dp(a, 24), PremiumUi.dp(a, 40),
                 PremiumUi.dp(a, 24), 0);
         paper.addView(skillsRule, sr);
-        TextView skills = MockUi.mono(a, german ? "F\u00E4higkeiten" : "Skills", 12,
-                MockUi.alpha(W.fg, 0.65f));
-        skills.setLetterSpacing(0f);
+        TextView skills = EditorialUi.italic(a,
+                german ? "F\u00E4higkeiten" : "Skills", 14,
+                MockUi.alpha(W.fg, 0.82f));
+        skills.setTag("profile-skills-plate");
         heading(skills);
         skills.setPadding(PremiumUi.dp(a, 24), 0, PremiumUi.dp(a, 24), 0);
         LinearLayout.LayoutParams sl = MockUi.lp(-2, -2);
@@ -256,25 +266,25 @@ final class MockProfile {
         band.addView(new DashboardEvidenceRail(a, summary),
                 new LinearLayout.LayoutParams(-1, -2));
         // The honesty stays, at caption weight, in sentence case.
-        TextView honest = TrequoUi.text(a, AppLanguage.german(a) ? "Nur beurteilte Nachweise. \u00D6ffnen z\u00E4hlt nicht." : "Judged evidence only. Opening counts for nothing.",
-                TrequoTheme.TEXT_CAPTION, MockUi.alpha(W.fg, 0.72f), false);
-        honest.setTypeface(EditorialUi.italic(a));
+        TextView honest = EditorialUi.italic(a,
+                AppLanguage.german(a)
+                        ? "Nur beurteilte Nachweise. \u00D6ffnen z\u00E4hlt nicht."
+                        : "Judged evidence only. Opening counts for nothing.",
+                16, MockUi.alpha(W.fg, 0.82f));
+        honest.setTag("profile-honesty-line");
         honest.setPadding(0, PremiumUi.dp(a, 12), 0, 0);
         band.addView(honest);
         // No CTA here any more: the one next step is the plaque
         // row in the exhibit room above (gold once, there).
-        // Paper seam: the violet world used to end at a hard edge
-        // against lavender paper (rd-new-profile). A full-bleed
-        // 40dp fade violet -> paper makes the transition deliberate
-        // (cinematic grade settling into the record), same colours,
-        // no copy or destination change.
+        // Paper seam: one hairline where the violet room ends,
+        // never a same-colour gradient void band. The record
+        // below starts on paper under a ruled edge.
         View seam = new View(a);
         seam.setTag("profile-paper-seam");
         seam.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        seam.setBackground(new android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{W.bg, W.bg}));
-        LinearLayout.LayoutParams seamLp = new LinearLayout.LayoutParams(-1, PremiumUi.dp(a, 16));
+        seam.setBackgroundColor(MockUi.alpha(W.fg, 0.22f));
+        LinearLayout.LayoutParams seamLp = new LinearLayout.LayoutParams(-1,
+                Math.max(1, PremiumUi.dp(a, 1)));
         seamLp.setMargins(-PremiumUi.dp(a, 24), PremiumUi.dp(a, 16), -PremiumUi.dp(a, 24), 0);
         band.addView(seam, seamLp);
         LinearLayout.LayoutParams bandLp = new LinearLayout.LayoutParams(-1, -2);
@@ -312,8 +322,6 @@ final class MockProfile {
         TextView h = MockUi.disp(a, german ? "Ein Quiz. Erste F\u00E4higkeit." : "One quiz. First skill.", 34, W.fg);
         h.setTypeface(TrequoType.headlineUpright(a));
         h.setLetterSpacing(0f);
-        h.setMaxLines(2);
-        h.setEllipsize(android.text.TextUtils.TruncateAt.END);
         heading(h);
         box.addView(h);
         // No body paragraph: honesty line below hero carries it;
@@ -326,8 +334,6 @@ final class MockProfile {
         ExhibitRoom.exhibitCta(go, W.fg, W.hairline(), false);
         go.setTag(PaperSkin.KEEP);
         go.setOnClickListener(v -> a.showPage("learn"));
-        go.setMaxLines(2);
-        go.setEllipsize(android.text.TextUtils.TruncateAt.END);
         go.setMinHeight(PremiumUi.dp(a, PLAQUE_ROW_DP));
         box.addView(go, MockUi.lp(-1, -2));
         return box;
@@ -361,32 +367,33 @@ final class MockProfile {
                                 .fontScale)));
         row.setPadding(PremiumUi.dp(a, 24), PremiumUi.dp(a, 16),
                 PremiumUi.dp(a, 24), PremiumUi.dp(a, 16));
-        TextView no = MockUi.mono(a, String.format(java.util.Locale.ROOT, "%02d", number),
-                12, MockUi.alpha(W.fg, 0.55f));
-        no.setLetterSpacing(0f);
+        TextView no = TrequoUi.text(a,
+                String.format(java.util.Locale.ROOT, "%02d", number),
+                14, MockUi.alpha(W.fg, 0.72f), true);
+        no.setTypeface(TrequoType.monoMedium(a));
         no.setImportantForAccessibility(
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         row.addView(no);
+        // Wall label, not a stats table: serif title with its
+        // value standing under it, both whole at 320/XL/DE --
+        // the old right-hand value was single-line, capped at
+        // 132dp and ellipsised ("Ungemessen" clipped at XL).
+        LinearLayout words = MockUi.col(a);
+        words.setPadding(PremiumUi.dp(a, 18), 0, 0, 0);
         TextView t = MockUi.disp(a, title, 24, W.fg);
         t.setTypeface(TrequoType.headlineUpright(a));
         t.setLetterSpacing(0f);
-        t.setMaxLines(2);
-        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
         t.setImportantForAccessibility(
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        t.setPadding(PremiumUi.dp(a, 18), 0, PremiumUi.dp(a, 12), 0);
-        row.addView(t, new LinearLayout.LayoutParams(0, -2, 1f));
-        // Value in the room's serif, not data sans: the index is
-        // a museum wall label, not a stats table.
-        TextView v = MockUi.disp(a, value, 17, MockUi.alpha(W.fg, 0.82f));
-        v.setTypeface(EditorialUi.italic(a));
-        v.setLetterSpacing(0f);
-        v.setSingleLine(true);
-        v.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        v.setMaxWidth(PremiumUi.dp(a, 132));
+        words.addView(t);
+        TextView v = EditorialUi.italic(a, value, 16,
+                MockUi.alpha(W.fg, 0.82f));
+        v.setTag("profile-index-value");
+        v.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
         v.setImportantForAccessibility(
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        row.addView(v);
+        words.addView(v);
+        row.addView(words, new LinearLayout.LayoutParams(0, -2, 1f));
         wrap.addView(row);
         return wrap;
     }

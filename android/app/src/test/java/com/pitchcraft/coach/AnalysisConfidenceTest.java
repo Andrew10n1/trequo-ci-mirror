@@ -167,6 +167,37 @@ public class AnalysisConfidenceTest {
     }
 
     @Test
+    public void unusableCoverageIsUnknownNeverClamped() {
+        // 1.5 / +Infinity used to clamp to 100% (HIGH-eligible at n=500);
+        // -0.2 used to clamp to 0% (INSUFFICIENT). Both are unusable, so
+        // completeness is unknown and the grade caps at moderate.
+        assertEquals(AnalysisConfidence.Grade.MODERATE, AnalysisConfidence.grade(500, 1.5));
+        assertEquals(AnalysisConfidence.Grade.MODERATE,
+                AnalysisConfidence.grade(500, Double.POSITIVE_INFINITY));
+        assertEquals(AnalysisConfidence.Grade.MODERATE, AnalysisConfidence.grade(500, -0.2));
+        assertEquals(AnalysisConfidence.Grade.MODERATE,
+                AnalysisConfidence.grade(500, Double.NEGATIVE_INFINITY));
+        // Boundaries stay usable.
+        assertEquals(AnalysisConfidence.Grade.HIGH, AnalysisConfidence.grade(500, 1.0));
+        assertEquals(AnalysisConfidence.Grade.INSUFFICIENT, AnalysisConfidence.grade(500, 0.0));
+        String en = AnalysisConfidence.reliabilityReading("this tilt", 500, 1.5, null, false);
+        assertTrue(en, en.contains("coverage unknown"));
+        assertTrue(en, en.contains("never clamped to 0% or 100%"));
+        assertTrue(en, !en.contains("coverage 100%"));
+        String de = AnalysisConfidence.reliabilityReading("diese Neigung", 500, -0.2, null, true);
+        assertTrue(de, de.contains("unbekannt"));
+        assertTrue(de, de.contains("nie auf 0 % oder 100 % geklemmt"));
+        String methods = AnalysisConfidence.methodsBlock("Import", 500, 1.5, "", false);
+        assertTrue(methods, methods.contains("unknown"));
+        assertTrue(methods, methods.contains("never clamped to 0% or 100%"));
+        String methodsDe = AnalysisConfidence.methodsBlock("Import", 500, 1.5, "", true);
+        assertTrue(methodsDe, methodsDe.contains("nie auf 0 % oder 100 % geklemmt"));
+        // Plain unknown (NaN) carries no invalid-value note.
+        String unknown = AnalysisConfidence.reliabilityReading("this tilt", 500, Double.NaN, null, false);
+        assertTrue(unknown, !unknown.contains("unusable"));
+    }
+
+    @Test
     public void reliabilityReadingStatesNAndTheLimit() {
         String line = AnalysisConfidence.reliabilityReading("this tilt", 3, Double.NaN);
         assertLabel(line, "very low");

@@ -64,13 +64,22 @@ public class PlaybackStepControlsTest {
         b.seekPlayback(0f);
         ShadowLooper.idleMainLooper();
         assertTrue(next.isEnabled());
-        assertTrue(previous.isEnabled());
+        // Board18 boundary truth: Previous at the first
+        // phase reads dead and speaks why; the clamp tap
+        // below remains as handler safety, not the state.
+        assertFalse(previous.isEnabled());
+        assertTrue(String.valueOf(
+                previous.getContentDescription())
+                .endsWith(", first phase"));
 
         HubSmokeSupport.tap(next);
         assertFalse(b.isPlaying());
         assertEquals(1f, b.playbackPosition(), 0.0001f);
         HubSmokeSupport.tap(next);
         assertEquals(2f, b.playbackPosition(), 0.0001f);
+        assertFalse(next.isEnabled());
+        assertTrue(String.valueOf(next.getContentDescription())
+                .endsWith(", last phase"));
         HubSmokeSupport.tap(next);
         assertEquals(2f, b.playbackPosition(), 0.0001f);
 
@@ -78,6 +87,7 @@ public class PlaybackStepControlsTest {
         assertEquals(1f, b.playbackPosition(), 0.0001f);
         HubSmokeSupport.tap(previous);
         assertEquals(0f, b.playbackPosition(), 0.0001f);
+        assertFalse(previous.isEnabled());
         HubSmokeSupport.tap(previous);
         assertEquals(0f, b.playbackPosition(), 0.0001f);
 

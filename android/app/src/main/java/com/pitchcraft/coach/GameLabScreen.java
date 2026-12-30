@@ -7,6 +7,7 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
@@ -177,7 +178,135 @@ final class GameLabScreen {
                 () -> sectionSparring(shownOpp, shownSparring),
                 this::sectionSimulate
         };
+        // Owner loop (2026-12-31): notes -> principles -> game model ->
+        // sparring/stress-test -> revision -> retest, as one guided panel
+        // above whichever section is open, so feedback never ends as dead
+        // text and the next move is always named with its uncertainty.
+        loopPanel(shownSparring);
         sections[Math.max(0, Math.min(section, sections.length - 1))].run();
+    }
+
+    /**
+     * The GameLab loop panel: current step from stored evidence only
+     * (notebook entries, written principles, covered phases, stored
+     * stress/sparring results, last recorded revision), guided
+     * explain/example/next/uncertainty in the display language, and one
+     * action button that really moves the loop — saving an observation
+     * prompt or a revision into the notebook (notebook.entries, the same
+     * store ProfileNotebookSection reads), or opening the section where
+     * the step is done. No score and no invented number: the only counts
+     * shown are the coach's own stored ones.
+     */
+    private void loopPanel(GameLabEngine.Sparring sparring) {
+        JSONArray notes = store.getArray("notebook.entries");
+        int noteCount = notes == null ? 0 : notes.length();
+        int[] perPhase = GameLabEngine.principlesPerPhase(model);
+        int principles = 0;
+        int covered = 0;
+        int firstEmpty = -1;
+        for (int i = 0; i < perPhase.length; i++) {
+            principles += perPhase[i];
+            if (perPhase[i] > 0) covered++;
+            else if (firstEmpty < 0) firstEmpty = i;
+        }
+        JSONObject aggregate = GameLabResults.aggregate(new StoreKeyValue(store));
+        long evidenceAt = 0;
+        JSONObject scenarios = aggregate.optJSONObject("scenarios");
+        if (scenarios != null) {
+            java.util.Iterator<String> ids = scenarios.keys();
+            while (ids.hasNext()) {
+                JSONObject entry = scenarios.optJSONObject(ids.next());
+                if (entry != null) evidenceAt = Math.max(evidenceAt, entry.optLong("at", 0));
+            }
+        }
+        JSONObject sparringRecord = aggregate.optJSONObject("sparring");
+        if (sparringRecord != null) {
+            evidenceAt = Math.max(evidenceAt, sparringRecord.optLong("at", 0));
+        }
+        int openFlags = sparring.current.size()
+                + (aggregate.optJSONArray("exposed") == null ? 0 : aggregate.optJSONArray("exposed").length())
+                + (aggregate.optJSONArray("partial") == null ? 0 : aggregate.optJSONArray("partial").length());
+        long revisionAt = 0;
+        try {
+            revisionAt = Long.parseLong(store.get(GameLabLoop.REVISION_KEY, "0").trim());
+        } catch (Exception ignored) {
+            revisionAt = 0;
+        }
+        GameLabLoop.Step step = GameLabLoop.step(noteCount, principles, covered,
+                GameLabEngine.PHASES.length, openFlags, evidenceAt, revisionAt);
+        TextView heading = label(GameLabLoop.heading(german), TrequoTheme.TEXT_HEADING, TEXT, true);
+        heading.setTag("gamelab.loop.heading");
+        root.addView(heading);
+        TextView steps = label(GameLabLoop.stepLine(step, german), TrequoTheme.TEXT_CAPTION, MUTED, true);
+        steps.setTag("gamelab.loop.steps");
+        root.addView(steps);
+        root.addView(label(GameLabLoop.explain(step, noteCount, principles, covered,
+                GameLabEngine.PHASES.length, openFlags, german),
+                TrequoTheme.TEXT_BODY, TEXT, false));
+        root.addView(label(GameLabLoop.example(step, german), TrequoTheme.TEXT_BODY, MUTED, false));
+        // The newest notebook note is the raw material for the principle
+        // step; showing it here is what wires notes into the model
+        // instead of leaving them in a separate room.
+        if (step == GameLabLoop.Step.PRINCIPLE && noteCount > 0) {
+            JSONObject newest = notes.optJSONObject(noteCount - 1);
+            String text = newest == null ? "" : newest.optString("text").trim();
+            if (!text.isEmpty()) {
+                root.addView(label((german ? "Neueste Notiz: " : "Newest note: ") + text,
+                        TrequoTheme.TEXT_BODY, MUTED, false));
+            }
+        }
+        root.addView(label(GameLabLoop.next(step, german), TrequoTheme.TEXT_BODY, TEXT, false));
+        root.addView(label(GameLabLoop.uncertainty(step, german),
+                TrequoTheme.TEXT_CAPTION, MUTED, false));
+        final int emptyPhase = firstEmpty;
+        Button action = compactButton(GameLabLoop.actionLabel(step, german), () -> {
+            switch (GameLabLoop.actionFor(step)) {
+                case SAVE_OBSERVATION_PROMPT:
+                    saveNotebookEntry(GameLabLoop.observationPrompt(german));
+                    break;
+                case OPEN_PRINCIPLES:
+                    section = 1;
+                    break;
+                case OPEN_EMPTY_PHASE:
+                    if (emptyPhase >= 0) phase = emptyPhase;
+                    section = 1;
+                    break;
+                case RECORD_REVISION: {
+                    String flagTitle = sparring.current.isEmpty() ? "" : sparring.current.get(0)[1];
+                    String flagTry = sparring.current.isEmpty() || sparring.current.get(0).length < 4
+                            ? "" : sparring.current.get(0)[3];
+                    saveNotebookEntry(GameLabLoop.revisionNote(flagTitle, flagTry, german));
+                    store.put(GameLabLoop.REVISION_KEY,
+                            String.valueOf(System.currentTimeMillis()));
+                    break;
+                }
+                case OPEN_TEST:
+                default:
+                    section = 2;
+                    break;
+            }
+            render();
+        });
+        action.setTag("gamelab.loop.action");
+        root.addView(action);
+    }
+
+    /** Appends one loop entry to the shared notebook store, tagged for search. */
+    private void saveNotebookEntry(String text) {
+        try {
+            JSONArray notes = store.getArray("notebook.entries");
+            if (notes == null) notes = new JSONArray();
+            JSONObject note = new JSONObject();
+            note.put("text", text);
+            note.put("tags", GameLabLoop.NOTE_TAG);
+            note.put("created", System.currentTimeMillis());
+            notes.put(note);
+            store.put("notebook.entries", notes.toString());
+            PremiumUi.toast(context, GameLabLoop.savedToast(german));
+        } catch (Exception e) {
+            android.util.Log.w("TrequoCode", "GameLab loop note not saved: "
+                    + e.getClass().getSimpleName());
+        }
     }
 
     /** The flag titles from the last sparring run, or an empty list on the first run. */

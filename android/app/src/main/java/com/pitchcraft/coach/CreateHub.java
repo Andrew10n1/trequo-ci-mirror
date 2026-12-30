@@ -183,14 +183,14 @@ final class CreateHub {
                 "03 \u00b7 " + a.getString(R.string.create_room_reference_week));
         roomReference.setTag("create-room-reference-week");
         a.body.addView(roomReference);
-        a.body.addView(referencePlate("1", a.getString(R.string.deep_create_drill_library), a.getResources().getQuantityString(R.plurals.deep_create_drill_library_sub, DrillLibraryData.all().size(), DrillLibraryData.all().size()),
+        a.body.addView(referencePlate("1", "library", a.getString(R.string.deep_create_drill_library), a.getResources().getQuantityString(R.plurals.deep_create_drill_library_sub, DrillLibraryData.all().size(), DrillLibraryData.all().size()),
                 () -> TrequoTheme.startScreen(a, new android.content.Intent(a, DrillLibraryActivity.class))));
-        a.body.addView(referencePlate("2", a.getString(R.string.deep_create_notebook), a.getString(R.string.deep_create_notebook_sub),
+        a.body.addView(referencePlate("2", "notebook", a.getString(R.string.deep_create_notebook), a.getString(R.string.deep_create_notebook_sub),
                 () -> a.showPage("notebook")));
         // No second D-Jugend / drill-creator rows: plaque index
         // 03/05 above are their one door each (duplicate rows were
         // the below-fold index repeating itself).
-        a.body.addView(referencePlate("3", a.getString(R.string.deep_create_constraint), a.getString(R.string.deep_create_constraint_sub),
+        a.body.addView(referencePlate("3", "constraint", a.getString(R.string.deep_create_constraint), a.getString(R.string.deep_create_constraint_sub),
                 () -> a.showPage("constraint")));
 
         // The Plan surface carries the teaching week and its set-piece shelf: the planning
@@ -508,8 +508,8 @@ final class CreateHub {
      * track-row pattern). Same routes, copy, TalkBack text and 48dp+
      * target; only the plate material and numeral voice change.
      */
-    private View referencePlate(String number, String title, String subtitle,
-                                Runnable action) {
+    private View referencePlate(String number, String kind, String title,
+                                String subtitle, Runnable action) {
         // Iteration 16: reference rows join the tool plaque
         // index grammar exactly -- mono number column, serif
         // title, quiet sub, arrow -- instead of a stacked
@@ -527,11 +527,21 @@ final class CreateHub {
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(0, PremiumUi.dp(a, TrequoTokens.SPACE_ROW_DP), 0,
                 PremiumUi.dp(a, TrequoTokens.SPACE_ROW_DP));
+        // Same catalogue grammar as the tool index (iteration
+        // 18): framed native painting, wall label beside it --
+        // room 03 hangs works, it does not list text rows.
+        CreateBentoView.CataloguePainting painting =
+                new CreateBentoView.CataloguePainting(a, kind);
+        painting.setTag("create-catalogue-" + kind);
+        LinearLayout.LayoutParams paintLp = new LinearLayout.LayoutParams(
+                PremiumUi.dp(a, CreateBentoView.CATALOGUE_W_DP),
+                PremiumUi.dp(a, CreateBentoView.CATALOGUE_H_DP));
+        paintLp.setMarginEnd(PremiumUi.dp(a, 16));
+        row.addView(painting, paintLp);
+        LinearLayout copy = a.column(a);
         TextView n = CreateStudiosUi.label(a, "0" + number,
                 TrequoTheme.TEXT_MUTED);
-        row.addView(n, new LinearLayout.LayoutParams(
-                PremiumUi.dp(a, 52), -2));
-        LinearLayout copy = a.column(a);
+        copy.addView(n);
         TextView titleView = a.text(title, PremiumUi.TITLE_SP,
                 MainActivity.NAVY, true);
         titleView.setTypeface(EditorialUi.display(a));

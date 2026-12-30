@@ -53,6 +53,12 @@ final class CreateBentoView {
     /** Hub rooms (iteration 14): tools, plan/problem, reference/week. */
     static final int ROOM_COUNT = 3;
     static final int PLAQUE_ROW_DP = 72;
+    /** Catalogue painting in every index row (iteration 18):
+     *  84x56dp framed work beside its wall label. Height stays
+     *  under the text column, so hero/peek geometry is unchanged
+     *  at 411/320/XL and DE copy wraps whole beside it. */
+    static final int CATALOGUE_W_DP = 84;
+    static final int CATALOGUE_H_DP = 56;
     /** Pure: plaque rows never shrink under the 48dp touch floor. */
     static int plaqueRowDp(float fontScale) {
         return Math.max(48, Math.round(PLAQUE_ROW_DP * Math.max(1f, fontScale)));
@@ -518,10 +524,24 @@ final class CreateBentoView {
         line.setGravity(Gravity.CENTER_VERTICAL);
         line.setPadding(0, PremiumUi.dp(a, TrequoTokens.SPACE_ROW_DP), 0,
                 PremiumUi.dp(a, TrequoTokens.SPACE_ROW_DP));
+        // Gallery catalogue (iteration 18): the text-only index
+        // was the empty lower room -- six hairlines of type under
+        // a framed hero. Every tool now hangs as a small framed
+        // native painting (its own line-work, no asset, never a
+        // stub void) with the number/title/sub as its wall label
+        // beside it, the same grammar as hero + label above.
+        CataloguePainting painting = new CataloguePainting(a, page);
+        painting.setTag("create-catalogue-" + page);
+        LinearLayout.LayoutParams paintLp = new LinearLayout.LayoutParams(
+                PremiumUi.dp(a, CATALOGUE_W_DP),
+                PremiumUi.dp(a, CATALOGUE_H_DP));
+        paintLp.setMarginEnd(PremiumUi.dp(a, 16));
+        line.addView(painting, paintLp);
+        LinearLayout copyCol = ProToolUi.column(a);
         TextView n = MockUi.mono(a, number, 13, labelInk());
         n.setLetterSpacing(0f);
-        line.addView(n, new LinearLayout.LayoutParams(PremiumUi.dp(a, 52), -2));
-        LinearLayout copyCol = ProToolUi.column(a);
+        n.setEllipsize(null);
+        copyCol.addView(n);
         TextView titleView = MockUi.disp(a, title, 24, TrequoWorld.CREATE.fg);
         titleView.setEllipsize(null);
         copyCol.addView(titleView);
@@ -572,6 +592,183 @@ final class CreateBentoView {
         t.setHyphenationFrequency(
                 android.text.Layout.HYPHENATION_FREQUENCY_NONE);
         return t;
+    }
+
+    /**
+     * One catalogue work (iteration 18): a small framed native
+     * painting per tool/reference door, drawn from the tool's
+     * own geometry -- session chapters, clip frame, youth arc,
+     * model quadrants, cone slalom, coach dialogue, library
+     * shelf, notebook rules, constraint band. No asset, so it
+     * can never stub to a void; lavender/violet only, gold
+     * stays spent once on the primary arrow. Decorative for
+     * TalkBack (the row speaks number/title/sub once), never
+     * a target, no motion of its own.
+     */
+    static final class CataloguePainting extends View {
+        private final String kind;
+        private final android.graphics.Paint p =
+                new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Path path =
+                new android.graphics.Path();
+
+        CataloguePainting(android.content.Context c, String kind) {
+            super(c);
+            this.kind = kind;
+            setImportantForAccessibility(
+                    IMPORTANT_FOR_ACCESSIBILITY_NO);
+            setClickable(false);
+            setFocusable(false);
+        }
+
+        private void disc(android.graphics.Canvas c, float x, float y,
+                          float r, boolean filled, float u) {
+            int fg = TrequoWorld.CREATE.fg;
+            p.setStyle(filled ? android.graphics.Paint.Style.FILL
+                    : android.graphics.Paint.Style.STROKE);
+            p.setStrokeWidth(Math.max(1f, 1.3f * u));
+            p.setColor(MockUi.alpha(fg, filled ? 0.95f : 0.9f));
+            c.drawCircle(x, y, r, p);
+        }
+
+        private void arrow(android.graphics.Canvas c, float x1, float y1,
+                           float x2, float y2, float u) {
+            p.setStyle(android.graphics.Paint.Style.STROKE);
+            p.setStrokeWidth(Math.max(1f, 1.6f * u));
+            p.setColor(MockUi.alpha(TrequoWorld.CREATE.fg, 0.9f));
+            c.drawLine(x1, y1, x2, y2, p);
+            c.drawLine(x2, y2, x2 - 7 * u, y2 - 1 * u, p);
+            c.drawLine(x2, y2, x2 - 1 * u, y2 - 7 * u, p);
+        }
+
+        @Override protected void onDraw(android.graphics.Canvas c) {
+            float w = getWidth(), h = getHeight();
+            if (w == 0 || h == 0) return;
+            float u = getResources().getDisplayMetrics().density;
+            int fg = TrequoWorld.CREATE.fg;
+            // Framed plane: deep violet ground, hairline frame,
+            // inner mat line -- a hung work, not a tile fill.
+            p.setStyle(android.graphics.Paint.Style.FILL);
+            p.setColor(MockUi.alpha(TrequoWorld.CREATE.bg, 0.72f));
+            c.drawRect(0, 0, w, h, p);
+            p.setStyle(android.graphics.Paint.Style.STROKE);
+            p.setStrokeWidth(Math.max(1f, u));
+            p.setColor(MockUi.alpha(fg, 0.55f));
+            c.drawRect(u / 2f, u / 2f, w - u / 2f, h - u / 2f, p);
+            float l = w * 0.10f, r = w * 0.90f;
+            float t = h * 0.16f, b = h * 0.84f;
+            p.setColor(MockUi.alpha(fg, 0.8f));
+            p.setStrokeWidth(Math.max(1f, 1.3f * u));
+            switch (kind) {
+                case "session": { // chapters on one timeline
+                    c.drawLine(l, h * 0.72f, r, h * 0.72f, p);
+                    float[] xs = {0.16f, 0.42f, 0.68f};
+                    float[] hs = {0.34f, 0.52f, 0.42f};
+                    for (int i = 0; i < xs.length; i++) {
+                        c.drawRect(w * xs[i], h * (0.72f - hs[i]),
+                                w * (xs[i] + 0.18f), h * 0.72f, p);
+                    }
+                    disc(c, w * 0.86f, h * 0.72f, 3.5f * u, true, u);
+                    break;
+                }
+                case "clipimport": { // viewfinder + play mark
+                    float cx = w * 0.30f, cy = h * 0.30f;
+                    c.drawLine(l, cy, l, t, p); c.drawLine(l, t, cx, t, p);
+                    c.drawLine(w * 0.70f, t, r, t, p);
+                    c.drawLine(r, t, r, cy, p);
+                    c.drawLine(r, h * 0.70f, r, b, p);
+                    c.drawLine(r, b, w * 0.70f, b, p);
+                    c.drawLine(cx, b, l, b, p);
+                    c.drawLine(l, b, l, h * 0.70f, p);
+                    path.reset();
+                    path.moveTo(w * 0.44f, h * 0.34f);
+                    path.lineTo(w * 0.44f, h * 0.66f);
+                    path.lineTo(w * 0.62f, h * 0.50f);
+                    path.close();
+                    c.drawPath(path, p);
+                    break;
+                }
+                case "djugend": { // small pitch, youth arc of discs
+                    c.drawRect(l, t, r, b, p);
+                    c.drawLine(w / 2f, t, w / 2f, b, p);
+                    float[][] d = {{0.28f, 0.68f}, {0.42f, 0.44f},
+                            {0.56f, 0.62f}, {0.70f, 0.38f}};
+                    for (float[] q : d) {
+                        disc(c, w * q[0], h * q[1], 4f * u, true, u);
+                    }
+                    disc(c, w * 0.82f, h * 0.58f, 4f * u, false, u);
+                    break;
+                }
+                case "modelstudio": { // four phases, one centre
+                    c.drawRect(l, t, r, b, p);
+                    c.drawLine(w / 2f, t, w / 2f, b, p);
+                    c.drawLine(l, h / 2f, r, h / 2f, p);
+                    disc(c, w / 2f, h / 2f, Math.min(w, h) * 0.14f,
+                            false, u);
+                    disc(c, w * 0.30f, h * 0.33f, 3.5f * u, true, u);
+                    disc(c, w * 0.70f, h * 0.67f, 3.5f * u, true, u);
+                    break;
+                }
+                case "drillnew": { // cone slalom + run line
+                    float[] xs = {0.22f, 0.40f, 0.58f, 0.76f};
+                    for (int i = 0; i < xs.length; i++) {
+                        float y = h * (i % 2 == 0 ? 0.66f : 0.36f);
+                        path.reset();
+                        path.moveTo(w * xs[i], y - 7 * u);
+                        path.lineTo(w * xs[i] - 5 * u, y + 5 * u);
+                        path.lineTo(w * xs[i] + 5 * u, y + 5 * u);
+                        path.close();
+                        c.drawPath(path, p);
+                    }
+                    arrow(c, w * 0.16f, h * 0.82f, w * 0.86f,
+                            h * 0.22f, u);
+                    break;
+                }
+                case "coach": { // dialogue arcs over one point
+                    for (int i = 0; i < 3; i++) {
+                        float rad = Math.min(w, h) * (0.16f + 0.13f * i);
+                        android.graphics.RectF arc =
+                                new android.graphics.RectF(
+                                        w / 2f - rad, h * 0.78f - rad,
+                                        w / 2f + rad, h * 0.78f + rad);
+                        c.drawArc(arc, 200f, 140f, false, p);
+                    }
+                    disc(c, w / 2f, h * 0.78f, 4f * u, true, u);
+                    break;
+                }
+                case "library": { // shelf of drill spines
+                    c.drawLine(l, b, r, b, p);
+                    float[] xs = {0.18f, 0.32f, 0.46f, 0.62f, 0.76f};
+                    float[] hs = {0.44f, 0.58f, 0.38f, 0.52f, 0.46f};
+                    for (int i = 0; i < xs.length; i++) {
+                        c.drawRect(w * xs[i], h * (0.84f - hs[i]),
+                                w * (xs[i] + 0.09f), b, p);
+                    }
+                    break;
+                }
+                case "notebook": { // ruled page, margin line
+                    c.drawRect(l, t, r, b, p);
+                    c.drawLine(w * 0.26f, t, w * 0.26f, b, p);
+                    for (int i = 1; i <= 3; i++) {
+                        float y = t + (b - t) * i / 4f;
+                        c.drawLine(w * 0.34f, y, w * 0.82f, y, p);
+                    }
+                    disc(c, w * 0.18f, h * 0.38f, 3f * u, true, u);
+                    break;
+                }
+                default: { // constraint: pitch box, narrowed band
+                    c.drawRect(l, t, r, b, p);
+                    c.drawLine(w * 0.38f, t, w * 0.38f, b, p);
+                    c.drawLine(w * 0.62f, t, w * 0.62f, b, p);
+                    disc(c, w * 0.50f, h * 0.50f, 4f * u, true, u);
+                    disc(c, w * 0.24f, h * 0.36f, 4f * u, false, u);
+                    disc(c, w * 0.76f, h * 0.64f, 4f * u, false, u);
+                    arrow(c, w * 0.24f, h * 0.64f, w * 0.44f,
+                            h * 0.54f, u);
+                    break;
+                }
+            }
+        }
     }
 
     /**

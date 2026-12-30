@@ -254,10 +254,37 @@ final class BoardActionRail {
         LinearLayout.LayoutParams layersLp = new LinearLayout.LayoutParams(-2, -2);
         layersLp.setMargins(0, 0, PremiumUi.dp(c, 6), 0);
         row.addView(layers, layersLp);
+        row.addView(stripCue(c, scroll, "board-formation-fade",
+                "board-formation-more",
+                "More formations", "Weitere Formationen",
+                "Back to the first formations",
+                "Zur\u00fcck zu den ersten Formationen"),
+                new LinearLayout.LayoutParams(0, -2, 1));
+        return row;
+    }
+
+    /**
+     * State-aware strip cue (board17 formations, board18
+     * phases: one implementation, both strips): More/Mehr
+     * at the end edge while cells remain beyond, Start/
+     * Anfang at the start edge once the end is reached
+     * (tap returns), and no cue/fade at all when nothing
+     * scrolls. Fade flips with the cue, gold never, spoken
+     * direction always matches the word, EN+DE. The cue
+     * was a dead control at the formation strip's end and
+     * the phase strip had no cue at all -- a fading edge
+     * is sighted-only, so TalkBack and 320dp users could
+     * not tell clipped cells from broken ones.
+     */
+    static View stripCue(android.app.Activity c,
+            android.widget.HorizontalScrollView scroll,
+            String fadeTag, String moreTag,
+            String moreSpokenEn, String moreSpokenDe,
+            String backSpokenEn, String backSpokenDe) {
         android.widget.FrameLayout strip = new android.widget.FrameLayout(c);
         strip.addView(scroll, new android.widget.FrameLayout.LayoutParams(-1, -2));
         View fade = new View(c);
-        fade.setTag("board-formation-fade");
+        fade.setTag(fadeTag);
         fade.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         fade.setBackground(fadeGround(false));
         android.widget.FrameLayout.LayoutParams fadeLp =
@@ -265,28 +292,19 @@ final class BoardActionRail {
                         PremiumUi.dp(c, 64), -1, Gravity.END);
         strip.addView(fade, fadeLp);
         TextView more = new TextView(c);
-        more.setTag("board-formation-more");
+        more.setTag(moreTag);
         // Scroll cue as a word (board14), same index cell
         // as the words it scrolls.
         more.setText(BoardExhibit.word(c, "More", "Mehr"));
         BoardExhibit.indexCell(more, false, 19);
         more.setGravity(Gravity.CENTER);
         more.setContentDescription(AppLanguage.german(c)
-                ? "Weitere Formationen" : "More formations");
+                ? moreSpokenDe : moreSpokenEn);
         TrequoA11y.buttonRole(more);
         more.setClickable(true);
         more.setFocusable(true);
         TrequoTheme.pressFeedback(more); // same press state as every cell (board9)
-        // State-aware cue (board17): "More" was a dead
-        // control at the strip's end -- still focusable,
-        // still announcing more formations when none were
-        // left, tapping it did nothing -- and it covered
-        // the tail even when every formation already fit.
-        // Now the cue reads the strip: More at the end
-        // edge while formations remain, Start/Anfang at
-        // the start edge once the end is reached (tap
-        // returns), and no cue/fade at all when nothing
-        // scrolls. Fade flips with the cue, gold never.
+        // Cue reads the strip (stripCue javadoc).
         more.setOnClickListener(v -> scroll.fullScroll(
                 scroll.canScrollHorizontally(1)
                         ? View.FOCUS_RIGHT : View.FOCUS_LEFT));
@@ -312,11 +330,9 @@ final class BoardActionRail {
                 more.setGravity(Gravity.CENTER);
                 more.setContentDescription(atEnd
                         ? (AppLanguage.german(c)
-                                ? "Zur\u00fcck zu den ersten Formationen"
-                                : "Back to the first formations")
+                                ? backSpokenDe : backSpokenEn)
                         : (AppLanguage.german(c)
-                                ? "Weitere Formationen"
-                                : "More formations"));
+                                ? moreSpokenDe : moreSpokenEn));
                 int edge = atEnd ? Gravity.START : Gravity.END;
                 android.widget.FrameLayout.LayoutParams cueLp =
                         (android.widget.FrameLayout.LayoutParams)
@@ -335,8 +351,7 @@ final class BoardActionRail {
                 (v, x, y, oldX, oldY) -> syncCue.run());
         scroll.addOnLayoutChangeListener(
                 (v, l, t, r, b, ol, ot, orr, ob) -> syncCue.run());
-        row.addView(strip, new LinearLayout.LayoutParams(0, -2, 1));
-        return row;
+        return strip;
     }
 
     /** Strip edge fade to the page ground (board17):
