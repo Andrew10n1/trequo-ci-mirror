@@ -533,7 +533,7 @@ final class CoachKScreen {
      *  read, so both stand at one larger serif size; wall
      *  text, the empty column and the suggestion stay at
      *  TEXT_BODY -- no BODY+1/BODY+3 strays between them. */
-    static final int PASSAGE_SP = TrequoTheme.TEXT_BODY + 4;
+    static final int PASSAGE_SP = (int) TrequoTheme.TEXT_BODY + 4;
 
     /** One measure for the whole gallery (coachk16): wall
      *  side measure, plaque-row inset on BOTH sides (fields

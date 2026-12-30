@@ -1,3 +1,3 @@
 # CI mirror
 
-Code and tests only for CI proof. No content, curriculum, photos, articles, videos, data assets or secrets. Assets/photos are stubs/placeholders. Source head: 5c12b79e04a08b65f0673a020a3ce5df8a0ec110
+Code and tests only for CI proof. No content, curriculum, photos, articles, videos, data assets or secrets. Assets/photos are stubs/placeholders. Source head: a11f01d04d91d244385c4506add0887cd5a6be83
