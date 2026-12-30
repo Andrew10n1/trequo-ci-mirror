@@ -1,0 +1,134 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- D-Jugend drill timer expiry buzz (audit F-08). -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Revision reminders (audit item 2): opt-in local notifications only, requested at runtime on Android 13+. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Wave 3 W5.1 (12 Dec 2026): Coach K viva voice defence. Requested at
+         tap time on the viva page only; typing never needs it. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Android 11+ package visibility: lets SpeechRecognizer find the
+         device's recognition service. Without it voice reads unavailable. -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
+    <application
+        android:allowBackup="true"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:theme="@style/AppTheme"
+        android:enableOnBackInvokedCallback="true"
+        tools:targetApi="33"
+        android:usesCleartextTraffic="false">
+        <!-- Audit item 5 (10 Dec 2026): rotation keeps this activity alive so
+             onConfigurationChanged can hide the shell header in landscape
+             (MainActivity.applyOrientationLayout) instead of rebuilding the shell.
+             Transform lane 4 (Dec 2026): uiMode|density added, so a night-mode switch or
+             density change does not recreate it either; the other activities that already
+             declared configChanges got the same full set (foldable unfold included). -->
+        <activity
+            android:name=".MainActivity"
+            android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode|density"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Audit item 7 (10 Dec 2026): launcher quick-launch shortcut (Today's practice). -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity>
+        <!-- Audit item 7 (10 Dec 2026): home-screen widget — today's practice outside the app. -->
+        <receiver
+            android:name=".TrequoWidget"
+            android:exported="false"
+            android:label="@string/widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/trequo_widget_info" />
+        </receiver>
+        <!-- Reminder actions (12 Dec 2026): snooze-to-evening / done-for-today
+             from the recall digest and daily briefing notifications. -->
+        <receiver
+            android:name=".ReminderActionReceiver"
+            android:exported="false" />
+        <!-- session-design stream hook: designer screen (navigation from
+             MainActivity is the owner/integrator hook, not included) -->
+        <activity
+            android:name=".ArticleWebActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode|density" />
+        <activity
+            android:name=".StoryModeActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode|density" />
+        <activity
+            android:name=".EditorialReaderActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode|density" />
+        <!-- Lane 10 (12 Dec 2026): rotation handled in onConfigurationChanged
+             (scroll preserved, plan re-painted); fontScale is deliberately NOT
+             listed, so a system text-size change recreates with saved state. -->
+        <activity
+            android:name=".SessionDesignActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
+            android:exported="false" />
+        <!-- Lane 1 (14 Dec 2026): take-to-pitch mode renders the same saved plan. -->
+        <activity
+            android:name=".PitchModeActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
+            android:exported="false" />
+        <provider
+            android:name=".ExportProvider"
+            android:authorities="com.pitchcraft.coach.exports"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+        <!-- Audit item 5 (10 Dec 2026): rotation keeps this activity alive so
+             onConfigurationChanged can re-render the list at the new width
+             (two columns on tablets / wide landscape); the search and filters
+             survive in the activity fields and in onSaveInstanceState.
+             Transform lane 4 (Dec 2026): uiMode|density added, as on MainActivity. -->
+        <activity
+            android:name=".DrillLibraryActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode|density"
+            android:exported="false" />
+        <!-- Lane 10 (12 Dec 2026): rotation handled in onConfigurationChanged
+             (stage re-sized, playback position/playing state preserved and also
+             saved in onSaveInstanceState for recreation). -->
+        <activity
+            android:name=".VideoPlayerActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
+            android:exported="false" />
+        <!-- Lane 2 (3 Dec 2026): pro-match study — official YouTube embed player + visual match picker. -->
+        <activity
+            android:name=".StudyVideoActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode|density" />
+        <activity
+            android:name=".StudyMatchPickerActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode|density" />
+        <!-- Match search-and-import (5 Dec 2026): find any match, import its event data,
+             pair the official video. -->
+        <activity
+            android:name=".MatchSearchActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode|density" />
+        <!-- Lane 3 (3 Dec 2026): video + data study overlay — video with the StatsBomb data on the timeline and pitch. -->
+        <activity
+            android:name=".StudyOverlayActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode|density" />
+    </application>
+</manifest>

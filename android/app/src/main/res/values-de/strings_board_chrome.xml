@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Board canvas chrome + rail group CDs (DE); parity across values/values-en/values-de. -->
+<resources>
+    <string name="board_chrome_tools">WERKZEUG</string>
+    <string name="board_chrome_close">FERTIG</string>
+    <string name="board_chrome_short_move">AUSW.</string>
+    <string name="board_chrome_short_player">WIR</string>
+    <string name="board_chrome_short_them">GEG.</string>
+    <string name="board_chrome_short_ball">BALL</string>
+    <string name="board_chrome_short_pass">PASS</string>
+    <string name="board_chrome_short_run">LAUF</string>
+    <string name="board_chrome_short_defend">VERT.</string>
+    <string name="board_chrome_short_erase">LÖSCH.</string>
+    <string name="board_chrome_cd_open">Tafel-Werkzeuge öffnen, %1$s</string>
+    <plurals name="board_chrome_tools_count">
+        <item quantity="one">%1$d Werkzeug</item>
+        <item quantity="other">%1$d Werkzeuge</item>
+    </plurals>
+    <string name="board_chrome_cd_close">Tafel-Werkzeuge schließen</string>
+    <string name="board_chrome_cd_move">Auswählen-Werkzeug</string>
+    <string name="board_chrome_cd_player">Werkzeug: eigener Spieler</string>
+    <string name="board_chrome_cd_them">Werkzeug: Gegenspieler</string>
+    <string name="board_chrome_cd_ball">Ball-Werkzeug</string>
+    <string name="board_chrome_cd_pass">Pass-Werkzeug</string>
+    <string name="board_chrome_cd_run">Lauf-Werkzeug</string>
+    <string name="board_chrome_cd_defend">Verteidigen-Werkzeug</string>
+    <string name="board_chrome_cd_erase">Löschen-Werkzeug</string>
+    <string name="board_chrome_cd_selected">%1$s ausgewählt</string>
+    <string name="board_rail_cd_place">Werkzeuge zum Platzieren</string>
+    <string name="board_rail_cd_movement">Bewegungs-Werkzeuge</string>
+    <string name="board_rail_cd_defence">Verteidigungs-Werkzeuge</string>
+    <string name="board_rail_cd_space">Raum-Werkzeuge</string>
+    <string name="board_rail_place">Setzen</string>
+    <string name="board_rail_move">Bewegen</string>
+    <string name="board_rail_defence">Abwehr</string>
+    <string name="board_rail_space">Raum</string>
+</resources>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MatchDataReport copy (26 Dec 2026): the caution, the structured
+     reads and their caller labels into AnalysisConfidence, the
+     vs-last-match delta, the export text and the third names. The
+     pure-logic report resolves the same copy from its EN/DE tables
+     via german-flag overloads; these resources are the resource
+     form, asserted equal to the tables per index by
+     MatchDataReportGermanStringsTest. EN in values/ and values-en/
+     mirrors the former literals exactly; DE in values-de/ differs
+     for every key. CHECKED_PERSONAL_USE: German checked by the lane
+     author against the EN source, du-form; stored read keys, event
+     types, teams and zones stay canonical, only display copy is
+     localised. Strings with a leading space or embedded quotes are
+     quoted so Android does not strip or collapse them. -->
+<resources>
+    <string name="mdr_this_report">diesem Bericht</string>
+    <string name="mdr_coverage_label">Minute und Zone erfasst für</string>
+    <plurals name="mdr_caution">
+        <item quantity="one">Nur %1$d Ereignis ist erfasst. Etwa %2$d würden ein stabileres Bild geben, behandle daher jede Zeile unten als zu prüfende Frage.</item>
+        <item quantity="other">Nur %1$d Ereignisse sind erfasst. Etwa %2$d würden ein stabileres Bild geben, behandle daher jede Zeile unten als zu prüfende Frage.</item>
+    </plurals>
+    <string name="mdr_empty">Noch sind keine Ereignisse erfasst, daher gibt es nichts zu lesen.</string>
+    <plurals name="mdr_band_swing">
+        <item quantity="one">Dein Protokoll ist im Abschnitt %1$s am vollsten (%2$d Ereignis) und im Abschnitt %3$s am ruhigsten (%4$d). Was geschah in dieser ruhigen Phase, das du nicht erfasst hast?</item>
+        <item quantity="other">Dein Protokoll ist im Abschnitt %1$s am vollsten (%2$d Ereignisse) und im Abschnitt %3$s am ruhigsten (%4$d). Was geschah in dieser ruhigen Phase, das du nicht erfasst hast?</item>
+    </plurals>
+    <plurals name="mdr_no_minute">
+        <item quantity="one">%1$d Ereignis hat keine erfasste Minute und liegt daher außerhalb der Abschnittsverteilung. Minuten zu ergänzen macht die Verteilung lesbar.</item>
+        <item quantity="other">%1$d Ereignisse haben keine erfasste Minute und liegen daher außerhalb der Abschnittsverteilung. Minuten zu ergänzen macht die Verteilung lesbar.</item>
+    </plurals>
+    <string name="mdr_type_asymmetry">"Die meisten deiner Ereignisse sind „%1$s“ (%2$d), die meisten ihrer sind „%3$s“ (%4$d). Erfasst du beide Seiten auf dieselbe Weise?"</string>
+    <string name="mdr_xg_split">Erwartete Tore (StatsBomb-Anbieter-xG, kein Modell): du %1$s, sie %2$s — erste Halbzeit du %3$s / sie %4$s, zweite Halbzeit du %5$s / sie %6$s. Stimmt der Clip mit der Zahl überein?</string>
+    <string name="mdr_your_xg">Dein xG</string>
+    <string name="mdr_their_xg">Ihr xG</string>
+    <string name="mdr_xg_calibration_label">Anbieter-xG-Kalibrierung an diesen Schüssen</string>
+    <plurals name="mdr_shots_no_xg">
+        <item quantity="one">" %1$d Schuss trägt kein Anbieter-xG und liegt außerhalb beider Summen und Bereiche."</item>
+        <item quantity="other">" %1$d Schüsse tragen kein Anbieter-xG und liegen außerhalb beider Summen und Bereiche."</item>
+    </plurals>
+    <string name="mdr_zone_def_yours">deinem Abwehrdrittel</string>
+    <string name="mdr_zone_mid">dem Mitteldrittel</string>
+    <string name="mdr_zone_att">dem Angriffsdrittel</string>
+    <string name="mdr_zone_cluster">Deine Ereignisse häufen sich in %1$s (%2$d von %3$d). %4$s %5$s Wurde dort das Spiel gespielt, oder schaust du dort eher hin?</string>
+    <string name="mdr_zone_share_label">Anteil deiner Ereignisse mit Zone in %1$s</string>
+    <string name="mdr_zone_share_short">Anteil in %1$s</string>
+    <string name="mdr_equal_thirds_prior">einer Gleichdrittel-Prior-Annahme</string>
+    <string name="mdr_confidence_share_label">Dein Anteil an den Ereignissen in diesem Bericht</string>
+    <string name="mdr_interp_means">die Lesarten oben beschreiben die Ereignisse in diesem Bericht, mit Intervallen, die zeigen, wie weit sich jeder Anteil allein aufgrund dieser Stichprobengröße verschieben könnte.</string>
+    <string name="mdr_interp_not">warum etwas geschah, Absicht oder Form des Gegners, oder was nicht erfasste Ereignisse zeigen würden. %1$s</string>
+    <string name="mdr_interp_next">sieh dir die Momente hinter der größten Zahl an und vergleiche dann dieselbe Kennzahl, gleich definiert, über mehr Spiele.</string>
+    <string name="mdr_prev_match">gegen das letzte Spiel (gegen %1$s, %2$s): Schüsse du %3$d → %4$d (%5$s); xG du %6$s → %7$s (%8$s); Tore du %9$d → %10$d (%11$s). Dieselbe Kennzahl, ein anderer Tag — was änderte sich im Spiel, nicht nur in den Zahlen? Zwei einzelne Spiele: Ein Unterschied dieser Größe kann gewöhnliche Varianz von Spiel zu Spiel sein, die nächste Prüfung ist daher dieselbe Kennzahl über mehr Spiele, kein Urteil über einen der beiden Tage.</string>
+    <string name="mdr_unnamed">ohne Namen</string>
+    <string name="mdr_undated">ohne Datum</string>
+    <string name="mdr_export_title">Spieldatenbericht</string>
+    <plurals name="mdr_export_counts">
+        <item quantity="one">%1$d Ereignis · %2$d unsere · %3$d ihre.</item>
+        <item quantity="other">%1$d Ereignisse · %2$d unsere · %3$d ihre.</item>
+    </plurals>
+    <string name="mdr_export_source_missing">an diesen Bericht gelieferte Ereignisse (Handprotokoll oder importierte Eventdaten; das Berichtsobjekt erfasst nicht, welche)</string>
+    <string name="mdr_export_sample_note">Die Zahlen beschreiben die an diesen Bericht gelieferten Ereignisse. War die Quelle ein Handprotokoll oder ein gekürztes Sample, sind es Protokoll-/Sample-Zahlen, keine Summen des gesamten Spiels.</string>
+    <string name="mdr_band_line">%1$s Min. · %2$d · %3$d</string>
+    <string name="mdr_third_def">Abwehrdrittel</string>
+    <string name="mdr_third_mid">Mitteldrittel</string>
+    <string name="mdr_third_att">Angriffsdrittel</string>
+</resources>

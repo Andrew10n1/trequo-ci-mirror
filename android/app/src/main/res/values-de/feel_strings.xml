@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sound_title">Ton</string>
+    <string name="sound_detail">Standardmäßig aus. Wenn eingeschaltet, bestätigt ein leiser Ton eine Entscheidung, ein Urteil oder eine abgeschlossene Phase. Töne spielen nie über Video oder Stimme und bleiben stumm, wenn das Telefon auf lautlos oder Vibration steht.</string>
+    <string name="sound_turn_on">Ton einschalten</string>
+    <string name="sound_turn_off">Ton an — ausschalten</string>
+    <string name="sound_on_note">Der Ton ist an. Ruhe schaltet Töne und Vibration stumm.</string>
+    <string name="sound_quiet_note">Ruhe ist an, deshalb bleiben Töne stumm, bis Ruhe ausgeschaltet wird.</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- API 23-30 Auto Backup. The local-only player welfare file, the local-only diagnostics log
+     and the secrets file are excluded; everything else keeps default behaviour. Secrets are
+     device-bound (AndroidKeyStore) and must never ride along in a backup (FP-14). -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="pitchcraft_playerdev.xml" />
+    <exclude domain="sharedpref" path="trequo_diagnostics.xml" />
+    <exclude domain="sharedpref" path="pitchcraft-secrets.xml" />
+</full-backup-content>

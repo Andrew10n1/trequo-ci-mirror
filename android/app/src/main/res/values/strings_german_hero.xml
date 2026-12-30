@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- German hero lane (25 Dec 2026): Home/Learn hero headline, CTA and card
+     chrome that was hardcoded English in MockHome/HomeHub/LearnHub/MockLearn/
+     HomeSessionCover, moved to resources. EN in values/ and values-en/
+     (byte-identical), DE in values-de/. Lesson titles/bodies are curriculum
+     content and are not in this file. -->
+<resources>
+    <!-- Home hero (MockHome) -->
+    <string name="hero_home_headline">See the game.</string>
+    <string name="hero_home_kicker">Tonight · 17:30</string>
+    <string name="hero_home_orbit_topic_1">Pressing triggers</string>
+    <string name="hero_home_orbit_topic_2">Counter, from the left</string>
+    <string name="hero_home_orbit_topic_3">Rondo 5v2</string>
+    <string name="hero_home_orbit_cd_current">Session topic: %1$s, current hero topic. Start session</string>
+    <string name="hero_home_orbit_cd_other">Session topic: %1$s. Show in hero</string>
+    <string name="hero_home_meta_lesson">7 min</string>
+    <string name="hero_home_meta_replay">38\'</string>
+    <string name="hero_home_meta_drill">12 min</string>
+    <!-- Home editorial glass card (MockHome) -->
+    <string name="hero_glass_title">See the game\nclearer.</string>
+    <plurals name="hero_glass_blocks">
+        <item quantity="one">%1$d block · %2$d min, guided start to finish.</item>
+        <item quantity="other">%1$d blocks · %2$d min, guided start to finish.</item>
+    </plurals>
+    <!-- Home cover + start labels (HomeHub, MockHome) -->
+    <string name="hero_home_all_lessons_read">All lessons read</string>
+    <string name="hero_home_start_continue">Continue</string>
+    <string name="hero_home_start_open_learn">Open Learn</string>
+    <string name="hero_home_start_cover_story">Read the cover story</string>
+    <string name="hero_home_start_first_lesson">Start your first lesson</string>
+    <plurals name="hero_home_cover_lessons">
+        <item quantity="one">%1$d lesson</item>
+        <item quantity="other">%1$d lessons</item>
+    </plurals>
+    <string name="hero_home_cover_track">"Track %1$02d  ·  %2$d/%3$d"</string>
+    <string name="hero_home_cover_next">Next — %1$s</string>
+    <string name="hero_home_cover_cd">Cover story: %1$s. %2$s</string>
+    <string name="hero_home_daily_issue">"%1$s  ·  Daily issue"</string>
+    <string name="hero_home_eyebrow">"UNDERSTAND THE GAME  ·  MASTER THE CRAFT"</string>
+    <!-- Learn hero (LearnHub addContinueCard, MockLearn) -->
+    <string name="hero_learn_kicker_continue">CONTINUE</string>
+    <string name="hero_learn_kicker_up_next">UP NEXT</string>
+    <string name="hero_learn_cd_continue">Continue learning: %1$s</string>
+    <string name="hero_learn_cd_next">Next lesson: %1$s</string>
+    <string name="hero_learn_cta_continue">Keep learning</string>
+    <string name="hero_learn_cta_start">Start lesson</string>
+    <string name="hero_learn_cta_cd_continue">Keep learning: %1$s</string>
+    <string name="hero_learn_cta_cd_start">Start lesson: %1$s</string>
+    <string name="hero_learn_track_fallback">Learn</string>
+    <string name="hero_learn_track">Track %1$02d · %2$s</string>
+    <plurals name="hero_learn_track_progress_cd">
+        <item quantity="one">Track progress %1$d percent</item>
+        <item quantity="other">Track progress %1$d percent</item>
+    </plurals>
+    <!-- Home first-use route (HomeHub, HomeEnvironmentMap): heading,
+         four-lanes line, lane labels/descriptions, load + dismiss.
+         Was hardcoded English, silent in the DE frame below the fold
+         (proof-judge 2026-12-29). EN byte-identical to the literals. -->
+    <string name="home_route_title_start">Your route \u2014 start here</string>
+    <string name="home_route_four_lanes">Four lanes, one next step each. Pick a lane; today\'s load sizes the session.</string>
+    <string name="home_route_four_lanes_below">Four lanes, one next step each. Pick a lane; today\'s load below sizes the session.</string>
+    <string name="home_route_lane_licence">Licence path</string>
+    <string name="home_route_lane_analysis">Match analysis</string>
+    <string name="home_route_lane_board">Tactics board</string>
+    <string name="home_route_next_licence">Licence path \u2014 next step: continue your next lesson</string>
+    <string name="home_route_next_djugend_run">D-Jugend \u2014 next step: finish tonight\'s running session</string>
+    <string name="home_route_next_djugend_plan">D-Jugend \u2014 next step: plan tonight\'s session</string>
+    <string name="home_route_next_analysis">Match analysis \u2014 next step: tag one moment, then review it</string>
+    <string name="home_route_next_board_saved">Tactics board \u2014 next step: open a saved scenario or add a phase</string>
+    <string name="home_route_next_board_new">Tactics board \u2014 next step: place your first formation</string>
+    <string name="home_route_load_today">%1$d min today</string>
+    <plurals name="home_route_load_toast">
+        <item quantity="one">Today\'s load: %1$d minute.</item>
+        <item quantity="other">Today\'s load: %1$d minutes.</item>
+    </plurals>
+    <string name="home_route_dismiss">Got it \u2014 hide my route</string>
+    <string name="home_route_dismiss_cd">Hide the first-use route. All four lanes stay in the dock and Create.</string>
+    <string name="home_route_work_title">Work on your game</string>
+    <string name="home_route_custom_range">Choose 5 to 120 minutes.</string>
+    <string name="home_route_custom_number">Enter minutes as a number.</string>
+    <plurals name="home_route_idp_due">
+        <item quantity="one">%1$d IDP review due</item>
+        <item quantity="other">%1$d IDP reviews due</item>
+    </plurals>
+</resources>

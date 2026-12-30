@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AnalysisConfidence copy (26 Dec 2026): caveats, proportion/xG/
+     shrinkage/reliability/calibration readings, grade labels, guided
+     interpretation and the methods/provenance block owned by
+     AnalysisConfidence. The pure-logic model resolves the same copy
+     from its EN/DE tables via german-flag overloads; these resources
+     are the resource form, asserted equal to the tables per index by
+     AnalysisConfidenceGermanStringsTest. EN in values/ and values-en/
+     mirrors the former literals exactly; DE in values-de/ differs for
+     every key. CHECKED_PERSONAL_USE: German checked by the lane author
+     against the EN source, du-form and Lesart/Eventdaten/Stichprobe/
+     Abdeckung as in existing DE strings. -->
+<resources>
+
+    <string name="ac_event_caveat">Eventdaten erfassen Ereignisse am Ball und ihre Orte; sie sind keine Trackingdaten und können daher keine Positionen abseits des Balls, keine Spielfeldkontrolle und keine Teamform zwischen den Ereignissen zeigen.</string>
+    <string name="ac_one_match_caveat">Ein Spiel beschreibt dieses Spiel. Es beweist kein Muster, keine Ursache und nicht, was als Nächstes geschieht.</string>
+    <string name="ac_share_label">Anteil</string>
+    <string name="ac_proportion_none">%1$s: keine Fälle erfasst (n=0), daher gibt es keinen Anteil zu lesen.</string>
+    <string name="ac_proportion">%1$s: %2$d von %3$d (%4$s; ca. 95%% Wilson-Intervall %5$s-%6$s, n=%3$d).</string>
+    <string name="ac_percent_unknown">unbekannt</string>
+    <string name="ac_xg_none">%1$s: keine Schüsse mit Anbieter-xG, daher gibt es keine xG-Summe und keinen Bereich zu lesen.</string>
+    <string name="ac_xg_reading">%1$s: %2$s xG aus %3$d %4$s mit Anbieter-xG. Ca. 95%% Bereich für die Toranzahl %5$s-%6$s Tore (Normalnäherung, SD %7$s, Schüsse als unabhängig behandelt). Dieser Bereich ist Abschlussvarianz um die Zahlen des Anbieters, nicht Unsicherheit im xG-Modell des Anbieters selbst.</string>
+    <string name="ac_shot_one">Schuss</string>
+    <string name="ac_shot_many">Schüsse</string>
+    <string name="ac_rate_label">Quote</string>
+    <string name="ac_prior_default">die angegebene Prior-Annahme</string>
+    <string name="ac_shrinkage_none">%1$s: keine Fälle und keine Prior-Annahme, daher gibt es keine Quote zu lesen.</string>
+    <string name="ac_shrinkage_raw">%1$d von %2$d (%3$s Rohwert)</string>
+    <string name="ac_shrinkage_no_cases">noch keine Fälle</string>
+    <string name="ac_shrinkage">%1$s: %2$s; in Richtung %3$s geschrumpft (%4$s, Prior-Stärke %5$s Fälle) liest sich der Wert als %6$s. Die Prior-Annahme ist eine Annahme und wird hier genannt, damit du sie hinterfragen kannst.</string>
+    <string name="ac_grade_insufficient">unzureichend</string>
+    <string name="ac_grade_very_low">sehr niedrig</string>
+    <string name="ac_grade_low">niedrig</string>
+    <string name="ac_grade_moderate">mittel</string>
+    <string name="ac_grade_high">hoch</string>
+    <string name="ac_this_reading">Diese Lesart</string>
+    <string name="ac_coverage_label">Abdeckung</string>
+    <string name="ac_coverage_unknown">%1$s unbekannt</string>
+    <string name="ac_reliability">Zuverlässigkeit von %1$s: %2$s (n=%3$d, %4$s). Die Stufe beschreibt Stichprobengröße und Abdeckung nur für die Beschreibung dieser Daten; sie macht die Zahl nicht kausal oder vorhersagend.</string>
+    <string name="ac_calibration_label">Kalibrierung</string>
+    <string name="ac_calibration_none">%1$s: keine bewerteten Fälle, daher gibt es keine Kalibrierung zu lesen.</string>
+    <string name="ac_brier_skill">Brier-Skill gegenüber der Basisrate %1$s.</string>
+    <plurals name="ac_calibration">
+        <item quantity="one">%1$s: Brier %2$s, erwarteter Kalibrierungsfehler %3$s (%4$d Bin, n=%5$d, Ergebnisrate %6$s).%7$s Niedriger ist bei beiden besser; der ECE hängt von der Bin-Einteilung ab und beide sind bei kleinem n instabil, vergleiche sie daher nur an denselben Fällen.</item>
+        <item quantity="other">%1$s: Brier %2$s, erwarteter Kalibrierungsfehler %3$s (%4$d Bins, n=%5$d, Ergebnisrate %6$s).%7$s Niedriger ist bei beiden besser; der ECE hängt von der Bin-Einteilung ab und beide sind bei kleinem n instabil, vergleiche sie daher nur an denselben Fällen.</item>
+    </plurals>
+    <string name="ac_means_prefix">Bedeutet:</string>
+    <string name="ac_not_prove_prefix">Beweist nicht:</string>
+    <string name="ac_next_check_prefix">Nächste Prüfung:</string>
+    <string name="ac_this_share">Dieser Anteil</string>
+    <string name="ac_prop_interp_none_means">%1$s hat keine erfassten Fälle, daher gibt es noch nichts zu lesen.</string>
+    <string name="ac_prop_interp_none_not">dass die Sache nie geschieht; Fehlen in den Daten ist nicht Fehlen im Spiel.</string>
+    <string name="ac_prop_interp_none_next">erfasse oder importiere Fälle, bevor du einen Anteil liest.</string>
+    <string name="ac_prop_interp_means">%1$s lag in diesen Daten bei %2$s, mit einem ca. 95%% Wilson-Intervall von %3$s-%4$s (n=%5$d); Werte in diesem Bereich passen etwa so gut zu den Daten wie der Schlagzeilen-Anteil.</string>
+    <string name="ac_prop_interp_not">warum es geschah, dass es sich wiederholt, oder dass der wahre Anteil die Schlagzeilen-Zahl ist statt irgendwo im Intervall.</string>
+    <string name="ac_prop_interp_next">sieh dir die Momente hinter der Zahl an und vergleiche denselben Anteil über mehr Spiele.</string>
+    <string name="ac_this_team">Dieses Team</string>
+    <string name="ac_xg_interp_none_means">%1$s hat in diesen Daten keine Schüsse mit Anbieter-xG.</string>
+    <string name="ac_xg_interp_none_not">dass keine Chancen herausgespielt wurden; Schüsse ohne Anbieter-xG sind für diese Summe unsichtbar.</string>
+    <string name="ac_xg_interp_none_next">prüfe die Schussliste selbst, bevor du die Chancenqualität liest.</string>
+    <plurals name="ac_xg_interp_means">
+        <item quantity="one">%1$s spielte Chancen im Wert von %2$s xG heraus (n=%3$d Schuss) und erzielte %4$d; der ca. 95%% Bereich für die Toranzahl ist %5$s-%6$s, die erzielten Tore liegen also %7$s des Bereichs, den gewöhnliche Abschlussvarianz erklärt.</item>
+        <item quantity="other">%1$s spielte Chancen im Wert von %2$s xG heraus (n=%3$d Schüsse) und erzielte %4$d; der ca. 95%% Bereich für die Toranzahl ist %5$s-%6$s, die erzielten Tore liegen also %7$s des Bereichs, den gewöhnliche Abschlussvarianz erklärt.</item>
+    </plurals>
+    <string name="ac_inside">innerhalb</string>
+    <string name="ac_outside">außerhalb</string>
+    <string name="ac_xg_interp_not">dass der Abschluss in irgendeinem dauerhaften Sinn gut oder schlecht war, oder dass das xG-Modell des Anbieters bei diesen Schüssen recht hat; ein Spiel kann Glück, Torwartleistung und Können nicht trennen.</string>
+    <string name="ac_xg_interp_next">sieh dir die größten Chancen im Video an und vergleiche xG mit Toren über mehr Spiele, bevor du den Abschluss beurteilst.</string>
+    <string name="ac_methods_header">Methoden, Herkunft und Vorbehalte</string>
+    <string name="ac_methods_source">- Quelle: %1$s.\n</string>
+    <string name="ac_methods_source_missing">nicht mit diesem Bericht erfasst</string>
+    <plurals name="ac_methods_sample">
+        <item quantity="one">- Stichprobe: n=%1$d Event in diesem Bericht; %2$s</item>
+        <item quantity="other">- Stichprobe: n=%1$d Events in diesem Bericht; %2$s</item>
+    </plurals>
+    <string name="ac_methods_coverage_unknown">Abdeckung des gesamten Spiels unbekannt</string>
+    <string name="ac_methods_coverage">Abdeckung %1$s</string>
+    <string name="ac_methods_grade">. Zuverlässigkeitsstufe %1$s (nur Stichprobengröße und Abdeckung; keine kausale oder vorhersagende Aussage).\n</string>
+    <string name="ac_methods_shares">- Anteile tragen ca. 95%% Wilson-Intervalle mit ihrem n; ein Anteil ohne Intervall in diesem Bericht ist eine Rohzahl, kein Befund.\n</string>
+    <string name="ac_methods_xg">- xG ist der Wert des Anbieters, summiert über Schüsse, die einen tragen; von Hand erfasste Schüsse bekommen nie ein erfundenes xG. Der xG-Bereich ist ein ca. Bereich für die Toranzahl (Normalnäherung, Schüsse als unabhängig behandelt) und schließt Unsicherheit im xG-Modell des Anbieters aus.\n</string>
+    <string name="ac_methods_metrics">- Als von Trequo berechnet gekennzeichnete Kennzahlen werden dort definiert, wo sie erscheinen, damit du sie prüfen kannst; Anbieterzahlen werden summiert, nie neu modelliert. Geschrumpfte Quoten nennen ihre Prior-Annahme; Kalibrierungswerte nennen ihre Bin-Anzahl und ihr n.\n</string>
+    <string name="ac_methods_compare">Vergleiche dieselbe Kennzahl, gleich definiert, über mehr Spiele, bevor du daraus Trainingsentscheidungen ableitest.\n</string>
+</resources>

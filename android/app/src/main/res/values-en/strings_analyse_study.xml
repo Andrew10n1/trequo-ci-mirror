@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AnalyseHub + MatchLabScreen chrome (27 Dec 2026): every user-visible
+     literal owned by AnalyseHub (match analysis, match log form/summary,
+     coaching cycle, board workflow/share/accessible controls) and the
+     MatchLabScreen entry/sample chrome (story index, data-depth and
+     study-tools rails, France-Croatia sample header/intro, figures table)
+     moved to resources. EN in values/ and values-en/ mirrors the former
+     literals exactly (ahu_clear_body one-form is the grammatical singular
+     of the former line); stored event type/zone values stay canonical EN.
+     CHECKED_PERSONAL_USE: German checked by the lane author pair-by-pair
+     against the EN source, du-form, Spielstudie/Spielmodell/Taktiktafel
+     as in existing DE strings. MatchAnalysisAreas area copy, MatchLab
+     deep story/desk/clip/practice copy and data-row names are separate
+     surfaces, not in this file. -->
+<resources>
+
+    <string name="ahu_back_study">← Study</string>
+    <string name="ahu_match_analysis">Match analysis</string>
+    <string name="ahu_analysis_subtitle">Only what your log can say. Your words, not analytics.</string>
+    <string name="ahu_no_events_title">No events logged yet</string>
+    <string name="ahu_no_events_body">Log events first so your observations stay with this match.</string>
+    <string name="ahu_no_timestamp_title">These events have no time stamp</string>
+    <string name="ahu_no_timestamp_body">Observations cannot be tied to this log, so they are not saved. New events carry a time stamp.</string>
+    <string name="ahu_five_questions">Five questions</string>
+    <string name="ahu_seventeen_areas">Seventeen areas</string>
+    <string name="ahu_note_saved">" · your note saved"</string>
+    <string name="ahu_observation_label">Your observation (not analytics)</string>
+    <string name="ahu_observation_cd">Your observation for %1$s</string>
+    <string name="ahu_open_match_review">Open Match Review</string>
+    <string name="ahu_back_match_study">← Match Study</string>
+    <string name="ahu_log_title">Log a match event</string>
+    <string name="ahu_event_type">Event type</string>
+    <string name="ahu_team">Team</string>
+    <string name="ahu_period">Period</string>
+    <string name="ahu_zone">Zone</string>
+    <string name="ahu_type_shot">Shot</string>
+    <string name="ahu_type_goal">Goal</string>
+    <string name="ahu_type_chance">Chance</string>
+    <string name="ahu_type_key_pass">Key pass</string>
+    <string name="ahu_type_line_break">Line break</string>
+    <string name="ahu_type_cross">Cross</string>
+    <string name="ahu_type_turnover">Turnover</string>
+    <string name="ahu_type_tackle">Tackle</string>
+    <string name="ahu_type_recovery">Recovery</string>
+    <string name="ahu_type_press_won">Press won</string>
+    <string name="ahu_type_corner">Corner</string>
+    <string name="ahu_type_free_kick">Free kick</string>
+    <string name="ahu_type_throw_in">Throw-in</string>
+    <string name="ahu_team_us">Us</string>
+    <string name="ahu_team_opponent">Opponent</string>
+    <string name="ahu_first_half">1st half</string>
+    <string name="ahu_second_half">2nd half</string>
+    <string name="ahu_zone_defensive">Defensive third</string>
+    <string name="ahu_zone_middle">Middle third</string>
+    <string name="ahu_zone_attacking">Attacking third</string>
+    <string name="ahu_minute_hint">Minute (1–120)</string>
+    <string name="ahu_player_hint">Player number (optional)</string>
+    <string name="ahu_video_hint">Clip time, m:ss (optional, lets your game model read this clip)</string>
+    <string name="ahu_receiver_hint">Receiver number (Key pass / Line break only)</string>
+    <string name="ahu_section_event">Event</string>
+    <string name="ahu_section_pitch_zone">Pitch zone</string>
+    <string name="ahu_pitch_spot">Pitch spot (optional)</string>
+    <string name="ahu_save_event">Save event</string>
+    <string name="ahu_minute_enter">Enter the match minute.</string>
+    <string name="ahu_minute_range">Minute must be between 1 and 120.</string>
+    <string name="ahu_save_event_failed">Could not save this event.</string>
+    <string name="ahu_match_events">%1$d MATCH EVENTS</string>
+    <string name="ahu_tally">"%1$d US   ·   %2$d OPP"</string>
+    <string name="ahu_first_half_count">"1ST HALF  %1$d"</string>
+    <string name="ahu_second_half_count">"    2ND HALF  %1$d"</string>
+    <string name="ahu_timeline_title">Timeline of what you logged</string>
+    <string name="ahu_timeline_caps">TIMELINE OF WHAT YOU LOGGED</string>
+    <string name="ahu_map_legend">Top: us. Bottom: opponent. Larger ringed dot: goal. Gaps mean not logged, not that nothing happened.</string>
+    <string name="ahu_log_first">Log your first event to build the match map.</string>
+    <string name="ahu_export_pdf">Export match report as PDF</string>
+    <string name="ahu_report_title">Match Analysis Report</string>
+    <string name="ahu_latest_events">Latest events</string>
+    <string name="ahu_remove_event_cd">Remove event: %1$s</string>
+    <string name="ahu_remove_event_title">Remove this event?</string>
+    <string name="ahu_remove_event_body">The other events stay.</string>
+    <string name="ahu_remove">Remove</string>
+    <string name="ahu_keep">Keep</string>
+    <string name="ahu_clear_log">Clear match log</string>
+    <string name="ahu_clear_log_title">Clear match log?</string>
+    <string name="ahu_clear_all">Clear all</string>
+    <string name="ahu_cycle_title">Connected coaching cycle</string>
+    <string name="ahu_continue_step">Continue · %1$s</string>
+    <string name="ahu_cycle_empty">Log at least one match event before starting a cycle from match evidence.</string>
+    <string name="ahu_cycle_intro">Turn a logged match observation into a board response, session plan, Game Model principle and reflection. Completion is not an automatic mastery score.</string>
+    <string name="ahu_problem_hint">Describe the coaching problem raised by these events</string>
+    <string name="ahu_start_cycle">Start coaching cycle →</string>
+    <string name="ahu_problem_min">Describe the coaching problem in at least 20 characters.</string>
+    <string name="ahu_log_one_first">Log at least one match event first.</string>
+    <string name="ahu_resume_cycle">Resume or complete the active coaching cycle first.</string>
+    <string name="ahu_start_cycle_failed">Could not start the coaching cycle: %1$s</string>
+    <string name="ahu_cycle_invalid">The saved coaching cycle was invalid and has been cleared.</string>
+    <string name="ahu_cycle_unreadable">The saved coaching cycle could not be read and has been cleared.</string>
+    <string name="ahu_step_board">Tactical Board</string>
+    <string name="ahu_step_session">Session Builder</string>
+    <string name="ahu_step_model">Model map</string>
+    <string name="ahu_step_growth">Growth reflection</string>
+    <string name="ahu_evidence_title">Evidence carried forward</string>
+    <string name="ahu_evidence_board">Board response · %1$s</string>
+    <string name="ahu_training_session">Training session</string>
+    <string name="ahu_evidence_model">Game Model · %1$s — %2$s</string>
+    <string name="ahu_team_principle">Team principle</string>
+    <string name="ahu_saved_session_plan">your saved session plan</string>
+    <string name="ahu_saved_game_model">your saved Game Model principle</string>
+    <string name="ahu_and_join">" and "</string>
+    <string name="ahu_replace_title">Replace this step?</string>
+    <string name="ahu_replace_body">Saving again will discard %1$s. Keep your saved work to leave everything as it is.</string>
+    <string name="ahu_replace_discard">Replace and discard</string>
+    <string name="ahu_keep_saved">Keep saved work</string>
+    <string name="ahu_save_cycle_failed">Could not save the coaching cycle: %1$s</string>
+    <string name="ahu_no_active_cycle">There is no active coaching cycle.</string>
+    <string name="ahu_unknown_stage">Unknown coaching cycle stage.</string>
+    <string name="ahu_complete_first">Complete the %1$s step first.</string>
+    <string name="ahu_prereq_match">match</string>
+    <string name="ahu_prereq_board">board</string>
+    <string name="ahu_prereq_session">session</string>
+    <string name="ahu_prereq_game_model">gameModel</string>
+    <string name="ahu_board_cycle_title">Coaching cycle · Board response</string>
+    <string name="ahu_board_draw_hint">Draw at least one pass or run, then explain why the response addresses the match problem.</string>
+    <string name="ahu_rationale_hint">Explain your tactical decision</string>
+    <string name="ahu_save_response">Save response → Session Builder</string>
+    <string name="ahu_rationale_min">Explain your tactical decision in at least 20 characters.</string>
+    <string name="ahu_board_change_min">Change the board and add at least one pass or run arrow before saving.</string>
+    <string name="ahu_share_busy">Still preparing the previous image.</string>
+    <string name="ahu_board_image_failed">Could not create the board image.</string>
+    <string name="ahu_preparing_image">Preparing the board image…</string>
+    <string name="ahu_board_label">Trequo board</string>
+    <string name="ahu_share_board_image">Share board image</string>
+    <string name="ahu_share_failed">Could not share the board image: %1$s</string>
+    <string name="ahu_export_start_failed">Could not start the board image export.</string>
+    <string name="ahu_a11y_title">Place and move without dragging</string>
+    <string name="ahu_a11y_subtitle">Step through objects, nudge the selected one, hear a description</string>
+    <string name="ahu_prev_object">Previous object</string>
+    <string name="ahu_next_object">Next object</string>
+    <string name="ahu_place_centre">Place chosen tool at the centre</string>
+    <string name="ahu_up">Up</string>
+    <string name="ahu_down">Down</string>
+    <string name="ahu_left">Left</string>
+    <string name="ahu_right">Right</string>
+    <string name="ahu_describe_board">Describe the board</string>
+    <string name="mlc_your_match">Your match</string>
+    <string name="mlc_zero_events">0 events · Log on the touchline · Study here · Verdicts withheld — no sample yet</string>
+    <plurals name="mlc_events_line">
+        <item quantity="one">%1$d event · Ours %2$d · Theirs %3$d · %4$s</item>
+        <item quantity="other">%1$d events · Ours %2$d · Theirs %3$d · %4$s</item>
+    </plurals>
+    <string name="mlc_rail_opposition">Opposition</string>
+    <string name="mlc_rail_tagging">Tagging</string>
+    <string name="mlc_data_depth">Data depth</string>
+    <string name="mlc_rail_opposition_cd">Open the guided opposition report: Scout them yourself first</string>
+    <string name="mlc_rail_tagging_cd">Open guided pro tagging: Tag it like an analyst</string>
+    <string name="mlc_rail_data_cd">Data depth: prediction checks and the data-depth ladder</string>
+    <string name="mlc_photos_credit">Photos: Pexels.</string>
+    <string name="mlc_data_kicker">STUDY · DATA DEPTH</string>
+    <string name="mlc_study_tools">Study tools</string>
+    <string name="mlc_tool_video">Video</string>
+    <string name="mlc_tool_guided">Guided</string>
+    <string name="mlc_tool_analysis">Analysis</string>
+    <string name="mlc_tool_review">Review</string>
+    <string name="mlc_tool_events">Events</string>
+    <string name="mlc_tool_tagger">Tagger</string>
+    <string name="mlc_tool_log">Log</string>
+    <string name="mlc_tool_pro_matches">Pro matches</string>
+    <string name="mlc_tool_board">Board</string>
+    <string name="mlc_tool_notebook">Notebook</string>
+    <string name="mlc_tool_simulator">Simulator</string>
+    <string name="mlc_tool_video_cd">Analyse a match with video</string>
+    <string name="mlc_tool_guided_cd">Analyse a match (guided)</string>
+    <string name="mlc_tool_review_cd">Match Review</string>
+    <string name="mlc_tool_events_cd">Match events</string>
+    <string name="mlc_tool_tagger_cd">Match tagger</string>
+    <string name="mlc_tool_log_cd">Study log</string>
+    <string name="mlc_tool_pro_cd">Study pro matches</string>
+    <string name="mlc_tool_notebook_cd">Analysis notebook</string>
+    <string name="mlc_tool_simulator_cd">Match simulator</string>
+    <string name="mlc_sample_kicker">STUDY · WORLD CUP FINAL · 15 JULY 2018</string>
+    <string name="mlc_sample_title">The final France won without the ball</string>
+    <string name="mlc_france">France</string>
+    <string name="mlc_croatia">Croatia</string>
+    <string name="mlc_match_line_fallback">France 4–2 Croatia · Luzhniki, Moscow · 15 July 2018</string>
+    <string name="mlc_referee">"Referee %1$s · "</string>
+    <string name="mlc_formation_missing">%1$s formation not recorded</string>
+    <string name="mlc_video_arrives">Full-match video arrives with the video-data-study build — the board below is the study for now.</string>
+    <string name="mlc_sample_missing_title">The sample data is missing</string>
+    <string name="mlc_sample_missing_body">The France–Croatia study data did not load from the app. Nothing here is invented, so there is nothing to show.</string>
+    <string name="mlc_decide">Decide %1$s</string>
+    <string name="mlc_minute_note">Minutes on the board are StatsBomb minutes; the broadcast clock showed one minute later for the goals.</string>
+    <string name="mlc_data_source">Data: StatsBomb Open Data · World Cup 2018 · match 8658.</string>
+    <string name="mlc_data_prefix">Data: %1$s</string>
+    <string name="mlc_stat_shots">Shots</string>
+    <string name="mlc_stat_passes">Passes</string>
+    <string name="mlc_stat_goals">Goals</string>
+    <string name="mlc_stat_final_third_wins">Final-third ball wins</string>
+    <string name="mlc_stat_pass_completion">Pass completion %</string>
+    <string name="mlc_stat_duels_won">Duels won</string>
+    <string name="mlc_stat_pressures">Pressures (att. third)</string>
+    <string name="mlc_takeaway">And the trophy went to the side without the ball.</string>
+    <string name="mlc_match_data">MATCH DATA</string>
+    <plurals name="ahu_clear_body">
+        <item quantity="one">Clear the %1$d logged event? This cannot be undone.</item>
+        <item quantity="other">Clear all %1$d logged events? This cannot be undone.</item>
+    </plurals>
+    <plurals name="ahu_evidence_match">
+        <item quantity="one">Match evidence · %1$d logged event</item>
+        <item quantity="other">Match evidence · %1$d logged events</item>
+    </plurals>
+    <plurals name="ahu_evidence_session">
+        <item quantity="one">Session plan · %1$s · %2$d block</item>
+        <item quantity="other">Session plan · %1$s · %2$d blocks</item>
+    </plurals>
+    <string name="mlc_guided_kicker">Guided · Next step: your match · sample + uncertainty</string>
+    <string name="matchsim_uncertainty_line">Uncertainty: one run is a thin sample — the seed places the chances, so compare runs and the debrief sensitivity check before you change your model.</string>
+    <string name="debrief_guided_empty">Next step: today’s session — train first, the verdict follows evidence.</string>
+    <string name="debrief_guided_scored">Next step: accept or adjust tomorrow’s change below — the evidence stays untouched.</string>
+    <string name="mlc_unguided_tools">Unguided · Study tools</string>
+    <string name="mlc_debrief_kicker">Review · Debrief</string>
+    <string name="mlc_debrief_title">Session debrief</string>
+    <string name="mlc_debrief_sub">Ratings, notes and the next session</string>
+    <string name="mlc_debrief_cd">Open the session debrief: ratings, notes and the next session</string>
+    <string name="debrief_uncertainty_prefix">Uncertainty. </string>
+</resources>

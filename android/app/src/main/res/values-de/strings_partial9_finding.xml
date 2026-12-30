@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Partial #4 (23 Dec 2026): gespeicherten Befund auf dem Profil
+     antippen, um ihn zu entscheiden (bestätigen/widerlegen), zu
+     korrigieren oder wieder zu öffnen. -->
+<resources>
+    <string name="finding_status_open">Offen</string>
+    <string name="finding_status_confirmed">Bestätigt</string>
+    <string name="finding_status_refuted">Widerlegt</string>
+    <string name="finding_status_line">Status: %1$s</string>
+    <string name="finding_next_check">Nächste Prüfung: %1$s</string>
+    <string name="finding_card_cd">Gespeicherter Befund: %1$s. Status %2$s. %3$s Doppeltippen, um diesen Befund zu entscheiden.</string>
+    <string name="finding_card_cd_settled">Gespeicherter Befund: %1$s. Status %2$s. %3$s Doppeltippen, um ihn wieder zu öffnen oder das Urteil zu ändern.</string>
+    <string name="finding_tap_settle">Antippen zum Entscheiden ›</string>
+    <string name="finding_tap_reopen">Antippen zum Wiederöffnen ›</string>
+    <string name="finding_sheet_prompt_open">Hat die nächste Prüfung es entschieden? Bestätige oder widerlege nur nach dem, was du wirklich gesehen hast — offen lassen ist auch ehrlich.</string>
+    <string name="finding_sheet_prompt_settled">Dieser Befund ist entschieden. Öffne ihn wieder, wenn sich die Belege geändert haben, oder korrigiere das Urteil, wenn es falsch herum entschieden war.</string>
+    <string name="finding_action_confirm">Befund bestätigen</string>
+    <string name="finding_action_refute">Befund widerlegen</string>
+    <string name="finding_action_confirm_instead">Stattdessen als bestätigt markieren</string>
+    <string name="finding_action_refute_instead">Stattdessen als widerlegt markieren</string>
+    <string name="finding_action_reopen">Befund wieder öffnen</string>
+    <string name="finding_action_keep_open">Noch nicht — offen lassen</string>
+    <string name="finding_action_keep_confirmed">Bestätigt lassen</string>
+    <string name="finding_action_keep_refuted">Widerlegt lassen</string>
+    <string name="finding_action_cd">%1$s: %2$s</string>
+    <string name="finding_done_confirmed">Befund bestätigt: %1$s</string>
+    <string name="finding_done_refuted">Befund widerlegt: %1$s</string>
+    <string name="finding_done_reopened">Befund wieder geöffnet: %1$s</string>
+    <string name="finding_done_failed">Dieser Befund ist nicht mehr gespeichert, also wurde nichts geändert.</string>
+</resources>

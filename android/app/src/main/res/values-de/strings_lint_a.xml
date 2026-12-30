@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lint313 lane A (files A-M): SetTextI18n literals moved to resources.
+     DE translations; EN in values/ and values-en/. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="lint_a_analyse_catalogue_sources_open">Katalog &amp; Quellen  ‹</string>
+    <string name="lint_a_analyse_catalogue_sources_closed">Katalog &amp; Quellen  ›</string>
+    <string name="lint_a_analyse_more_ways_open">Weitere Einstiege  ‹</string>
+    <string name="lint_a_analyse_more_ways_closed">Weitere Einstiege  ›</string>
+    <string name="lint_a_analyse_catalogue_already_loading">Ein Event-Katalog wird bereits geladen — warte, bis er fertig ist.</string>
+    <string name="lint_a_analyse_loading_wyscout">Wyscout-Index wird geladen (1.941 Spiele, CC BY 4.0)…</string>
+    <string name="lint_a_analyse_wyscout_start_failed">Die Wyscout-Suche konnte nicht gestartet werden. Versuche es erneut.</string>
+    <!-- TypographyDashes: YYYY-MM-DD is a literal date format, not a range. -->
+    <string name="lint_a_analyse_dates_format" tools:ignore="TypographyDashes">Daten müssen im Format YYYY-MM-DD sein (zum Beispiel 2018-07-15) oder leer bleiben. Es wurde nichts gesucht.</string>
+    <string name="lint_a_analyse_from_after_to">Das Von-Datum liegt nach dem Bis-Datum — tausche sie und suche dann erneut.</string>
+    <string name="lint_a_analyse_refreshing_catalogues">Kataloge werden aktualisiert…</string>
+    <string name="lint_a_analyse_loading_season_archive">Diese Saison wird aus dem Archiv geladen…</string>
+    <string name="lint_a_analyse_no_match_yet">Hier ist noch kein Spiel. Füge ein Jahr hinzu, um diese Saison aus dem Archiv zu laden (zum Beispiel \"Arsenal 2015\"), oder versuche einen Teamnamen. Aktuelles zu Ägypten/CAF/Zamalek steht im persönlichen Koora-Katalog; das API-Football-Archiv ist in der Spielsuche:</string>
+    <string name="lint_a_analyse_type_competition_team">Gib zuerst einen Wettbewerb oder ein Team ein, zum Beispiel \"World Cup\".</string>
+    <string name="lint_a_analyse_statsbomb_already_looking">Im offenen StatsBomb-Katalog wird bereits gesucht — warte, bis diese Suche fertig ist.</string>
+    <string name="lint_a_analyse_looking_statsbomb">Suche im offenen StatsBomb-Katalog…</string>
+    <string name="lint_a_analyse_catalogue_lookup_failed">Die Katalogsuche konnte nicht gestartet werden. Versuche es erneut.</string>
+    <string name="lint_a_analyse_show_fewer_matches">Weniger Spiele anzeigen  ‹</string>
+    <plurals name="lint_a_analyse_show_all_matches">
+        <item quantity="one">"%1$d Spiel anzeigen  ›"</item>
+        <item quantity="other">"Alle %1$d Spiele anzeigen  ›"</item>
+    </plurals>
+    <string name="lint_a_remove">Entfernen</string>
+    <string name="lint_a_article_no_browser">Kein Browser verfügbar.</string>
+    <string name="lint_a_article_showing_host">%1$sAnzeige von %2$s</string>
+    <string name="lint_a_article_load_failed">Die Seite konnte nicht geladen werden (%1$s). Nutze „Im Browser öffnen“.</string>
+    <string name="lint_a_article_embed_blocked">Wenn der Player einen Fehler zeigt, blockiert der Anbieter das Einbetten: Nutze „Im Browser öffnen“.</string>
+    <string name="lint_a_clip_corners_order">Diese Ecken ergeben noch kein Spielfeld. Behalte die Reihenfolge: oben links, oben rechts, unten rechts, unten links.</string>
+    <string name="lint_a_clip_pitch_accepted">Spielfeld akzeptiert.</string>
+    <string name="lint_a_club_photo_head">FUSSBALLWELT · ECHTE FOTOGRAFIE</string>
+    <string name="lint_a_club_photo_note">Jeder Ort behält seinen Verein oder seine Person: Nur das Foto wechselt. Tippe auf das Foto für das nächste. Fotos werden auf dem Bildschirm mit Quellenangabe versehen: Gezeigt werden nur lizenzgeprüfte mitgelieferte Fotos, und Online-Fotos stammen von Wikimedia Commons unter freien Lizenzen. Keine Verbindung zu den gezeigten Vereinen oder Personen.</string>
+    <string name="lint_a_coachk_asking">Coach K wird gefragt…</string>
+    <string name="lint_a_coachk_sees_open">▾ Was Coach K sieht und was nicht</string>
+    <string name="lint_a_coachk_sees_closed">▸ Was Coach K sieht und was nicht</string>
+    <string name="lint_a_create_why_door_open">Warum diese Tür  ‹</string>
+    <string name="lint_a_create_why_door_closed">Warum diese Tür  ›</string>
+    <string name="lint_a_djugend_timer">Timer: %1$s</string>
+    <string name="lint_a_dashboard_hide_skills">Fähigkeiten ausblenden</string>
+    <plurals name="lint_a_dashboard_show_skills">
+        <item quantity="one">%1$d Fähigkeit anzeigen</item>
+        <item quantity="other">Alle %1$d Fähigkeiten anzeigen</item>
+    </plurals>
+    <string name="lint_a_write_note_first">Schreibe zuerst eine Notiz.</string>
+    <plurals name="lint_a_saved_evidence_lines">
+        <item quantity="one">Mit %1$d Belegzeile gespeichert. Es steht auf deinem Profil.</item>
+        <item quantity="other">Mit %1$d Belegzeilen gespeichert. Es steht auf deinem Profil.</item>
+    </plurals>
+    <string name="lint_a_importing">Import läuft…</string>
+    <string name="lint_a_downloading">Download läuft…</string>
+    <string name="lint_a_pause">Pause</string>
+    <string name="lint_a_play_events">Events abspielen</string>
+    <string name="lint_a_moment_of">Moment %1$d von %2$d</string>
+    <plurals name="lint_a_eventboard_moments">
+        <item quantity="one">%1$d Moment in diesem Spiel. Gehe sie mit „Weiter“ durch.</item>
+        <item quantity="other">%1$d Momente in diesem Spiel. Gehe sie mit „Weiter“ durch.</item>
+    </plurals>
+    <string name="lint_a_game_flags_open">▾ Wie Flags funktionieren</string>
+    <string name="lint_a_game_flags_closed">▸ Wie Flags funktionieren</string>
+    <string name="lint_a_time">Zeit</string>
+    <string name="lint_a_halftime_clock">00:00 · Zeit</string>
+    <string name="lint_a_halftime_newer_copy">Eine neuere StatsBomb-Kopie wurde heruntergeladen. Für diesen Versuch gelten weiter die oben gezeigten Fakten.</string>
+    <string name="lint_a_halftime_stored_copy">Aktualisierung nicht möglich; diese Übung nutzt die gespeicherte Kopie.</string>
+    <string name="lint_a_home_start_session">Starten · %1$d Min.</string>
+    <string name="lint_a_check_order">Reihenfolge prüfen</string>
+    <string name="lint_a_completed">Abgeschlossen</string>
+    <string name="lint_a_sequence_right_place">%1$d von %2$d an der richtigen Stelle. %3$s</string>
+    <string name="lint_a_learn_hide_track_library">Gesamte Lernpfad-Bibliothek ausblenden  ‹</string>
+    <plurals name="lint_a_learn_browse_tracks">
+        <item quantity="one">"%1$d Lernpfad durchsehen  ›"</item>
+        <item quantity="other">"Alle %1$d Lernpfade durchsehen  ›"</item>
+    </plurals>
+    <string name="lint_a_learn_train_review_open">Trainieren, Wiederholen &amp; Sammlungen  ‹</string>
+    <string name="lint_a_learn_train_review_closed">Trainieren, Wiederholen &amp; Sammlungen  ›</string>
+    <string name="lint_a_learn_hide_section">Gesamten Abschnitt ausblenden  ‹</string>
+    <string name="lint_a_learn_see_section">Gesamten Abschnitt ansehen  ›</string>
+    <string name="lint_a_learn_fewer_stories">▾ Weniger Geschichten anzeigen</string>
+    <plurals name="lint_a_learn_more_stories">
+        <item quantity="one">▸ %1$d weitere Geschichte anzeigen</item>
+        <item quantity="other">▸ %1$d weitere Geschichten anzeigen</item>
+    </plurals>
+    <string name="lint_a_learn_articles_saved">Aktualisierung nicht möglich — gespeicherte Artikel werden angezeigt%1$s.</string>
+    <string name="lint_a_learn_articles_from">" vom %1$s"</string>
+    <string name="lint_a_learn_task_inactive">Diese Lektionsaufgabe ist nicht mehr aktiv. Öffne sie aus der Lektion erneut, um abzugeben.</string>
+    <string name="lint_a_learn_read_saved_failed">Die gespeicherte Arbeit konnte nicht gelesen werden: %1$s</string>
+    <!-- Typos: "Seit dem Oeffnen" is correct German, not "Seitdem". -->
+    <string name="lint_a_learn_no_saved_changes" tools:ignore="Typos">Seit dem Öffnen dieser Lektionsaufgabe gibt es keine gespeicherten Änderungen. Erstelle und speichere zuerst etwas.</string>
+    <string name="lint_a_learn_add_session_block">Füge vor dem Abgeben einen neuen Sitzungsblock für diese Lektion hinzu.</string>
+    <string name="lint_a_learn_verify_session_failed">Die Sitzungsänderungen konnten nicht geprüft werden: %1$s</string>
+    <string name="lint_a_learn_log_match_event">Protokolliere vor dem Abgeben ein neues Spielereignis für diese Lektion.</string>
+    <string name="lint_a_learn_verify_match_failed">Die Spieländerungen konnten nicht geprüft werden: %1$s</string>
+    <string name="lint_a_learn_coachk_assessing">Coach K bewertet die gespeicherte Arbeit…</string>
+    <string name="lint_a_learn_practice_passed">Praxis bestanden (KI-Schätzung) · Anwendung %1$d/10 · Belege %2$d/10. %3$s</string>
+    <string name="lint_a_learn_practice_refining">Weiter verfeinern (KI-Schätzung) · Anwendung %1$d/10 · Belege %2$d/10. %3$s</string>
+    <string name="lint_a_learn_no_score_saved">Keine Praxisbewertung gespeichert: %1$s</string>
+    <string name="lint_a_learn_assessment_failed">Praxisbewertung fehlgeschlagen; keine Bewertung gespeichert: %1$s</string>
+    <string name="lint_a_learn_assessment_cancelled">Lektionsgebundene Bewertung abgebrochen. Deine gespeicherte Modularbeit ist unverändert.</string>
+    <string name="lint_a_learn_pick_lesson">Wähle eine Lektion</string>
+    <string name="lint_a_learn_open_lesson">Lektion öffnen</string>
+    <string name="lint_a_learn_next_step">Nächster Schritt</string>
+    <string name="lint_a_lesson_not_translated">%1$s noch nicht übersetzt. Das Original wird angezeigt.</string>
+    <string name="lint_a_brand">TREQUO</string>
+    <plurals name="lint_a_matchreview_chapters_added">
+        <item quantity="one">%1$d Kapitel zu deiner Einheitenseite hinzugefügt.</item>
+        <item quantity="other">%1$d Kapitel zu deiner Einheitenseite hinzugefügt.</item>
+    </plurals>
+    <string name="lint_a_matchreview_add_failed">Konnte nicht zur Sitzungsseite hinzugefügt werden.</string>
+    <string name="lint_a_saved">Gespeichert.</string>
+    <string name="lint_a_keys_proxy_not_saved">Proxy-URL nicht gespeichert: Sie muss eine https://-Adresse ohne Login, Query oder Fragment sein. Schlüssel wurden gespeichert.</string>
+    <string name="lint_a_keys_deleted">%1$s: von diesem Gerät gelöscht.</string>
+    <string name="lint_a_keys_delete_failed">%1$s: Löschen im sicheren Speicher fehlgeschlagen; versuche es erneut.</string>
+    <string name="lint_a_simulator_flagged">%1$s — %2$s %3$s (Vor dem Spiel auf Papier markiert, dann im Protokoll offengelegt.)</string>
+    <string name="lint_a_saved_profile">Gespeichert. Es steht auf deinem Profil.</string>
+    <string name="lint_a_video_stop_drawing">Zeichnen stoppen</string>
+    <string name="lint_a_video_draw_arrow">Pfeil zeichnen</string>
+    <string name="lint_a_video_drag_arrow">Ziehe auf dem Spielfeld, um einen Pfeil zu zeichnen.</string>
+    <string name="lint_a_video_outside_tracking">außerhalb des Trackings</string>
+    <string name="lint_a_video_no_press">Kein Pressing oder Ballverlust in diesem Clip gefunden. Spule zu einem beliebigen Frame.</string>
+    <plurals name="lint_a_video_moments">
+        <item quantity="one">%1$d Moment in diesem Clip. Gehe sie mit „Weiter“ durch.</item>
+        <item quantity="other">%1$d Momente in diesem Clip. Gehe sie mit „Weiter“ durch.</item>
+    </plurals>
+    <string name="lint_a_video_board_sync">Taktiktafel-Synchronisierung: %1$s%2$.2f s</string>
+    <string name="lint_a_play">Abspielen</string>
+    <string name="lint_a_mock_no_question">Noch keine Frage</string>
+    <plurals name="lint_a_mock_question_of_today">
+        <item quantity="one">%1$d von %2$d heute</item>
+        <item quantity="other">%1$d von %2$d heute</item>
+    </plurals>
+    <plurals name="lint_a_mock_question_of_today_more">
+        <item quantity="one">%1$d von %2$d heute ›</item>
+        <item quantity="other">%1$d von %2$d heute ›</item>
+    </plurals>
+    <string name="lint_a_mock_why_cost">%1$s %2$s%3$s</string>
+    <string name="lint_a_mock_cost">\nKosten: %1$s</string>
+    <string name="lint_a_on">An</string>
+    <string name="lint_a_off">Aus</string>
+    <string name="lint_a_linked">VERKNÜPFT</string>
+    <string name="lint_a_not_linked">NICHT VERKNÜPFT</string>
+    <string name="lint_a_coachk_filed_next">%1$s Weiter: Halte diese Schlussfolgerung unten fest, oder überarbeite weiter und lege die neue Fassung ab.</string>
+    <string name="lint_a_mock_question_cd">Frage %1$d von %2$d. Nächste Frage</string>
+    <string name="lint_a_mock_answer_cd">Antwort %1$s: %2$s</string>
+</resources>

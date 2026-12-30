@@ -1,0 +1,158 @@
+package com.pitchcraft.coach;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertTrue;
+
+import android.content.Context;
+import android.content.res.Configuration;
+
+import androidx.test.core.app.ApplicationProvider;
+
+import java.util.Locale;
+
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+
+/**
+ * Learn catalogue room EN+DE (Learn2 whole-family redesign,
+ * 2026-12-30, base dbd4a51a): the catalogue chrome under the
+ * hero (academy title, shortcut lines, search, empty plaque,
+ * toggles, Decide/Feedback, journey strip) was hardcoded
+ * English until first tap. It now resolves from
+ * strings_learn_catalogue.xml in both languages from the
+ * first frame. German is du-form.
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34)
+public class LearnCatalogueGermanStringsTest {
+
+    private static Context localized(String language) {
+        Context base = ApplicationProvider.getApplicationContext();
+        Configuration config = new Configuration(base.getResources().getConfiguration());
+        config.setLocale(new Locale(language));
+        return base.createConfigurationContext(config);
+    }
+
+    private static final int[] RES = {
+            R.string.learn_catalogue_academy_title,
+            R.string.learn_catalogue_touchline,
+            R.string.learn_catalogue_train,
+            R.string.learn_catalogue_search_hint,
+            R.string.learn_catalogue_empty_title,
+            R.string.learn_catalogue_empty_body,
+            R.string.learn_catalogue_hide_library,
+            R.string.learn_catalogue_train_review_closed,
+            R.string.learn_catalogue_see_section,
+            R.string.learn_catalogue_decide,
+            R.string.learn_catalogue_feedback,
+            R.string.learn_catalogue_journey_session,
+            R.string.learn_catalogue_journey_decision,
+            R.string.learn_cover_track,
+            R.string.learn_cover_proficient,
+            R.string.learn_cover_complete,
+            R.string.learn_panel_competencies,
+            R.string.learn_panel_mastery,
+            R.string.learn_panel_capstone,
+            R.string.learn_panel_open_capstones,
+            R.string.learn_panel_revision,
+            R.string.learn_panel_evidence,
+            R.string.learn_artefact_next_step,
+            R.string.learn_recall_title,
+            R.string.learn_recall_correct,
+            R.string.learn_recall_next,
+            R.string.learn_recall_finish,
+            R.string.learn_recall_done,
+            R.string.learn_recall_concept_label,
+            R.string.learn_journey_state_done,
+            R.string.learn_journey_state_locked,
+            R.string.learn_journey_tap_open,
+            R.string.learn_journey_tap_unlock,
+            R.string.learn_journey_session_today,
+            R.string.learn_chapter_heading,
+    };
+
+    @Test public void catalogueStringsResolveInBothLanguages() {
+        Context en = localized("en");
+        Context de = localized("de");
+        for (int res : RES) {
+            assertNotEquals(en.getString(res), de.getString(res));
+        }
+        // EN wording pinned where hub tests / routes read it.
+        assertEquals("Search tracks and lessons",
+                en.getString(R.string.learn_catalogue_search_hint));
+        assertEquals("Lernpfade und Lektionen durchsuchen",
+                de.getString(R.string.learn_catalogue_search_hint));
+        assertEquals("Browse all 12 tracks →",
+                en.getResources().getQuantityString(
+                        R.plurals.learn_catalogue_browse_tracks, 12, 12));
+        assertEquals("Alle 12 Lernpfade ansehen →",
+                de.getResources().getQuantityString(
+                        R.plurals.learn_catalogue_browse_tracks, 12, 12));
+        // Track spoken row keeps the EN shape hub tests match on.
+        String cd = en.getString(R.string.learn_catalogue_track_cd,
+                1, "Foundations", "Purpose", 2, 40,
+                en.getString(R.string.learn_catalogue_track_cd_next, "Scanning"));
+        assertTrue(cd.startsWith("Track 1, Foundations."));
+        assertTrue(cd.endsWith("Tap to expand or collapse."));
+        String cdDe = de.getString(R.string.learn_catalogue_track_cd,
+                1, "Foundations", "Purpose", 2, 40, "");
+        assertTrue(cdDe.startsWith("Lernpfad 1,"));
+        // Learn3 cover + panel copy resolves EN+DE first frame.
+        assertEquals("Track", en.getString(R.string.learn_cover_track));
+        assertEquals("Lernpfad", de.getString(R.string.learn_cover_track));
+        String coverCd = en.getString(R.string.learn_cover_cd,
+                1, "Foundations", 2, 40, "Next · Scanning");
+        assertTrue(coverCd.startsWith("Track 1, Foundations."));
+        String coverCdDe = de.getString(R.string.learn_cover_cd,
+                1, "Foundations", 2, 40, "Weiter · Scanning");
+        assertTrue(coverCdDe.startsWith("Lernpfad 1,"));
+        // Learn4 artefact next-step resolves EN+DE first frame.
+        assertEquals("Next step: Quiz \u2014 strengthen this source.",
+                en.getString(R.string.learn_artefact_next_step, "Quiz"));
+        assertEquals("N\u00e4chster Schritt: Quiz st\u00e4rken.",
+                de.getString(R.string.learn_artefact_next_step, "Quiz"));
+        // Learn5 recall room copy resolves EN+DE first frame.
+        assertEquals("Quick recall",
+                en.getString(R.string.learn_recall_title));
+        assertEquals("Kurze Wiederholung",
+                de.getString(R.string.learn_recall_title));
+        assertTrue(en.getString(R.string.learn_recall_counter,
+                1, 3, "Scanning").startsWith("Question 1 of 3"));
+        assertTrue(de.getString(R.string.learn_recall_counter,
+                1, 3, "Scanning").startsWith("Frage 1 von 3"));
+        assertTrue(de.getString(R.string.learn_recall_wrong, "Pressen")
+                .startsWith("Nicht diese."));
+        // Learn6 index/folio spoken copy resolves EN+DE.
+        assertEquals("Scene 02 of 05",
+                en.getString(R.string.learn_scene_folio, "02", "05"));
+        assertEquals("Szene 02 von 05",
+                de.getString(R.string.learn_scene_folio, "02", "05"));
+        assertEquals("Scene 2 of 5",
+                en.getString(R.string.learn_scene_folio_cd, 2, 5));
+        assertTrue(de.getString(R.string.learn_scene_folio_cd, 2, 5)
+                .startsWith("Szene 2 von 5"));
+        assertEquals("Locked",
+                en.getString(R.string.learn_journey_state_locked));
+        assertEquals("Gesperrt",
+                de.getString(R.string.learn_journey_state_locked));
+        // Learn7 chapter index copy resolves EN+DE.
+        assertEquals("First chapters",
+                en.getString(R.string.learn_chapter_heading));
+        assertEquals("Erste Kapitel",
+                de.getString(R.string.learn_chapter_heading));
+        assertEquals("Track 01 \u00b7 chapter 2",
+                en.getString(R.string.learn_chapter_folio, "01", "2"));
+        assertEquals("Lernpfad 01 \u00b7 Kapitel 2",
+                de.getString(R.string.learn_chapter_folio, "01", "2"));
+        assertTrue(en.getString(R.string.learn_chapter_cd, 2, "Scanning")
+                .startsWith("Chapter 2: Scanning."));
+        assertTrue(de.getString(R.string.learn_chapter_cd, 2, "Scanning")
+                .startsWith("Kapitel 2: Scanning."));
+        assertEquals("Competencies you build. Tap to expand.",
+                en.getString(R.string.learn_panel_expand_cd,
+                        en.getString(R.string.learn_panel_competencies)));
+    }
+}

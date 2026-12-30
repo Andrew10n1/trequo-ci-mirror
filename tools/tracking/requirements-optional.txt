@@ -1,0 +1,5 @@
+# Optional, owner's PC only. The pipeline core is pure stdlib and the
+# tests need none of this. Ultralytics pulls torch + opencv itself.
+# Licence: Ultralytics is AGPL-3.0 — personal/unpublished use only
+# unless commercially licensed. Weights carry their own licence.
+ultralytics

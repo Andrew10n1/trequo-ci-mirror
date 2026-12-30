@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MatchAnalysisAreas copy (27 Dec 2026): the three honest states,
+     seventeen area labels/hints, mapping lines, counted-line labels
+     and templates, and the five spec-10 questions feeding the
+     AnalyseHub match-analysis sections. EN in values/ and values-en/
+     mirrors the former literals exactly; area/question ids, the
+     canonical EN state constants and stored event team/type/zone
+     values stay unlocalised (display state is Area.stateLabel).
+     CHECKED_PERSONAL_USE: German checked by the lane author
+     pair-by-pair against the EN source, du-form. -->
+<resources>
+
+    <string name="maa_state_logged">Logged evidence</string>
+    <string name="maa_state_not_recorded">Not recorded</string>
+    <string name="maa_state_judgement">Your judgement only</string>
+    <string name="maa_context_label">Match context</string>
+    <string name="maa_context_hint">Opposition, score, conditions, game state</string>
+    <string name="maa_structures_label">Team structures</string>
+    <string name="maa_structures_hint">The shape you saw, in and out of possession</string>
+    <string name="maa_inpossession_label">In-possession behaviour</string>
+    <string name="maa_inpossession_hint">What your team did with the ball</string>
+    <string name="maa_buildup_label">Build-up</string>
+    <string name="maa_buildup_hint">How you got out from the back</string>
+    <string name="maa_progression_label">Progression</string>
+    <string name="maa_progression_hint">How the ball moved up the pitch</string>
+    <string name="maa_chances_label">Chance creation</string>
+    <string name="maa_chances_hint">How the chances came about</string>
+    <string name="maa_finalthird_label">Final-third behaviour</string>
+    <string name="maa_finalthird_hint">Movement, crossing, shots and decisions near goal</string>
+    <string name="maa_outofpossession_label">Out-of-possession structures</string>
+    <string name="maa_outofpossession_hint">Your shape without the ball</string>
+    <string name="maa_pressing_label">Pressing</string>
+    <string name="maa_pressing_hint">Triggers, where it started, who jumped</string>
+    <string name="maa_block_label">Defensive block</string>
+    <string name="maa_block_hint">Depth, compactness, who was exposed</string>
+    <string name="maa_transitions_label">Transitions</string>
+    <string name="maa_transitions_hint">The moments after winning and losing the ball</string>
+    <string name="maa_setpieces_label">Set pieces</string>
+    <string name="maa_setpieces_hint">Corners, free kicks, throw-ins, for and against</string>
+    <string name="maa_individual_label">Individual performances</string>
+    <string name="maa_individual_hint">What individual players did, in your own words</string>
+    <string name="maa_patterns_label">Patterns</string>
+    <string name="maa_patterns_hint">What repeated, and when</string>
+    <string name="maa_weaknesses_label">Weaknesses</string>
+    <string name="maa_weaknesses_hint">What the opponent exposed in you</string>
+    <string name="maa_opportunities_label">Opportunities</string>
+    <string name="maa_opportunities_hint">What you could exploit next time</string>
+    <string name="maa_recommendations_label">Recommendations</string>
+    <string name="maa_recommendations_hint">What to do next, in your own words</string>
+    <string name="maa_context_mapping">The app records no opposition, score, conditions or game state. Write those yourself.</string>
+    <plurals name="maa_context_events">
+        <item quantity="one">%1$d event logged, minute %2$d to %3$d.</item>
+        <item quantity="other">%1$d events logged, minute %2$d to %3$d.</item>
+    </plurals>
+    <string name="maa_context_split">Us %1$d, opponent %2$d. 1st half %3$d, 2nd half %4$d.</string>
+    <string name="maa_no_events">No events logged yet.</string>
+    <string name="maa_structures_not">The log has no formation or shape input.</string>
+    <string name="maa_outofpossession_not">The log has no input for your shape without the ball.</string>
+    <string name="maa_setpieces_not">The log has no corner, free-kick or throw-in event types.</string>
+    <string name="maa_not_recorded_line">Not recorded. Write what you saw below.</string>
+    <string name="maa_inpossession_mapping">Our logged Key passes, Line breaks and Crosses. No pass sequences or possession data exist, so this is a pointer.</string>
+    <string name="maa_key_passes">Key passes</string>
+    <string name="maa_line_breaks">Line breaks</string>
+    <string name="maa_crosses">Crosses</string>
+    <string name="maa_buildup_mapping">Our logged Line breaks and Turnovers by pitch third. No pass sequences exist, so this is not a build-up analysis.</string>
+    <string name="maa_line_breaks_defensive">Line breaks, defensive third</string>
+    <string name="maa_line_breaks_middle">Line breaks, middle third</string>
+    <string name="maa_turnovers_defensive">Turnovers, defensive third</string>
+    <string name="maa_progression_mapping">Our logged Line breaks and Key passes by pitch third.</string>
+    <string name="maa_progression_line_breaks">Line breaks by third (defensive, middle, attacking): %1$d, %2$d, %3$d.</string>
+    <string name="maa_progression_key_passes">Key passes by third: %1$d, %2$d, %3$d.</string>
+    <string name="maa_zero_means">A count of zero means none logged, not that none happened.</string>
+    <string name="maa_chances_mapping">Our logged Shots, Chances, Goals and Key passes. Shot quality is not recorded, so equal counts do not mean an equal contest.</string>
+    <string name="maa_shots">Shots</string>
+    <string name="maa_chances_count">Chances</string>
+    <string name="maa_goals">Goals</string>
+    <string name="maa_chances_extra">Key passes: %1$d. Opponent shots, chances and goals: %2$d.</string>
+    <string name="maa_finalthird_mapping">Our logged events in the attacking third, by type.</string>
+    <string name="maa_finalthird_none">No events of ours logged in the attacking third.</string>
+    <string name="maa_finalthird_line">In the attacking third: %1$s</string>
+    <string name="maa_pressing_mapping">Our logged Press won events by pitch third. Triggers and pressing shape are not recorded.</string>
+    <string name="maa_pressing_line">Press won by third (defensive, middle, attacking): %1$d, %2$d, %3$d.</string>
+    <string name="maa_block_mapping">Our logged Tackles and Recoveries, and the opponent\'s logged Shots, Chances, Goals and Crosses. Depth and compactness are not recorded.</string>
+    <string name="maa_our_tackles">Our tackles</string>
+    <string name="maa_our_recoveries">Our recoveries</string>
+    <string name="maa_opponent_crosses">Opponent crosses</string>
+    <string name="maa_block_extra">Opponent shots, chances and goals: %1$d.</string>
+    <string name="maa_transitions_mapping">Our logged Turnovers and Recoveries, and opponent shots, chances or goals in the same or next minute after a turnover of ours. Minutes only, not seconds: a pointer to check on video.</string>
+    <string name="maa_transitions_counts">Our turnovers %1$d, our recoveries %2$d.</string>
+    <string name="maa_transitions_followed">%1$d of %2$d of our turnovers were followed by an opponent shot, chance or goal in the same or next minute.</string>
+    <string name="maa_individual_mapping">Logged events by the player number you typed. This is a count of what you logged, not a performance rating.</string>
+    <string name="maa_individual_no_numbers">No player numbers were entered on the logged events.</string>
+    <plurals name="maa_player_events">
+        <item quantity="one">#%1$s: %2$d logged event by us</item>
+        <item quantity="other">#%1$s: %2$d logged events by us</item>
+    </plurals>
+    <plurals name="maa_more_numbers">
+        <item quantity="one">%1$d more number not shown.</item>
+        <item quantity="other">%1$d more numbers not shown.</item>
+    </plurals>
+    <string name="maa_patterns_mapping">The notes below come from the log and are hypotheses to check on video. What repeated is your call.</string>
+    <string name="maa_weaknesses_line">Only you can say what the opponent exposed. The log cannot show it.</string>
+    <string name="maa_opportunities_line">Only you can say what to exploit next time.</string>
+    <string name="maa_recommendations_line">Training actions come from Match Review. This note is your own.</string>
+    <string name="maa_nothing_maps">Nothing in the log maps to this area.</string>
+    <string name="maa_q_happened_label">What happened</string>
+    <string name="maa_q_happened_hint">In your words, what happened in this match</string>
+    <string name="maa_q_why_label">Why it happened</string>
+    <string name="maa_q_why_hint">Your explanation, and a rival explanation</string>
+    <string name="maa_q_pattern_label">What pattern exists</string>
+    <string name="maa_q_pattern_hint">What repeated, and when</string>
+    <string name="maa_q_tactical_label">What it means tactically</string>
+    <string name="maa_q_tactical_hint">What this says about your plan or the opponent\'s</string>
+    <string name="maa_q_next_label">What to investigate next</string>
+    <string name="maa_q_next_hint">What you will watch back or test next</string>
+    <string name="maa_q_happened_mapping">Counts of what you logged, not the whole match.</string>
+    <plurals name="maa_q_events">
+        <item quantity="one">%1$d event logged. Us %2$d, opponent %3$d.</item>
+        <item quantity="other">%1$d events logged. Us %2$d, opponent %3$d.</item>
+    </plurals>
+    <string name="maa_q_most_logged">Most logged: %1$s.</string>
+    <string name="maa_q_why_mapping">The log cannot show why. A cause is your hypothesis: write it, then test it against a rival explanation in Match Review.</string>
+    <string name="maa_q_pattern_mapping">These are pointers from the log to check on video, not findings.</string>
+    <string name="maa_q_tactical_mapping">What it means tactically is your judgement. The app does not infer it.</string>
+    <string name="maa_q_next_missing">Not recorded in the app, so only your notes can cover: %1$s.</string>
+    <string name="maa_q_next_mapping">Take the question into Match Review to turn it into a training action with a rival explanation and a way to be wrong.</string>
+</resources>

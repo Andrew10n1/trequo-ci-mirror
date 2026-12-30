@@ -1,0 +1,23 @@
+# Python dependencies for scripts/ (CI gates and local verification), Python 3.12
+# (scripts/ci-toolchain.env: TREQUO_PYTHON_VERSION=3.12).
+#
+# Why this file exists: ci.yml previously ran an unpinned
+# `python -m pip install pillow pandas` in two jobs, so the visual-compare and
+# python-test gates resolved whatever was newest on the day. Install from here
+# instead:  python -m pip install -r scripts/requirements.txt
+#
+# Who needs what (import audit at redesign/inside-run fb3b9a4b):
+#   Pillow  scripts/visual_compare.py, scripts/capture-compare/capture_compare.py
+#           (imported as PIL; also their tests)
+#   pandas  scripts/test_pitch_replay_clip.py (loads tools/pitch-replay-clip.py)
+#   numpy   scripts/test_pitch_replay_clip.py
+# Everything else under scripts/ is standard library only; keep it that way
+# unless a new import is added here in the same change
+# (scripts/check_python_deps.py enforces the mapping).
+#
+# Pin status: verified on the approved runner - CI installs this file and
+# runs the Python tests + visual compare green (e.g. #1027 fast-gates,
+# 2026-12-22). Adjust pins deliberately; do not relax to unpinned names.
+Pillow==11.3.0
+numpy==2.3.3
+pandas==2.3.3

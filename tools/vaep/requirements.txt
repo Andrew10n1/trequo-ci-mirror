@@ -1,0 +1,11 @@
+# Pinned Python deps for the VAEP/xT reference pipeline (5 Dec 2026).
+# Verified: socceraction 1.5.3 + kloppy 3.19.1, Python 3.12.
+# multimethod==1.12 is REQUIRED: pip otherwise resolves multimethod 2.1,
+# which breaks socceraction 1.5.3's pandera import
+# ("cannot import name 'overload' from 'multimethod'").
+socceraction[statsbomb]==1.5.3
+kloppy==3.19.1
+xgboost==3.4.1
+pandas==2.3.3
+multimethod==1.12
+requests==2.34.2

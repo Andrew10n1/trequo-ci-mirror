@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Partial #6 (23 Dec 2026): VAEP-Validierung. Spiegelt values/ Schlüssel
+     für Schlüssel. Zahlen sind Formatargumente aus VaepValidationScreen /
+     VaepValidation / VaepFitting — nie in den Text getippt. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="vaepv_kicker">VAEP · VALIDIERUNG</string>
+    <string name="vaepv_headline">Geprüft an Spielen,\ndie es nie sah.</string>
+    <string name="vaepv_subline">422 Spiele in 7 Gruppen haben es angepasst. Gruppierter Holdout hat es beurteilt. Mehr wird nicht behauptet.</string>
+    <string name="vaepv_hero_desc">VAEP-Validierung. Geprüft an Spielen, die es nie sah. 422 Spiele in 7 Gruppen haben es angepasst, gruppierter Holdout hat es beurteilt, mehr wird nicht behauptet.</string>
+
+    <string name="vaepv_stat_corpus">ANGEPASSTE SPIELE</string>
+    <string name="vaepv_stat_holdout">GRUPPEN</string>
+    <string name="vaepv_stat_actions">AKTIONEN</string>
+    <string name="vaepv_stat_desc">Angepasst an %1$d Spielen in %2$d Gruppen, %3$s konvertierte Aktionen im Korpus, gruppiert an zurückgehaltenen Spielen geprüft.</string>
+
+    <string name="vaepv_s1">Das erste Holdout-Urteil (WM 2018, Historie)</string>
+    <string name="vaepv_fitted_title">Angepasst — Log-Loss %1$s</string>
+    <string name="vaepv_fitted_sub">BEIDE KÖPFE · %1$d ZURÜCKGEHALTENE SPIELE · NIEDRIGER IST BESSER</string>
+    <string name="vaepv_assumed_title">Vorher angenommen — %1$s</string>
+    <string name="vaepv_assumed_sub">HANDGEWÄHLTE WERTE · GLEICHER HOLDOUT · %1$s%% SCHLECHTER</string>
+    <string name="vaepv_chips_auc">AUC TOR %1$s · GEGENTOR %2$s</string>
+    <string name="vaepv_chips_brier">BRIER %1$s vs %2$s</string>
+    <string name="vaepv_verdict_desc">Holdout-Urteil. Angepasster Log-Loss %1$s gegen %2$s für die alten angenommenen Werte, beide Modellköpfe, an %3$d zurückgehaltenen Spielen. Niedriger ist besser.</string>
+    <string name="vaepv_drawer_heads">BEIDE MODELLKÖPFE, JEDE ZAHL</string>
+    <string name="vaepv_drawer_heads_body">WM-2018-Übernahmeprüfung, Split A (jedes 3. von 64 Spielen zurückgehalten; Training %1$d Spiele / %2$s Aktionen, Holdout %3$d / %4$s). Tor-Modellkopf, angepasst: Log-Loss %5$s, Brier %6$s, ROC-AUC %7$s, ECE-10 %8$s, mittlere Vorhersage %9$s gegen eine Label-Rate von %10$s. Gegentor-Modellkopf, angepasst: Log-Loss %11$s, Brier %12$s, ROC-AUC %13$s, ECE-10 %14$s, mittlere Vorhersage %15$s gegen %16$s. Ein zweiter Split (erste %17$d / letzte %18$d Spiele) las AUC %19$s Tor / %20$s Gegentor — die Rangfolge hält über Splits, die genauen Dezimalen bewegen sich. Das sind die WM-2018-Übernahmezahlen für die früheren Koeffizienten; die ausgelieferten gepoolten 422-Spiele-Koeffizienten sind durch den gruppierten Holdout im Herkunftsbeleg unten geprüft.</string>
+
+    <string name="vaepv_s2">Korpus und Herkunft</string>
+    <string name="vaepv_prov_title">StatsBomb Open Data · 422 Spiele / 7 Gruppen</string>
+    <string name="vaepv_prov_sub">%1$s</string>
+    <string name="vaepv_prov_desc">Herkunft. StatsBomb Open Data, 422 Spiele in 7 Gruppen. %1$s. Persönliche Forschungsnutzung, Namensnennung nötig, rohe Ereignisdaten werden nicht mit der App ausgeliefert.</string>
+    <string name="vaepv_drawer_prov">WOHER DIE ZAHLEN KOMMEN</string>
+    <!-- TypographyDashes: hyphen is in the doc filename vaep-transfer-validation-2026-12-23.md. -->
+    <string name="vaepv_drawer_prov_body" tools:ignore="TypographyDashes">Die Koeffizienten wurden außerhalb des Geräts auf dem gepoolten StatsBomb-Open-Data-Korpus angepasst (%1$d Spiele in 7 Gruppen: WM 2018 und 2022, EM 2020 und 2024, Frauen-WM 2023, La-Liga- und Premier-League-Stichproben 2015/16; %2$s konvertierte Aktionen), gruppiert an zurückgehaltenen Gruppen geprüft, mit der eigenen penalisierten logistischen Pipeline dieser App: %3$d Merkmale, Prior zentriert auf den früheren von Hand ausgewählten Werten, Tor-Ergebnisse als feste definitorische Offsets im Label-Fenster der nächsten %4$d Aktionen. Ausgeliefert werden nur abgeleitete Koeffizienten und diese Herkunft; rohe StatsBomb-Ereignisdaten werden nicht weitergegeben und bei Auswahl geladen. StatsBomb Open Data ist persönliche Forschungsnutzung unter dem Public Data User Agreement — die Nennung bleibt auf jeder Fläche, die diese Zahlen zeigt. Vollständiger Beleg: docs/vaep-transfer-validation-2026-12-23.md im Repo. Der Holdout-Abschnitt oben ist die frühere WM-2018-Übernahmeprüfung (64 Spiele), als Historie behalten; es beschreibt nicht die ausgelieferten gepoolten Koeffizienten.</string>
+
+    <string name="vaepv_s3">Was es nicht beweist</string>
+    <string name="vaepv_not1_title">Nicht anderer Fußball</string>
+    <string name="vaepv_not1_sub">NUR SENIOREN-ELITE · JUGEND UND TIEFERE NIVEAUS UNGEPRÜFT</string>
+    <string name="vaepv_not2_title">Andere Anbieter: einmal geprüft</string>
+    <string name="vaepv_not2_sub">WYSCOUT 115 SPIELE · SCHWÄCHER, SKILL BLEIBT POSITIV</string>
+    <string name="vaepv_not3_title">Nicht das ganze Bild</string>
+    <string name="vaepv_not3_sub">EINE-AKTION-ZUSTAND · NUR EREIGNISDATEN · KEIN TRACKING</string>
+    <string name="vaepv_drawer_limits">DIE GRENZEN, KLAR GESAGT</string>
+    <string name="vaepv_drawer_limits_body">Jugend und tiefere Niveaus, andere Epochen und andere Anbieter können abweichen (anbieterübergreifend geprüft auf Wyscout WM 2018 + Euro 2016, 115 Spiele: schwächer als der StatsBomb-Transfer, Gegentor-Kopf sagt dort zu wenig voraus — Zahlen in der Transfer-Schublade unten) — die Neuanpassung auf dem Gerät existiert für deinen eigenen importierten Pool. Der Zustand umfasst nur eine Aktion (Referenz-VAEP nutzt drei), die Merkmale sind wenige und von Hand ausgewählt, und Läufe ohne Ball, Positionierung, Pressing und aller Tracking-Wert sind unsichtbar. Keine Anpassung an Gegnerstärke, Spielstand oder Zeit. Das ist VAEP-artig, nicht das ausgelieferte XGBoost-VAEP für das gebündelte Finale und keine professionelle Kalibrierung. Die Aussagekraft der Rangfolge alltäglicher Aktionen ist gering: Spieler nicht nach kleinen Unterschieden in einem Spiel reihen.</string>
+
+    <string name="vaepv_s4">Transferprüfung — Live-Stand</string>
+    <string name="vaepv_transfer_none_title">Noch keine Transferaussage</string>
+    <string name="vaepv_transfer_none_sub">BRAUCHT 2 LESBARE GRUPPEN AUSSERHALB DER ANPASSUNGSBASIS</string>
+    <string name="vaepv_transfer_yes_title">Transfer lesbar</string>
+    <string name="vaepv_transfer_yes_sub">%1$d LESBARE GRUPPEN · AUSGELIEFERTE KOEFFIZIENTEN, KEIN REFIT</string>
+    <string name="vaepv_group_sub">%1$d SPIELE · %2$d AKTIONEN · TOR-LOG-LOSS %3$s · AUC %4$s</string>
+    <string name="vaepv_group_refused_sub">ABGELEHNT — ZU DÜNN ZUM LESEN</string>
+    <string name="vaepv_drawer_transfer">SO FUNKTIONIERT DIE TRANSFERPRÜFUNG</string>
+    <string name="vaepv_drawer_transfer_body">%1$s Eine Gruppe ist nur lesbar mit mindestens %2$d Spielen, %3$s Aktionen und je %4$d Tor- und Gegentor-Markierungen; Gruppen werden von dem, der sie importiert, nach Wettbewerb, Saison oder Anbieter gekennzeichnet, nie erschlossen, damit ein Anbieterwechsel sich nicht in einem gepoolten Mittel verstecken kann. Die Prüfung beurteilt die ausgelieferten Koeffizienten, wie sie sind — sie passt nichts neu an und übernimmt nichts. Getrennt davon braucht die Refit-Schranke auf dem Gerät mindestens %5$d gepoolte Spiele und %6$s Aktionen und muss das ausgelieferte Modell an zurückgehaltenen Spielen schlagen; %5$d gepoolte Spiele sind ein Anpassungsminimum, keine Validierung.</string>
+    <string name="vaepv_next_title">Nächste Prüfung</string>
+    <string name="vaepv_next_sub">2+ GRUPPEN AUSSERHALB DER ANPASSUNGSBASIS IMPORTIEREN, UM LIVE NEU ZU PRÜFEN</string>
+    <string name="vaepv_next_desc">Nächste Prüfung: mindestens zwei lesbare Gruppen von außerhalb der Anpassungsbasis importieren, jede mindestens %1$d Spiele, %2$s Aktionen und je %3$d Tor- und Gegentor-Markierungen, oder die anbieterübergreifende Prüfung auf einem neuen Anbieter-Korpus erneut laufen lassen. Die Offline-Wyscout-Prüfung (115 Spiele) steht in der Transfer-Schublade; eine Live-Aussage braucht weiter importierte Gruppen.</string>
+    <string name="vaepv_entry">VAEP-Validierung</string>
+    <string name="vaepv_entry_desc">VAEP-Validierung öffnen: Holdout-Metriken, Korpus-Grenzen, Herkunft und die Live-Transferprüfung</string>
+</resources>

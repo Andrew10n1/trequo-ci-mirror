@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- German hero lane (25 Dec 2026): Home/Learn hero headline, CTA and card
+     chrome that was hardcoded English in MockHome/HomeHub/LearnHub/MockLearn/
+     HomeSessionCover, moved to resources. DE translations; EN in values/ and
+     values-en/. Lesson titles/bodies are curriculum content and are not in
+     this file. German checked by the lane author against the EN source:
+     du-form as in the existing DE strings, Lektion/Lernpfad/Sitzung as in
+     values-de/strings.xml. -->
+<resources>
+    <!-- Home hero (MockHome) -->
+    <string name="hero_home_headline">Sieh das Spiel.</string>
+    <string name="hero_home_kicker">Heute Abend · 17:30</string>
+    <string name="hero_home_orbit_topic_1">Pressing-Auslöser</string>
+    <string name="hero_home_orbit_topic_2">Konter über links</string>
+    <string name="hero_home_orbit_topic_3">Rondo 5 gegen 2</string>
+    <string name="hero_home_orbit_cd_current">Sitzungsthema: %1$s, aktuelles Hero-Thema. Sitzung starten</string>
+    <string name="hero_home_orbit_cd_other">Sitzungsthema: %1$s. Im Hero zeigen</string>
+    <string name="hero_home_meta_lesson">7 Min.</string>
+    <string name="hero_home_meta_replay">38\'</string>
+    <string name="hero_home_meta_drill">12 Min.</string>
+    <!-- Home editorial glass card (MockHome) -->
+    <string name="hero_glass_title">Sieh das Spiel\nklarer.</string>
+    <plurals name="hero_glass_blocks">
+        <item quantity="one">%1$d Block · %2$d Min., geführt von Anfang bis Ende.</item>
+        <item quantity="other">%1$d Blöcke · %2$d Min., geführt von Anfang bis Ende.</item>
+    </plurals>
+    <!-- Home cover + start labels (HomeHub, MockHome) -->
+    <string name="hero_home_all_lessons_read">Alle Lektionen gelesen</string>
+    <string name="hero_home_start_continue">Weiter</string>
+    <string name="hero_home_start_open_learn">Lernen öffnen</string>
+    <string name="hero_home_start_cover_story">Die Titelgeschichte lesen</string>
+    <string name="hero_home_start_first_lesson">Starte deine erste Lektion</string>
+    <plurals name="hero_home_cover_lessons">
+        <item quantity="one">%1$d Lektion</item>
+        <item quantity="other">%1$d Lektionen</item>
+    </plurals>
+    <string name="hero_home_cover_track">"Lernpfad %1$02d  ·  %2$d/%3$d"</string>
+    <string name="hero_home_cover_next">Als Nächstes — %1$s</string>
+    <string name="hero_home_cover_cd">Titelgeschichte: %1$s. %2$s</string>
+    <string name="hero_home_daily_issue">"%1$s  ·  Tagesausgabe"</string>
+    <string name="hero_home_eyebrow">"DAS SPIEL VERSTEHEN  ·  DAS HANDWERK MEISTERN"</string>
+    <!-- Learn hero (LearnHub addContinueCard, MockLearn) -->
+    <string name="hero_learn_kicker_continue">WEITER</string>
+    <string name="hero_learn_kicker_up_next">ALS NÄCHSTES</string>
+    <string name="hero_learn_cd_continue">Weiterlernen: %1$s</string>
+    <string name="hero_learn_cd_next">Nächste Lektion: %1$s</string>
+    <string name="hero_learn_cta_continue">Weiterlernen</string>
+    <string name="hero_learn_cta_start">Lektion starten</string>
+    <string name="hero_learn_cta_cd_continue">Weiterlernen: %1$s</string>
+    <string name="hero_learn_cta_cd_start">Lektion starten: %1$s</string>
+    <string name="hero_learn_track_fallback">Lernen</string>
+    <string name="hero_learn_track">Lernpfad %1$02d · %2$s</string>
+    <plurals name="hero_learn_track_progress_cd">
+        <item quantity="one">Fortschritt im Lernpfad: %1$d Prozent</item>
+        <item quantity="other">Fortschritt im Lernpfad: %1$d Prozent</item>
+    </plurals>
+    <!-- Home first-use route (HomeHub, HomeEnvironmentMap): DE for the
+         route heading, four-lanes line, lanes, load + dismiss that
+         were hardcoded English below the fold (proof-judge
+         2026-12-29). du-form; Lizenzweg/Spielanalyse/Taktiktafel as
+         in values-de/strings.xml. -->
+    <string name="home_route_title_start">Deine Route \u2014 hier geht es los</string>
+    <string name="home_route_four_lanes">Vier Bereiche, jeder mit einem nächsten Schritt. Wähle einen Bereich; die heutige Belastung bestimmt die Sitzung.</string>
+    <string name="home_route_four_lanes_below">Vier Bereiche, jeder mit einem nächsten Schritt. Wähle einen Bereich; die Belastung unten bestimmt die Sitzung.</string>
+    <string name="home_route_lane_licence">Lizenzweg</string>
+    <string name="home_route_lane_analysis">Spielanalyse</string>
+    <string name="home_route_lane_board">Taktiktafel</string>
+    <string name="home_route_next_licence">Lizenzweg \u2014 nächster Schritt: setze deine nächste Lektion fort</string>
+    <string name="home_route_next_djugend_run">D-Jugend \u2014 nächster Schritt: beende die laufende Einheit von heute Abend</string>
+    <string name="home_route_next_djugend_plan">D-Jugend \u2014 nächster Schritt: plane die Einheit für heute Abend</string>
+    <string name="home_route_next_analysis">Spielanalyse \u2014 nächster Schritt: markiere einen Moment und sieh ihn dir dann an</string>
+    <string name="home_route_next_board_saved">Taktiktafel \u2014 nächster Schritt: öffne ein gespeichertes Szenario oder füge eine Phase hinzu</string>
+    <string name="home_route_next_board_new">Taktiktafel \u2014 nächster Schritt: stelle deine erste Formation auf</string>
+    <string name="home_route_load_today">%1$d Min. heute</string>
+    <plurals name="home_route_load_toast">
+        <item quantity="one">Heutige Belastung: %1$d Minute.</item>
+        <item quantity="other">Heutige Belastung: %1$d Minuten.</item>
+    </plurals>
+    <string name="home_route_dismiss">Verstanden \u2014 meine Route ausblenden</string>
+    <string name="home_route_dismiss_cd">Route zum ersten Start ausblenden. Alle vier Bereiche bleiben im Dock und unter Erstellen.</string>
+    <string name="home_route_work_title">Arbeite an deinem Spiel</string>
+    <string name="home_route_custom_range">Wähle 5 bis 120 Minuten.</string>
+    <string name="home_route_custom_number">Gib die Minuten als Zahl ein.</string>
+    <plurals name="home_route_idp_due">
+        <item quantity="one">%1$d IDP-Überprüfung fällig</item>
+        <item quantity="other">%1$d IDP-Überprüfungen fällig</item>
+    </plurals>
+</resources>

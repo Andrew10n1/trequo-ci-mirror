@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Feel lane C1 (12 Dec 2026): strings for the Sound opt-in in Settings.
+     Separate values file so this lane stays purely additive; Android merges
+     values files at build time. The existing quiet_* strings stay where they
+     are — see NOTES.md for the one quiet_detail wording update owed when the
+     Settings anchor lands (Quiet becomes master silence for haptics + sound). -->
+<resources>
+    <string name="sound_title">Sound</string>
+    <string name="sound_detail">Off by default. When on, a soft tone confirms a decision, a verdict or a finished phase. Tones never play over video or voice, and stay silent when the phone is on silent or vibrate.</string>
+    <string name="sound_turn_on">Turn on Sound</string>
+    <string name="sound_turn_off">Sound on — turn off</string>
+    <string name="sound_on_note">Sound is on. Quiet silences tones as well as vibration.</string>
+    <string name="sound_quiet_note">Quiet is on, so tones stay silent until Quiet is turned off.</string>
+</resources>

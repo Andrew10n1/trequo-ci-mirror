@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MatchLab clips library + clip detail copy (27 Dec 2026): the
+     library card (count, search, minute bands, phase collection,
+     sort, per-clip rows, event markers, share) and the detail card
+     (evidence ledger, name/minute forms, saved view, logged-near
+     list, section titles, delete). The screen resolves the same
+     copy from MatchLabClipsCopy EN/DE tables via one german flag;
+     these resources are the resource form, asserted equal to the
+     tables per index by MatchLabClipsGermanStringsTest. EN in
+     values/ and values-en/ mirrors the former literals exactly;
+     DE in values-de/ differs for every key. CHECKED_PERSONAL_USE:
+     German checked by the lane author against the EN source,
+     du-form; stored values stay canonical, only display copy is
+     localised. -->
+<resources>
+
+
+    <string name="mlcl_removed">Clip removed</string>
+    <string name="mlcl_title">%1$s Clips for this match</string>
+    <plurals name="mlcl_count">
+        <item quantity="one">%1$d clip for this match</item>
+        <item quantity="other">%1$d clips for this match</item>
+    </plurals>
+    <string name="mlcl_search_hint">Search clips by name…</string>
+    <string name="mlcl_all">All</string>
+    <string name="mlcl_no_minute">No minute</string>
+    <string name="mlcl_all_phases">All phases</string>
+    <string name="mlcl_phase_in">In poss.</string>
+    <string name="mlcl_phase_out">Out of poss.</string>
+    <string name="mlcl_phase_att">Att. trans.</string>
+    <string name="mlcl_phase_def">Def. trans.</string>
+    <string name="mlcl_phase_set">Set piece</string>
+    <string name="mlcl_untagged">Untagged</string>
+    <string name="mlcl_sort_minute">Sort: by minute</string>
+    <string name="mlcl_sort_newest">Sort: newest first</string>
+    <string name="mlcl_share">Share lab report</string>
+    <string name="mlcl_share_fail">Nothing on this device can share text</string>
+    <string name="mlcl_share_note">Text report — the web lab exports PDF; on Android this shares the same compiled text.</string>
+    <string name="mlcl_empty_none">No clips linked to this match yet. A clip opens where you tagged it, and stays linked to this log only — a new match starts with none.</string>
+    <string name="mlcl_empty_search">No clips match this search. Clear the search or pick another band.</string>
+    <string name="mlcl_open_cd">Open this clip</string>
+    <string name="mlcl_remove_cd">Remove this clip</string>
+    <string name="mlcl_near_none">No events logged near this minute.</string>
+    <plurals name="mlcl_near">
+        <item quantity="one">%1$d event logged near this minute.</item>
+        <item quantity="other">%1$d events logged near this minute.</item>
+    </plurals>
+    <string name="mlcl_details">Details</string>
+    <string name="mlcl_illustrates">Illustrates: %1$s</string>
+    <string name="mlcl_jump">Jump to a logged moment in this clip:</string>
+    <plurals name="mlcl_more_moments">
+        <item quantity="one">+%1$d more logged moment</item>
+        <item quantity="other">+%1$d more logged moments</item>
+    </plurals>
+    <string name="mlcl_back">%1$s Clips</string>
+    <string name="mlcl_untitled">Untitled clip</string>
+    <string name="mlcl_open_at">Open at %1$s</string>
+    <string name="mlcl_ledger_kicker">EVIDENCE LEDGER</string>
+    <string name="mlcl_ledger_obs">Observation</string>
+    <string name="mlcl_ledger_hyp">Hypothesis</string>
+    <string name="mlcl_ledger_dec">Decision</string>
+    <string name="mlcl_ledger_test">Test</string>
+    <string name="mlcl_obs_none">No events logged near this minute — the clip stands on its own.</string>
+    <plurals name="mlcl_obs">
+        <item quantity="one">%1$d event logged near %2$s.</item>
+        <item quantity="other">%1$d events logged near %2$s.</item>
+    </plurals>
+    <string name="mlcl_hyp_none">No prediction written yet.</string>
+    <string name="mlcl_hyp_yours">Your guided answer: %1$s</string>
+    <string name="mlcl_dec_none">No phase tagged yet.</string>
+    <string name="mlcl_dec_tagged">Tagged phase: %1$s.</string>
+    <string name="mlcl_test_routine">Routine verdict: %1$s — your recorded decision, not an outcome.</string>
+    <string name="mlcl_test_principle">A principle was written in the Game Model from practice — stored, not judged.</string>
+    <string name="mlcl_test_none">Nothing recorded to test yet. Use practice below to file work.</string>
+    <string name="mlcl_name_label">Name</string>
+    <string name="mlcl_name_hint">What happens in this clip?</string>
+    <string name="mlcl_save_name">Save name</string>
+    <string name="mlcl_name_saved">Name saved</string>
+    <string name="mlcl_name_not_saved">That name was not saved</string>
+    <string name="mlcl_minute_label">Match minute</string>
+    <string name="mlcl_minute_hint">Match minute this clip starts, e.g. 63</string>
+    <string name="mlcl_save_minute">Save minute</string>
+    <string name="mlcl_enter_minute">Enter a minute, e.g. 63</string>
+    <string name="mlcl_minute_saved">Minute saved</string>
+    <string name="mlcl_minute_not_saved">That minute was not saved</string>
+    <string name="mlcl_saved_remove">%1$s Saved view — remove</string>
+    <string name="mlcl_save_view">%1$s Save this view</string>
+    <string name="mlcl_saved_removed">Removed from saved views</string>
+    <string name="mlcl_saved_device">Saved on this device</string>
+    <string name="mlcl_logged_near">Logged near this clip</string>
+    <string name="mlcl_tag_minute">Tag a minute above to see the events logged around it.</string>
+    <plurals name="mlcl_no_events_within">
+        <item quantity="one">No events logged within %1$d minute of %2$d\'.</item>
+        <item quantity="other">No events logged within %1$d minutes of %2$d\'.</item>
+    </plurals>
+    <string name="mlcl_event_fallback">event</string>
+    <string name="mlcl_logged_note">These are the events you logged, not an analysis. The clip and the log stay linked to this match only.</string>
+    <string name="mlcl_section_tags">Tags</string>
+    <string name="mlcl_section_guided">Guided question</string>
+    <string name="mlcl_section_setpiece">Design a set-piece routine</string>
+    <string name="mlcl_section_practice">Practice from this clip</string>
+    <string name="mlcl_delete">Delete this clip</string>
+    <string name="mlcl_delete_confirm">Tap again to delete this clip</string>
+    <string name="mlcl_expanded">%1$s, expanded</string>
+    <string name="mlcl_collapsed">%1$s, collapsed</string>
+
+</resources>

@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GameLab screen chrome copy (27 Dec 2026): header, section tabs,
+     shape/principles/test/sparring/simulate chrome, result
+     footnotes, toasts and the GameLabView text alternative. The
+     screen resolves the same copy from GameLabScreenCopy EN/DE
+     tables via the german flag; these resources are the resource
+     form, asserted equal to the tables per index by
+     GameLabScreenGermanStringsTest. EN in values/ and values-en/
+     mirrors the former literals exactly. CHECKED_PERSONAL_USE:
+     German checked by the lane author against the EN source,
+     du-form; stored ids, formations, statuses, counts, portfolio
+     titles and Coach K prompts stay canonical, only display copy
+     is localised. Strings with leading/trailing/double spaces or
+     apostrophes are quoted so Android does not strip or collapse
+     them. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <string name="gls_back_create">← Create</string>
+    <string name="gls_about_less">Less</string>
+    <string name="gls_about_more">About</string>
+    <string name="gls_kicker">CREATE · GAME MODEL</string>
+    <string name="gls_title">Game model</string>
+    <string name="gls_intro_open">Build your game model on the pitch, then stress test it against concrete opponent situations. Status comes from simple rules of thumb written by the app author, not from the books or from AI.</string>
+    <string name="gls_intro_closed">Build a model, then stress test it. Rule-of-thumb checks, not predictions.</string>
+    <string name="gls_tab_shape">Shape</string>
+    <string name="gls_tab_principles">Principles</string>
+    <string name="gls_tab_principles_count">Principles (%1$d)</string>
+    <string name="gls_tab_test">Test</string>
+    <string name="gls_tab_sparring">Sparring</string>
+    <string name="gls_tab_sparring_count">Sparring (%1$d)</string>
+    <string name="gls_tab_simulate">Simulate</string>
+    <string name="gls_tab_selected">%1$s, selected</string>
+    <string name="gls_shape_heading">Your shape</string>
+    <string name="gls_shape_drag_hint">Drag a player to change their starting position. Tap to select.</string>
+    <string name="gls_shape_opponent">Opponent shape (display only)</string>
+    <string name="gls_shape_reset">Reset positions</string>
+    <!-- PluralsCandidate: %1$d is a player number, not a quantity; "role" does not inflect with it. -->
+    <string name="gls_player_role" tools:ignore="PluralsCandidate">Player %1$d role in %2$s</string>
+    <string name="gls_role_none">No special role</string>
+    <string name="gls_player_done">Done with player %1$d</string>
+    <string name="gls_player_tap_hint">Tap a player on the pitch to give them a role.</string>
+    <string name="gls_principles_heading">Principles · %1$s</string>
+    <string name="gls_principles_empty_title">No principles yet</string>
+    <string name="gls_principles_empty_body">Add a trigger and an action.</string>
+    <string name="gls_remove_title">Remove this principle?</string>
+    <string name="gls_remove_body">“%1$s” will be removed from your game model. This cannot be undone.</string>
+    <string name="gls_remove_confirm">Remove</string>
+    <string name="gls_remove_keep">Keep principle</string>
+    <string name="gls_remove_cd">Remove principle %1$d</string>
+    <string name="gls_trigger_belongs">This trigger belongs in %1$s — it cannot happen in %2$s.</string>
+    <string name="gls_add_principle">+ Add principle</string>
+    <string name="gls_test_heading">Stress test</string>
+    <string name="gls_test_intro">The red players are the opponent. Pick a situation and see, step by step, whether your principles answer it. No scores: this checks your thinking, not the future.</string>
+    <plurals name="gls_test_groups">
+        <item quantity="one">%1$d situation — Set-piece %2$d · Red-card %3$d · Game-state %4$d · Transition %5$d · Build-up %6$d · Ungrouped %7$d.</item>
+        <item quantity="other">%1$d situations — Set-piece %2$d · Red-card %3$d · Game-state %4$d · Transition %5$d · Build-up %6$d · Ungrouped %7$d.</item>
+    </plurals>
+    <string name="gls_run_one">▶ Run stress test</string>
+    <!-- PluralsCandidate: "scenarios" agrees with the %2$d total and the line carries three further independent counts; a plurals resource selects on a single quantity. -->
+    <string name="gls_test_stored" tools:ignore="PluralsCandidate">Stored on this device: %1$d of %2$d scenarios covered · %3$d partly answered · %4$d exposed · phases covered %5$d of %6$d.</string>
+    <string name="gls_run_all">▶ Run all stress tests</string>
+    <string name="gls_record_assessed">Record as assessed practice</string>
+    <plurals name="gls_recorded_times">
+        <item quantity="one">Recorded %1$d time for this situation — the full record is in Profile → Portfolio.</item>
+        <item quantity="other">Recorded %1$d times for this situation — the full record is in Profile → Portfolio.</item>
+    </plurals>
+    <string name="gls_sparring_heading">Sparring partner (rule-based, offline)</string>
+    <string name="gls_sparring_caption">Rule-of-thumb flags, not AI and not source-verified.</string>
+    <string name="gls_cleared">Cleared since last time: %1$s</string>
+    <string name="gls_reasoning_not_checked">Reasoning: not checked.</string>
+    <string name="gls_reasoning_line">Reasoning: %1$s (%2$d of 4 checks)</string>
+    <string name="gls_reasoning_missing">" — missing: %1$s"</string>
+    <string name="gls_reasoning_strong">strong</string>
+    <string name="gls_reasoning_partial">partial</string>
+    <string name="gls_reasoning_thin">thin</string>
+    <string name="gls_reasoning_check_cue">name a cue from the situation</string>
+    <string name="gls_reasoning_check_cost">name the cost if this fails</string>
+    <string name="gls_reasoning_check_change">name what would change your decision</string>
+    <string name="gls_reasoning_check_opponent">"name the opponent's response"</string>
+    <string name="gls_coach_thinking">Coach K is thinking…</string>
+    <string name="gls_coach_challenge">Ask Coach K to challenge it</string>
+    <string name="gls_coach_byline">COACH K · GAME-MODEL</string>
+    <string name="gls_ai_label">AI-generated and unverified. Not medical or safeguarding advice.</string>
+    <string name="gls_followup_weakest">Follow up: attack the weakest point (%1$s)</string>
+    <string name="gls_followup_set_piece">Follow up: challenge the missing set-piece plan</string>
+    <string name="gls_followup_phase">Follow up: attack the weakest phase (%1$s)</string>
+    <string name="gls_coach_error_title">Coach K could not reply</string>
+    <string name="gls_try_again">Try again</string>
+    <string name="gls_no_problems_title">No structural problems found</string>
+    <string name="gls_no_problems_body">That does not mean the model works. Test it against every situation and change one thing at a time.</string>
+    <string name="gls_try_line">Try: %1$s</string>
+    <string name="gls_next_level">Next level</string>
+    <string name="gls_coach_challenge_online">Ask Coach K this challenge (online)</string>
+    <string name="gls_coach_busy_banner">Coach K is already answering — wait for the reply, then ask again.</string>
+    <string name="gls_coach_unavailable">Coach K unavailable: %1$s</string>
+    <string name="gls_simulate_heading">Simulate</string>
+    <string name="gls_simulate_intro">Is this model ready for the Match Simulator — and what is still wrong with it? The simulator reads this exact model, so nothing here is a separate export.</string>
+    <string name="gls_ready">Ready for the Match Simulator</string>
+    <string name="gls_not_ready">Not ready yet</string>
+    <plurals name="gls_blocking_issues">
+        <item quantity="one">" · %1$d blocking issue"</item>
+        <item quantity="other">" · %1$d blocking issues"</item>
+    </plurals>
+    <string name="gls_principles_per_phase">Principles per phase: %1$s</string>
+    <plurals name="gls_phase_report">
+        <item quantity="one">%1$s: %2$d principle · %3$d/%4$d checks answered in its situations</item>
+        <item quantity="other">%1$s: %2$d principles · %3$d/%4$d checks answered in its situations</item>
+    </plurals>
+    <string name="gls_not_tested">Not tested against your model:</string>
+    <string name="gls_record_full_run">Record a full assessed run</string>
+    <plurals name="gls_lab_evidence">
+        <item quantity="one">Lab evidence: %1$d assessed run recorded, %2$d passed. The full record is in Profile → Portfolio.</item>
+        <item quantity="other">Lab evidence: %1$d assessed runs recorded, %2$d passed. The full record is in Profile → Portfolio.</item>
+    </plurals>
+    <string name="gls_open_trainer">Open the Decision Trainer →</string>
+    <string name="gls_simulator_note">The Match Simulator starts from Decide and reads this model directly (gamelab.model), so a finished model is already its input — there is nothing to export. Open Decide to run it.</string>
+    <string name="gls_assumptions">Assumptions: %1$s</string>
+    <string name="gls_authored_note">Authored situation, not drawn from a real match — the checks are rule-of-thumb, not a real outcome.</string>
+    <string name="gls_study_next">Study next:</string>
+    <string name="gls_locked_lesson">Locked: %1$s</string>
+    <string name="gls_qualitative_note">Qualitative check of your written principles and starting shape. It does not know where the ball or the players are during play, and it does not say how likely you are to win. Real outcomes depend on player quality, fitness, game state and execution.</string>
+    <string name="gls_toast_recorded">Recorded in your portfolio</string>
+    <string name="gls_toast_not_saved">Not saved on this device</string>
+    <string name="gls_choose">Choose</string>
+    <string name="gls_board_no_phase">Game model board. No phase loaded yet.</string>
+    <string name="gls_board_phase">Game model board, %1$s phase</string>
+    <string name="gls_board_shape">, our shape %1$s</string>
+    <string name="gls_board_against">, against %1$s</string>
+    <string name="gls_board_no_principles">" No principles drawn in this phase yet."</string>
+    <string name="gls_board_principles">" Principles: %1$s"</string>
+    <!-- PluralsCandidate: %1$d is a player number, not a quantity; "selected" is number-invariant. -->
+    <string name="gls_board_player_selected" tools:ignore="PluralsCandidate">" Player %1$d selected"</string>
+    <string name="gls_board_tap">" Tap a player to select them."</string>
+</resources>

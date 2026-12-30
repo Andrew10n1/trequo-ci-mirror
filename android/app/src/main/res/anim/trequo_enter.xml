@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Activity enter (critique fix 16): 800ms swap grammar, not a
+     220ms fade/slide. Legible alpha, glass scale about the
+     upper-third pivot, direction rise. Mirror of
+     MotionTokens.ACTIVITY_ENTER_MS / PAGE_FROM_*. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="800"
+    android:interpolator="@android:anim/decelerate_interpolator">
+    <alpha android:fromAlpha="0.35" android:toAlpha="1" />
+    <scale android:fromXScale="0.985" android:toXScale="1"
+        android:fromYScale="0.985" android:toYScale="1"
+        android:pivotX="50%" android:pivotY="38%" />
+    <translate android:fromYDelta="18dp" android:toYDelta="0" />
+</set>

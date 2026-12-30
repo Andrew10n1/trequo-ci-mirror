@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ModelMoment copy (26 Dec 2026): the "Your game model on this match"
+     panel, ModelMomentCheck findings, trigger/action/immediate texts
+     and the three moment builders' observed/evidence copy. The
+     pure-logic model resolves the same copy from its EN/DE tables via
+     german-flag overloads; these resources are the resource form,
+     asserted equal to the tables per index by
+     ModelMomentGermanStringsTest. EN in values/ and values-en/
+     mirrors the former literals exactly; DE in values-de/ differs for
+     every key. CHECKED_PERSONAL_USE: German checked by the lane
+     author against the EN source, du-form; stored trigger/action keys
+     and logged event types stay canonical, only display copy is
+     localised. Strings with double spaces are quoted so Android does
+     not collapse them. -->
+<resources>
+
+    <string name="mm_panel_title">Dein Spielmodell in diesem Spiel</string>
+    <string name="mm_no_model">Noch kein Spielmodell</string>
+    <string name="mm_no_model_body">Schreibe mindestens ein Prinzip in dein Spielmodell, und dieses Spiel wird dagegen geprüft.</string>
+    <string name="mm_open_model">"Spielmodell öffnen  →"</string>
+    <string name="mm_open_model_cd">Spielmodell öffnen</string>
+    <string name="mm_honesty">Jede Einschätzung ist eine genannte Regel auf den aufgezeichneten Daten, kein Urteil über Absicht. Momente, deren Handlung die Daten nicht zeigen, bleiben ungelesen, und Auslöser, die dein Modell nicht abdeckt, werden als solche gezeigt, nie als Brüche gezählt.</string>
+    <string name="mm_ask_coachk">"Coach K erklären lassen  →"</string>
+    <string name="mm_ask_coachk_cd">Coach K die gebrochenen Momente erklären lassen</string>
+    <plurals name="mm_more">
+        <item quantity="one">… und %1$d mehr: %2$s</item>
+        <item quantity="other">… und %1$d weitere: %2$s</item>
+    </plurals>
+    <string name="mm_label_broke">gebrochen</string>
+    <string name="mm_label_matched">passend</string>
+    <string name="mm_label_no_rule">nicht in deinem Modell</string>
+    <string name="mm_label_unread">nicht gelesen</string>
+    <string name="mm_source_statsbomb">StatsBomb Open Data</string>
+    <string name="mm_source_tracking">Tracking-Daten</string>
+    <string name="mm_source_tagged">Dein markierter Clip</string>
+    <string name="mm_your_team">Dein Team</string>
+    <string name="mm_tagged_source_line">%1$s · Ereignisse mit Clip-Zeit protokolliert</string>
+    <string name="mm_tracking_title">%1$s gegen %2$s, getrackter Clip</string>
+    <string name="mm_tracking_source_line">%1$s · Ballverluste, Teampressing und Passwege aus diesem Clip</string>
+    <string name="mm_headline_no_rule">Nicht in deinem Modell</string>
+    <string name="mm_headline_unread">Aus den Daten nicht erkennbar</string>
+    <string name="mm_headline_matched">Passte zu deinem Modell</string>
+    <string name="mm_headline_broke">Brach dein Modell</string>
+    <string name="mm_detail_no_rule">Dein Modell hat keine Antwort auf „%1$s“. Hier das Team: %2$s. Entscheide, ob dieser Auslöser in dein Modell gehört.</string>
+    <string name="mm_detail_unread">Dein Modell sagt: %1$s, wenn %2$s. %3$s</string>
+    <string name="mm_detail_matched">Dein Modell sagt: %1$s, wenn %2$s, und das Team: %3$s.</string>
+    <string name="mm_detail_broke">Dein Modell sagt: %1$s, wenn %2$s, aber das Team: %3$s. %4$s Risiko: %5$s.</string>
+    <string name="mm_observed_unread">wurde nicht gelesen</string>
+    <string name="mm_summary_empty">Keine Momente für die Auslöser deines Modells in diesen Daten gefunden.</string>
+    <plurals name="mm_summary_line">
+        <item quantity="one">%1$d Moment gelesen · %2$d passend · %3$d gebrochen · %4$d nicht in deinem Modell · %5$d nicht gelesen</item>
+        <item quantity="other">%1$d Momente gelesen · %2$d passend · %3$d gebrochen · %4$d nicht in deinem Modell · %5$d nicht gelesen</item>
+    </plurals>
+    <string name="mm_coach_title">Spielmodell-Prüfung</string>
+    <string name="mm_coach_label">Momente passend / gebrochen</string>
+    <string name="mm_coach_broken">Gebrochener Moment %1$s</string>
+    <string name="mm_coach_detail">%1$s; Modell sagt: %2$s; Team: %3$s%4$s</string>
+    <string name="mm_coach_reading">Prüfe das Spielmodell des Trainers gegen diese Momente. %1$s Erkläre, wo das Spiel das Modell gebrochen hat, und frage, was der Trainer ändern würde: das Modell oder das Spiel.</string>
+    <string name="mm_risk_high">hoch</string>
+    <string name="mm_risk_low">niedrig</string>
+    <string name="mm_risk_medium">mittel</string>
+    <string name="mm_yes">ja</string>
+    <string name="mm_no">nein</string>
+    <string name="mm_none">keine</string>
+    <string name="mm_trigger_back_pass">der Gegner spielt einen Rückpass</string>
+    <string name="mm_trigger_poor_touch">der Gegner hat eine schlechte Ballannahme</string>
+    <string name="mm_trigger_wide_receiver">der Ball geht zu einem Außenspieler</string>
+    <string name="mm_trigger_ball_loss">wir verlieren den Ball</string>
+    <string name="mm_trigger_ball_won">wir gewinnen den Ball</string>
+    <string name="mm_trigger_goal_kick">Abstoß</string>
+    <string name="mm_trigger_keeper_holds">der Torwart hält den Ball</string>
+    <string name="mm_trigger_opponent_turns">der Gegner dreht sich zum Tor</string>
+    <string name="mm_trigger_set_piece_for">wir gewinnen einen Standard</string>
+    <string name="mm_trigger_set_piece_against">sie gewinnen einen Standard</string>
+    <string name="mm_trigger_opponent_overload">der Gegner überlädt eine Seite</string>
+    <string name="mm_action_press">den Ball pressen</string>
+    <string name="mm_action_drop_block">in einen tiefen Block fallen</string>
+    <string name="mm_action_overload">die Ballseite überladen</string>
+    <string name="mm_action_switch_play">das Spiel verlagern</string>
+    <string name="mm_action_play_through">durch die Linien spielen</string>
+    <string name="mm_action_long_ball">lang auf einen Zielspieler spielen</string>
+    <string name="mm_action_counter_press">gegenpressen</string>
+    <string name="mm_action_rest_defence">die Restverteidigung halten</string>
+    <string name="mm_action_direct_counter">direkt kontern</string>
+    <string name="mm_action_hold_possession">den Ball halten</string>
+    <string name="mm_action_crowd_box">den Strafraum verdichten</string>
+    <string name="mm_action_zonal_mark">zonal verteidigen</string>
+    <string name="mm_action_man_mark">Mann gegen Mann decken</string>
+    <string name="mm_immediate_press">Du gewinnst den Ball hoch, aber die Spieler hinter dem Pressenden bleiben offen.</string>
+    <string name="mm_immediate_drop_block">Du schützt den Raum hinter deiner Linie, aber der Gegner behält den Ball.</string>
+    <string name="mm_immediate_overload">Überzahl auf der Ballseite gewinnt den ersten Pass, aber die ferne Seite ist dünner besetzt.</string>
+    <string name="mm_immediate_switch_play">Der Ball erreicht die ferne Seite, wo die Abwehr verschieben muss.</string>
+    <string name="mm_immediate_play_through">Du brichst ihre erste Linie, wenn der Pass möglich ist; ein schlechter Pass gibt den Ball in der Mitte zurück.</string>
+    <string name="mm_immediate_long_ball">Du überspringst die erste Linie, aber das Duell ist oft ein Münzwurf.</string>
+    <string name="mm_immediate_counter_press">Du versuchst, den Ball in Sekunden zurückzugewinnen, während die Absicherung noch in Bewegung sein kann.</string>
+    <string name="mm_immediate_rest_defence">Spieler bleiben zurück, also ist ein verlorener Ball sicherer, aber langsamer zurückzugewinnen.</string>
+    <string name="mm_immediate_direct_counter">Du nutzt den Raum, bevor ihre Form steht, mit weniger Spielern vorn.</string>
+    <string name="mm_immediate_hold_possession">Du hältst den Ball und ermüdest sie, gibst ihnen aber Zeit, sich zu formieren.</string>
+    <string name="mm_immediate_crowd_box">Mehr Spieler im Strafraum geben mehr Schussmöglichkeiten, aber weniger Absicherung gegen den Konter.</string>
+    <string name="mm_immediate_zonal_mark">Verteidiger halten Räume, also können Läufer übergeben werden, aber zwischen den Zonen öffnen sich Lücken.</string>
+    <string name="mm_immediate_man_mark">Jeder Angreifer hat einen Verteidiger, also kann ein Lauf einen Verteidiger aus der Position ziehen.</string>
+    <string name="mm_log_lost_at">Verloren bei</string>
+    <string name="mm_log_along_pitch">%1$.0f %% entlang des Spielfelds</string>
+    <string name="mm_log_won_back">Im Protokoll zurückgewonnen</string>
+    <string name="mm_log_sec_later_type">%1$.0f s später (%2$s)</string>
+    <string name="mm_log_logged_after_loss">%1$s %2$.0f s nach dem Verlust protokolliert</string>
+    <string name="mm_log_nothing_after_loss">Nach diesem Verlust ist nichts protokolliert.</string>
+    <string name="mm_log_won_back_in">Innerhalb von %1$d s im Protokoll zurückgewonnen</string>
+    <string name="mm_log_no_win">Kein Ballgewinn innerhalb von %1$d s protokolliert.</string>
+    <string name="mm_log_won_at">Gewonnen bei</string>
+    <string name="mm_log_next_attacking">Nächstes Angriffsereignis</string>
+    <string name="mm_log_sec_later">%1$s, %2$.0f s später</string>
+    <string name="mm_log_logged_after_win">%1$s %2$.0f s nach dem Gewinn protokolliert</string>
+    <string name="mm_log_no_attacking">Kein Angriffsereignis innerhalb von %1$d s protokolliert; ein ruhiges Protokoll zeigt nicht, was geschah.</string>
+    <string name="mm_log_clip_clock">Clip %1$d:%2$02d</string>
+    <string name="mm_type_shot">Schuss</string>
+    <string name="mm_type_goal">Tor</string>
+    <string name="mm_type_chance">Torchance</string>
+    <string name="mm_type_key_pass">Schlüsselpass</string>
+    <string name="mm_type_line_break">linienbrechender Pass</string>
+    <string name="mm_type_cross">Flanke</string>
+    <string name="mm_type_turnover">Ballverlust</string>
+    <string name="mm_type_tackle">Zweikampf</string>
+    <string name="mm_type_recovery">Balleroberung</string>
+    <string name="mm_type_press_won">Pressing gewonnen</string>
+    <string name="mm_type_corner">Ecke</string>
+    <string name="mm_type_free_kick">Freistoß</string>
+    <string name="mm_type_throw_in">Einwurf</string>
+    <string name="mm_sb_pressures_in">Unsere Pressingaktionen in %1$d s</string>
+    <string name="mm_sb_ball_won_back_in">Ball innerhalb von %1$d s zurückgewonnen</string>
+    <plurals name="mm_sb_pressures_observed">
+        <item quantity="one">%1$d Pressingaktion, Ball zurückgewonnen: %2$s</item>
+        <item quantity="other">%1$d Pressingaktionen, Ball zurückgewonnen: %2$s</item>
+    </plurals>
+    <string name="mm_sb_no_counterpress">Kein Gegenpressing innerhalb von %1$d s.</string>
+    <string name="mm_sb_shot_within_label">Schuss innerhalb von %1$d s</string>
+    <string name="mm_sb_shot_within">Schuss innerhalb von %1$d s.</string>
+    <string name="mm_sb_no_pass_carry">Kein Pass und keine Ballführung innerhalb von %1$d s danach.</string>
+    <string name="mm_sb_first_gain_label">Raumgewinn vorwärts (%1$s)</string>
+    <string name="mm_sb_units">%1$.0f Einheiten</string>
+    <string name="mm_sb_first_gained">%1$s gewann %2$.0f Einheiten nach vorn.</string>
+    <string name="mm_sb_goal_kick_length">Abstoßlänge</string>
+    <string name="mm_sb_goal_kick_of">Abstoß über %1$.0f Einheiten.</string>
+    <string name="mm_sb_pressure_near_label">Unser Druck nahe am Ball innerhalb von %1$d s</string>
+    <plurals name="mm_sb_pressure_within">
+        <item quantity="one">Druck innerhalb von %1$d Einheit um den Ball.</item>
+        <item quantity="other">Druck innerhalb von %1$d Einheiten um den Ball.</item>
+    </plurals>
+    <string name="mm_sb_no_pressure_near">Kein Druck nahe am Ball innerhalb von %1$d s.</string>
+    <string name="mm_sb_type_pass">Pass</string>
+    <string name="mm_sb_type_carry">Ballführung</string>
+    <string name="mm_tr_shape_label">Unsere Form beim Ballverlust</string>
+    <string name="mm_tr_shape_value">%1$.0f m tief, %2$.0f m breit</string>
+    <string name="mm_tr_press_episode">Pressingepisode</string>
+    <plurals name="mm_tr_press_episode_value">
+        <item quantity="one">%1$d gleichzeitig pressend, %2$d schließend, %3$.1f s in %4$d beobachteten Frames</item>
+        <item quantity="other">%1$d gleichzeitig pressend, %2$d schließend, %3$.1f s in %4$d beobachteten Frames</item>
+    </plurals>
+    <plurals name="mm_tr_players_closed">
+        <item quantity="one">%1$d Spieler rückte an den Ball heran, %2$.1f s.</item>
+        <item quantity="other">%1$d Spieler rückten an den Ball heran, %2$.1f s.</item>
+    </plurals>
+    <string name="mm_tr_press_episode_within">Pressingepisode innerhalb von %1$d s</string>
+    <string name="mm_tr_no_team_press">Kein Teampressing innerhalb von %1$d s.</string>
+    <string name="mm_tr_lanes_open">Offene Passwege beim Ballgewinn</string>
+    <string name="mm_tr_of_count">%1$d von %2$d</string>
+    <string name="mm_tr_no_completed_pass">Kein abgeschlossener Pass von uns innerhalb von %1$d s danach.</string>
+    <string name="mm_tr_receiver_not_observed">Der Empfänger wurde nicht beobachtet.</string>
+    <string name="mm_tr_first_pass_gain_label">Raumgewinn des ersten Passes zum Tor</string>
+    <string name="mm_tr_first_pass_gained">Der erste Pass gewann %1$.0f m zum Tor.</string>
+    <string name="mm_trigger_sub_back_pass">der Gegner einen Rückpass spielt</string>
+    <string name="mm_trigger_sub_poor_touch">der Gegner eine schlechte Ballannahme hat</string>
+    <string name="mm_trigger_sub_wide_receiver">der Ball zu einem Außenspieler geht</string>
+    <string name="mm_trigger_sub_ball_loss">wir den Ball verlieren</string>
+    <string name="mm_trigger_sub_ball_won">wir den Ball gewinnen</string>
+    <string name="mm_trigger_sub_goal_kick">es Abstoß gibt</string>
+    <string name="mm_trigger_sub_keeper_holds">der Torwart den Ball hält</string>
+    <string name="mm_trigger_sub_opponent_turns">der Gegner sich zum Tor dreht</string>
+    <string name="mm_trigger_sub_set_piece_for">wir einen Standard gewinnen</string>
+    <string name="mm_trigger_sub_set_piece_against">sie einen Standard gewinnen</string>
+    <string name="mm_trigger_sub_opponent_overload">der Gegner eine Seite überlädt</string>
+</resources>

@@ -1,0 +1,412 @@
+package com.pitchcraft.coach;
+
+import android.view.Gravity;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import java.util.List;
+
+/** Profile: one exhibit room per viewport (whole-family redesign
+ *  2026-12-30, lane 2). First viewport is the room alone -- framed
+ *  duotone artwork, huge serif, one plaque next step, gold once --
+ *  and the record (numerals, skills, evidence) is the numbered
+ *  plaque index in the next room below the fold. No stat trio, no
+ *  skill-bar tracks, no measured chips, no second CTA.
+ *  Profile2 (2026-12-30): portrait framed work sized from the
+ *  room (ProfileExhibitGeometry) -- no artwork strip, no void.
+ *  Profile4 (2026-12-30): the index enters the room -- floor
+ *  zone compressed, labelled first-row peek whole above the
+ *  dock, plaque/headline reserved for 320/XL/DE, TalkBack
+ *  traversal plate -> headline -> plaque -> grouped index
+ *  rows, gold exactly once (plaque arrow).
+ *  Profile8 (2026-12-30): Skills index domain names speak
+ *  the room's language -- the rows read English domain
+ *  names beside a German measured word. */
+final class MockProfile {
+    private MockProfile() {
+    }
+
+    private static final TrequoWorld W = TrequoWorld.PROFILE;
+
+    static void add(MainActivity a, ProfileEvidence.Summary sum, List<ProfileMissionModel.Axis> axes, int savedAnalyses) {
+        // EN+DE same slice (silent English hero was a section-D
+        // hard fail); gold-once: the invitation/next-step CTA is
+        // the one gold, pathway letter and skill fills are quiet.
+        boolean german = AppLanguage.german(a);
+        // Full-bleed needs clip-to-padding off (Home/Learn/Create/
+        // Analyse set it; Profile did not): the shell reset leaves
+        // it true, so the negative-margin violet hero was clipped
+        // to the body padding box -- lavender-white side bars in
+        // rd-new-profile / rp-320xl-profile-dark, not full-bleed.
+        a.body.setClipToPadding(false);
+        int top = ShellInsets.lastTopPx;
+        LinearLayout paper = MockUi.col(a);
+        // Dark hero on the paper page below: KEEP stops PaperSkin
+        // re-lightening it back to the old lavender slab.
+        paper.setTag(PaperSkin.KEEP);
+        // Full-bleed cinematic hero (owner ask 2026-12-25): square
+        // edge-to-edge deep-violet ground, no rounded card slab.
+        paper.setBackgroundColor(W.bg); // #201438 deep violet ground
+        paper.setPadding(0, 0, 0, PremiumUi.dp(a, 8)); // Lane A redo: photo bleeds edge to edge, no inset slice
+
+        FrameLayout head = new FrameLayout(a);
+        // Exhibit upgrade (owner reference 2026-12-29, level not
+        // copy): the photo becomes a framed artwork in a dark
+        // spatial gallery -- columns, ceiling light, shadow,
+        // floor reflection, rope barrier -- huge serif low-left,
+        // tiny exhibit label in the right wall, scroll cue
+        // low-right. No gold slab; gold once, on the CTA arrow.
+        // Viewport-relative hero height unchanged (proof matrix
+        // 2026-12-29: evidence + CTA stay in the first frame).
+        int heroDp = heroHeightDp(HeroState.windowHeightDp(a),
+                a.getResources().getConfiguration().fontScale);
+        int viewportDp = HeroState.windowHeightDp(a);
+        if ((a.pageScroll == null || a.pageScroll.getHeight() <= 0)
+                && !ScreenLayout.useRail(a)) {
+            viewportDp = Math.max(0, viewportDp - TrequoTokens.NAV_PILL_DP);
+        }
+        int roomDp = roomHeightDp(viewportDp, heroDp);
+        int frameTopPx = top + PremiumUi.dp(a,
+                ProfileExhibitGeometry.FRAME_TOP_DP);
+        // Portrait framed work sized from the ROOM (profile2
+        // redesign 2026-12-30): at 349eeb4e the frame was still
+        // hero-derived (heroDp - 268, cap 200) inside a
+        // full-viewport room -- a small landscape strip over a
+        // large void (Profile 9/20 residual). Now frame top,
+        // floor/reflection gap and plate/headline/plaque block
+        // are reserved and the artwork takes the rest, capped
+        // by width to a portrait crop: 428dp at 411x823, 288dp
+        // at 320x640, XL gives headline growth back so the
+        // floor never strikes through the headline.
+        String next = ProfileEvidence.nextStep(sum, german);
+        int widthDp = HeroState.windowWidthDp(a);
+        float fontScale = a.getResources().getConfiguration().fontScale;
+        int frameHeightDp = ProfileExhibitGeometry.frameHeightDp(
+                roomDp, widthDp, fontScale, next.length());
+        MockUi.Photo reflection = MockUi.photo(a, "club_iniesta", W)
+                .focus(0.49f, 0.38f).grade(ART_DESAT, MockUi.alpha(W.bg, 0.34f)).lift(1.02f)
+                .scrim(new int[]{MockUi.alpha(W.bg, 0.97f),
+                        MockUi.alpha(W.bg, 0.30f)},
+                        new float[]{0f, 1f});
+        MockUi.Photo ph = MockUi.photo(a, "club_iniesta", W)
+                .focus(0.49f, 0.38f).grade(ART_DESAT, MockUi.alpha(W.bg, 0.34f)).lift(1.02f)
+                .scrim(new int[]{
+                        MockUi.alpha(W.bg, 0.16f),
+                        MockUi.alpha(W.bg, 0f),
+                        MockUi.alpha(W.bg, 0.26f)},
+                        new float[]{0f, 0.4f, 1f});
+        ph.setTag("profile-artwork");
+        // Framed work is scenery: TalkBack starts at the plate,
+        // never on an unlabelled photo stop.
+        ph.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        reflection.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        head.setTag("profile-room");
+        ExhibitPainter.mountExhibitBand(head, a, W.bg, W.fg, frameTopPx,
+                frameHeightDp, ph, reflection);
+        TextView kicker = MockUi.kicker(a, german ? "Profil" : "Profile", W.fg);
+        FrameLayout.LayoutParams kLp = MockUi.fl(-1, -2, Gravity.TOP);
+        kLp.setMargins(PremiumUi.dp(a, 24), top + PremiumUi.dp(a, 16),
+                PremiumUi.dp(a, 96), 0);
+        head.addView(kicker, kLp);
+        // Headline before side label in traversal order.
+        LinearLayout name = MockUi.col(a);
+        name.setTag("profile-title-block");
+        name.setPadding(PremiumUi.dp(a, 24), 0, PremiumUi.dp(a, 24),
+                PremiumUi.dp(a, 18));
+        int headlineSp = ProfileExhibitGeometry.headlineSp(widthDp);
+        TextView n = MockUi.disp(a, german ? "Deine Akte" : "Your file",
+                headlineSp, W.fg);
+        ExhibitRoom.exhibitHeadline(n, headlineSp);
+        heading(n);
+        n.setIncludeFontPadding(false);
+        n.setLineSpacing(0, 0.95f);
+        name.addView(n);
+        head.addView(name, MockUi.fl(-1, -2, Gravity.BOTTOM | Gravity.START));
+        // Plate sits above the headline, never top-right: the
+        // global search/TQ overlay owns that corner and struck
+        // through 'Exhibit 02' at 320-XL (re-judge 980700fa).
+        // No scroll cue here: at XL it sat under the headline
+        // descenders; the rows below already signal scroll.
+        TextView exhibit = MockUi.mono(a, german ? "Exponat 02" : "Exhibit 02",
+                12, MockUi.alpha(W.fg, 0.66f));
+        exhibit.setLetterSpacing(0f);
+        exhibit.setEllipsize(null);
+        exhibit.setSingleLine(true);
+        exhibit.setPadding(0, 0, 0, PremiumUi.dp(a, 6));
+        name.addView(exhibit, 0);
+        // The one next step lives in the room as its plaque row
+        // (was below the evidence rail, second CTA under a data
+        // body). Gold exactly once: this arrow. Same label,
+        // destination and spoken text as the old below-hero CTA.
+        TextView plaque = TrequoUi.primaryButton(a, next + " \u2192",
+                () -> a.showPage("learn"));
+        ExhibitRoom.exhibitCta(plaque, W.fg, W.hairline(), true);
+        plaque.setTag("profile-next-step");
+        // Spoken text stays the full next step even when the
+        // visible DE label ellipsises at 320/XL; height is the
+        // geometry reserve, so wrap never strikes the floor.
+        plaque.setContentDescription(next);
+        plaque.setMaxLines(2);
+        plaque.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        plaque.setMinHeight(PremiumUi.dp(a,
+                ProfileExhibitGeometry.plaqueRowDp(
+                        next.length(), widthDp, fontScale)));
+        LinearLayout.LayoutParams plaqueLp = MockUi.lp(-1, -2);
+        plaqueLp.topMargin = PremiumUi.dp(a, 20);
+        name.addView(plaque, plaqueLp);
+        paper.addView(head, new LinearLayout.LayoutParams(-1,
+                PremiumUi.dp(a, roomDp) + top));
+
+        // Next room: the record as a numbered plaque index.
+        // Stat trio grid, giant pathway letter, skill-bar tracks
+        // and measured chips deleted (Data/list grammar under the
+        // exhibit shell, genre audit 2026-12-30). Same numbers,
+        // same honesty: nothing measured, nothing faked.
+        int mastered = sum == null ? 0 : sum.mastered;
+        String pathway = sum == null ? "A" : (sum.proficient > 6 ? "C" : sum.applied > 0 ? "B" : "A");
+        int rowNo = 1;
+        if (mastered == 0 && savedAnalyses == 0) {
+            paper.addView(plaqueRow(a, rowNo++, german ? "Weg" : "Pathway",
+                    pathway + " \u00B7 " + (german ? "Ungemessen" : "Unmeasured")));
+        } else {
+            paper.addView(plaqueRow(a, rowNo++, german ? "Lektionen" : "Lessons",
+                    String.valueOf(mastered)));
+            paper.addView(plaqueRow(a, rowNo++, german ? "Spiele" : "Matches",
+                    String.valueOf(savedAnalyses)));
+            paper.addView(plaqueRow(a, rowNo++, german ? "Weg" : "Pathway", pathway));
+        }
+        // Second room plate: hairline + mono label, same grammar
+        // as the exhibit plate in the first room.
+        View skillsRule = new View(a);
+        skillsRule.setBackgroundColor(MockUi.alpha(W.fg, 0.22f));
+        skillsRule.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams sr = MockUi.lp(-1,
+                Math.max(1, PremiumUi.dp(a, 1)));
+        sr.setMargins(PremiumUi.dp(a, 24), PremiumUi.dp(a, 40),
+                PremiumUi.dp(a, 24), 0);
+        paper.addView(skillsRule, sr);
+        TextView skills = MockUi.mono(a, german ? "F\u00E4higkeiten" : "Skills", 12,
+                MockUi.alpha(W.fg, 0.65f));
+        skills.setLetterSpacing(0f);
+        heading(skills);
+        skills.setPadding(PremiumUi.dp(a, 24), 0, PremiumUi.dp(a, 24), 0);
+        LinearLayout.LayoutParams sl = MockUi.lp(-2, -2);
+        sl.topMargin = PremiumUi.dp(a, 14);
+        sl.bottomMargin = PremiumUi.dp(a, 8);
+        paper.addView(skills, sl);
+        int shown = 0, measuredCount = 0;
+        for (ProfileMissionModel.Axis ax : axes) if (ax.judgedLevel > 0 && ax.n > 0) measuredCount++;
+        if (measuredCount == 0) {
+            // One invitation instead of five empty rows. Below the
+            // fold now, so its headline is never dock-clipped.
+            paper.addView(invitation(a), MockUi.lp(-1, -2));
+        } else {
+            for (ProfileMissionModel.Axis ax : axes) {
+                if (shown++ >= 5) break;
+                boolean measured = ax.judgedLevel > 0 && ax.n > 0;
+                View row = plaqueRow(a, rowNo++,
+                        ProfileDeepExhibit.domainName(ax.domain, german), measured
+                        ? (german ? "Gemessen" : "Measured")
+                        : (german ? "Noch nicht" : "Not yet"));
+                if (measured) row.setContentDescription(
+                        ProfileDeepExhibit.domainName(ax.domain, german) + ", "
+                        + Math.round(ax.judgedLevel / 3.0 * 100) + "%");
+                paper.addView(row);
+            }
+        }
+        LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(-1, -2);
+        // No bottom margin: the below-hero violet band (belowHero)
+        // joins the hero ground seamlessly (UI lane 2, 2026-12-25).
+        pl.setMargins(-a.body.getPaddingLeft(), 0, -a.body.getPaddingRight(), 0);
+        a.body.addView(paper, pl);
+    }
+
+    /**
+     * Below-hero seam (UI lane 2, 2026-12-25): the hero's deep violet
+     * continues full-bleed under the evidence rail, honesty line and
+     * next step, instead of dropping straight to paper with a floating
+     * ink slab. Contained to this page on purpose: PROFILE is also the
+     * settings/notebook/players/sync world, so the world itself stays
+     * paper and only this band is violet. KEEP stops PaperSkin
+     * re-lightening the band; children carry explicit lavender/gold
+     * tokens. As body child 1 (after the hero) it also stays full
+     * width in the wide two-column reflow. One gold accent maximum:
+     * UiGrammar demotes the next step if the invitation CTA is shown.
+     */
+    static void belowHero(MainActivity a, ProfileEvidence.Summary summary) {
+        LinearLayout band = new LinearLayout(a);
+        band.setOrientation(LinearLayout.VERTICAL);
+        band.setTag(PaperSkin.KEEP);
+        band.setBackgroundColor(W.bg);
+        band.setPadding(PremiumUi.dp(a, 24), 0, PremiumUi.dp(a, 24), 0);
+        // No boxed card (section-G zero card-boxes; the slab read
+        // as a "Quiz finished" card in the proof matrix): the
+        // evidence ledger is hairline rows on the violet ground.
+        View ledgerRule = new View(a);
+        ledgerRule.setBackgroundColor(MockUi.alpha(W.fg, 0.22f));
+        ledgerRule.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        band.addView(ledgerRule, new LinearLayout.LayoutParams(-1,
+                Math.max(1, PremiumUi.dp(a, 1))));
+        band.addView(new DashboardEvidenceRail(a, summary),
+                new LinearLayout.LayoutParams(-1, -2));
+        // The honesty stays, at caption weight, in sentence case.
+        TextView honest = TrequoUi.text(a, AppLanguage.german(a) ? "Nur beurteilte Nachweise. \u00D6ffnen z\u00E4hlt nicht." : "Judged evidence only. Opening counts for nothing.",
+                TrequoTheme.TEXT_CAPTION, MockUi.alpha(W.fg, 0.72f), false);
+        honest.setTypeface(EditorialUi.italic(a));
+        honest.setPadding(0, PremiumUi.dp(a, 12), 0, 0);
+        band.addView(honest);
+        // No CTA here any more: the one next step is the plaque
+        // row in the exhibit room above (gold once, there).
+        // Paper seam: the violet world used to end at a hard edge
+        // against lavender paper (rd-new-profile). A full-bleed
+        // 40dp fade violet -> paper makes the transition deliberate
+        // (cinematic grade settling into the record), same colours,
+        // no copy or destination change.
+        View seam = new View(a);
+        seam.setTag("profile-paper-seam");
+        seam.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        seam.setBackground(new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{W.bg, W.bg}));
+        LinearLayout.LayoutParams seamLp = new LinearLayout.LayoutParams(-1, PremiumUi.dp(a, 16));
+        seamLp.setMargins(-PremiumUi.dp(a, 24), PremiumUi.dp(a, 16), -PremiumUi.dp(a, 24), 0);
+        band.addView(seam, seamLp);
+        LinearLayout.LayoutParams bandLp = new LinearLayout.LayoutParams(-1, -2);
+        bandLp.setMargins(-a.body.getPaddingLeft(), 0, -a.body.getPaddingRight(), 0);
+        a.body.addView(band, bandLp);
+    }
+
+    /** Photo hero height (dp): 58% of the scroll viewport,
+     *  300..440, so evidence + gold CTA stay in the first frame
+     *  at 320dp and the tall-phone composition is unchanged. Pure. */
+    static int heroHeightDp(int windowDp) {
+        return heroHeightDp(windowDp, 1f);
+    }
+
+    /** XL: below-hero type grows ~52dp by 2.0x, which sliced the
+     *  evidence rail's second row ("Practice applied") under the
+     *  dock (proof matrix 2026-12-29, profile XL). The hero gives
+     *  that growth back so the row ends whole above the dock and
+     *  the next row starts below it. Pure. */
+    static int heroHeightDp(int windowDp, float fontScale) {
+        if (windowDp <= 0) return 440;
+        int base = Math.max(300, Math.min(440, Math.round(windowDp * 0.58f)));
+        // 52dp give-back starved the hero itself at XL (plate in
+        // photo, rope through headline, re-judge 4df93328); rows
+        // below may scroll, headline integrity may not.
+        int giveBack = Math.round(16f
+                * Math.max(0f, Math.min(1f, fontScale - 1f)));
+        return Math.max(280, base - giveBack);
+    }
+
+    private static View invitation(MainActivity a) {
+        LinearLayout box = MockUi.col(a);
+        box.setPadding(PremiumUi.dp(a, 24), PremiumUi.dp(a, 8), PremiumUi.dp(a, 24), PremiumUi.dp(a, 4));
+        boolean german = AppLanguage.german(a);
+        TextView h = MockUi.disp(a, german ? "Ein Quiz. Erste F\u00E4higkeit." : "One quiz. First skill.", 34, W.fg);
+        h.setTypeface(TrequoType.headlineUpright(a));
+        h.setLetterSpacing(0f);
+        h.setMaxLines(2);
+        h.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        heading(h);
+        box.addView(h);
+        // No body paragraph: honesty line below hero carries it;
+        // invitation is headline + one quiet plaque door.
+        TextView go = MockUi.sans(a, german ? "Lektion starten" : "Start lesson", 15, W.fg, true);
+        // Quiet hairline row: gold is spent once, on the room
+        // plaque arrow above; this below-fold door stays lavender.
+        TrequoButtons.styleAction(go, TrequoButtons.Kind.PRIMARY,
+                W.fg, W.bg, W.fg, MockUi.alpha(W.fg, 0.4f));
+        ExhibitRoom.exhibitCta(go, W.fg, W.hairline(), false);
+        go.setTag(PaperSkin.KEEP);
+        go.setOnClickListener(v -> a.showPage("learn"));
+        go.setMaxLines(2);
+        go.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        go.setMinHeight(PremiumUi.dp(a, PLAQUE_ROW_DP));
+        box.addView(go, MockUi.lp(-1, -2));
+        return box;
+    }
+
+    /** Numbered plaque row of the record index: hairline, mono
+     *  number, serif title, quiet value right. >=48dp target
+     *  height at every font scale; rows are record, not doors,
+     *  so no chevron and no click. */
+    private static View plaqueRow(MainActivity a, int number, String title, String value) {
+        LinearLayout wrap = MockUi.col(a);
+        if (number == 1) wrap.setTag("profile-index-peek");
+        // One TalkBack stop per record row, spoken as the wall
+        // label reads; numeral/title/value are not three stops.
+        wrap.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+        wrap.setContentDescription(String.format(
+                java.util.Locale.ROOT, "%02d", number)
+                + ". " + title + ", " + value);
+        View rule = new View(a);
+        rule.setBackgroundColor(MockUi.alpha(W.fg, 0.22f));
+        rule.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams ruleLp = MockUi.lp(-1, Math.max(1, PremiumUi.dp(a, 1)));
+        ruleLp.setMargins(PremiumUi.dp(a, 24), 0, PremiumUi.dp(a, 24), 0);
+        wrap.addView(rule, ruleLp);
+        LinearLayout row = MockUi.row(a);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setMinimumHeight(PremiumUi.dp(a,
+                ProfileExhibitGeometry.indexRowDp(
+                        a.getResources().getConfiguration()
+                                .fontScale)));
+        row.setPadding(PremiumUi.dp(a, 24), PremiumUi.dp(a, 16),
+                PremiumUi.dp(a, 24), PremiumUi.dp(a, 16));
+        TextView no = MockUi.mono(a, String.format(java.util.Locale.ROOT, "%02d", number),
+                12, MockUi.alpha(W.fg, 0.55f));
+        no.setLetterSpacing(0f);
+        no.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        row.addView(no);
+        TextView t = MockUi.disp(a, title, 24, W.fg);
+        t.setTypeface(TrequoType.headlineUpright(a));
+        t.setLetterSpacing(0f);
+        t.setMaxLines(2);
+        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        t.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        t.setPadding(PremiumUi.dp(a, 18), 0, PremiumUi.dp(a, 12), 0);
+        row.addView(t, new LinearLayout.LayoutParams(0, -2, 1f));
+        // Value in the room's serif, not data sans: the index is
+        // a museum wall label, not a stats table.
+        TextView v = MockUi.disp(a, value, 17, MockUi.alpha(W.fg, 0.82f));
+        v.setTypeface(EditorialUi.italic(a));
+        v.setLetterSpacing(0f);
+        v.setSingleLine(true);
+        v.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        v.setMaxWidth(PremiumUi.dp(a, 132));
+        v.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        row.addView(v);
+        wrap.addView(row);
+        return wrap;
+    }
+
+    /** Plaque row height: hairline + 64dp (>=48dp target). Pure. */
+    static final int PLAQUE_ROW_DP = ProfileExhibitGeometry.PLAQUE_ROW_DP;
+
+    /** Artwork desaturation: duotone violet (see geometry). Pure. */
+    static final float ART_DESAT = ProfileExhibitGeometry.ART_DESAT;
+
+    /** TalkBack heading semantics where the platform has them
+     *  (API 28+); older platforms keep plain traversal order. */
+    private static void heading(TextView t) {
+        if (android.os.Build.VERSION.SDK_INT >= 28) {
+            t.setAccessibilityHeading(true);
+        }
+    }
+
+    /** Room height: viewport minus index peek (see geometry). */
+    static int roomHeightDp(int viewportDp, int heroDp) {
+        return ProfileExhibitGeometry.roomHeightDp(viewportDp, heroDp);
+    }
+}

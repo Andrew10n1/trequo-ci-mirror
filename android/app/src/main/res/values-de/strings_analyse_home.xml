@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Analyse-home chrome (26 Dec 2026): every user-visible literal owned by
+     AnalyseHomeScreen (guided journey kickers, pick-a-match search/filters,
+     catalogue options/status lines, more-ways tiles, match-card chrome)
+     moved from inline homeCopy(en, de) pairs to resources. EN in values/
+     and values-en/ mirrors the former literals exactly; DE in values-de/
+     is the former inline German verbatim (ah_engines_title was EN-only).
+     CHECKED_PERSONAL_USE: German checked by the lane author against the EN
+     source, du-form and Team/Katalog/Eventdaten as in existing DE strings.
+     AnalyseJourney question/step/next copy, model coverage/honesty lines
+     and catalogue row data are separate surfaces, not in this file. -->
+<resources>
+    <string name="ah_pick_kicker">2 · Spiel wählen</string>
+    <string name="ah_each_result">Jedes Ergebnis sagt, was es hat.</string>
+    <string name="ah_query_hint">Team, Wettbewerb oder Jahr</string>
+    <string name="ah_search">Suchen</string>
+    <string name="ah_competition_hint">Wettbewerb (optional)</string>
+    <string name="ah_from_hint">Von-Datum YYYY-MM-DD (optional)</string>
+    <string name="ah_to_hint">Bis-Datum YYYY-MM-DD (optional)</string>
+    <string name="ah_filters_open">"Filter  ‹"</string>
+    <string name="ah_filters_closed">"Filter  ›"</string>
+    <string name="ah_filters_hide">Wettbewerbs- und Datumsfilter ausblenden</string>
+    <string name="ah_filters_show">Wettbewerbs- und Datumsfilter einblenden</string>
+    <string name="ah_catalogue_intro">"Die Suche aktualisiert die Kataloge, wenn sie veraltet sind. Jedes Ergebnis sagt, ob sich die Tafel bewegt oder du auf der offiziellen Seite schaust. "</string>
+    <string name="ah_refresh_now">Kataloge jetzt aktualisieren</string>
+    <string name="ah_add_statsbomb">StatsBomb-Eventspiele für diese Suche hinzufügen</string>
+    <string name="ah_add_wyscout">Wyscout-Eventspiele hinzufügen (1.941, CC BY 4.0)</string>
+    <string name="ah_showing_events_only">Anzeige: nur Spiele mit Eventdaten (tippen für alle)</string>
+    <string name="ah_showing_all">Anzeige: alle Spiele (tippen für nur Eventdaten)</string>
+    <string name="ah_filters_help">Filter-Pille oben: Wettbewerb und Von-/Bis-Daten, ein Jahr im Suchfeld (Archivsaison) oder nur Eventdaten umschalten. Spiele ohne Datum fallen heraus, wenn eine Datumsgrenze gesetzt ist. Ergebnisse erscheinen in %1$der-Schritten mit Gesamtzahl.</string>
+    <string name="ah_delete_cached">Zwischengespeicherte Katalog- und persönliche Daten auf diesem Gerät löschen</string>
+    <plurals name="ah_deleted_cached">
+        <item quantity="one">%1$d zwischengespeicherter Katalog-Feed gelöscht (inkl. API-Football-Katalog-Cache und Euro-/UCL-Archiv-Feeds) und zwischengespeicherte Indexzeilen. Importierte Spiele bleiben.</item>
+        <item quantity="other">%1$d zwischengespeicherte Katalog-Feeds gelöscht (inkl. API-Football-Katalog-Cache und Euro-/UCL-Archiv-Feeds) und zwischengespeicherte Indexzeilen. Importierte Spiele bleiben.</item>
+    </plurals>
+    <string name="ah_refresh_catalogues">Kataloge aktualisieren</string>
+    <string name="ah_import_clip">Clip importieren</string>
+    <string name="ah_open_demo">Demo öffnen</string>
+    <string name="ah_matches_to_open">Spiele zum Öffnen</string>
+    <plurals name="ah_showing_home">
+        <item quantity="one">%1$d von %2$d Spiel zum Öffnen</item>
+        <item quantity="other">%1$d von %2$d Spielen zum Öffnen</item>
+    </plurals>
+    <string name="ah_import_clip_detail">Dein Video. Markiere die Ecken, Trequo misst.</string>
+    <string name="ah_replay_title">Ein Replay lesen</string>
+    <string name="ah_replay_detail">Vier Schritte: vom Clip zum Beleg.</string>
+    <string name="ah_demo_tile_title">Den getrackten Demo-Clip testen</string>
+    <string name="ah_demo_tile_detail">Video, Tafel und Belege, gemeinsam in Bewegung.</string>
+    <string name="ah_saved_title">Gespeicherte Analysen</string>
+    <string name="ah_saved_none">Noch keine. Speichere einen Moment aus einem Spiel.</string>
+    <plurals name="ah_saved_count">
+        <item quantity="one">%1$d auf deinem Profil gespeichert.</item>
+        <item quantity="other">%1$d auf deinem Profil gespeichert.</item>
+    </plurals>
+    <string name="ah_data_depth_title">Datentiefe</string>
+    <string name="ah_data_depth_detail">Scouting, Radare, Unsicherheit, Erklärungen, Beispiele, Artefakte, Quiz.</string>
+    <string name="ah_engines_title">Analyse-Engines</string>
+    <string name="ah_engines_detail">Spiel, Spieler, Prognose, Training, Coaching — mit Unsicherheit und Herkunft.</string>
+    <string name="ah_match_study_title">Spielstudie</string>
+    <string name="ah_match_study_detail">Studienlog, Spiel-Labor, Halbzeit-Trainer.</string>
+    <string name="ah_resources_title">Alle Spielressourcen</string>
+    <string name="ah_resources_detail">Kataloge, Clips, Daten und Statistiken — verdrahtet, nur Link oder noch nicht, beschriftet.</string>
+    <string name="ah_honesty">Kein Webvideo wird heruntergeladen. Offizielles Video spielt auf der offiziellen Seite oder in der App nur dort, wo ein Embed angeboten wird.</string>
+    <string name="ah_wyscout_unreachable_empty">Wyscout-Index nicht erreichbar oder leer. Spiele auf dem Gerät funktionieren weiter:</string>
+    <string name="ah_wyscout_unreachable">Wyscout-Index nicht erreichbar. Spiele auf dem Gerät funktionieren weiter:</string>
+    <plurals name="ah_wyscout_added">
+        <item quantity="one">%1$d Wyscout-Eventspiel hinzugefügt (CC BY 4.0, Index zwischengespeichert). Suche ein Team, wähle ein Spiel, importiere seine Events.</item>
+        <item quantity="other">%1$d Wyscout-Eventspiele hinzugefügt (CC BY 4.0, Index zwischengespeichert). Suche ein Team, wähle ein Spiel, importiere seine Events.</item>
+    </plurals>
+    <string name="ah_question_kicker">1 · Eine Frage stellen</string>
+    <string name="ah_journey_cd">Weg: Frage stellen, Spiel wählen, Belege lesen, deuten, nächster Schritt</string>
+    <string name="ah_next_step">Nächster Schritt</string>
+    <string name="ah_look_for">". Achte auf: "</string>
+    <string name="ah_refreshing">"Kataloge werden aktualisiert… "</string>
+    <string name="ah_auto_refresh">" Aktualisiert sich beim Öffnen/Suchen automatisch, wenn veraltet. "</string>
+    <string name="ah_offline">Offline, keine zwischengespeicherten Kataloge. Demo, gespeicherte und importierte Clips funktionieren weiter.</string>
+    <plurals name="ah_catalogue_loaded">
+        <item quantity="one">"%1$d Katalogspiel geladen. "</item>
+        <item quantity="other">"%1$d Katalogspiele geladen. "</item>
+    </plurals>
+    <plurals name="ah_showing">
+        <item quantity="one">%1$d von %2$d Spiel</item>
+        <item quantity="other">%1$d von %2$d Spielen</item>
+    </plurals>
+    <string name="ah_event_data_only_suffix">" · nur Eventdaten"</string>
+    <string name="ah_date_to">" bis "</string>
+    <string name="ah_no_statsbomb_match">"Kein StatsBomb-Wettbewerb oder -Teamspiel so; versuche \"World Cup\" oder ein Team in einem abgedeckten Wettbewerb. Persönliche Forschungsnutzung."</string>
+    <plurals name="ah_partly_loaded">
+        <item quantity="one">Teilweise geladen: %1$d Spiel (nur im Speicher, nicht offline zwischengespeichert).</item>
+        <item quantity="other">Teilweise geladen: %1$d Spiele (nur im Speicher, nicht offline zwischengespeichert).</item>
+    </plurals>
+    <string name="ah_catalogue_unreachable_retried">Katalog nicht erreichbar (einmal erneut versucht). Spiele auf dem Gerät funktionieren weiter:</string>
+    <string name="ah_catalogue_unreachable">Katalog nicht erreichbar. Spiele auf dem Gerät funktionieren weiter:</string>
+    <string name="ah_statsbomb_added">%1$d StatsBomb-Spiele hinzugefügt (persönliche Forschung, Indexzeilen auf dem Gerät zwischengespeichert). Suche erneut.</string>
+    <plurals name="ah_show_all_matches">
+        <item quantity="one">"%1$d Spiel anzeigen  ›"</item>
+        <item quantity="other">"Alle %1$d Spiele anzeigen  ›"</item>
+    </plurals>
+    <string name="ah_show_fewer">Weniger Spiele anzeigen</string>
+    <plurals name="ah_show_all_cd">
+        <item quantity="one">%1$d Spiel anzeigen</item>
+        <item quantity="other">Alle %1$d Spiele anzeigen</item>
+    </plurals>
+    <plurals name="ah_show_next">
+        <item quantity="one">Nächste %1$d von %2$d Spiel anzeigen</item>
+        <item quantity="other">Nächste %1$d von %2$d Spielen anzeigen</item>
+    </plurals>
+    <string name="ah_not_available">: nicht verfügbar</string>
+    <string name="ah_open_match">%1$s öffnen</string>
+    <string name="ah_sources_suffix">" Quellen: "</string>
+</resources>

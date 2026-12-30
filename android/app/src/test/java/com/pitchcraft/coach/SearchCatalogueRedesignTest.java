@@ -1,0 +1,1458 @@
+package com.pitchcraft.coach;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowLooper;
+
+/** Search whole-family catalogue redesign 2 (2026-12-30, base dcbec33b):
+ *  results were text-heavy (3-line titles, ellipsised kickers, snippets
+ *  opening mid-word) and 320dp/XL wrapped concept rows into headlines.
+ *  Pins the pure catalogue rules; frames judged same train it lands. */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34, qualifiers = "w411dp-h891dp-xxhdpi")
+public class SearchCatalogueRedesignTest {
+
+    @Test public void kickerIsOneShortLine() {
+        assertEquals("Player Development · Locked",
+                GlobalSearchScreen.kickerLine(
+                        "Player Development, Talent & Pathways", true, true, "", false));
+        assertEquals("UEFA A · Gesperrt",
+                GlobalSearchScreen.kickerLine(
+                        "UEFA A — Daten, Sportwissenschaft, Psychologie",
+                        true, true, "", true));
+        assertEquals("Tactics · Growing",
+                GlobalSearchScreen.kickerLine("Tactics", true, false, "Growing", false));
+        assertEquals("Rondo",
+                GlobalSearchScreen.kickerLine("Rondo · Small-sided", false, false, "", false));
+        assertEquals("Locked",
+                GlobalSearchScreen.kickerLine("", true, true, "", false));
+        assertEquals("", GlobalSearchScreen.kickerLine(null, false, false, null, false));
+    }
+
+    @Test public void snippetNeverOpensMidWord() {
+        assertEquals("Teams Drills 24 to 26 are through-pass forms…",
+                GlobalSearchScreen.cleanSnippet(
+                        "…nd Teams Drills 24 to 26 are through-pass forms…"));
+        assertEquals("der Ball ist: Dort verdichten…",
+                GlobalSearchScreen.cleanSnippet("…o der Ball ist: Dort verdichten…"));
+        assertEquals("Pressing braucht Deckung.",
+                GlobalSearchScreen.cleanSnippet("Pressing braucht Deckung."));
+        assertEquals("", GlobalSearchScreen.cleanSnippet(null));
+        assertEquals(2, GlobalSearchScreen.TITLE_MAX_LINES);
+        assertEquals(2, GlobalSearchScreen.SNIPPET_MAX_LINES);
+        assertTrue(GlobalSearchScreen.SNIPPET_MAX_CHARS <= 96);
+    }
+
+    @Test public void typeCapsAtXlAndHintFits() {
+        assertEquals(19f, GlobalSearchScreen.cappedSp(19f, 1f, 23f), 0.001f);
+        float xl = GlobalSearchScreen.cappedSp(19f, 1.3f, 23f);
+        assertTrue("effective <= 23sp at XL: " + xl, xl * 1.3f <= 23.001f);
+        assertEquals(18f, GlobalSearchScreen.cappedSp(18f, 0.85f, 22f), 0.001f);
+        assertTrue(GlobalSearchScreen.fieldHint(false).length() <= 20);
+        assertTrue(GlobalSearchScreen.fieldHint(true).length() <= 20);
+        assertFalse(GlobalSearchScreen.fieldHint(false)
+                .equals(GlobalSearchScreen.fieldHint(true)));
+        assertEquals(56, GlobalSearchScreen.GOLD_RULE_DP);
+        assertTrue(GlobalSearchScreen.SUGGESTION_MIN_DP >= 52);
+    }
+
+    /** Search exhibit-index redesign (2026-12-30, base 5c81116c):
+     *  judged residuals were the orphan action arrow, the clipped
+     *  320XL hint, concept 03 sliced by the dock and text-dense
+     *  entries. Pins the pure rules that remove each one. */
+    @Test public void exhibitIndexRules() {
+        // Headline effective size capped at XL (was 28 nominal = 56 eff).
+        assertEquals(34f, GlobalSearchScreen.searchHeadlineSp(1f), 0.001f);
+        float xl = GlobalSearchScreen.searchHeadlineSp(2f);
+        assertTrue("headline effective <= 36sp at XL: " + xl, xl * 2f <= 36.001f);
+        // Short visible actions, full names stay in TalkBack.
+        GlobalSearchIndex.Entry locked = new GlobalSearchIndex.Entry(
+                GlobalSearchIndex.Kind.LESSON, "l1", "Pressing", "", "", "", -1);
+        locked.locked = true;
+        assertEquals("Unlock first", GlobalSearchScreen.visibleOpenLabel(locked, false));
+        assertEquals("Freischalten", GlobalSearchScreen.visibleOpenLabel(locked, true));
+        assertEquals("Open unlocking lesson", GlobalSearchScreen.openLabel(locked, false));
+        GlobalSearchIndex.Entry drill = new GlobalSearchIndex.Entry(
+                GlobalSearchIndex.Kind.DRILL, "d1", "Rondo", "", "", "", -1);
+        assertEquals("Open", GlobalSearchScreen.visibleOpenLabel(drill, false));
+        assertEquals("\u00d6ffnen", GlobalSearchScreen.visibleOpenLabel(drill, true));
+        assertTrue(GlobalSearchScreen.visibleProveLabel(false).length() <= 12);
+        assertTrue(GlobalSearchScreen.visibleProveLabel(true).length() <= 16);
+        // Lead entry carries the snippet; the rest is index only.
+        assertTrue(GlobalSearchScreen.snippetShown(1));
+        assertFalse(GlobalSearchScreen.snippetShown(2));
+        assertFalse(GlobalSearchScreen.snippetShown(6));
+        assertTrue(GlobalSearchScreen.SNIPPET_MAX_CHARS <= 72);
+    }
+
+    private static void collect(View v, List<View> out) {
+        out.add(v);
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) collect(g.getChildAt(i), out);
+        }
+    }
+
+    private static List<View> tagged(MainActivity a, String tag) {
+        List<View> all = new ArrayList<>();
+        collect(a.body, all);
+        List<View> out = new ArrayList<>();
+        for (View v : all) if (tag.equals(v.getTag())) out.add(v);
+        return out;
+    }
+
+    private static void awaitIndex(MainActivity a) throws Exception {
+        for (int i = 0; i < 100; i++) {
+            ShadowLooper.idleMainLooper();
+            boolean indexing = false;
+            List<View> all = new ArrayList<>();
+            collect(a.body, all);
+            for (View v : all) {
+                if (v instanceof TextView && ((TextView) v).getText() != null
+                        && ((TextView) v).getText().toString()
+                                .contains("Indexing the catalogue")) indexing = true;
+            }
+            if (!indexing) return;
+            Thread.sleep(100);
+        }
+        throw new AssertionError("search index never settled");
+    }
+
+    /** Render assertions (411): one-line headline, unboxed capped
+     *  field, concept index rows, single-line entry actions with no
+     *  orphan-arrow label anywhere visible. */
+    @Test public void exhibitIndexRenders411() throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        TextView headline = (TextView) a.body.findViewWithTag("search-headline");
+        assertNotNull(headline);
+        assertEquals("Find it. Prove it.", headline.getText().toString());
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        assertNotNull("exhibit field", field);
+        assertEquals(GlobalSearchScreen.fieldHint(false),
+                String.valueOf(field.getHint()));
+        assertNotNull("field hairline", a.body.findViewWithTag("search-field-rule"));
+        assertTrue("concept index rows", tagged(a, "search-concept-row").size() >= 3);
+        field.setText("pressing");
+        ShadowLooper.idleMainLooper();
+        List<View> opens = tagged(a, "search-action-open");
+        List<View> proves = tagged(a, "search-action-prove");
+        assertFalse("entries render", opens.isEmpty());
+        assertEquals(opens.size(), proves.size());
+        for (View v : opens) {
+            // Reading room (search3): the whole entry text opens;
+            // no stacked action row, full TalkBack name kept.
+            assertTrue("entry content is the open target", v.isClickable());
+            assertNotNull("full TalkBack name kept", v.getContentDescription());
+            assertTrue("open name names the kind: " + v.getContentDescription(),
+                    v.getContentDescription().toString().contains(":"));
+        }
+        for (View v : proves) {
+            TextView t = (TextView) v;
+            assertEquals("prove rail two lines", 2, t.getMaxLines());
+            assertEquals(GlobalSearchScreen.proveRailLabel(false),
+                    t.getText().toString());
+        }
+    }
+
+    /** Render assertions (320dp/XL): headline and field type stay
+     *  capped effective, hint is the short form, concept index starts. */
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void exhibitIndexRenders320Xl() throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        TextView headline = (TextView) a.body.findViewWithTag("search-headline");
+        assertNotNull(headline);
+        // px / density = effective sp (fontScale already inside px).
+        float density = a.getResources().getDisplayMetrics().density;
+        assertTrue("headline effective <= 36sp: " + headline.getTextSize() / density,
+                headline.getTextSize() / density <= 36.5f);
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        assertNotNull(field);
+        assertTrue("field effective <= 20sp: " + field.getTextSize() / density,
+                field.getTextSize() / density <= 20.5f);
+        assertTrue(tagged(a, "search-concept-row").size() >= 3);
+    }
+
+    /** Search reading-room redesign (2026-12-30, base dbd4a51a):
+     *  whole-family next iteration beyond the exhibit index. The
+     *  entry action stack, green/pink reveal, accent clock, old
+     *  back button and clipped DE group heads are removed; pins
+     *  the pure rules, frames judged same train it lands. */
+    @Test public void readingRoomRules() {
+        assertEquals("Prove\n60s", GlobalSearchScreen.proveRailLabel(false));
+        assertEquals("Beweisen\n60 s", GlobalSearchScreen.proveRailLabel(true));
+        assertEquals("\u2190 Results", GlobalSearchScreen.visibleBackLabel(false));
+        assertEquals("\u2190 Ergebnisse", GlobalSearchScreen.visibleBackLabel(true));
+        assertEquals("Clear search", GlobalSearchScreen.clearLabel(false));
+        assertEquals("Suche l\u00f6schen", GlobalSearchScreen.clearLabel(true));
+        assertEquals("A", GlobalSearchScreen.proveOptionLetter(0));
+        assertEquals("D", GlobalSearchScreen.proveOptionLetter(3));
+        assertEquals("D", GlobalSearchScreen.proveOptionLetter(9));
+        assertEquals(TrequoTheme.TEXT, GlobalSearchScreen.revealInk(true));
+        assertEquals(TrequoTheme.TEXT_MUTED, GlobalSearchScreen.revealInk(false));
+        assertFalse("reveal never green",
+                GlobalSearchScreen.revealInk(true) == TrequoTheme.SUCCESS);
+        assertFalse("reveal never pink",
+                GlobalSearchScreen.revealInk(false) == TrequoTheme.ERROR_TEXT);
+        assertEquals(2, GlobalSearchScreen.CONCEPT_MAX_LINES);
+        assertTrue(GlobalSearchScreen.PROVE_RAIL_DP >= 76);
+    }
+
+    /** Render assertions (411): quiet rail, clear mark only with
+     *  text, group heads wrap to two lines, nomatch plaque framed. */
+    @Test public void readingRoomRenders411() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        assertNotNull("rail", a.body.findViewWithTag("search-rail"));
+        TextView back = (TextView) a.body.findViewWithTag("search-back");
+        assertNotNull(back);
+        assertEquals("\u2190 Back", back.getText().toString());
+        assertNotNull("catalogue label",
+                a.body.findViewWithTag("search-catalogue-label"));
+        View clear = a.body.findViewWithTag("search-clear");
+        assertNotNull("clear mark", clear);
+        assertEquals("clear hidden while empty", View.GONE, clear.getVisibility());
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        field.setText("pressing");
+        ShadowLooper.idleMainLooper();
+        assertEquals("clear shown with text", View.VISIBLE, clear.getVisibility());
+        assertEquals("Clear search", String.valueOf(clear.getContentDescription()));
+        List<View> heads = tagged(a, "search-group-head");
+        assertFalse("group heads render", heads.isEmpty());
+        for (View head : heads) {
+            TextView label = (TextView) ((ViewGroup) head).getChildAt(0);
+            assertEquals("group head wraps, never clips", 2, label.getMaxLines());
+        }
+        assertFalse("prove dividers render",
+                tagged(a, "search-prove-divider").isEmpty());
+        clear.performClick();
+        ShadowLooper.idleMainLooper();
+        assertEquals("clear empties the field", "", field.getText().toString());
+        assertEquals(View.GONE, clear.getVisibility());
+        field.setText("zzzzqqnomatch");
+        ShadowLooper.idleMainLooper();
+        assertNotNull("nomatch plaque framed",
+                a.body.findViewWithTag("search-plaque"));
+        assertNotNull("plaque headline",
+                a.body.findViewWithTag("search-plaque-headline"));
+    }
+
+    /** Render assertions (DE 411): rail, clear name and prove rail
+     *  are German, never silent English. */
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w411dp-h891dp-xxhdpi")
+    public void readingRoomRendersDe411() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        // DE indexing plaque does not contain the EN await string;
+        // wait for the concept index itself to settle.
+        for (int i = 0; i < 100
+                && tagged(a, "search-concept-row").size() < 3; i++) {
+            ShadowLooper.idleMainLooper();
+            Thread.sleep(100);
+        }
+        assertTrue("DE concept index settled",
+                tagged(a, "search-concept-row").size() >= 3);
+        TextView back = (TextView) a.body.findViewWithTag("search-back");
+        assertNotNull(back);
+        assertEquals("\u2190 Zur\u00fcck", back.getText().toString());
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        field.setText("pressing");
+        ShadowLooper.idleMainLooper();
+        View clear = a.body.findViewWithTag("search-clear");
+        assertEquals("Suche l\u00f6schen",
+                String.valueOf(clear.getContentDescription()));
+        List<View> proves = tagged(a, "search-action-prove");
+        assertFalse("entries render DE", proves.isEmpty());
+        assertEquals("Beweisen\n60 s",
+                ((TextView) proves.get(0)).getText().toString());
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+    }
+
+    @Test public void searchHeadlineAndGoldRuleRender() {
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        assertEquals("search", a.page);
+        assertNotNull("search headline", a.body.findViewWithTag("search-headline"));
+        assertNotNull("one gold rule", a.body.findViewWithTag("search-gold-rule"));
+    }
+
+    /** Search exhibit-wall redesign (2026-12-30, base b0b7d0b2):
+     *  whole-family next iteration beyond the reading room. Head,
+     *  question and verdict hang in spine frames; the lead entry of
+     *  each kind is the featured exhibit and quiet entries lose the
+     *  repeated open hint. Pins pure rules; frames judged same train. */
+    @Test public void exhibitWallRules() {
+        assertEquals("Exhibit 01 \u00b7 Search", GlobalSearchScreen.exhibitKicker(false));
+        assertEquals("Exponat 01 \u00b7 Suche", GlobalSearchScreen.exhibitKicker(true));
+        assertTrue(GlobalSearchScreen.featuredEntry(1));
+        assertFalse(GlobalSearchScreen.featuredEntry(2));
+        assertFalse(GlobalSearchScreen.featuredEntry(6));
+        assertEquals(26f, GlobalSearchScreen.entryTitleSp(1), 0.001f);
+        assertEquals(19f, GlobalSearchScreen.entryTitleSp(2), 0.001f);
+        assertTrue(GlobalSearchScreen.entryTitleSp(1)
+                > GlobalSearchScreen.entryTitleSp(6));
+        assertEquals(48, GlobalSearchScreen.WALL_NUMBER_DP);
+        assertEquals(40, GlobalSearchScreen.OPTION_LETTER_DP);
+        assertTrue(GlobalSearchScreen.SUGGESTION_MIN_DP >= 56);
+        assertTrue(GlobalSearchScreen.snippetShown(1));
+        assertFalse(GlobalSearchScreen.snippetShown(2));
+    }
+
+    /** Render assertions (411): framed head with exhibit kicker and
+     *  one gold rule, featured-only open hints, framed prove question. */
+    @Test public void exhibitWallRenders411() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        assertNotNull("head frame", a.body.findViewWithTag("search-head-frame"));
+        TextView kicker = (TextView) a.body.findViewWithTag("search-exhibit-kicker");
+        assertNotNull(kicker);
+        assertEquals("Exhibit 01 \u00b7 Search", kicker.getText().toString());
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        field.setText("pressing");
+        ShadowLooper.idleMainLooper();
+        List<View> opens = tagged(a, "search-action-open");
+        List<View> hints = tagged(a, "search-entry-destination");
+        List<View> heads = tagged(a, "search-group-head");
+        assertFalse("entries render", opens.isEmpty());
+        assertFalse("room heads render", heads.isEmpty());
+        assertEquals("destination on every entry (search11)",
+                opens.size(), hints.size());
+        List<View> proves = tagged(a, "search-action-prove");
+        // First entries may be locked/no-check plaques; walk the
+        // rails until a real check question hangs in its frame.
+        for (View prove : proves) {
+            prove.performClick();
+            ShadowLooper.idleMainLooper();
+            if (a.body.findViewWithTag("search-prove-frame") != null) break;
+        }
+        assertNotNull("prove frame", a.body.findViewWithTag("search-prove-frame"));
+        assertNotNull("prove question",
+                a.body.findViewWithTag("search-prove-question"));
+        assertTrue("lettered options",
+                tagged(a, "search-prove-option").size() >= 2);
+    }
+
+    /** Render assertions (320dp/XL): framed head and concept wall
+     *  start whole, gold once, hint short form kept. */
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void exhibitWallRenders320Xl() throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        assertNotNull("head frame", a.body.findViewWithTag("search-head-frame"));
+        assertNotNull("exhibit kicker",
+                a.body.findViewWithTag("search-exhibit-kicker"));
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        assertEquals(GlobalSearchScreen.fieldHint(false),
+                String.valueOf(field.getHint()));
+        assertTrue(tagged(a, "search-concept-row").size() >= 3);
+    }
+
+    /** Render assertions (DE 411): exhibit kicker German, never
+     *  silent English on the wall head. */
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w411dp-h891dp-xxhdpi")
+    public void exhibitWallRendersDe411() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        for (int i = 0; i < 100
+                && tagged(a, "search-concept-row").size() < 3; i++) {
+            ShadowLooper.idleMainLooper();
+            Thread.sleep(100);
+        }
+        TextView kicker = (TextView) a.body.findViewWithTag("search-exhibit-kicker");
+        assertNotNull(kicker);
+        assertEquals("Exponat 01 \u00b7 Suche", kicker.getText().toString());
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+    }
+
+    /** Search gallery-rooms redesign (2026-12-30, base 5aa46c44):
+     *  whole-family next iteration beyond the exhibit wall. Head
+     *  carries the Find/Prove/Review sequence, kinds hang as gallery
+     *  rooms, featured entry framed, quiet entries number+title only,
+     *  lead concept featured. Pins pure rules; frames judged same
+     *  train it lands. */
+    @Test public void galleryRoomRules() {
+        assertEquals("01 \u00b7 Find", GlobalSearchScreen.sequenceStep(0, false));
+        assertEquals("02 \u00b7 Prove", GlobalSearchScreen.sequenceStep(1, false));
+        assertEquals("03 \u00b7 Review", GlobalSearchScreen.sequenceStep(2, false));
+        assertEquals("01 \u00b7 Finden", GlobalSearchScreen.sequenceStep(0, true));
+        assertEquals("02 \u00b7 Beweisen", GlobalSearchScreen.sequenceStep(1, true));
+        assertEquals("03 \u00b7 Wiederholen", GlobalSearchScreen.sequenceStep(2, true));
+        assertEquals("01 exhibit", GlobalSearchScreen.roomCountLabel(1, false));
+        assertEquals("06 exhibits", GlobalSearchScreen.roomCountLabel(6, false));
+        assertEquals("01 Exponat", GlobalSearchScreen.roomCountLabel(1, true));
+        assertEquals("06 Exponate", GlobalSearchScreen.roomCountLabel(6, true));
+        assertEquals(26f, GlobalSearchScreen.conceptTitleSp(0), 0.001f);
+        assertEquals(19f, GlobalSearchScreen.conceptTitleSp(1), 0.001f);
+        assertEquals(19f, GlobalSearchScreen.conceptTitleSp(-1), 0.001f);
+        assertTrue(GlobalSearchScreen.kickerShown(1));
+        assertFalse(GlobalSearchScreen.kickerShown(2));
+        assertFalse(GlobalSearchScreen.kickerShown(6));
+    }
+
+    /** Render assertions (411): sequence steps, gallery room heads,
+     *  one featured frame + kicker per kind, gold once. */
+    @Test public void galleryRoomRenders411() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        assertNotNull("sequence", a.body.findViewWithTag("search-sequence"));
+        assertEquals("three sequence steps", 3,
+                tagged(a, "search-sequence-step").size());
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        assertNotNull("lead concept featured",
+                a.body.findViewWithTag("search-concept-featured"));
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        field.setText("pressing");
+        ShadowLooper.idleMainLooper();
+        List<View> heads = tagged(a, "search-group-head");
+        assertFalse("room heads render", heads.isEmpty());
+        assertEquals("room title per head", heads.size(),
+                tagged(a, "search-group-title").size());
+        assertEquals("room count per head", heads.size(),
+                tagged(a, "search-room-count").size());
+        assertEquals("one featured frame per kind", heads.size(),
+                tagged(a, "search-entry-featured").size());
+        assertTrue("kickers only on featured entries",
+                tagged(a, "search-entry-kicker").size() <= heads.size());
+        assertEquals("gold once in results", 1,
+                tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (320dp/XL): sequence and wall start whole,
+     *  gold once, concept rows render. */
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void galleryRoomRenders320Xl() throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        assertEquals("three sequence steps", 3,
+                tagged(a, "search-sequence-step").size());
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        assertTrue(tagged(a, "search-concept-row").size() >= 3);
+        assertNotNull("room title",
+                a.body.findViewWithTag("search-group-title"));
+    }
+
+    /** Render assertions (DE 411): sequence German, gold once. */
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w411dp-h891dp-xxhdpi")
+    public void galleryRoomRendersDe411() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        for (int i = 0; i < 100
+                && tagged(a, "search-concept-row").size() < 3; i++) {
+            ShadowLooper.idleMainLooper();
+            Thread.sleep(100);
+        }
+        List<View> steps = tagged(a, "search-sequence-step");
+        assertEquals("three sequence steps", 3, steps.size());
+        assertEquals("01 \u00b7 Finden",
+                ((TextView) steps.get(0)).getText().toString());
+        assertEquals("03 \u00b7 Wiederholen",
+                ((TextView) steps.get(2)).getText().toString());
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+    }
+
+    /** Search floor-plan redesign (2026-12-30, base 787e614f):
+     *  whole-family next iteration beyond gallery rooms. One wall
+     *  axis, framed plates, quiet entries as one index line,
+     *  prove room without a second room title, spoken route /
+     *  position / letter / clock. Pins pure rules; frames judged
+     *  same train it lands. */
+    @Test public void floorPlanRules() {
+        assertEquals(12, GlobalSearchScreen.axisDp(320));
+        assertEquals(16, GlobalSearchScreen.axisDp(411));
+        assertEquals(16, GlobalSearchScreen.axisDp(0));
+        assertEquals(76, GlobalSearchScreen.proveRailDp(320));
+        assertEquals(84, GlobalSearchScreen.proveRailDp(411));
+        assertEquals(24f, GlobalSearchScreen.roomTitleSp(320), 0.001f);
+        assertEquals(26f, GlobalSearchScreen.roomTitleSp(411), 0.001f);
+        assertTrue(GlobalSearchScreen.conceptArrowShown(0));
+        assertFalse(GlobalSearchScreen.conceptArrowShown(1));
+        assertFalse(GlobalSearchScreen.conceptArrowShown(-1));
+        assertEquals("Route: find, prove, review.",
+                GlobalSearchScreen.sequenceDescription(false));
+        assertEquals("Route: finden, beweisen, wiederholen.",
+                GlobalSearchScreen.sequenceDescription(true));
+        assertEquals("Exhibit 2 of 6. ",
+                GlobalSearchScreen.entryPositionLabel(2, 6, false));
+        assertEquals("Exponat 2 von 6. ",
+                GlobalSearchScreen.entryPositionLabel(2, 6, true));
+        assertEquals("",
+                GlobalSearchScreen.entryPositionLabel(1, 1, false));
+        assertEquals("B. Compact shape",
+                GlobalSearchScreen.proveOptionDescription(1, "Compact shape"));
+        assertEquals("60 seconds left",
+                GlobalSearchScreen.clockDescription(60, false));
+        assertEquals("42 Sekunden \u00fcbrig",
+                GlobalSearchScreen.clockDescription(42, true));
+    }
+
+    /** Render assertions (411): framed head plate, spoken route,
+     *  lead concept plate with the only arrow, quiet index lines,
+     *  gold once, prove plate without a second room title. */
+    @Test public void floorPlanRenders411() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        assertNotNull("head frame top",
+                a.body.findViewWithTag("search-head-frame-top"));
+        assertNotNull("head frame bottom",
+                a.body.findViewWithTag("search-head-frame-bottom"));
+        View sequence = a.body.findViewWithTag("search-sequence");
+        assertNotNull("sequence", sequence);
+        assertEquals("You are here: step 1 of 3, Find. "
+                        + "Route: find, prove, review.",
+                String.valueOf(sequence.getContentDescription()));
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        assertEquals("one lead concept plate", 1,
+                tagged(a, "search-concept-plate").size());
+        assertEquals("destination on every guided row",
+                tagged(a, "search-concept-row").size(),
+                tagged(a, "search-concept-destination").size());
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        field.setText("pressing");
+        ShadowLooper.idleMainLooper();
+        List<View> opens = tagged(a, "search-action-open");
+        List<View> heads = tagged(a, "search-group-head");
+        assertFalse("entries render", opens.isEmpty());
+        assertEquals("number per entry", opens.size(),
+                tagged(a, "search-entry-number").size());
+        assertEquals("quiet entries are index lines",
+                opens.size() - heads.size(),
+                tagged(a, "search-entry-index-line").size());
+        assertEquals("featured frame bottom per kind", heads.size(),
+                tagged(a, "search-entry-frame-bottom").size());
+        assertEquals("gold once in results", 1,
+                tagged(a, "search-gold-rule").size());
+        boolean positioned = false;
+        for (View open : opens) {
+            String name = String.valueOf(open.getContentDescription());
+            if (name.startsWith("Room ")) positioned = true;
+        }
+        assertTrue("TalkBack position spoken", positioned);
+        List<View> proves = tagged(a, "search-action-prove");
+        for (View prove : proves) {
+            prove.performClick();
+            ShadowLooper.idleMainLooper();
+            if (a.body.findViewWithTag("search-prove-frame") != null) break;
+        }
+        assertNotNull("prove frame top",
+                a.body.findViewWithTag("search-prove-frame-top"));
+        assertNotNull("prove frame bottom",
+                a.body.findViewWithTag("search-prove-frame-bottom"));
+        assertEquals("no second room title over prove plate", 0,
+                tagged(a, "search-group-head").size());
+        List<View> options = tagged(a, "search-prove-option");
+        assertTrue("lettered options", options.size() >= 2);
+        assertTrue("option spoken with letter and place",
+                String.valueOf(options.get(0).getContentDescription())
+                        .startsWith("Option A, 1 of "));
+        View clock = a.body.findViewWithTag("search-prove-clock");
+        assertNotNull("prove clock", clock);
+        assertEquals("60 seconds left",
+                String.valueOf(clock.getContentDescription()));
+    }
+
+    /** Render assertions (320dp/XL): narrow axis room still starts
+     *  whole, sequence + gold once, concept index renders. */
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void floorPlanRenders320Xl() throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        assertEquals("three sequence steps", 3,
+                tagged(a, "search-sequence-step").size());
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        assertTrue(tagged(a, "search-concept-row").size() >= 3);
+        assertEquals("destination on every guided row narrow",
+                tagged(a, "search-concept-row").size(),
+                tagged(a, "search-concept-destination").size());
+        assertNotNull("room title",
+                a.body.findViewWithTag("search-group-title"));
+    }
+
+    /** Render assertions (DE 320dp): German route, hint and room
+     *  in the narrow room, never silent English, gold once. */
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void floorPlanRendersDe320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        for (int i = 0; i < 100
+                && tagged(a, "search-concept-row").size() < 3; i++) {
+            ShadowLooper.idleMainLooper();
+            Thread.sleep(100);
+        }
+        assertTrue("DE 320 concept index settled",
+                tagged(a, "search-concept-row").size() >= 3);
+        View sequence = a.body.findViewWithTag("search-sequence");
+        assertNotNull("sequence", sequence);
+        assertEquals("Du bist hier: Schritt 1 von 3, Finden. "
+                        + "Route: finden, beweisen, wiederholen.",
+                String.valueOf(sequence.getContentDescription()));
+        List<View> steps = tagged(a, "search-sequence-step");
+        assertEquals("three sequence steps", 3, steps.size());
+        assertEquals("03 \u00b7 Wiederholen",
+                ((TextView) steps.get(2)).getText().toString());
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        assertEquals(GlobalSearchScreen.fieldHint(true),
+                String.valueOf(field.getHint()));
+        assertNotNull("DE room title",
+                a.body.findViewWithTag("search-group-title"));
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+    }
+
+    /** Catalogue ledger rules (search7): numbered rooms, counted
+     *  ledger lines, framed thresholds, spoken concept/history
+     *  positions, one strong prove rail per room. Pure. */
+    @Test public void ledgerRules() {
+        assertEquals("Room 01 \u00b7 06 exhibits",
+                GlobalSearchScreen.roomPlaqueLabel(1, 6, 411, false));
+        assertEquals("Raum 02 \u00b7 01 Exponat",
+                GlobalSearchScreen.roomPlaqueLabel(2, 1, 411, true));
+        assertEquals("03 \u00b7 06 exhibits",
+                GlobalSearchScreen.roomPlaqueLabel(3, 6, 320, false));
+        assertEquals("12 exhibits \u00b7 3 rooms",
+                GlobalSearchScreen.ledgerSummaryLabel(12, 3, false));
+        assertEquals("1 Exponat \u00b7 1 Raum",
+                GlobalSearchScreen.ledgerSummaryLabel(1, 1, true));
+        assertEquals("Guided start \u00b7 6 concepts",
+                GlobalSearchScreen.guidedLedgerLabel(6, 0, false));
+        assertEquals("Gef\u00fchrter Start \u00b7 4 Konzepte \u00b7 2 zuletzt",
+                GlobalSearchScreen.guidedLedgerLabel(4, 2, true));
+        assertEquals("All 12 lessons \u00b7 6 shown",
+                GlobalSearchScreen.thresholdLabel(false, 12, 6,
+                        "lessons", false));
+        assertEquals("Weniger zeigen \u00b7 12 gezeigt",
+                GlobalSearchScreen.thresholdLabel(true, 12, 6,
+                        "lektionen", true));
+        assertEquals("Concept 2 of 6. Search for Pressing",
+                GlobalSearchScreen.conceptDescription(1, 6,
+                        "Pressing", false));
+        assertEquals("Konzept 1 von 4. Suche nach Pressing",
+                GlobalSearchScreen.conceptDescription(0, 4,
+                        "Pressing", true));
+        assertEquals("Search again for pressing",
+                GlobalSearchScreen.historyDescription("pressing", false));
+        assertEquals("Erneut suchen nach Pressing",
+                GlobalSearchScreen.historyDescription("Pressing", true));
+        assertTrue(GlobalSearchScreen.proveRailStrong(1));
+        assertFalse(GlobalSearchScreen.proveRailStrong(2));
+        assertEquals("02 \u00b7 Prove",
+                GlobalSearchScreen.proveRoomLabel(false));
+        assertEquals("02 \u00b7 Beweisen",
+                GlobalSearchScreen.proveRoomLabel(true));
+    }
+
+    /** Render assertions (411): guided ledger line, numbered room
+     *  plaque, spoken concept position, results ledger summary,
+     *  prove room label, option rules, gold once. */
+    @Test public void ledgerRenders411() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        View summary = a.body.findViewWithTag("search-ledger-summary");
+        assertNotNull("guided ledger summary", summary);
+        assertTrue(String.valueOf(summary.getContentDescription())
+                .startsWith("Guided start"));
+        assertNotNull("ledger rule",
+                a.body.findViewWithTag("search-ledger-rule"));
+        List<View> counts = tagged(a, "search-room-count");
+        assertFalse("room plaques render", counts.isEmpty());
+        assertTrue("first room numbered",
+                ((TextView) counts.get(0)).getText().toString()
+                        .startsWith("Room 01"));
+        List<View> concepts = tagged(a, "search-concept-row");
+        assertTrue("concept position spoken",
+                String.valueOf(concepts.get(0).getContentDescription())
+                        .startsWith("Concept 1 of "));
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        field.setText("pressing");
+        ShadowLooper.idleMainLooper();
+        View resultsSummary =
+                a.body.findViewWithTag("search-ledger-summary");
+        assertNotNull("results ledger summary", resultsSummary);
+        assertTrue(String.valueOf(resultsSummary.getContentDescription())
+                .contains("exhibits"));
+        assertTrue(String.valueOf(resultsSummary.getContentDescription())
+                .contains("rooms"));
+        List<View> proves = tagged(a, "search-action-prove");
+        for (View prove : proves) {
+            prove.performClick();
+            ShadowLooper.idleMainLooper();
+            if (a.body.findViewWithTag("search-prove-frame") != null) break;
+        }
+        View proveRoom = a.body.findViewWithTag("search-prove-room");
+        assertNotNull("prove room label", proveRoom);
+        assertEquals("02 \u00b7 Prove",
+                ((TextView) proveRoom).getText().toString());
+        List<View> options = tagged(a, "search-prove-option");
+        assertEquals("option rule per option plus close",
+                options.size() + 1,
+                tagged(a, "search-prove-option-rule").size());
+        assertEquals("gold once in prove", 1,
+                tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (320dp/XL): short room plaque keeps its
+     *  number, ledger summary and gold once in the narrow room. */
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void ledgerRenders320Xl() throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        assertNotNull("ledger summary",
+                a.body.findViewWithTag("search-ledger-summary"));
+        List<View> counts = tagged(a, "search-room-count");
+        assertFalse("room plaques render", counts.isEmpty());
+        assertTrue("short plaque keeps number",
+                ((TextView) counts.get(0)).getText().toString()
+                        .startsWith("01 \u00b7"));
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        assertTrue(tagged(a, "search-concept-row").size() >= 3);
+    }
+
+    /** Render assertions (DE 320dp): German guided ledger, short
+     *  numbered plaque, gold once, never silent English. */
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void ledgerRendersDe320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        for (int i = 0; i < 100
+                && tagged(a, "search-concept-row").size() < 3; i++) {
+            ShadowLooper.idleMainLooper();
+            Thread.sleep(100);
+        }
+        View summary = a.body.findViewWithTag("search-ledger-summary");
+        assertNotNull("DE ledger summary", summary);
+        assertTrue(String.valueOf(summary.getContentDescription())
+                .startsWith("Gef\u00fchrter Start"));
+        List<View> counts = tagged(a, "search-room-count");
+        assertFalse("DE room plaques render", counts.isEmpty());
+        assertTrue("DE short plaque keeps number",
+                ((TextView) counts.get(0)).getText().toString()
+                        .startsWith("01 \u00b7"));
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+    }
+
+    /** Wayfinding route rules (search8): every state names its
+     *  step, entries/history/options spoken with room+place,
+     *  clock urgency ink, clear named where room allows. Pure. */
+    @Test public void routeRules() {
+        assertEquals("01 \u00b7 Find",
+                GlobalSearchScreen.findRoomLabel(false));
+        assertEquals("01 \u00b7 Finden",
+                GlobalSearchScreen.findRoomLabel(true));
+        assertEquals("03 \u00b7 Review",
+                GlobalSearchScreen.reviewRoomLabel(false));
+        assertEquals("03 \u00b7 Wiederholen",
+                GlobalSearchScreen.reviewRoomLabel(true));
+        assertEquals("02 \u00b7 Prove",
+                GlobalSearchScreen.routeStepLabel(1, false));
+        assertEquals("Step 1 of 3: Find. ",
+                GlobalSearchScreen.routePositionDescription(0, false));
+        assertEquals("Schritt 3 von 3: Wiederholen. ",
+                GlobalSearchScreen.routePositionDescription(2, true));
+        assertEquals("Room 2, exhibit 1 of 6. ",
+                GlobalSearchScreen.entryRoomPositionLabel(2, 1, 6, false));
+        assertEquals("Raum 1, Exponat 3 von 4. ",
+                GlobalSearchScreen.entryRoomPositionLabel(1, 3, 4, true));
+        assertEquals("Room 1. ",
+                GlobalSearchScreen.entryRoomPositionLabel(1, 1, 1, false));
+        assertEquals("Recent 2 of 3. Search again for pressing",
+                GlobalSearchScreen.historyPositionDescription(1, 3,
+                        "pressing", false));
+        assertEquals("Zuletzt 1 von 2. Erneut suchen nach Pressing",
+                GlobalSearchScreen.historyPositionDescription(0, 2,
+                        "Pressing", true));
+        assertEquals("Option B, 2 of 4. Compact",
+                GlobalSearchScreen.proveOptionPositionDescription(1, 4,
+                        "Compact", false));
+        assertEquals("Option A, 1 von 3. Kompakt",
+                GlobalSearchScreen.proveOptionPositionDescription(0, 3,
+                        "Kompakt", true));
+        assertTrue(GlobalSearchScreen.clockUrgent(10));
+        assertFalse(GlobalSearchScreen.clockUrgent(11));
+        assertEquals("Clear \u00d7",
+                GlobalSearchScreen.clearVisibleLabel(411, false));
+        assertEquals("L\u00f6schen \u00d7",
+                GlobalSearchScreen.clearVisibleLabel(411, true));
+        assertEquals("\u00d7",
+                GlobalSearchScreen.clearVisibleLabel(320, false));
+        assertEquals("Why", GlobalSearchScreen.verdictWhyLabel(false));
+        assertEquals("Warum", GlobalSearchScreen.verdictWhyLabel(true));
+    }
+
+    /** Render assertions (411): route step opens guided+results
+     *  ledger lines, entry spoken with room, prove options spoken
+     *  with place, verdict at 03 Review in a framed exit, gold 1. */
+    @Test public void routeRenders411() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        View step = a.body.findViewWithTag("search-route-step");
+        assertNotNull("route step on guided ledger", step);
+        assertEquals("01 \u00b7 Find", ((TextView) step).getText().toString());
+        assertTrue(String.valueOf(step.getContentDescription())
+                .startsWith("Step 1 of 3: Find. "));
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        field.setText("pressing");
+        ShadowLooper.idleMainLooper();
+        assertNotNull("route step on results ledger",
+                a.body.findViewWithTag("search-route-step"));
+        List<View> opens = tagged(a, "search-action-open");
+        assertFalse("entries render", opens.isEmpty());
+        assertTrue("entry spoken with room",
+                String.valueOf(opens.get(0).getContentDescription())
+                        .startsWith("Room 1, exhibit 1 of "));
+        List<View> proves = tagged(a, "search-action-prove");
+        for (View prove : proves) {
+            prove.performClick();
+            ShadowLooper.idleMainLooper();
+            if (a.body.findViewWithTag("search-prove-frame") != null) break;
+        }
+        List<View> options = tagged(a, "search-prove-option");
+        assertFalse("prove options render", options.isEmpty());
+        assertTrue("option spoken with place",
+                String.valueOf(options.get(0).getContentDescription())
+                        .startsWith("Option A, 1 of "));
+        options.get(0).performClick();
+        ShadowLooper.idleMainLooper();
+        View review = a.body.findViewWithTag("search-review-room");
+        assertNotNull("verdict review room", review);
+        assertEquals("03 \u00b7 Review",
+                ((TextView) review).getText().toString());
+        assertNotNull("framed exit top",
+                a.body.findViewWithTag("search-exit-frame-top"));
+        assertNotNull("framed exit bottom",
+                a.body.findViewWithTag("search-exit-frame-bottom"));
+        assertEquals("gold once in verdict", 1,
+                tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (320dp/XL): route step and short plaque
+     *  keep their numbers, clear stays glyph-only, gold once. */
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void routeRenders320Xl() throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        View step = a.body.findViewWithTag("search-route-step");
+        assertNotNull("route step narrow", step);
+        assertEquals("01 \u00b7 Find", ((TextView) step).getText().toString());
+        View clear = a.body.findViewWithTag("search-clear");
+        assertNotNull("clear renders", clear);
+        assertEquals("\u00d7", ((TextView) clear).getText().toString());
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        assertTrue(tagged(a, "search-concept-row").size() >= 3);
+    }
+
+    /** Render assertions (DE 320dp): German route step opens the
+     *  ledger line, never silent English, gold once. */
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void routeRendersDe320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        for (int i = 0; i < 100
+                && tagged(a, "search-concept-row").size() < 3; i++) {
+            ShadowLooper.idleMainLooper();
+            Thread.sleep(100);
+        }
+        View step = a.body.findViewWithTag("search-route-step");
+        assertNotNull("DE route step", step);
+        assertEquals("01 \u00b7 Finden",
+                ((TextView) step).getText().toString());
+        assertTrue(String.valueOf(step.getContentDescription())
+                .startsWith("Schritt 1 von 3: Finden. "));
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+    }
+
+    /** State-in-words rules (search9): current route step, entry
+     *  state, prove lock, threshold expansion, clock urgency,
+     *  reveal outcome, next review, faded guidance and the results
+     *  announcement are all named in words EN+DE. Pure. */
+    @Test public void stateRules() {
+        assertTrue(GlobalSearchScreen.sequenceStepCurrent(0, 0));
+        assertFalse(GlobalSearchScreen.sequenceStepCurrent(1, 0));
+        assertTrue(GlobalSearchScreen.sequenceStepCurrent(2, 9));
+        assertEquals("You are here: step 2 of 3, Prove. "
+                        + "Route: find, prove, review.",
+                GlobalSearchScreen.routeStateDescription(1, false));
+        assertEquals("Du bist hier: Schritt 3 von 3, Wiederholen. "
+                        + "Route: finden, beweisen, wiederholen.",
+                GlobalSearchScreen.routeStateDescription(2, true));
+        assertEquals("Locked",
+                GlobalSearchScreen.entryStateLabel(true, false));
+        assertEquals("Gesperrt",
+                GlobalSearchScreen.entryStateLabel(true, true));
+        assertEquals("", GlobalSearchScreen.entryStateLabel(false, false));
+        assertEquals(". Locked: finish the unlocking lesson first.",
+                GlobalSearchScreen.proveStateSuffix(true, false));
+        assertEquals(". Gesperrt: beende zuerst die freischaltende Lektion.",
+                GlobalSearchScreen.proveStateSuffix(true, true));
+        assertEquals("", GlobalSearchScreen.proveStateSuffix(false, false));
+        assertEquals("All 12 lessons \u00b7 6 shown. 6 shown first.",
+                GlobalSearchScreen.thresholdDescription(false, 12, 6,
+                        "lessons", false));
+        assertEquals("Show fewer \u00b7 12 shown. All 12 shown.",
+                GlobalSearchScreen.thresholdDescription(true, 12, 6,
+                        "lessons", false));
+        assertEquals("Weniger zeigen \u00b7 12 gezeigt. Alle 12 gezeigt.",
+                GlobalSearchScreen.thresholdDescription(true, 12, 6,
+                        "lektionen", true));
+        assertEquals("60s", GlobalSearchScreen.clockVisibleLabel(60, false));
+        assertEquals("10s left",
+                GlobalSearchScreen.clockVisibleLabel(10, false));
+        assertEquals("9 s \u00fcbrig",
+                GlobalSearchScreen.clockVisibleLabel(9, true));
+        assertEquals("0s left", GlobalSearchScreen.clockVisibleLabel(0, false));
+        assertEquals(" Not the correct answer.",
+                GlobalSearchScreen.revealStateSuffix(false, false, false));
+        assertEquals(" Nicht die richtige Antwort.",
+                GlobalSearchScreen.revealStateSuffix(false, false, true));
+        assertEquals("Next review",
+                GlobalSearchScreen.verdictNextLabel(false));
+        assertEquals("N\u00e4chste Wiederholung",
+                GlobalSearchScreen.verdictNextLabel(true));
+        assertEquals("Guidance faded \u00b7 3 recent",
+                GlobalSearchScreen.guidedLedgerLabel(0, 3, false));
+        assertEquals("Anleitung ausgeblendet \u00b7 2 zuletzt",
+                GlobalSearchScreen.guidedLedgerLabel(0, 2, true));
+        assertEquals("12 results for pressing \u00b7 3 rooms",
+                GlobalSearchScreen.resultsAnnouncement(12, 3,
+                        "pressing", false));
+        assertEquals("1 Ergebnis f\u00fcr Pressing \u00b7 1 Raum",
+                GlobalSearchScreen.resultsAnnouncement(1, 1,
+                        "Pressing", true));
+    }
+
+    /** Render assertions (411): current step lit and spoken,
+     *  prove spoken with room, clock in words, verdict next-review
+     *  labelled, unchosen options state their outcome, gold 1. */
+    @Test public void stateRenders411() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        View sequence = a.body.findViewWithTag("search-sequence");
+        assertNotNull("sequence", sequence);
+        assertTrue(String.valueOf(sequence.getContentDescription())
+                .startsWith("You are here: step 1 of 3, Find."));
+        List<View> steps = tagged(a, "search-sequence-step");
+        assertEquals("three steps", 3, steps.size());
+        assertTrue("current step lit apart from muted steps",
+                ((TextView) steps.get(0)).getCurrentTextColor()
+                        != ((TextView) steps.get(1)).getCurrentTextColor());
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        field.setText("pressing");
+        ShadowLooper.idleMainLooper();
+        List<View> proves = tagged(a, "search-action-prove");
+        assertFalse("prove rails render", proves.isEmpty());
+        assertTrue("prove spoken with room",
+                String.valueOf(proves.get(0).getContentDescription())
+                        .startsWith("Room 1, exhibit 1 of "));
+        for (View prove : proves) {
+            prove.performClick();
+            ShadowLooper.idleMainLooper();
+            if (a.body.findViewWithTag("search-prove-frame") != null) break;
+        }
+        assertTrue("prove step stated",
+                String.valueOf(a.body.findViewWithTag("search-sequence")
+                        .getContentDescription())
+                        .startsWith("You are here: step 2 of 3, Prove."));
+        TextView clock = (TextView) a.body.findViewWithTag("search-prove-clock");
+        assertNotNull("clock", clock);
+        assertEquals("60s", clock.getText().toString());
+        List<View> options = tagged(a, "search-prove-option");
+        assertTrue("options render", options.size() >= 2);
+        options.get(0).performClick();
+        ShadowLooper.idleMainLooper();
+        assertTrue("review step stated",
+                String.valueOf(a.body.findViewWithTag("search-sequence")
+                        .getContentDescription())
+                        .startsWith("You are here: step 3 of 3, Review."));
+        View nextLabel = a.body.findViewWithTag("search-verdict-next-label");
+        assertNotNull("next review labelled", nextLabel);
+        assertEquals("Next review", ((TextView) nextLabel).getText().toString());
+        assertNotNull("next review line",
+                a.body.findViewWithTag("search-verdict-next"));
+        boolean unchosenStated = false;
+        for (View option : tagged(a, "search-prove-option")) {
+            if (String.valueOf(option.getContentDescription())
+                    .contains("Not the correct answer.")) {
+                unchosenStated = true;
+            }
+        }
+        assertTrue("unchosen outcome in words", unchosenStated);
+        assertEquals("gold once in verdict", 1,
+                tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (320dp/XL): current step stated, clear
+     *  glyph-only in the narrow room, gold once, concepts render. */
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void stateRenders320Xl() throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        View sequence = a.body.findViewWithTag("search-sequence");
+        assertNotNull("sequence narrow", sequence);
+        assertTrue(String.valueOf(sequence.getContentDescription())
+                .startsWith("You are here: step 1 of 3, Find."));
+        assertEquals("three steps narrow", 3,
+                tagged(a, "search-sequence-step").size());
+        View clear = a.body.findViewWithTag("search-clear");
+        assertNotNull("clear renders", clear);
+        assertEquals("\u00d7", ((TextView) clear).getText().toString());
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        assertTrue(tagged(a, "search-concept-row").size() >= 3);
+    }
+
+    /** Render assertions (DE 320dp): current step stated in
+     *  German, never silent English, gold once. */
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void stateRendersDe320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        for (int i = 0; i < 100
+                && tagged(a, "search-concept-row").size() < 3; i++) {
+            ShadowLooper.idleMainLooper();
+            Thread.sleep(100);
+        }
+        View sequence = a.body.findViewWithTag("search-sequence");
+        assertNotNull("DE sequence", sequence);
+        assertTrue(String.valueOf(sequence.getContentDescription())
+                .startsWith("Du bist hier: Schritt 1 von 3, Finden."));
+        List<View> steps = tagged(a, "search-sequence-step");
+        assertEquals("three DE steps", 3, steps.size());
+        assertEquals("01 \u00b7 Finden",
+                ((TextView) steps.get(0)).getText().toString());
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+    }
+
+    private static boolean hasAncestorTag(View v, String tag) {
+        android.view.ViewParent parent = v.getParent();
+        while (parent instanceof View) {
+            if (tag.equals(((View) parent).getTag())) return true;
+            parent = parent.getParent();
+        }
+        return false;
+    }
+
+    /** Cover, contents, closing wall rules (search10): guided
+        destinations in words, every wall without an exit closes
+        with a counted end line naming the next step EN+DE. Pure. */
+    @Test public void coverRules() {
+        assertEquals("Search \u2192",
+                GlobalSearchScreen.conceptDestinationLabel(0, false));
+        assertEquals("Suchen \u2192",
+                GlobalSearchScreen.conceptDestinationLabel(0, true));
+        assertEquals("Search",
+                GlobalSearchScreen.conceptDestinationLabel(2, false));
+        assertEquals("Suchen",
+                GlobalSearchScreen.conceptDestinationLabel(2, true));
+        assertEquals("Again",
+                GlobalSearchScreen.conceptDestinationLabel(-1, false));
+        assertEquals("Erneut",
+                GlobalSearchScreen.conceptDestinationLabel(-1, true));
+        assertEquals("End of the wall \u00b7 12 exhibits \u00b7 3 rooms"
+                        + " \u00b7 prove one, or clear the search",
+                GlobalSearchScreen.wallEndResultsLabel(12, 3, false));
+        assertEquals("Ende der Wand \u00b7 1 Exponat \u00b7 1 Raum"
+                        + " \u00b7 beweise eines oder l\u00f6sche die Suche",
+                GlobalSearchScreen.wallEndResultsLabel(1, 1, true));
+        assertEquals("End of the guided start \u00b7 Guided start"
+                        + " \u00b7 4 concepts \u00b7 2 recent"
+                        + " \u00b7 or type one word",
+                GlobalSearchScreen.wallEndGuidedLabel(4, 2, false));
+        assertEquals("Ende des gef\u00fchrten Starts \u00b7 Anleitung"
+                        + " ausgeblendet \u00b7 3 zuletzt"
+                        + " \u00b7 oder tippe ein Wort",
+                GlobalSearchScreen.wallEndGuidedLabel(0, 3, true));
+        assertEquals("End of the guided start \u00b7 type one word",
+                GlobalSearchScreen.wallEndGuidedLabel(0, 0, false));
+        assertEquals("End of this wall \u00b7 nearest exhibit and"
+                        + " concepts hung \u00b7 try one word from the idea",
+                GlobalSearchScreen.wallEndNomatchLabel(true, 4, false));
+        assertEquals("Ende dieser Wand \u00b7 nichts geh\u00e4ngt"
+                        + " \u00b7 versuch ein Wort aus der Idee",
+                GlobalSearchScreen.wallEndNomatchLabel(false, 0, true));
+        assertEquals("End of the options \u00b7 choose one answer",
+                GlobalSearchScreen.wallEndProveLabel(false));
+        assertEquals("Ende der Optionen \u00b7 w\u00e4hle eine Antwort",
+                GlobalSearchScreen.wallEndProveLabel(true));
+        assertEquals(2, GlobalSearchScreen.WALL_END_MAX_LINES);
+    }
+
+    /** Render assertions (411): writing plate inside the cover
+        frame before the route sequence, destinations on guided
+        rows, stacked room heads, closing wall in guided, results,
+        nomatch and prove, gold once throughout. */
+    @Test public void coverRenders411() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        View plate = a.body.findViewWithTag("search-writing-plate");
+        assertNotNull("writing plate", plate);
+        assertTrue("plate inside cover frame",
+                hasAncestorTag(plate, "search-head-frame"));
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        assertTrue("field inside writing plate",
+                hasAncestorTag(field, "search-writing-plate"));
+        assertTrue("clear inside writing plate", hasAncestorTag(
+                a.body.findViewWithTag("search-clear"),
+                "search-writing-plate"));
+        assertNotNull("plate top rule",
+                a.body.findViewWithTag("search-writing-plate-top"));
+        assertEquals("destination per guided row",
+                tagged(a, "search-concept-row").size(),
+                tagged(a, "search-concept-destination").size());
+        assertEquals("Search \u2192", ((TextView) tagged(a,
+                "search-concept-destination").get(0)).getText().toString());
+        TextView guidedEnd = (TextView) a.body.findViewWithTag(
+                "search-wall-end");
+        assertNotNull("guided closing wall", guidedEnd);
+        assertTrue(guidedEnd.getText().toString()
+                .startsWith("End of the guided start"));
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        field.setText("pressing");
+        ShadowLooper.idleMainLooper();
+        List<View> heads = tagged(a, "search-group-head");
+        assertFalse("room heads render", heads.isEmpty());
+        for (View head : heads) {
+            assertEquals("room head stacked", LinearLayout.VERTICAL,
+                    ((LinearLayout) head).getOrientation());
+            assertEquals("room title child 0", "search-group-title",
+                    ((ViewGroup) head).getChildAt(0).getTag());
+            assertEquals("room count under title", "search-room-count",
+                    ((ViewGroup) head).getChildAt(1).getTag());
+        }
+        TextView resultsEnd = (TextView) a.body.findViewWithTag(
+                "search-wall-end");
+        assertNotNull("results closing wall", resultsEnd);
+        assertTrue(resultsEnd.getText().toString()
+                .startsWith("End of the wall"));
+        assertTrue(resultsEnd.getText().toString()
+                .contains("prove one, or clear the search"));
+        List<View> proves = tagged(a, "search-action-prove");
+        for (View prove : proves) {
+            prove.performClick();
+            ShadowLooper.idleMainLooper();
+            if (a.body.findViewWithTag("search-prove-frame") != null) break;
+        }
+        assertNotNull("prove frame",
+                a.body.findViewWithTag("search-prove-frame"));
+        TextView proveEnd = (TextView) a.body.findViewWithTag(
+                "search-wall-end");
+        assertNotNull("prove closing wall", proveEnd);
+        assertEquals("End of the options \u00b7 choose one answer",
+                proveEnd.getText().toString());
+        assertEquals("gold once in prove", 1,
+                tagged(a, "search-gold-rule").size());
+        field.setText("zzzzqqnomatch");
+        ShadowLooper.idleMainLooper();
+        TextView nomatchEnd = (TextView) a.body.findViewWithTag(
+                "search-wall-end");
+        assertNotNull("nomatch closing wall", nomatchEnd);
+        assertTrue(nomatchEnd.getText().toString()
+                .startsWith("End of this wall"));
+    }
+
+    /** Render assertions (320dp/XL): cover plate, destinations and
+        closing wall start whole in the narrow room, gold once. */
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void coverRenders320Xl() throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        assertNotNull("writing plate narrow",
+                a.body.findViewWithTag("search-writing-plate"));
+        assertTrue("field in plate narrow", hasAncestorTag(
+                a.body.findViewWithTag("search-field"),
+                "search-writing-plate"));
+        assertEquals("destination per guided row narrow",
+                tagged(a, "search-concept-row").size(),
+                tagged(a, "search-concept-destination").size());
+        assertNotNull("closing wall narrow",
+                a.body.findViewWithTag("search-wall-end"));
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (DE 320dp): German destinations and
+        closing wall in the narrow room, never silent English. */
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void coverRendersDe320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        for (int i = 0; i < 100
+                && tagged(a, "search-concept-row").size() < 3; i++) {
+            ShadowLooper.idleMainLooper();
+            Thread.sleep(100);
+        }
+        assertTrue("DE 320 concept index settled",
+                tagged(a, "search-concept-row").size() >= 3);
+        assertEquals("Suchen \u2192", ((TextView) tagged(a,
+                "search-concept-destination").get(0)).getText().toString());
+        TextView end = (TextView) a.body.findViewWithTag("search-wall-end");
+        assertNotNull("DE closing wall", end);
+        assertTrue(end.getText().toString()
+                .startsWith("Ende des gef\u00fchrten Starts"));
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+    }
+
+    /** Full-measure label wall rules (search11): destination on
+        every entry, verdict wall-end and stopped clock in words,
+        labels wrap whole at two lines, EN+DE. Pure. */
+    @Test public void labelRules() {
+        GlobalSearchIndex.Entry open = new GlobalSearchIndex.Entry(
+                GlobalSearchIndex.Kind.LESSON, "l1", "Pressing", "", "", "", -1);
+        GlobalSearchIndex.Entry locked = new GlobalSearchIndex.Entry(
+                GlobalSearchIndex.Kind.LESSON, "l2", "Pressing", "", "", "", -1);
+        locked.locked = true;
+        assertEquals("Open \u2192",
+                GlobalSearchScreen.entryDestinationLabel(open, false));
+        assertEquals("\u00d6ffnen \u2192",
+                GlobalSearchScreen.entryDestinationLabel(open, true));
+        assertEquals("Unlock first \u2192",
+                GlobalSearchScreen.entryDestinationLabel(locked, false));
+        assertEquals("Freischalten \u2192",
+                GlobalSearchScreen.entryDestinationLabel(locked, true));
+        assertTrue(GlobalSearchScreen.wallEndReviewLabel(false)
+                .startsWith("End of the options"));
+        assertTrue(GlobalSearchScreen.wallEndReviewLabel(false)
+                .contains("answer marked above"));
+        assertTrue(GlobalSearchScreen.wallEndReviewLabel(true)
+                .startsWith("Ende der Optionen"));
+        assertTrue(GlobalSearchScreen.wallEndReviewLabel(true)
+                .contains("Antwort oben markiert"));
+        assertFalse(GlobalSearchScreen.wallEndReviewLabel(false)
+                .contains("choose one answer"));
+        assertEquals("Done", GlobalSearchScreen.clockDoneLabel(false));
+        assertEquals("Fertig", GlobalSearchScreen.clockDoneLabel(true));
+        assertTrue(GlobalSearchScreen.clockDoneDescription(false)
+                .startsWith("Clock stopped"));
+        assertTrue(GlobalSearchScreen.clockDoneDescription(true)
+                .startsWith("Uhr gestoppt"));
+        assertEquals(2, GlobalSearchScreen.LABEL_MAX_LINES);
+    }
+
+    /** Render assertions (411): stacked ledger, destination under
+        guided title and on every entry, stacked prove head with
+        title at full measure, verdict wall-end truthful and clock
+        Done, stacked exits, gold once. */
+    @Test public void labelRenders411() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        View ledger = a.body.findViewWithTag("search-ledger-line");
+        assertNotNull("ledger", ledger);
+        assertEquals("ledger stacked", LinearLayout.VERTICAL,
+                ((LinearLayout) ledger).getOrientation());
+        assertEquals("route step child 0", "search-route-step",
+                ((ViewGroup) ledger).getChildAt(0).getTag());
+        assertEquals("summary under step", "search-ledger-summary",
+                ((ViewGroup) ledger).getChildAt(1).getTag());
+        TextView summary = (TextView) a.body.findViewWithTag(
+                "search-ledger-summary");
+        assertEquals("summary wraps whole", 2, summary.getMaxLines());
+        assertEquals("destination per guided row",
+                tagged(a, "search-concept-row").size(),
+                tagged(a, "search-concept-destination").size());
+        for (View destination : tagged(a, "search-concept-destination")) {
+            assertTrue("destination under title",
+                    hasAncestorTag(destination, "search-concept-label"));
+        }
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        field.setText("pressing");
+        ShadowLooper.idleMainLooper();
+        assertEquals("destination on every entry",
+                tagged(a, "search-action-open").size(),
+                tagged(a, "search-entry-destination").size());
+        assertFalse("entries render",
+                tagged(a, "search-entry-destination").isEmpty());
+        List<View> proves = tagged(a, "search-action-prove");
+        for (View prove : proves) {
+            prove.performClick();
+            ShadowLooper.idleMainLooper();
+            if (a.body.findViewWithTag("search-prove-frame") != null) break;
+        }
+        View proveHead = a.body.findViewWithTag("search-prove-head");
+        assertNotNull("prove head", proveHead);
+        assertEquals("prove head stacked", LinearLayout.VERTICAL,
+                ((LinearLayout) proveHead).getOrientation());
+        assertEquals("plaque line child 0", "search-prove-plaque-line",
+                ((ViewGroup) proveHead).getChildAt(0).getTag());
+        assertEquals("title under plaque line", "search-prove-title",
+                ((ViewGroup) proveHead).getChildAt(1).getTag());
+        TextView proveTitle = (TextView) a.body.findViewWithTag(
+                "search-prove-title");
+        assertEquals("prove title wraps whole", 2,
+                proveTitle.getMaxLines());
+        assertNotNull("clock on plaque line", a.body.findViewWithTag(
+                "search-prove-clock"));
+        List<View> options = tagged(a, "search-prove-option");
+        assertFalse("options render", options.isEmpty());
+        options.get(0).performClick();
+        ShadowLooper.idleMainLooper();
+        TextView clock = (TextView) a.body.findViewWithTag(
+                "search-prove-clock");
+        assertEquals("clock done in verdict", "Done",
+                clock.getText().toString());
+        TextView end = (TextView) a.body.findViewWithTag("search-wall-end");
+        assertNotNull("verdict wall end", end);
+        assertTrue(end.getText().toString()
+                .contains("answer marked above"));
+        assertFalse(end.getText().toString()
+                .contains("choose one answer"));
+        View exits = a.body.findViewWithTag("search-open-back-row");
+        assertNotNull("exits", exits);
+        assertEquals("exits stacked", LinearLayout.VERTICAL,
+                ((LinearLayout) exits).getOrientation());
+        assertEquals("open child 0", "search-plaque-open",
+                ((ViewGroup) exits).getChildAt(0).getTag());
+        assertEquals("return under open", "search-back-results",
+                ((ViewGroup) exits).getChildAt(1).getTag());
+        assertEquals("gold once in verdict", 1,
+                tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (320dp/XL): stacked ledger and guided
+        destinations start whole in the narrow room, gold once. */
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void labelRenders320Xl() throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        View ledger = a.body.findViewWithTag("search-ledger-line");
+        assertNotNull("ledger narrow", ledger);
+        assertEquals("ledger stacked narrow", LinearLayout.VERTICAL,
+                ((LinearLayout) ledger).getOrientation());
+        assertEquals("destination per guided row narrow",
+                tagged(a, "search-concept-row").size(),
+                tagged(a, "search-concept-destination").size());
+        for (View step : tagged(a, "search-sequence-step")) {
+            assertEquals("sequence step wraps whole", 2,
+                    ((TextView) step).getMaxLines());
+        }
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (DE 320dp): German stacked ledger and
+        destinations, never silent English, gold once. */
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void labelRendersDe320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        for (int i = 0; i < 100
+                && tagged(a, "search-concept-row").size() < 3; i++) {
+            ShadowLooper.idleMainLooper();
+            Thread.sleep(100);
+        }
+        assertTrue("DE 320 concept index settled",
+                tagged(a, "search-concept-row").size() >= 3);
+        View ledger = a.body.findViewWithTag("search-ledger-line");
+        assertNotNull("DE ledger", ledger);
+        assertEquals("DE ledger stacked", LinearLayout.VERTICAL,
+                ((LinearLayout) ledger).getOrientation());
+        assertEquals("Suchen \u2192", ((TextView) tagged(a,
+                "search-concept-destination").get(0)).getText().toString());
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+    }
+}

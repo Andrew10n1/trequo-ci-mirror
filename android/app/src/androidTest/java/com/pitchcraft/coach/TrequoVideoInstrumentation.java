@@ -1,0 +1,754 @@
+package com.pitchcraft.coach;
+
+import android.app.Activity;
+import android.app.Instrumentation;
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.SystemClock;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.json.JSONArray;
+
+/**
+ * Test-only instrumentation: plays a bundled generated clip (test pattern, no private content) in the production
+ * VideoPlayerActivity and checks play, pause, seek, a freehand stroke with undo, and mark (no note-dialog coverage) on the real device.
+ * It uses only the platform Instrumentation class, so it adds no dependency. Results use the standard instrumentation
+ * status protocol so Firebase Test Lab can read them. Screenshots go to the app external files directory.
+ */
+public class TrequoVideoInstrumentation extends Instrumentation {
+    private static final Pattern CLOCK = Pattern.compile("(\\d+):(\\d\\d) / (\\d+):(\\d\\d)");
+    private Context target;
+    private int passed, failed;
+    // Emulator shard: -1 = all (default/local), 0 = video checks 1-8 +
+    // audit routes 0-29, 1 = audit routes 30-58 + checks 10-11.
+    // Union of shards 0+1 is the full suite; no check/route dropped.
+    private int shard = -1;
+    private int reported;
+    private String auditReport = "";
+    private final StringBuilder flipEvidence = new StringBuilder();
+
+    // Infrastructure death (activity/process/device lost) is NOT an
+    // assertion verdict: run-connected-shard.sh vetoes its one
+    // device-lost rerun when the log carries AssertionError, so an
+    // activity killed mid-walk must fail as InfraFailure or the
+    // recovery path can never fire (run80 shard device-lost).
+    private static final class InfraFailure extends RuntimeException {
+        InfraFailure(String m) { super(m); }
+    }
+    private void infra(String m) { throw new InfraFailure(m); }
+
+    // AUDIT-FLIP evidence must survive logcat loss (run80: no
+    // AUDIT-FLIP lines reached the job log). Every line goes to
+    // logcat, the final stream result, and audit-flip.txt in the
+    // screenshots dir, rewritten per line so a later device death
+    // still leaves the steps already walked on disk for adb pull.
+    private void logFlip(String line) {
+        android.util.Log.i("TrequoAudit", line);
+        flipEvidence.append(line).append('\n');
+        try {
+            File dir = target.getExternalFilesDir("screenshots");
+            if (dir == null) return;
+            dir.mkdirs();
+            try (FileOutputStream o = new FileOutputStream(new File(dir, "audit-flip.txt"))) {
+                o.write(flipEvidence.toString().getBytes("UTF-8"));
+            }
+        } catch (Throwable ignored) { }
+    }
+
+    @Override public void onCreate(Bundle arguments) {
+        super.onCreate(arguments);
+        if (arguments != null && arguments.getString("trequoShard") != null) {
+            try {
+                int parsed = Integer.parseInt(arguments.getString("trequoShard"));
+                shard = (parsed == 0 || parsed == 1) ? parsed : -1;
+            } catch (NumberFormatException e) { shard = -1; }
+        }
+        start();
+    }
+
+    private interface Check { void run() throws Exception; }
+
+    private boolean inShard(int n) {
+        if (shard < 0 || n == 9) return true; // audit routes split inside test 9
+        return shard == 0 ? n <= 8 : n >= 10;
+    }
+
+    // AGP's connected-test parser expects numtests to equal the number
+    // of tests this process actually reports, with current running
+    // 1..numtests. Reporting the full-suite total (11) from a shard
+    // that runs only 9 (shard 0: checks 1-9) or 3 (shard 1: checks
+    // 9-11) tests makes the run look incomplete even when every
+    // reported test passes. Report per-shard totals and a sequential
+    // current instead; check names still identify the original check.
+    // Derived from inShard (not hardcoded 9/3) so adding a check can
+    // never silently desync numtests from the tests actually reported.
+    private int shardTotal(int total) {
+        int n = 0;
+        for (int i = 1; i <= total; i++) if (inShard(i)) n++;
+        return n;
+    }
+
+    private void test(int n, int total, String name, Check c) {
+        if (!inShard(n)) return;
+        Bundle b = new Bundle();
+        b.putString("id", "TrequoVideoInstrumentation");
+        b.putString("class", "com.pitchcraft.coach.TrequoVideoInstrumentation");
+        b.putString("test", name);
+        b.putInt("current", ++reported);
+        b.putInt("numtests", shardTotal(total));
+        sendStatus(1, b);
+        // Progress log per check: on a slow CI emulator the connected
+        // task prints nothing until the whole suite ends, so without
+        // this a healthy-but-slow run is indistinguishable from a hang
+        // (Buildkite #44 post-boot silence). Logcat is the heartbeat.
+        android.util.Log.i("TrequoAudit", "CHECK start " + n + "/" + total + " " + name + " shard=" + shard);
+        try {
+            c.run();
+            passed++;
+            android.util.Log.i("TrequoAudit", "CHECK pass " + n + "/" + total + " " + name);
+            sendStatus(0, b);
+        } catch (Throwable t) {
+            failed++;
+            android.util.Log.i("TrequoAudit", "CHECK fail " + n + "/" + total + " " + name + ": " + t);
+            b.putString("stack", t.getClass().getSimpleName() + ": " + t.getMessage());
+            sendStatus(-2, b);
+        }
+    }
+
+    private Uri copyClip() throws Exception {
+        File out = new File(target.getCacheDir(), "sample-clip.mp4");
+        try (InputStream in = getContext().getAssets().open("sample-clip.mp4"); OutputStream os = new FileOutputStream(out)) {
+            byte[] buf = new byte[8192];
+            for (int r; (r = in.read(buf)) > 0; ) os.write(buf, 0, r);
+        }
+        return Uri.fromFile(out);
+    }
+
+    private static View find(View v, String tag) {
+        return v.findViewWithTag(tag);
+    }
+
+    private static TextView clockView(View v) {
+        if (v instanceof TextView && CLOCK.matcher(((TextView) v).getText()).matches()) return (TextView) v;
+        if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) {
+            TextView t = clockView(((ViewGroup) v).getChildAt(i));
+            if (t != null) return t;
+        }
+        return null;
+    }
+
+    /** Returns {positionSeconds, durationSeconds} read from the on-screen clock. */
+    private int[] clock(Activity a) {
+        final TextView[] t = new TextView[1];
+        runOnMainSync(() -> t[0] = clockView(a.getWindow().getDecorView()));
+        if (t[0] == null) return new int[] {-1, -1};
+        final String[] s = new String[1];
+        runOnMainSync(() -> s[0] = t[0].getText().toString());
+        Matcher m = CLOCK.matcher(s[0]);
+        if (!m.matches()) return new int[] {-1, -1};
+        return new int[] {Integer.parseInt(m.group(1)) * 60 + Integer.parseInt(m.group(2)), Integer.parseInt(m.group(3)) * 60 + Integer.parseInt(m.group(4))};
+    }
+
+    private boolean waitFor(Check cond, long ms) {
+        long end = SystemClock.uptimeMillis() + ms;
+        while (SystemClock.uptimeMillis() < end) {
+            try { cond.run(); return true; } catch (Throwable ignored) { SystemClock.sleep(200); }
+        }
+        try { cond.run(); return true; } catch (Throwable t) { return false; }
+    }
+
+    private boolean playingLabel(Activity a) {
+        final CharSequence[] cd = new CharSequence[1];
+        runOnMainSync(() -> { View v = find(a.getWindow().getDecorView(), VideoPlayerActivity.TAG_PLAY); cd[0] = v == null ? null : v.getContentDescription(); });
+        return cd[0] != null && cd[0].toString().toLowerCase(java.util.Locale.ROOT).contains("pause");
+    }
+
+    private void click(Activity a, String tag) {
+        runOnMainSync(() -> find(a.getWindow().getDecorView(), tag).performClick());
+    }
+
+    private void shot(Activity a, String name) {
+        try {
+            Bitmap bmp = getUiAutomation().takeScreenshot();
+            if (bmp == null) return;
+            try {
+                File dir = target.getExternalFilesDir("screenshots");
+                if (dir == null) return;
+                dir.mkdirs();
+                try (FileOutputStream o = new FileOutputStream(new File(dir, name + ".png"))) { bmp.compress(Bitmap.CompressFormat.PNG, 100, o); }
+            } finally { bmp.recycle(); } // 29+ full-screen bitmaps/shard: free each, don't GC-pressure the app mid-audit
+        } catch (Throwable ignored) { }
+    }
+
+
+    private android.view.accessibility.AccessibilityNodeInfo findNode(android.view.accessibility.AccessibilityNodeInfo n, String cls, String text) {
+        if (n == null) return null;
+        boolean ok = (cls == null || cls.contentEquals(n.getClassName() == null ? "" : n.getClassName()))
+                && (text == null || text.equalsIgnoreCase(n.getText() == null ? "" : n.getText().toString()));
+        if (ok && (cls != null || text != null)) return n;
+        for (int i = 0; i < n.getChildCount(); i++) {
+            android.view.accessibility.AccessibilityNodeInfo r = findNode(n.getChild(i), cls, text);
+            if (r != null) return r;
+        }
+        return null;
+    }
+
+    private String dump(android.view.accessibility.AccessibilityNodeInfo n) {
+        if (n == null) return "";
+        StringBuilder b = new StringBuilder("[" + n.getClassName() + ":" + n.getText() + (n.isClickable() ? ":click" : "") + "]");
+        for (int i = 0; i < n.getChildCount(); i++) b.append(dump(n.getChild(i)));
+        return b.toString();
+    }
+
+    private int strokeCount(JSONArray frames, String kind) {
+        int n = 0;
+        for (int i = 0; i < frames.length(); i++) {
+            JSONArray st = frames.optJSONObject(i).optJSONArray("s");
+            for (int j = 0; st != null && j < st.length(); j++) if (kind == null || kind.equals(st.optJSONObject(j).optString("k", "line"))) n++;
+        }
+        return n;
+    }
+
+    private void touchSeek(Activity a, float frac) {
+        final View[] sb = new View[1];
+        runOnMainSync(() -> sb[0] = find(a.getWindow().getDecorView(), VideoPlayerActivity.TAG_SEEK));
+        final int[] loc = new int[2];
+        runOnMainSync(() -> sb[0].getLocationOnScreen(loc));
+        long t = SystemClock.uptimeMillis();
+        float x = loc[0] + sb[0].getWidth() * frac, y = loc[1] + sb[0].getHeight() / 2f;
+        sendPointerSync(MotionEvent.obtain(t, t, MotionEvent.ACTION_DOWN, x, y, 0));
+        sendPointerSync(MotionEvent.obtain(t, t + 40, MotionEvent.ACTION_UP, x, y, 0));
+    }
+
+    private String clipId() {
+        return VideoPlayerActivity.clipIdFor(Uri.fromFile(new File(target.getCacheDir(), "sample-clip.mp4")));
+    }
+
+
+    private static final java.util.List<String> UNLABELLED = new java.util.ArrayList<>();
+    private static void countViews(View v, int[] counts) {
+        counts[0]++;
+        if (v.isClickable() && v.getVisibility() == View.VISIBLE) {
+            CharSequence label = v.getContentDescription();
+            if ((label == null || label.length() == 0) && v instanceof TextView) {
+                label = ((TextView) v).getText();
+            }
+            if ((label == null || label.length() == 0) && v instanceof android.widget.EditText) {
+                label = ((android.widget.EditText) v).getHint();
+            }
+            if (v.getWidth() == 0 || v.getHeight() == 0) label = "hidden-zero-size";
+            if (label == null || label.length() == 0) {
+                counts[1]++;
+                int[] loc = new int[2]; v.getLocationOnScreen(loc);
+                UNLABELLED.add(v.getClass().getSimpleName() + " tag=" + v.getTag()
+                        + " bounds=" + loc[0] + "," + loc[1] + " " + v.getWidth() + "x" + v.getHeight());
+            }
+        }
+        if (v instanceof ViewGroup) {
+            for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) {
+                countViews(((ViewGroup) v).getChildAt(i), counts);
+            }
+        }
+    }
+
+    private void fail(String m) { throw new AssertionError(m); }
+
+    // TalkBack device-tier prep (proof 2026-12-30 train35 residue):
+    // traversal-order evidence from the real accessibility node
+    // tree (virtual nodes included, e.g. board chrome), which the
+    // Robolectric labelled-clickable audit cannot see. Counts and
+    // the first labels in traversal order are logged per route.
+    // Train36 emulator evidence (a715ac80): unlabelledFocusable
+    // 1/3/1/1 on home/boardpro/coach/matchsim, counted but not
+    // named, so no lane could fix them. Every unlabelled node is
+    // now named (class, view id, bounds, clickable/focusable/
+    // scrollable/enabled, child count) in unlabelled=[...];
+    // zero-unlabelled stays asserted by the Robolectric audit and
+    // AUDIT counts, speech/focus on hardware stays owner-phone
+    // tier (docs/engineering/TALKBACK-DEVICE-CHECKLIST.md).
+    private static void traversalWalk(
+            android.view.accessibility.AccessibilityNodeInfo n,
+            int[] counts, StringBuilder order, StringBuilder unlabelled) {
+        if (n == null) return;
+        CharSequence label = n.getContentDescription();
+        if (label == null || label.length() == 0) label = n.getText();
+        boolean focusable = n.isImportantForAccessibility()
+                && (n.isClickable() || n.isFocusable()
+                        || (label != null && label.length() > 0));
+        if (focusable) {
+            counts[0]++;
+            if (label == null || label.length() == 0) {
+                counts[1]++;
+                if (counts[1] <= 12) {
+                    if (unlabelled.length() > 0) unlabelled.append("; ");
+                    CharSequence cls = n.getClassName();
+                    String name = cls == null ? "?" : cls.toString();
+                    int dot = name.lastIndexOf('.');
+                    if (dot >= 0) name = name.substring(dot + 1);
+                    android.graphics.Rect b = new android.graphics.Rect();
+                    n.getBoundsInScreen(b);
+                    unlabelled.append(name)
+                            .append(" id=").append(n.getViewIdResourceName())
+                            .append(" bounds=").append(b.left).append(',')
+                            .append(b.top).append('-').append(b.right)
+                            .append(',').append(b.bottom)
+                            .append(n.isClickable() ? " clickable" : "")
+                            .append(n.isFocusable() ? " focusable" : "")
+                            .append(n.isScrollable() ? " scrollable" : "")
+                            .append(n.isEnabled() ? "" : " disabled")
+                            .append(" children=").append(n.getChildCount());
+                }
+            } else if (counts[0] <= 12) {
+                if (order.length() > 0) order.append(" > ");
+                String s = label.toString().replace('\n', ' ');
+                order.append(s.length() > 40 ? s.substring(0, 40) : s);
+            }
+        }
+        for (int i = 0; i < n.getChildCount(); i++) {
+            traversalWalk(n.getChild(i), counts, order, unlabelled);
+        }
+    }
+
+    // Shard 1 starts cold on routes 30-58 (no video checks first to warm
+    // the process), so a fixed 700ms settle flakes under emulator load:
+    // a route that is still inflating reads <5 views or a finishing
+    // activity. Poll until the route actually renders (>=5 views,
+    // activity alive) up to 8s; the assertions themselves are unchanged.
+    private int[] waitForRoute(Activity a, String route) {
+        long end = SystemClock.uptimeMillis() + 8000;
+        int[] counts = new int[2];
+        while (true) {
+            if (a.isFinishing() || a.isDestroyed()) infra("route " + route + " killed activity (device/process lost)");
+            counts = new int[2];
+            UNLABELLED.clear();
+            final int[] c = counts;
+            runOnMainSync(() -> countViews(a.getWindow().getDecorView(), c));
+            if (counts[0] >= 5) return counts;
+            if (SystemClock.uptimeMillis() >= end) return counts;
+            SystemClock.sleep(250);
+        }
+    }
+
+
+    private static void collectText(View v, StringBuilder out) {
+        // Rendered text plus spoken text: canvas/custom views carry
+        // their copy in contentDescription (what TalkBack announces),
+        // so TextView-only collection misses real uncertainty lines.
+        CharSequence cd = v.getContentDescription();
+        if (cd != null && cd.length() > 0) out.append(cd).append('\n');
+        if (v instanceof TextView) {
+            CharSequence s = ((TextView) v).getText();
+            if (s != null && s.length() > 0) out.append(s).append('\n');
+            if (v instanceof android.widget.EditText) {
+                CharSequence hint = ((android.widget.EditText) v).getHint();
+                if (hint != null && hint.length() > 0) out.append(hint).append('\n');
+            }
+        }
+        if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++)
+            collectText(((ViewGroup) v).getChildAt(i), out);
+    }
+    private String visibleText(Activity a) {
+        final StringBuilder out = new StringBuilder();
+        runOnMainSync(() -> collectText(a.getWindow().getDecorView(), out));
+        return out.toString();
+    }
+    private static String matchedNeedle(String text, String... needles) {
+        String low = text.toLowerCase(java.util.Locale.ROOT);
+        for (String n : needles) if (low.contains(n)) return n;
+        return null;
+    }
+    private static android.widget.ScrollView largestScroll(View v) {
+        android.widget.ScrollView best = v instanceof android.widget.ScrollView
+                ? (android.widget.ScrollView) v : null;
+        if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) {
+            android.widget.ScrollView c = largestScroll(((ViewGroup) v).getChildAt(i));
+            if (c != null && (best == null || c.getHeight() > best.getHeight())) best = c;
+        }
+        return best;
+    }
+    // Union of text over the whole scrollable route, not just the
+    // first viewport: an uncertainty plaque below the fold is still
+    // rendered guided-loop content a learner reaches by scrolling.
+    // Bounded steps, scroll restored to top, activity death is infra.
+    private String scrolledText(Activity a, String route) {
+        StringBuilder union = new StringBuilder(visibleText(a));
+        final android.widget.ScrollView[] sv = new android.widget.ScrollView[1];
+        runOnMainSync(() -> sv[0] = largestScroll(a.getWindow().getDecorView()));
+        if (sv[0] == null) return union.toString();
+        int lastY = -1;
+        for (int step = 0; step < 12; step++) {
+            if (a.isFinishing() || a.isDestroyed())
+                infra("flip walk route " + route + " killed activity (device/process lost)");
+            final int[] y = new int[1];
+            runOnMainSync(() -> { sv[0].scrollBy(0, Math.max(200, sv[0].getHeight() / 2)); y[0] = sv[0].getScrollY(); });
+            if (y[0] == lastY) break;
+            lastY = y[0];
+            SystemClock.sleep(250);
+            union.append(visibleText(a));
+        }
+        runOnMainSync(() -> sv[0].scrollTo(0, 0));
+        return union.toString();
+    }
+
+    @Override public void onStart() {
+        super.onStart();
+        target = getTargetContext();
+        final Activity[] holder = new Activity[1];
+        final int total = 13;
+        test(1, total, "clipOpensAndReportsDuration", () -> {
+            Uri uri = copyClip();
+            Intent i = new Intent(target, VideoPlayerActivity.class).setData(uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            holder[0] = startActivitySync(i);
+            Activity a = holder[0];
+            if (!waitFor(() -> { if (clock(a)[1] < 7) throw new AssertionError(); }, 30000)) fail("duration not shown, clock=" + clock(a)[0] + "/" + clock(a)[1]);
+            shot(a, "01-opened");
+        });
+        test(2, total, "playAdvancesPosition", () -> {
+            Activity a = holder[0];
+            if (a == null) fail("no activity");
+            // Initial state is not assumed (restoredPlaying/autoplay):
+            // the play button label is the truth (Play = paused).
+            if (!playingLabel(a)) click(a, VideoPlayerActivity.TAG_PLAY);
+            int start = clock(a)[0];
+            if (!waitFor(() -> { int c = clock(a)[0]; if (c < 2 && c <= start) throw new AssertionError(); }, 20000)) fail("position did not advance, clock=" + clock(a)[0] + " labelPlaying=" + playingLabel(a));
+            shot(a, "02-playing");
+        });
+        test(3, total, "pauseHoldsPosition", () -> {
+            Activity a = holder[0];
+            if (playingLabel(a)) click(a, VideoPlayerActivity.TAG_PLAY);
+            SystemClock.sleep(600);
+            int p1 = clock(a)[0];
+            SystemClock.sleep(1500);
+            int p2 = clock(a)[0];
+            if (p1 < 0 || p1 != p2) fail("position moved while paused: " + p1 + " -> " + p2);
+            shot(a, "03-paused");
+        });
+        test(4, total, "seekMovesPosition", () -> {
+            Activity a = holder[0];
+            final View[] sb = new View[1];
+            runOnMainSync(() -> sb[0] = find(a.getWindow().getDecorView(), VideoPlayerActivity.TAG_SEEK));
+            // touch only: no programmatic setProgress, so a no-op touch cannot be masked
+            int before = clock(a)[0];
+            if (before >= 5) fail("precondition: position already in the target window before the seek: " + before);
+            final int[] loc = new int[2];
+            runOnMainSync(() -> sb[0].getLocationOnScreen(loc));
+            long t = SystemClock.uptimeMillis();
+            float x = loc[0] + sb[0].getWidth() * 0.75f, y = loc[1] + sb[0].getHeight() / 2f;
+            sendPointerSync(MotionEvent.obtain(t, t, MotionEvent.ACTION_DOWN, x, y, 0));
+            sendPointerSync(MotionEvent.obtain(t, t + 40, MotionEvent.ACTION_UP, x, y, 0));
+            if (!waitFor(() -> { int c = clock(a)[0]; if (c < 5 || c > 7) throw new AssertionError(); }, 12000)) fail("seek did not land near 75%, clock before=" + before + " now=" + clock(a)[0]);
+            shot(a, "04-seeked");
+        });
+        test(5, total, "freehandStrokeSavesAndUndoRemoves", () -> {
+            Activity a = holder[0];
+            final View[] cv = new View[1];
+            runOnMainSync(() -> cv[0] = find(a.getWindow().getDecorView(), VideoPlayerActivity.TAG_CANVAS));
+            final int[] loc = new int[2];
+            runOnMainSync(() -> cv[0].getLocationOnScreen(loc));
+            int w = cv[0].getWidth(), h = cv[0].getHeight();
+            long t = SystemClock.uptimeMillis();
+            float x0 = loc[0] + w * 0.2f, y0 = loc[1] + h * 0.7f, x1 = loc[0] + w * 0.8f, y1 = loc[1] + h * 0.3f;
+            sendPointerSync(MotionEvent.obtain(t, t, MotionEvent.ACTION_DOWN, x0, y0, 0));
+            sendPointerSync(MotionEvent.obtain(t, t + 30, MotionEvent.ACTION_MOVE, (x0 + x1) / 2, (y0 + y1) / 2, 0));
+            sendPointerSync(MotionEvent.obtain(t, t + 60, MotionEvent.ACTION_UP, x1, y1, 0));
+            SystemClock.sleep(400);
+            String id = VideoPlayerActivity.clipIdFor(Uri.fromFile(new File(target.getCacheDir(), "sample-clip.mp4")));
+            PitchCraftStore store = new PitchCraftStore(target);
+            JSONArray frames = store.getArray(VideoAnalysisModel.drawKey(id));
+            int strokes = 0;
+            for (int i = 0; i < frames.length(); i++) strokes += frames.optJSONObject(i).optJSONArray("s").length();
+            if (strokes != 1) fail("expected 1 stroke after drawing, got " + strokes + " in " + frames);
+            shot(a, "05-drawn");
+            click(a, VideoPlayerActivity.TAG_UNDO);
+            SystemClock.sleep(300);
+            frames = store.getArray(VideoAnalysisModel.drawKey(id));
+            strokes = 0;
+            for (int i = 0; i < frames.length(); i++) strokes += frames.optJSONObject(i).optJSONArray("s").length();
+            if (strokes != 0) fail("undo left " + strokes + " strokes");
+        });
+        test(6, total, "markMomentSavesBookmark", () -> {
+            Activity a = holder[0];
+            click(a, VideoPlayerActivity.TAG_MARK);
+            SystemClock.sleep(300);
+            String id = VideoPlayerActivity.clipIdFor(Uri.fromFile(new File(target.getCacheDir(), "sample-clip.mp4")));
+            int marks = new PitchCraftStore(target).getArray(VideoAnalysisModel.marksKey(id)).length();
+            if (marks != 1) fail("expected 1 mark, got " + marks);
+            shot(a, "06-marked");
+        });
+        test(7, total, "noteDialogSavesTimestampedNote", () -> {
+            Activity a = holder[0];
+            click(a, "video.kind.note");
+            final View[] cv = new View[1];
+            runOnMainSync(() -> cv[0] = find(a.getWindow().getDecorView(), VideoPlayerActivity.TAG_CANVAS));
+            final int[] loc = new int[2];
+            runOnMainSync(() -> cv[0].getLocationOnScreen(loc));
+            int posAtDraw = clock(a)[0];
+            long t = SystemClock.uptimeMillis();
+            float x = loc[0] + cv[0].getWidth() * 0.5f, y = loc[1] + cv[0].getHeight() * 0.5f;
+            sendPointerSync(MotionEvent.obtain(t, t, MotionEvent.ACTION_DOWN, x, y, 0));
+            sendPointerSync(MotionEvent.obtain(t, t + 40, MotionEvent.ACTION_UP, x, y, 0));
+            final android.view.accessibility.AccessibilityNodeInfo[] edit = new android.view.accessibility.AccessibilityNodeInfo[1];
+            if (!waitFor(() -> { edit[0] = findNode(getUiAutomation().getRootInActiveWindow(), "android.widget.EditText", null); if (edit[0] == null) throw new AssertionError(); }, 12000)) fail("note dialog did not appear");
+            shot(a, "07a-note-dialog");
+            Bundle args = new Bundle();
+            args.putCharSequence(android.view.accessibility.AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, "Press trigger");
+            if (!edit[0].performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SET_TEXT, args)) fail("could not type into the label field");
+            android.view.accessibility.AccessibilityNodeInfo add = findNode(getUiAutomation().getRootInActiveWindow(), null, "Add");
+            if (add == null) fail("Add button not found, window=" + dump(getUiAutomation().getRootInActiveWindow()));
+            add.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK);
+            SystemClock.sleep(600);
+            JSONArray frames = new PitchCraftStore(target).getArray(VideoAnalysisModel.drawKey(clipId()));
+            if (strokeCount(frames, "note") != 1) fail("expected 1 note stroke, frames=" + frames);
+            JSONArray st = null; long ft = -1;
+            for (int i = 0; i < frames.length(); i++) { JSONArray s2 = frames.optJSONObject(i).optJSONArray("s"); for (int j = 0; s2 != null && j < s2.length(); j++) if ("note".equals(s2.optJSONObject(j).optString("k"))) { st = s2; ft = frames.optJSONObject(i).optLong("t"); if (!"Press trigger".equals(s2.optJSONObject(j).optString("x"))) fail("note text was " + s2.optJSONObject(j).optString("x")); } }
+            if (Math.abs(ft / 1000.0 - posAtDraw) > 1.5) fail("note timestamp " + ft + "ms vs clock " + posAtDraw + "s");
+            shot(a, "07b-note-saved");
+        });
+        test(8, total, "reopenReloadsSavedNoteAndMark", () -> {
+            Activity first = holder[0];
+            runOnMainSync(first::finish);
+            SystemClock.sleep(800);
+            Uri uri = Uri.fromFile(new File(target.getCacheDir(), "sample-clip.mp4"));
+            holder[0] = startActivitySync(new Intent(target, VideoPlayerActivity.class).setData(uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            Activity a = holder[0];
+            if (!waitFor(() -> { if (clock(a)[1] < 7) throw new AssertionError(); }, 30000)) fail("reopened clip did not load");
+            JSONArray frames = new PitchCraftStore(target).getArray(VideoAnalysisModel.drawKey(clipId()));
+            if (strokeCount(frames, "note") != 1) fail("note lost across reopen, frames=" + frames);
+            if (new PitchCraftStore(target).getArray(VideoAnalysisModel.marksKey(clipId())).length() != 1) fail("bookmark lost across reopen");
+            // the freehand stroke was undone in case 5, so only the note and the bookmark are expected to persist
+            // touch-seek to the note time (75%, where it was drawn), hold 3s so the recording shows it, then to 25% and hold 3s to show it is gone
+            touchSeek(a, 0.75f);
+            if (!waitFor(() -> { int c = clock(a)[0]; if (c < 5 || c > 7) throw new AssertionError(); }, 12000)) fail("seek to note time landed at " + clock(a)[0]);
+            SystemClock.sleep(3000);
+            shot(a, "08a-note-time-hold");
+            touchSeek(a, 0.25f);
+            if (!waitFor(() -> { int c = clock(a)[0]; if (c < 1 || c > 3) throw new AssertionError(); }, 12000)) fail("seek to 25% landed at " + clock(a)[0]);
+            SystemClock.sleep(3000);
+            shot(a, "08b-off-time-hold");
+        });
+
+        // Full emulator audit (owner 2026-12-23): every route, back, unknown
+        // route, unlabelled-clickable count per route, screenshot per route.
+        // Emulator tier only.
+        final Activity[] main = new Activity[1];
+        test(9, total, "auditAllRoutes", () -> {
+            main[0] = startActivitySync(new Intent(target, MainActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            Activity a = main[0];
+            SystemClock.sleep(6000);
+            // All 59 canonical routes (RouteRegistry denominator, wire-all W6);
+            // aliases board/decision/matchlab resolve to boardpro/decide/matchsim.
+            String[] routes = {
+                "home","analysehome","analysisguide","analysislearn","artefacts","benchmark",
+                "boardpro","clipimport","coach","constraint","create","datadepth",
+                "debrief","decide","diagnostic","djugend","drillnew","engines",
+                "examples","feed","feedback","gamelab","glossary","guidedmatch",
+                "halftime","idp","issue","learn","lesson","licencepath",
+                "livematchday","masterclasses","matchsim","matchvideo","matchweek","model",
+                "modelstudio","notebook","players","portfolio","profile","proveit",
+                "review","search","session","sessionplayer","settings","study",
+                "studylog","studymatch","substitution","sync","tacticalpath","tagger",
+                "teamtalk","trackingclip","vaepvalidation","videoembed","viva"};
+            java.lang.reflect.Method show = MainActivity.class
+                    .getDeclaredMethod("showPage", String.class);
+            show.setAccessible(true);
+            StringBuilder report = new StringBuilder();
+            int from = shard == 1 ? 30 : 0;
+            int to = shard == 0 ? 30 : routes.length;
+            for (int ri = from; ri < to; ri++) {
+                String route = routes[ri];
+                android.util.Log.i("TrequoAudit", "ROUTE start " + (ri + 1) + "/" + routes.length + " " + route);
+                final Throwable[] err = new Throwable[1];
+                runOnMainSync(() -> {
+                    try { show.invoke(a, route); } catch (Throwable e) { err[0] = e; }
+                });
+                if (err[0] != null) fail("route " + route + " threw " + err[0]);
+                SystemClock.sleep(700);
+                final int[] counts = waitForRoute(a, route);
+                for (String u : UNLABELLED) report.append("AUDIT-UNLABELLED route=").append(route).append(" ").append(u).append("\n");
+                report.append("AUDIT route=").append(route)
+                        .append(" views=").append(counts[0])
+                        .append(" unlabelledClickable=").append(counts[1]).append("\n");
+                if (counts[0] < 5) fail("route " + route + " rendered only " + counts[0] + " views");
+                shot(a, "audit-" + route);
+            }
+            auditReport = report.toString();
+            android.util.Log.i("TrequoAudit", auditReport);
+            java.io.File dir = target.getExternalFilesDir("screenshots");
+            if (dir != null) {
+                dir.mkdirs();
+                try (FileOutputStream o = new FileOutputStream(new File(dir, "audit-routes.txt"))) {
+                    o.write(report.toString().getBytes("UTF-8"));
+                }
+            }
+        });
+        test(10, total, "auditBackAndUnknownRoute", () -> {
+            Activity a = main[0];
+            if (a == null) infra("no main activity (device/process lost)");
+            java.lang.reflect.Method show = MainActivity.class
+                    .getDeclaredMethod("showPage", String.class);
+            show.setAccessible(true);
+            runOnMainSync(() -> {
+                try { show.invoke(a, "board"); } catch (Throwable e) { throw new RuntimeException(e); }
+            });
+            SystemClock.sleep(700);
+            runOnMainSync(a::onBackPressed);
+            SystemClock.sleep(700);
+            if (a.isFinishing()) fail("back from board finished the app");
+            final Throwable[] err = new Throwable[1];
+            runOnMainSync(() -> {
+                try { show.invoke(a, "no-such-route-xyz"); } catch (Throwable e) { err[0] = e; }
+            });
+            SystemClock.sleep(700);
+            if (a.isFinishing() || a.isDestroyed()) infra("unknown route killed activity (device/process lost)");
+            shot(a, "audit-unknown-route");
+            runOnMainSync(() -> {
+                try { show.invoke(a, "home"); } catch (Throwable e) { throw new RuntimeException(e); }
+            });
+            SystemClock.sleep(700);
+            shot(a, "audit-home-after-unknown");
+        });
+        test(11, total, "auditSearchAndSettingsReachable", () -> {
+            Activity a = main[0];
+            java.lang.reflect.Method show = MainActivity.class
+                    .getDeclaredMethod("showPage", String.class);
+            show.setAccessible(true);
+            for (String route : new String[]{"search", "settings", "profile", "vaepvalidation"}) {
+                runOnMainSync(() -> {
+                    try { show.invoke(a, route); } catch (Throwable e) { throw new RuntimeException(e); }
+                });
+                SystemClock.sleep(700);
+                final int[] counts = waitForRoute(a, route);
+                if (counts[0] < 5) fail(route + " empty");
+                shot(a, "audit-reach-" + route);
+            }
+        });
+
+        // Daily-flip guided walk (content/data criteria 3+6+7): route
+        // audit alone only proves >=5 views. This walks Analyse ->
+        // Study/MatchLab -> Debrief in sequence, in EN then DE
+        // (AppLanguage pref + fresh activity, restored after), and
+        // asserts uncertainty + guided next-step lines are rendered
+        // or spoken text somewhere on the scrollable route. Every
+        // step logs AUDIT-FLIP/AUDIT-TALKBACK via logFlip (logcat +
+        // audit-flip.txt + stream result) BEFORE its assertion, with
+        // the matched needle, so a failure still leaves evidence.
+        test(12, total, "analyseMatchLabDebriefGuidedWalk", () -> {
+            if (main[0] == null) infra("no main activity (device/process lost)");
+            String[][] walk = {
+                {"analysehome", "guided"},
+                {"study", "uncertainty"},
+                {"matchsim", "guided"},
+                {"debrief", "uncertainty"},
+            };
+            String[] guidedNeedles = {"next step", "next", "try", "mission", "predict", "reveal",
+                    "explain", "nächster schritt", "naechster schritt", "weiter", "aufgabe",
+                    "vorhersagen", "aufdecken", "erklären", "versuch"};
+            String[] uncertaintyNeedles = {"within noise", "regret", "±", "thin sample",
+                    "withheld", "not estimable", "robust", "fragile", "uncertainty",
+                    "low confidence", "standard error", "insufficient",
+                    "innerhalb des rauschens", "rauschen", "bedauern", "dünne stichprobe",
+                    "stichprobe", "zurückgehalten", "nicht schätzbar", "fragil",
+                    "unsicherheit", "konfidenz", "nicht belastbar"};
+            try {
+                for (String lang : new String[]{AppLanguage.EN, AppLanguage.DE}) {
+                    AppLanguage.set(target, lang);
+                    Activity a;
+                    if (AppLanguage.EN.equals(lang)) {
+                        a = main[0];
+                    } else {
+                        runOnMainSync(() -> main[0].finish());
+                        SystemClock.sleep(800);
+                        main[0] = startActivitySync(new Intent(target, MainActivity.class)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                        a = main[0];
+                        SystemClock.sleep(3000);
+                    }
+                    logFlip("AUDIT-FLIP start lang=" + lang + " shard=" + shard);
+                    java.lang.reflect.Method show = MainActivity.class
+                            .getDeclaredMethod("showPage", String.class);
+                    show.setAccessible(true);
+                    for (String[] step : walk) {
+                        String route = step[0];
+                        if (a.isFinishing() || a.isDestroyed())
+                            infra("flip walk route " + route + " killed activity (device/process lost)");
+                        runOnMainSync(() -> {
+                            try { show.invoke(a, route); } catch (Throwable e) { throw new RuntimeException(e); }
+                        });
+                        SystemClock.sleep(700);
+                        int[] counts = waitForRoute(a, route);
+                        String text = scrolledText(a, route);
+                        String guidedHit = matchedNeedle(text, guidedNeedles);
+                        String uncertaintyHit = matchedNeedle(text, uncertaintyNeedles);
+                        logFlip("AUDIT-FLIP route=" + route + " lang=" + lang
+                                + " views=" + counts[0] + " textChars=" + text.length()
+                                + " guided=" + (guidedHit != null) + " guidedNeedle=" + guidedHit
+                                + " uncertainty=" + (uncertaintyHit != null)
+                                + " uncertaintyNeedle=" + uncertaintyHit);
+                        logFlip("AUDIT-TALKBACK route=" + route + " lang=" + lang
+                                + " unlabelledClickable=" + counts[1]);
+                        if (counts[0] < 5) fail("flip walk route " + route + " lang=" + lang
+                                + " rendered only " + counts[0] + " views");
+                        if (text.length() < 200) fail("flip walk route " + route + " lang=" + lang
+                                + " text too thin: " + text.length() + " chars");
+                        if ("guided".equals(step[1]) && guidedHit == null)
+                            fail("flip walk route " + route + " lang=" + lang
+                                    + " shows no guided next-step line");
+                        if ("uncertainty".equals(step[1]) && uncertaintyHit == null)
+                            fail("flip walk route " + route + " lang=" + lang
+                                    + " shows no uncertainty/withheld line");
+                        shot(a, "audit-flip-" + lang + "-" + route);
+                    }
+                    logFlip("AUDIT-FLIP done lang=" + lang);
+                }
+            } finally {
+                AppLanguage.set(target, AppLanguage.EN);
+            }
+        });
+        test(13, total, "talkBackTraversalPrep", () -> {
+            Activity a = main[0];
+            if (a == null) infra("no main activity (device/process lost)");
+            java.lang.reflect.Method show = MainActivity.class
+                    .getDeclaredMethod("showPage", String.class);
+            show.setAccessible(true);
+            for (String route : new String[]{"home", "boardpro", "coach", "matchsim"}) {
+                runOnMainSync(() -> {
+                    try { show.invoke(a, route); } catch (Throwable e) { throw new RuntimeException(e); }
+                });
+                SystemClock.sleep(700);
+                int[] counts = waitForRoute(a, route);
+                if (counts[0] < 5) fail("traversal route " + route + " rendered only " + counts[0] + " views");
+                android.view.accessibility.AccessibilityNodeInfo root =
+                        getUiAutomation().getRootInActiveWindow();
+                if (root == null) infra("no accessibility root on " + route + " (device/process lost)");
+                int[] trav = new int[2];
+                StringBuilder order = new StringBuilder();
+                StringBuilder unlabelled = new StringBuilder();
+                traversalWalk(root, trav, order, unlabelled);
+                logFlip("AUDIT-TALKBACK-TRAVERSAL route=" + route
+                        + " focusable=" + trav[0]
+                        + " unlabelledFocusable=" + trav[1]
+                        + " unlabelled=[" + unlabelled + "]"
+                        + " order=" + order);
+                if (trav[0] == 0) fail("traversal route " + route + " has no focusable nodes");
+                shot(a, "audit-traversal-" + route);
+            }
+        });
+        try { if (holder[0] != null) runOnMainSync(() -> holder[0].finish()); } catch (Throwable ignored) { }
+        try { if (main[0] != null) runOnMainSync(() -> main[0].finish()); } catch (Throwable ignored) { }
+        Bundle r = new Bundle();
+        r.putString(Instrumentation.REPORT_KEY_STREAMRESULT, "\nTrequoVideoInstrumentation shard=" + shard + " passed=" + passed + " failed=" + failed + "\n" + auditReport + flipEvidence);
+        finish(failed == 0 ? Activity.RESULT_OK : Activity.RESULT_CANCELED, r);
+    }
+}

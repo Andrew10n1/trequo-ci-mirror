@@ -1,0 +1,438 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GameLab findings/scenario copy (27 Dec 2026): vocabulary,
+     principle/cover wording, validate/critique/flag findings,
+     weakest-phase line, status/summary/verdict, GameScenarioEngine
+     outcome/contradiction/simulate texts and the 22-scenario
+     catalogue (gl_scenario_000..227, deduplicated). The pure-logic
+     engines resolve the same copy from GameLabCopy /
+     GameLabScenarioCopy EN/DE tables via german-flag overloads;
+     these resources are the resource form, asserted equal to the
+     tables per index by GameLabGermanStringsTest. EN in values/
+     and values-en/ mirrors the former literals exactly.
+     CHECKED_PERSONAL_USE: German checked by the lane author
+     against the EN source, du-form; stored ids, severities,
+     statuses and counts stay canonical, only display copy is
+     localised. Strings with leading/trailing/double spaces or
+     apostrophes are quoted so Android does not strip or
+     collapse them. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <string name="gl_trigger_back_pass">opponent plays a back pass</string>
+    <string name="gl_trigger_poor_touch">opponent has a poor touch</string>
+    <string name="gl_trigger_wide_receiver">ball goes to a wide player</string>
+    <string name="gl_trigger_ball_loss">we lose the ball</string>
+    <string name="gl_trigger_ball_won">we win the ball</string>
+    <string name="gl_trigger_goal_kick">goal kick</string>
+    <string name="gl_trigger_keeper_holds">keeper holds the ball</string>
+    <string name="gl_trigger_opponent_turns">opponent turns towards goal</string>
+    <string name="gl_trigger_set_piece_for">we win a set piece</string>
+    <string name="gl_trigger_set_piece_against">they win a set piece</string>
+    <string name="gl_trigger_opponent_overload">opponent overloads one side</string>
+    <string name="gl_action_press">press the ball</string>
+    <string name="gl_action_drop_block">drop into a low block</string>
+    <string name="gl_action_overload">overload the ball side</string>
+    <string name="gl_action_switch_play">switch play</string>
+    <string name="gl_action_play_through">play through the lines</string>
+    <string name="gl_action_long_ball">go long to a target</string>
+    <string name="gl_action_counter_press">counter-press</string>
+    <string name="gl_action_rest_defence">keep rest defence</string>
+    <string name="gl_action_direct_counter">counter directly</string>
+    <string name="gl_action_hold_possession">keep the ball</string>
+    <string name="gl_action_crowd_box">crowd the box</string>
+    <string name="gl_action_zonal_mark">defend zonally</string>
+    <string name="gl_action_man_mark">mark man to man</string>
+    <string name="gl_role_sweeper_keeper">Sweeper keeper</string>
+    <string name="gl_role_inverted_fb">Inverted full-back</string>
+    <string name="gl_role_holding_six">Holding six</string>
+    <string name="gl_role_ball_winner">Ball-winning midfielder</string>
+    <string name="gl_role_false_nine">False nine</string>
+    <string name="gl_role_wide_player">Wide threat</string>
+    <string name="gl_role_press_leader">Press leader</string>
+    <string name="gl_role_cover_defender">Cover defender</string>
+    <string name="gl_role_set_piece_taker">Set-piece taker</string>
+    <string name="gl_role_aerial_threat">Aerial threat</string>
+    <string name="gl_opp_high_press">High-press team</string>
+    <string name="gl_opp_low_block">Low block</string>
+    <string name="gl_opp_counter">Counter-attacking</string>
+    <string name="gl_opp_possession">Possession team</string>
+    <string name="gl_weakness_rest_defence">rest defence</string>
+    <string name="gl_weakness_long_ball">long balls</string>
+    <string name="gl_weakness_switch_play">switches of play</string>
+    <string name="gl_weakness_direct_counter">direct counters</string>
+    <string name="gl_preset_possession">Possession</string>
+    <string name="gl_preset_counter">Counter-attack</string>
+    <string name="gl_preset_press">High press</string>
+    <string name="gl_principle_text">When %1$s: %2$s.</string>
+    <!-- PluralsCandidate: %1$d is a player number (shirt/role index), not a quantity; "has" does not inflect with it. -->
+    <string name="gl_cover_role_desc" tools:ignore="PluralsCandidate">Player %1$d has the %2$s role in %3$s</string>
+    <string name="gl_cover_note_suffix">%1$s but starts in an advanced position in this shape. The app does not know where the ball is, so it cannot count this as cover.</string>
+    <string name="gl_flag_conflict_title">One trigger, two different answers in %1$s</string>
+    <string name="gl_flag_conflict_why">When %1$s, your model says both %2$s. Players cannot follow two answers to the same cue.</string>
+    <string name="gl_flag_conflict_try">Keep one answer per trigger; give the other answer its own trigger.</string>
+    <string name="gl_flag_spot_title">Players %1$s and %2$s start on the same spot in %3$s</string>
+    <string name="gl_flag_spot_why">Two players cannot stand on the same spot; the shape is impossible as drawn.</string>
+    <string name="gl_flag_spot_try">Drag one of them apart.</string>
+    <string name="gl_flag_wrong_phase_title">A principle in the wrong phase</string>
+    <string name="gl_flag_wrong_phase_why">When %1$s in %2$s: %3$s. That moment cannot happen in this phase — it belongs in %4$s.</string>
+    <string name="gl_flag_wrong_phase_try">Move it to %1$s.</string>
+    <!-- PluralsCandidate: singular/plural already split as the gl_flag_wrong_phase_summary_one/_many pair selected by count; this is the one form, so a plurals resource would duplicate the existing selection. -->
+    <string name="gl_flag_wrong_phase_summary_one" tools:ignore="PluralsCandidate">%1$d principle in %2$s use a trigger that cannot happen there</string>
+    <!-- PluralsCandidate: singular/plural already split as the gl_flag_wrong_phase_summary_one/_many pair selected by count; this is the many form, so a plurals resource would duplicate the existing selection. -->
+    <string name="gl_flag_wrong_phase_summary_many" tools:ignore="PluralsCandidate">%1$d principles in %2$s use a trigger that cannot happen there</string>
+    <string name="gl_flag_wrong_phase_summary_why">A trigger about a moment from another phase sits in %1$s, so the principle never fires where it is written.</string>
+    <string name="gl_flag_wrong_phase_summary_try">Move each one to the phase its trigger belongs in — the Simulate tab lists them.</string>
+    <string name="gl_flag_role_title">Role on the wrong kind of player</string>
+    <string name="gl_flag_role_why_not_keeper">%1$s is set on player %2$s in %3$s, who is not the keeper.</string>
+    <string name="gl_flag_role_why_keeper">%1$s is set on player %2$s in %3$s, who is the keeper.</string>
+    <string name="gl_flag_role_try_keeper">Give this role to player 1, the keeper.</string>
+    <string name="gl_flag_role_try_outfield">Give this role to an outfield player.</string>
+    <string name="gl_validate_empty_title">No model yet</string>
+    <!-- TypographyDashes: 4-3-3 is a formation, not a numeric range; hyphen is the conventional separator and mirrors the GameLabCopy table. -->
+    <string name="gl_validate_empty_why" tools:ignore="TypographyDashes">No principles in any phase and every phase still sits in the 4-3-3 default shape, so there is nothing to test or simulate.</string>
+    <string name="gl_validate_empty_try">Add at least one principle with a trigger to build-up and defence.</string>
+    <string name="gl_validate_no_principles_title">No principles in %1$s</string>
+    <string name="gl_validate_no_principles_why">This phase has no written answer; players improvise when it arrives.</string>
+    <string name="gl_validate_no_principles_try">Add one trigger and one action for this phase.</string>
+    <string name="gl_set_piece_plan_title">No set-piece plan</string>
+    <string name="gl_set_piece_plan_why">Set pieces decide tight games and your model says nothing about them, for or against.</string>
+    <string name="gl_set_piece_plan_try">Add one principle to the Set pieces phase, for and against.</string>
+    <string name="gl_critique_press_drop_title">Press and drop block both set in defence</string>
+    <string name="gl_critique_press_drop_why">Players cannot follow two opposite triggers at once; the team splits into two lines.</string>
+    <string name="gl_critique_press_drop_try">Pick one default and give the other a specific trigger, e.g. press only after a back pass.</string>
+    <string name="gl_critique_press_cover_title">Pressing with no declared cover</string>
+    <string name="gl_critique_press_cover_why">If the press is bypassed, few players remain behind the ball and counters become shots.</string>
+    <string name="gl_critique_press_cover_try">Add a rest defence principle in the attack phase or give a player the holding six or cover defender role.</string>
+    <string name="gl_critique_single_buildup_title">Single build-up idea</string>
+    <string name="gl_critique_single_buildup_why">Against a strong press you have no second option.</string>
+    <string name="gl_critique_single_buildup_try">Add a bypass principle for when the press is high.</string>
+    <string name="gl_critique_press_cue_title">Press has no opponent cue</string>
+    <string name="gl_critique_press_cue_why">Your press is tied only to your own ball loss or win. Players then do not know which opponent moment to jump on.</string>
+    <string name="gl_critique_press_cue_try">Tie the press to an opponent moment such as a back pass or a poor touch.</string>
+    <string name="gl_critique_cover_advanced_title">Cover role on an advanced starting position</string>
+    <string name="gl_critique_cover_advanced_try">Give the role to a player who starts deeper, or add a rest defence principle.</string>
+    <string name="gl_critique_empty_core_title">Empty core phases</string>
+    <string name="gl_critique_empty_core_why">Build-up and defence define identity; without them there is nothing to test.</string>
+    <string name="gl_critique_empty_core_try">Add at least one principle with a trigger to each.</string>
+    <string name="gl_critique_weakest_title">Weakest phase: %1$s</string>
+    <string name="gl_critique_weakest_try">Test %1$s against its situations, then add one principle for the check that fails first.</string>
+    <string name="gl_critique_no_pass_title">%1$s has principles but no assessed pass yet</string>
+    <!-- PluralsCandidate: singular/plural already split as the gl_critique_no_pass_why_one/_many pair selected by count; this is the one form, so a plurals resource would duplicate the existing selection. -->
+    <string name="gl_critique_no_pass_why_one" tools:ignore="PluralsCandidate">You have written %1$d principle in %2$s, but none of the %3$d checks in the situations that test it pass — the writing is untested.</string>
+    <!-- PluralsCandidate: singular/plural already split as the gl_critique_no_pass_why_one/_many pair selected by count; this is the many form, so a plurals resource would duplicate the existing selection. -->
+    <string name="gl_critique_no_pass_why_many" tools:ignore="PluralsCandidate">You have written %1$d principles in %2$s, but none of the %3$d checks in the situations that test it pass — the writing is untested.</string>
+    <string name="gl_critique_no_pass_try">Run the %1$s situations and change one principle at a time until one passes.</string>
+    <string name="gl_critique_opp_weakness_title">No plan for %1$s weakness</string>
+    <string name="gl_critique_opp_weakness_why">This opponent is vulnerable to %1$s and your model never uses it.</string>
+    <string name="gl_critique_opp_weakness_try">Add a principle using %1$s and re-run the stress test.</string>
+    <string name="gl_weakest_none">No phase is weakest: every phase answers the situations that test it — the gap, if there is one, is in what the situations do not test.</string>
+    <!-- PluralsCandidate: singular/plural already split as the gl_weakest_line_one/_many pair selected by count; this is the one form, so a plurals resource would duplicate the existing selection. -->
+    <string name="gl_weakest_line_one" tools:ignore="PluralsCandidate">Weakest phase: %1$s — %2$d check unanswered across the situations that test it%3$s.</string>
+    <!-- PluralsCandidate: singular/plural already split as the gl_weakest_line_one/_many pair selected by count; this is the many form, so a plurals resource would duplicate the existing selection. -->
+    <string name="gl_weakest_line_many" tools:ignore="PluralsCandidate">Weakest phase: %1$s — %2$d checks unanswered across the situations that test it%3$s.</string>
+    <string name="gl_weakest_suffix_none">, and no principles written there</string>
+    <!-- PluralsCandidate: singular/plural already split as the gl_weakest_suffix_one/_many pair selected by count; this is the one form, so a plurals resource would duplicate the existing selection. -->
+    <string name="gl_weakest_suffix_one" tools:ignore="PluralsCandidate">, with %1$d principle written</string>
+    <!-- PluralsCandidate: singular/plural already split as the gl_weakest_suffix_one/_many pair selected by count; this is the many form, so a plurals resource would duplicate the existing selection. -->
+    <string name="gl_weakest_suffix_many" tools:ignore="PluralsCandidate">, with %1$d principles written</string>
+    <string name="gl_next_challenge">Your sparring flags are clear. Now defend this: %1$s</string>
+    <string name="gl_status_na">Not tested: does not apply to your model</string>
+    <string name="gl_status_covered">Answered on paper</string>
+    <string name="gl_status_partial">Partly answered</string>
+    <string name="gl_status_exposed">No answer in your model yet</string>
+    <string name="gl_summary_covered">Covered</string>
+    <!-- PluralsCandidate: "checks" agrees with the %3$d total in the %2$d/%3$d ratio, not with a single selectable quantity. -->
+    <string name="gl_summary_line" tools:ignore="PluralsCandidate">%1$s · %2$d/%3$d checks%4$s</string>
+    <string name="gl_summary_blocking_none">" · no blocking issues"</string>
+    <!-- PluralsCandidate: singular/plural already split as the gl_summary_blocking_one/_many pair selected by count; this is the one form, so a plurals resource would duplicate the existing selection. -->
+    <string name="gl_summary_blocking_one" tools:ignore="PluralsCandidate">" · %1$d blocking issue"</string>
+    <!-- PluralsCandidate: singular/plural already split as the gl_summary_blocking_one/_many pair selected by count; this is the many form, so a plurals resource would duplicate the existing selection. -->
+    <string name="gl_summary_blocking_many" tools:ignore="PluralsCandidate">" · %1$d blocking issues"</string>
+    <string name="gl_verdict_na">Not tested: this situation does not apply to the model.</string>
+    <string name="gl_verdict_passed">Passed: the model answers this situation and has no blocking issue.</string>
+    <!-- PluralsCandidate: singular/plural already split as the gl_verdict_covered_blocked_one/_many pair selected by count; this is the one form, so a plurals resource would duplicate the existing selection. -->
+    <string name="gl_verdict_covered_blocked_one" tools:ignore="PluralsCandidate">Answered on paper, but the model has %1$d blocking issue — fix those first.</string>
+    <!-- PluralsCandidate: singular/plural already split as the gl_verdict_covered_blocked_one/_many pair selected by count; this is the many form, so a plurals resource would duplicate the existing selection. -->
+    <string name="gl_verdict_covered_blocked_many" tools:ignore="PluralsCandidate">Answered on paper, but the model has %1$d blocking issues — fix those first.</string>
+    <!-- PluralsCandidate: "checks" agrees with the %2$d total ("%1$d of %2$d"), not with the %1$d count. -->
+    <string name="gl_verdict_partial" tools:ignore="PluralsCandidate">Partly answered: %1$d of %2$d checks have no answer yet.</string>
+    <string name="gl_verdict_exposed">No answer in the model yet.</string>
+    <string name="gl_step_situation">Situation</string>
+    <string name="gl_step_applies">Does this apply to your model?</string>
+    <string name="gl_grounded_none">Authored situation, not drawn from a real match.</string>
+    <!-- TypographyDashes: 2-1 is a half-time score, not a numeric range; hyphen is conventional score notation. -->
+    <string name="gl_grounded_ht" tools:ignore="TypographyDashes">Grounded in France v Croatia, World Cup final 2018 (half-time 2-1) (StatsBomb open data).</string>
+    <string name="gl_immediate_press">You win the ball high, but the players behind the presser are left exposed.</string>
+    <string name="gl_immediate_drop_block">You protect the space behind your line, but the opponent keeps the ball.</string>
+    <string name="gl_immediate_overload">Numbers on the ball side win the first pass, but the far side is thinner.</string>
+    <string name="gl_immediate_switch_play">The ball reaches the far side, where the defence has to shift.</string>
+    <string name="gl_immediate_play_through">You break their first line when the pass is on; a bad pass gives the ball back in the middle.</string>
+    <string name="gl_immediate_long_ball">You skip the first line, but the duel is often a coin toss.</string>
+    <string name="gl_immediate_counter_press">You try to win the ball back in seconds, while cover may still be moving.</string>
+    <string name="gl_immediate_rest_defence">Players stay back, so a lost ball is safer but slower to win back.</string>
+    <string name="gl_immediate_direct_counter">You use the space before their shape sets, with fewer players forward.</string>
+    <string name="gl_immediate_hold_possession">You keep the ball and wear them down, but you give them time to set up.</string>
+    <string name="gl_immediate_crowd_box">More players in the box give more chances to shoot, but less cover on the counter.</string>
+    <string name="gl_immediate_zonal_mark">Defenders hold areas, so runners can be handed on, but gaps open between zones.</string>
+    <string name="gl_immediate_man_mark">Each attacker has a defender, so one run can pull a defender out of position.</string>
+    <string name="gl_reaction_high_press_press">They press with you, so the next pass is forced into the same channel.</string>
+    <string name="gl_reaction_high_press_patient">They keep their press on and aim to cut out the next pass.</string>
+    <string name="gl_reaction_high_press_direct">They drop their line to win the second ball.</string>
+    <string name="gl_reaction_high_press_compact">They hold their high line and press the first pass.</string>
+    <string name="gl_reaction_low_block_press">They sit deeper and let your press run into the block.</string>
+    <string name="gl_reaction_low_block_patient">They stay compact and wait for a loose pass in front of them.</string>
+    <string name="gl_reaction_low_block_direct">They win the header and keep the block shape.</string>
+    <string name="gl_reaction_low_block_compact">They stay in shape and offer no gaps to attack.</string>
+    <string name="gl_reaction_counter_press">They break through the gap you leave when pressing.</string>
+    <string name="gl_reaction_counter_patient">They drop off and look for a fast break when you lose the ball.</string>
+    <string name="gl_reaction_counter_direct">They take the chance to counter at pace.</string>
+    <string name="gl_reaction_counter_compact">They keep a fast forward ready for the space behind you.</string>
+    <string name="gl_reaction_possession_press">They play around your press with short passes.</string>
+    <string name="gl_reaction_possession_patient">They keep the ball and circulate until you move out of shape.</string>
+    <string name="gl_reaction_possession_direct">They keep their line and wait for you to come back.</string>
+    <string name="gl_reaction_possession_compact">They keep the ball and take their time in build-up.</string>
+    <string name="gl_outcome_note_answered">Your model gives this answer to this trigger.</string>
+    <string name="gl_outcome_note_other">Your model says %1$s here instead.</string>
+    <string name="gl_outcome_note_none">Your model has no answer to this trigger in this phase, so players improvise.</string>
+    <string name="gl_outcome_reaction_exploits">This is a known weakness of the %1$s, so the action works against them.</string>
+    <string name="gl_contradictions_empty_detail">No principles in any phase, so there is nothing to check.</string>
+    <string name="gl_tension_title">Mixed philosophy across phases</string>
+    <string name="gl_tension_detail">You keep the ball in attack but go direct the moment you win it. Players switch philosophy at the first turnover.</string>
+    <string name="gl_simulate_refusal">Fix the blocking issues and add principles to build-up and defence first.</string>
+    <string name="gl_scenario_000">Goal kick against a high press</string>
+    <string name="gl_scenario_001">Their front three push up and mark your centre-backs and pivot. Your keeper has the ball.</string>
+    <string name="gl_scenario_002">Their press is man-oriented on your first line.</string>
+    <string name="gl_scenario_003">Your players are comfortable on the ball under pressure (not assessed here).</string>
+    <string name="gl_scenario_004">Do you have a planned way out of the press?</string>
+    <string name="gl_scenario_005">Your build-up names how the ball leaves the first line.</string>
+    <string name="gl_scenario_006">Nothing in your build-up says how to beat the first line from a goal kick or when the keeper holds the ball, so players improvise and the keeper often has no safe option.</string>
+    <string name="gl_scenario_007">Do you have a second option if the first is closed?</string>
+    <string name="gl_scenario_008">You can switch between playing through and bypassing the press.</string>
+    <string name="gl_scenario_009">With one option only, an opponent who learns it can take it away.</string>
+    <string name="gl_scenario_010">Is the keeper part of the plan?</string>
+    <string name="gl_scenario_011">The keeper is used to create a free player.</string>
+    <string name="gl_scenario_012">The keeper is not used, so you play with ten against their press.</string>
+    <string name="gl_scenario_013">Possession against a low block</string>
+    <string name="gl_scenario_014">They sit deep in two compact lines and leave the wide areas open. You have the ball in their half.</string>
+    <string name="gl_scenario_015">They stay compact and wait for a mistake rather than pressing.</string>
+    <string name="gl_scenario_016">You have a lot of the ball; the question is what you do with it.</string>
+    <string name="gl_scenario_017">Do you move them sideways (switch or overload)?</string>
+    <string name="gl_scenario_018">Moving the ball side to side stretches their lines and opens gaps.</string>
+    <string name="gl_scenario_019">Without a way to move them, you pass in front of the block and they never have to break shape.</string>
+    <string name="gl_scenario_020">Do you have players who stay wide?</string>
+    <string name="gl_scenario_021">Width is provided by roles or by the shape.</string>
+    <string name="gl_scenario_022">Nobody holds the width, so the block can stay narrow.</string>
+    <string name="gl_scenario_023">Is the counter-attack against you covered while you attack?</string>
+    <string name="gl_scenario_024">You keep players behind the ball for when it is lost.</string>
+    <string name="gl_scenario_025">Nothing says who stays back, so if you lose the ball with many players forward, their first pass could reach open space.</string>
+    <string name="gl_scenario_026">You lose the ball in their half against a counter-attacking team</string>
+    <string name="gl_scenario_027">They want to win it and break at pace into the space behind your midfield.</string>
+    <string name="gl_scenario_028">They have at least one fast forward.</string>
+    <string name="gl_scenario_029">You lose the ball high up the pitch.</string>
+    <string name="gl_scenario_030">Do you have a rule for the first five seconds after losing it?</string>
+    <string name="gl_scenario_031">Your team knows whether to press the ball or retreat.</string>
+    <string name="gl_scenario_032">No rule for losing it: some players chase, some drop, and gaps appear between them.</string>
+    <string name="gl_scenario_033">Does your model declare cover for when the ball is lost?</string>
+    <string name="gl_scenario_034">On paper (declared in your principles or roles, not verified in play), players stay back if the press is beaten.</string>
+    <string name="gl_scenario_035">Nothing in your model keeps players back if the counter-press is beaten, so the break could meet your last line.</string>
+    <string name="gl_scenario_036">Does the counter-press match the cover?</string>
+    <string name="gl_scenario_037">Pressing and covering work together.</string>
+    <string name="gl_scenario_038">Counter-press without rest defence is a high-risk bet on winning the ball in seconds.</string>
+    <string name="gl_scenario_039">Defending against a patient possession team</string>
+    <string name="gl_scenario_040">They circulate the ball slowly with short passes and wait for you to move out of shape.</string>
+    <string name="gl_scenario_041">They are comfortable on the ball and will not panic under pressure.</string>
+    <string name="gl_scenario_042">You do not have the ball most of the time.</string>
+    <string name="gl_scenario_043">Does your press have specific triggers?</string>
+    <string name="gl_scenario_044">You press at chosen moments or hold a shape; both are clear.</string>
+    <string name="gl_scenario_045">Without a trigger, pressing becomes random chasing that opens passing lanes.</string>
+    <string name="gl_scenario_046">Is it clear who starts the press?</string>
+    <string name="gl_scenario_047">A first presser is named, so the others can follow.</string>
+    <string name="gl_scenario_048">Nobody is named to go first, so the press starts late or in pieces.</string>
+    <string name="gl_scenario_049">Is there a plan for when you win the ball?</string>
+    <string name="gl_scenario_050">You know whether to go direct or keep it.</string>
+    <string name="gl_scenario_051">When you win it there is no plan, and you give it straight back.</string>
+    <string name="gl_scenario_052">Minute 75 of a high-intensity plan</string>
+    <string name="gl_scenario_053">You press and counter-press all game. Players are tired and the distances between lines grow.</string>
+    <string name="gl_scenario_054">Fitness level is not known to the app. This checks only whether you planned for tiredness.</string>
+    <string name="gl_scenario_055">Do you have a lower-intensity version of the model?</string>
+    <string name="gl_scenario_056">You do not depend on full intensity for 90 minutes, or you have a fallback.</string>
+    <string name="gl_scenario_057">Pressing and counter-pressing with no fallback means the plan breaks down late in the game.</string>
+    <string name="gl_scenario_058">Your model has no press or counter-press, so a high-intensity plan is not something it relies on. Add one to test how it holds up when tired.</string>
+    <!-- TypographyDashes: 1-0 is a match score, not a numeric range; hyphen is conventional score notation. -->
+    <string name="gl_scenario_059" tools:ignore="TypographyDashes">Leading 1-0 in the 80th minute</string>
+    <string name="gl_scenario_060">You are ahead. They push players forward and chase the equaliser; your players are tired.</string>
+    <string name="gl_scenario_061">The lead is one goal.</string>
+    <string name="gl_scenario_062">The question is whether your model changes with the game state or plays the same way regardless.</string>
+    <string name="gl_scenario_063">Does your model have a way to protect a lead?</string>
+    <string name="gl_scenario_064">You can lower risk by sitting deeper or keeping the ball.</string>
+    <!-- TypographyDashes: 1-0 and 0-0 are match scores, not numeric ranges; hyphen is conventional score notation. -->
+    <string name="gl_scenario_065" tools:ignore="TypographyDashes">Your model plays the same way at 1-0 as at 0-0, so you take the same risks late on.</string>
+    <string name="gl_scenario_066">Do you have a safe way to leave your own half?</string>
+    <string name="gl_scenario_067">You have a way to relieve pressure.</string>
+    <string name="gl_scenario_068">No relief option, so they keep the ball in your half.</string>
+    <string name="gl_scenario_069">Attacking set piece against a deep block</string>
+    <string name="gl_scenario_070">You win a corner. They defend it with ten players in the box and leave nobody up front.</string>
+    <string name="gl_scenario_071">They stay deep and wait for a mistake rather than pressing.</string>
+    <string name="gl_scenario_072">A set piece is your best chance to break them down.</string>
+    <string name="gl_scenario_073">Do you attack the box from your own set piece?</string>
+    <string name="gl_scenario_074">Your set piece sends players to attack the ball.</string>
+    <string name="gl_scenario_075">Nothing in your set-piece plan attacks the box, so the corner is crossed to nobody in particular.</string>
+    <string name="gl_scenario_076">Is someone named to deliver it or attack it?</string>
+    <string name="gl_scenario_077">A taker or an aerial threat is named, so the routine has an owner.</string>
+    <string name="gl_scenario_078">Nobody is named for the delivery or the first contact, so the routine depends on whoever happens to be there.</string>
+    <string name="gl_scenario_079">If the set piece breaks down, is the counter covered?</string>
+    <string name="gl_scenario_080">You keep players behind the ball for when it is cleared.</string>
+    <string name="gl_scenario_081">Nothing says who stays back, so a cleared corner can become their break.</string>
+    <string name="gl_scenario_082">Defending a corner against a taller team</string>
+    <string name="gl_scenario_083">They win a corner. Their centre-backs come up and you are second-best in the air.</string>
+    <string name="gl_scenario_084">They have at least one tall player who attacks the ball.</string>
+    <string name="gl_scenario_085">You have to defend the box, not just the ball.</string>
+    <string name="gl_scenario_086">Do you have a marking plan for their set piece?</string>
+    <string name="gl_scenario_087">You defend the box zonally or man to man — either is a plan.</string>
+    <string name="gl_scenario_088">No marking plan for their set piece: players mark space and men at the same time, and nobody attacks the ball.</string>
+    <string name="gl_scenario_089">Is someone named to guard the edge of the box?</string>
+    <string name="gl_scenario_090">Someone guards the second ball.</string>
+    <string name="gl_scenario_091">Nobody guards the edge, so a cleared corner falls to their player.</string>
+    <string name="gl_scenario_092">Do you know what to do when you win the first ball?</string>
+    <string name="gl_scenario_093">Down to ten men after a red card</string>
+    <string name="gl_scenario_094">A player is sent off in the second half. You have ten players and the same game to play.</string>
+    <string name="gl_scenario_095">The sending-off is yours, not theirs.</string>
+    <string name="gl_scenario_096">The question is whether your model changes when you are a player short.</string>
+    <string name="gl_scenario_097">Do you have a lower-risk shape for ten men?</string>
+    <string name="gl_scenario_098">You can sit deeper or keep the ball instead of chasing the game.</string>
+    <string name="gl_scenario_099">Your model plays the same way with ten as with eleven, so the gaps you leave get bigger.</string>
+    <string name="gl_scenario_100">Do you have a way to relieve pressure?</string>
+    <string name="gl_scenario_101">You have a way out of your own half.</string>
+    <string name="gl_scenario_102">If you still press with ten, is cover declared?</string>
+    <string name="gl_scenario_103">Pressing with ten still leaves players behind the ball.</string>
+    <string name="gl_scenario_104">Pressing with ten and no cover means the break meets your last line.</string>
+    <string name="gl_scenario_105">Short corner against a deep block</string>
+    <string name="gl_scenario_106">You win a corner. They defend the box with ten players, and their first line steps out to meet a short corner.</string>
+    <string name="gl_scenario_107">The first routine is covered the moment you try it.</string>
+    <string name="gl_scenario_108">Do you have a second routine when the first is covered?</string>
+    <string name="gl_scenario_109">A short corner or a worked second routine gives you another way in.</string>
+    <string name="gl_scenario_110">With one routine only, a team that reads it takes your best chance away.</string>
+    <string name="gl_scenario_111">If the short corner breaks down, is the counter covered?</string>
+    <string name="gl_scenario_112">Near-post flick-on from their corner</string>
+    <string name="gl_scenario_113">They win a corner and work it to the near post, where a runner flicks it on to the far side.</string>
+    <string name="gl_scenario_114">They have a runner who attacks the near post.</string>
+    <string name="gl_scenario_115">The danger is the flick, not the first ball.</string>
+    <string name="gl_scenario_116">Is someone named to guard the second ball at the far post?</string>
+    <string name="gl_scenario_117">Someone guards the far side for the flick-on.</string>
+    <string name="gl_scenario_118">Nobody guards the far post, so a flicked corner falls to their player.</string>
+    <string name="gl_scenario_119">Do you know what to do when you win the flicked ball?</string>
+    <string name="gl_scenario_120">Down to ten while chasing a goal</string>
+    <string name="gl_scenario_121">A player is sent off and you are losing. You have ten players, a goal to find, and a team sitting deep.</string>
+    <string name="gl_scenario_122">You still have to create chances with a player fewer.</string>
+    <string name="gl_scenario_123">Can you still create with ten men?</string>
+    <string name="gl_scenario_124">You can still move a deep block sideways or overload one side.</string>
+    <string name="gl_scenario_125">With ten men and no way to move them, you pass in front of the block and never create a chance.</string>
+    <string name="gl_scenario_126">Down to ten while protecting a lead</string>
+    <string name="gl_scenario_127">A player is sent off and you are ahead. You have ten players, a lead to protect, and a team pushing for the equaliser.</string>
+    <string name="gl_scenario_128">The question is whether your model changes when you are a player short and ahead.</string>
+    <string name="gl_scenario_129">Are their set pieces covered while they chase?</string>
+    <string name="gl_scenario_130">You have a marking plan for the corners and free kicks they will win.</string>
+    <string name="gl_scenario_131">No marking plan for their set pieces, so the equaliser can come from a dead ball.</string>
+    <!-- TypographyDashes: 0-1 is a match score, not a numeric range; hyphen is conventional score notation. -->
+    <string name="gl_scenario_132" tools:ignore="TypographyDashes">Chasing 0-1 in the 80th minute</string>
+    <string name="gl_scenario_133">You are a goal down with ten minutes left. They sit deep in two compact lines and wait for the whistle.</string>
+    <string name="gl_scenario_134">The deficit is one goal.</string>
+    <string name="gl_scenario_135">The question is whether your model has a chasing gear or plays the same way regardless.</string>
+    <string name="gl_scenario_136">Do you have a way to break a deep block late on?</string>
+    <string name="gl_scenario_137">You can move them sideways or overload one side when time is short.</string>
+    <string name="gl_scenario_138">Without a way to move them, you pass in front of the block until the whistle.</string>
+    <string name="gl_scenario_139">Do you commit to winning it back high?</string>
+    <string name="gl_scenario_140">You press or counter-press to keep the ball in their half.</string>
+    <string name="gl_scenario_141">Without a press, they clear it and the clock runs down.</string>
+    <string name="gl_scenario_142">Do you have a set-piece route back into the game?</string>
+    <string name="gl_scenario_143">Nothing in your set-piece plan attacks the box, so a late corner is crossed to nobody in particular.</string>
+    <!-- TypographyDashes: 2-0 is a match score, not a numeric range; hyphen is conventional score notation. -->
+    <string name="gl_scenario_144" tools:ignore="TypographyDashes">Protecting a 2-0 lead, 20 minutes left</string>
+    <string name="gl_scenario_145">You are two goals up. They push players forward, take risks, and will win set pieces chasing the game.</string>
+    <string name="gl_scenario_146">The lead is two goals.</string>
+    <string name="gl_scenario_147">The question is whether your model lowers the risk or keeps playing the same way.</string>
+    <!-- TypographyDashes: 2-0 and 0-0 are match scores, not numeric ranges; hyphen is conventional score notation. -->
+    <string name="gl_scenario_148" tools:ignore="TypographyDashes">Your model plays the same way at 2-0 as at 0-0, so you take the same risks with nothing to gain.</string>
+    <string name="gl_scenario_149">No marking plan for their set pieces, so a goal back can come from a dead ball.</string>
+    <string name="gl_scenario_150">You win the ball high in their half</string>
+    <string name="gl_scenario_151">Their centre-back is caught on the ball and you win it 25 metres from their goal.</string>
+    <string name="gl_scenario_152">You win it high, with their shape stretched.</string>
+    <string name="gl_scenario_153">The question is what you do in the first seconds — and what happens if the break fails.</string>
+    <string name="gl_scenario_154">Do you know whether to break or keep it?</string>
+    <string name="gl_scenario_155">You go direct or keep it — either is a plan for the first seconds.</string>
+    <string name="gl_scenario_156">When you win it high there is no plan, and the moment dies while players look at each other.</string>
+    <string name="gl_scenario_157">Is there width to stretch them while you break?</string>
+    <string name="gl_scenario_158">Nobody holds the width, so they recover narrow and the break runs into a wall.</string>
+    <string name="gl_scenario_159">If the break fails, is the counter covered?</string>
+    <string name="gl_scenario_160">Nothing says who stays back, so a failed break becomes their break.</string>
+    <string name="gl_scenario_161">You lose the ball in your own half</string>
+    <string name="gl_scenario_162">Your centre-back is pressed on the ball and loses it 30 metres from your own goal.</string>
+    <string name="gl_scenario_163">They have runners ready to attack the space.</string>
+    <string name="gl_scenario_164">You have seconds, not minutes, to organise.</string>
+    <string name="gl_scenario_165">Do you have a rule for losing it deep?</string>
+    <string name="gl_scenario_166">Your team knows whether to press, hold or retreat.</string>
+    <string name="gl_scenario_167">No rule for losing it deep: some players chase, some drop, and the shot comes before the shape is set.</string>
+    <string name="gl_scenario_168">Is cover declared for the break?</string>
+    <string name="gl_scenario_169">On paper, players stay back if the press is beaten.</string>
+    <string name="gl_scenario_170">Nothing in your model keeps players back, so the break meets your last line.</string>
+    <string name="gl_scenario_171">Does the keeper sweep behind the line?</string>
+    <string name="gl_scenario_172">The keeper is part of the plan when the line is beaten.</string>
+    <string name="gl_scenario_173">The keeper is not used, so a ball over the top has no answer.</string>
+    <string name="gl_scenario_174">Second ball after a duel in midfield</string>
+    <string name="gl_scenario_175">A long ball drops into midfield, your midfielder duels for it, and the ball breaks loose.</string>
+    <!-- TypographyDashes: 50-50 is an even duel split, not a numeric range. -->
+    <string name="gl_scenario_176" tools:ignore="TypographyDashes">The duel is 50-50; the second ball decides the moment.</string>
+    <string name="gl_scenario_177">Both teams have runners arriving.</string>
+    <string name="gl_scenario_178">Do you have a rule for the loose ball?</string>
+    <string name="gl_scenario_179">Your team reacts to the loose ball instead of watching it.</string>
+    <string name="gl_scenario_180">No rule for the second ball: players watch it and the opponent reacts first.</string>
+    <string name="gl_scenario_181">Is there a ball-winner named for midfield duels?</string>
+    <string name="gl_scenario_182">A ball-winner is named, so the duel has an owner.</string>
+    <string name="gl_scenario_183">Nobody is named to win the midfield duel, so it depends on whoever happens to be there.</string>
+    <string name="gl_scenario_184">If you lose the second ball, is the counter covered?</string>
+    <string name="gl_scenario_185">Nothing says who stays back, so a lost second ball becomes their break.</string>
+    <string name="gl_scenario_186">Trapped wide in build-up</string>
+    <string name="gl_scenario_187">Your full-back receives wide with the touchline behind him and their winger closing in.</string>
+    <string name="gl_scenario_188">The wide player is pressed the moment he receives.</string>
+    <string name="gl_scenario_189">The question is whether the ball can leave that side.</string>
+    <string name="gl_scenario_190">Do you have a way out of the wide trap?</string>
+    <string name="gl_scenario_191">You switch it or play through — either moves the ball away from the trap.</string>
+    <string name="gl_scenario_192">Nothing in your build-up moves the ball out of the wide trap, so the full-back is forced long or loses it.</string>
+    <string name="gl_scenario_193">Does the full-back have help inside?</string>
+    <string name="gl_scenario_194">An inverted full-back or a long option gives the trapped player a way out.</string>
+    <string name="gl_scenario_195">The wide player is alone, so the press only has to beat one player.</string>
+    <string name="gl_scenario_196">Can the keeper be the free player?</string>
+    <string name="gl_scenario_197">Their press goes man-to-man on your pivot</string>
+    <string name="gl_scenario_198">Their striker drops onto your holding midfielder the moment the ball goes to a centre-back.</string>
+    <string name="gl_scenario_199">Your pivot is the player who connects defence to midfield.</string>
+    <string name="gl_scenario_200">Taking him out is their whole plan.</string>
+    <string name="gl_scenario_201">Do you have a bypass when the pivot is taken out?</string>
+    <string name="gl_scenario_202">You can bypass the press when the pivot is marked.</string>
+    <string name="gl_scenario_203">With the pivot marked and no bypass, the ball has nowhere to go but back to the keeper.</string>
+    <string name="gl_scenario_204">"Is the pivot's role named?"</string>
+    <string name="gl_scenario_205">The pivot is named, so the team knows who the press is hunting.</string>
+    <string name="gl_scenario_206">Nobody is named as the pivot, so the press hunts a player the team has not planned around.</string>
+    <string name="gl_scenario_207">Can you move the press sideways instead?</string>
+    <string name="gl_scenario_208">You can switch the point of attack away from the pressed side.</string>
+    <string name="gl_scenario_209">With no switch, the ball stays on the side they are pressing.</string>
+    <string name="gl_scenario_210">They let your centre-backs have it</string>
+    <string name="gl_scenario_211">They drop off and invite your centre-backs onto the ball, waiting for the pass into midfield to spring.</string>
+    <string name="gl_scenario_212">They are not pressing; they are waiting for a mistake.</string>
+    <string name="gl_scenario_213">The invitation is a trap, not a gift.</string>
+    <string name="gl_scenario_214">Do you have a way to play through the invitation?</string>
+    <string name="gl_scenario_215">You play through or over the trap instead of into it.</string>
+    <string name="gl_scenario_216">Nothing says how to use the invitation, so the ball goes into the midfield trap they set.</string>
+    <string name="gl_scenario_217">Is the counter covered when your centre-backs step up?</string>
+    <string name="gl_scenario_218">Nothing says who stays back, so a lost ball in midfield becomes their break.</string>
+    <string name="gl_scenario_219">Can you switch the point of attack?</string>
+    <string name="gl_scenario_220">You can move them sideways and attack the space they leave.</string>
+    <string name="gl_scenario_221">With no switch, you play in front of a set trap.</string>
+    <!-- TypographyDashes: 2-1 is a match score, not a numeric range; hyphen is conventional score notation. -->
+    <string name="gl_scenario_222" tools:ignore="TypographyDashes">Leading 2-1 at half-time against the team with the ball</string>
+    <!-- TypographyDashes: 2-1 is a match score, not a numeric range; hyphen is conventional score notation. -->
+    <string name="gl_scenario_223" tools:ignore="TypographyDashes">World Cup final 2018: you are France, 2-1 up on Croatia at half-time. They have had most of the ball and will chase the equaliser for 45 minutes. What does your model say for the second half?</string>
+    <string name="gl_scenario_224">The lead is one goal at half-time.</string>
+    <string name="gl_scenario_225">Croatia have had most of the ball (52 of the 78 sampled events).</string>
+    <!-- TypographyDashes: 2-1 and 0-0 are match scores, not numeric ranges; hyphen is conventional score notation. -->
+    <string name="gl_scenario_226" tools:ignore="TypographyDashes">Your model plays the same way at 2-1 as at 0-0, so you take the same risks with a lead to protect.</string>
+    <string name="gl_scenario_227">Is the counter-attack against you covered while you sit deeper?</string>
+</resources>

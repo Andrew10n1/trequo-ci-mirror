@@ -1,0 +1,424 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GameLab findings/scenario copy (27 Dec 2026): vocabulary,
+     principle/cover wording, validate/critique/flag findings,
+     weakest-phase line, status/summary/verdict, GameScenarioEngine
+     outcome/contradiction/simulate texts and the 22-scenario
+     catalogue (gl_scenario_000..227, deduplicated). The pure-logic
+     engines resolve the same copy from GameLabCopy /
+     GameLabScenarioCopy EN/DE tables via german-flag overloads;
+     these resources are the resource form, asserted equal to the
+     tables per index by GameLabGermanStringsTest. EN in values/
+     and values-en/ mirrors the former literals exactly.
+     CHECKED_PERSONAL_USE: German checked by the lane author
+     against the EN source, du-form; stored ids, severities,
+     statuses and counts stay canonical, only display copy is
+     localised. Strings with leading/trailing/double spaces or
+     apostrophes are quoted so Android does not strip or
+     collapse them. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <string name="gl_trigger_back_pass">Gegner spielt einen Rückpass</string>
+    <string name="gl_trigger_poor_touch">Gegner hat eine schlechte Ballannahme</string>
+    <string name="gl_trigger_wide_receiver">Ball geht zu einem Spieler außen</string>
+    <string name="gl_trigger_ball_loss">wir verlieren den Ball</string>
+    <string name="gl_trigger_ball_won">wir gewinnen den Ball</string>
+    <string name="gl_trigger_goal_kick">Abstoß</string>
+    <string name="gl_trigger_keeper_holds">Torwart hält den Ball</string>
+    <string name="gl_trigger_opponent_turns">Gegner dreht sich zum Tor</string>
+    <string name="gl_trigger_set_piece_for">wir gewinnen eine Standardsituation</string>
+    <string name="gl_trigger_set_piece_against">sie gewinnen eine Standardsituation</string>
+    <string name="gl_trigger_opponent_overload">Gegner überlädt eine Seite</string>
+    <string name="gl_action_press">den Ball pressen</string>
+    <string name="gl_action_drop_block">in einen tiefen Block fallen</string>
+    <string name="gl_action_overload">die Ballseite überladen</string>
+    <string name="gl_action_switch_play">das Spiel verlagern</string>
+    <string name="gl_action_play_through">durch die Linien spielen</string>
+    <string name="gl_action_long_ball">lang auf einen Zielspieler spielen</string>
+    <string name="gl_action_counter_press">Gegenpressing spielen</string>
+    <string name="gl_action_rest_defence">Restverteidigung halten</string>
+    <string name="gl_action_direct_counter">direkt kontern</string>
+    <string name="gl_action_hold_possession">den Ball halten</string>
+    <string name="gl_action_crowd_box">den Strafraum besetzen</string>
+    <string name="gl_action_zonal_mark">im Raum verteidigen</string>
+    <string name="gl_action_man_mark">Mann gegen Mann decken</string>
+    <string name="gl_role_sweeper_keeper">Mitspielender Torwart</string>
+    <string name="gl_role_inverted_fb">Einrückender Außenverteidiger</string>
+    <string name="gl_role_holding_six">Sechser</string>
+    <string name="gl_role_ball_winner">Balleroberer im Mittelfeld</string>
+    <string name="gl_role_false_nine">Falsche Neun</string>
+    <string name="gl_role_wide_player">Flügelspieler</string>
+    <string name="gl_role_press_leader">Anführer des Pressings</string>
+    <string name="gl_role_cover_defender">Absichernder Verteidiger</string>
+    <string name="gl_role_set_piece_taker">Schütze für Standardsituationen</string>
+    <string name="gl_role_aerial_threat">Kopfballstarker Spieler</string>
+    <string name="gl_opp_high_press">Mannschaft mit hohem Pressing</string>
+    <string name="gl_opp_low_block">Tiefer Block</string>
+    <string name="gl_opp_counter">Kontermannschaft</string>
+    <string name="gl_opp_possession">Ballbesitzmannschaft</string>
+    <string name="gl_weakness_rest_defence">Restverteidigung</string>
+    <string name="gl_weakness_long_ball">lange Bälle</string>
+    <string name="gl_weakness_switch_play">Seitenwechsel</string>
+    <string name="gl_weakness_direct_counter">direkte Konter</string>
+    <string name="gl_preset_possession">Ballbesitz</string>
+    <string name="gl_preset_counter">Konter</string>
+    <string name="gl_preset_press">Hohes Pressing</string>
+    <string name="gl_principle_text">Wenn %1$s: %2$s.</string>
+    <string name="gl_cover_role_desc">Spieler %1$d hat die Rolle %2$s in Phase %3$s</string>
+    <string name="gl_cover_note_suffix">%1$s, startet aber in dieser Formation auf einer vorgerückten Position. Die App weiß nicht, wo der Ball ist, also kann sie das nicht als Absicherung zählen.</string>
+    <string name="gl_flag_conflict_title">Phase %1$s: ein Auslöser, zwei verschiedene Antworten</string>
+    <string name="gl_flag_conflict_why">Wenn %1$s, sagt dein Modell beides: %2$s. Spieler können nicht zwei Antworten auf dasselbe Signal befolgen.</string>
+    <string name="gl_flag_conflict_try">Behalte eine Antwort pro Auslöser; gib der anderen Antwort einen eigenen Auslöser.</string>
+    <string name="gl_flag_spot_title">Phase %3$s: Spieler %1$s und %2$s starten auf demselben Punkt</string>
+    <string name="gl_flag_spot_why">Zwei Spieler können nicht auf demselben Punkt stehen; die Formation ist so gezeichnet unmöglich.</string>
+    <string name="gl_flag_spot_try">Ziehe einen der beiden auseinander.</string>
+    <string name="gl_flag_wrong_phase_title">Ein Prinzip in der falschen Phase</string>
+    <string name="gl_flag_wrong_phase_why">Phase %2$s, wenn %1$s: %3$s. Dieser Moment kann in dieser Phase nicht vorkommen — er gehört in %4$s.</string>
+    <string name="gl_flag_wrong_phase_try">Verschiebe es in die Phase %1$s.</string>
+    <string name="gl_flag_wrong_phase_summary_one">Phase %2$s: %1$d Prinzip nutzt einen Auslöser, der dort nicht vorkommen kann</string>
+    <string name="gl_flag_wrong_phase_summary_many">Phase %2$s: %1$d Prinzipien nutzen Auslöser, die dort nicht vorkommen können</string>
+    <string name="gl_flag_wrong_phase_summary_why">Ein Auslöser für einen Moment aus einer anderen Phase steht in Phase %1$s, also greift das Prinzip nie dort, wo es geschrieben steht.</string>
+    <string name="gl_flag_wrong_phase_summary_try">Verschiebe jedes in die Phase, zu der sein Auslöser gehört — der Reiter Simulate listet sie auf.</string>
+    <string name="gl_flag_role_title">Rolle beim falschen Spielertyp</string>
+    <string name="gl_flag_role_why_not_keeper">Phase %3$s: %1$s ist bei Spieler %2$s gesetzt, der nicht der Torwart ist.</string>
+    <!-- Typos: "der der Torwart ist" is correct German (relative pronoun + article), not a repeated word. -->
+    <string name="gl_flag_role_why_keeper" tools:ignore="Typos">Phase %3$s: %1$s ist bei Spieler %2$s gesetzt, der der Torwart ist.</string>
+    <string name="gl_flag_role_try_keeper">Gib diese Rolle Spieler 1, dem Torwart.</string>
+    <string name="gl_flag_role_try_outfield">Gib diese Rolle einem Feldspieler.</string>
+    <string name="gl_validate_empty_title">Noch kein Modell</string>
+    <!-- TypographyDashes: 4-3-3 is a formation, not a numeric range; hyphen is the conventional separator and mirrors the GameLabCopy table. -->
+    <string name="gl_validate_empty_why" tools:ignore="TypographyDashes">Keine Prinzipien in irgendeiner Phase und jede Phase steht noch in der Standardformation 4-3-3, also gibt es nichts zu testen oder zu simulieren.</string>
+    <string name="gl_validate_empty_try">Füge Spielaufbau und Verteidigen jeweils mindestens ein Prinzip mit einem Auslöser hinzu.</string>
+    <string name="gl_validate_no_principles_title">Phase %1$s: keine Prinzipien</string>
+    <string name="gl_validate_no_principles_why">Diese Phase hat keine geschriebene Antwort; die Spieler improvisieren, wenn sie eintritt.</string>
+    <string name="gl_validate_no_principles_try">Füge für diese Phase einen Auslöser und eine Aktion hinzu.</string>
+    <string name="gl_set_piece_plan_title">Kein Plan für Standardsituationen</string>
+    <string name="gl_set_piece_plan_why">Standardsituationen entscheiden enge Spiele und dein Modell sagt nichts dazu, weder dafür noch dagegen.</string>
+    <string name="gl_set_piece_plan_try">Füge der Phase Standardsituationen ein Prinzip hinzu, dafür und dagegen.</string>
+    <string name="gl_critique_press_drop_title">Pressen und tiefer Block sind beide für die Phase Verteidigen gesetzt</string>
+    <string name="gl_critique_press_drop_why">Spieler können nicht zwei entgegengesetzten Auslösern gleichzeitig folgen; die Mannschaft zerfällt in zwei Ketten.</string>
+    <string name="gl_critique_press_drop_try">Wähle eine Standardeinstellung und gib der anderen einen bestimmten Auslöser, z. B. nur nach einem Rückpass pressen.</string>
+    <string name="gl_critique_press_cover_title">Pressen ohne erklärte Absicherung</string>
+    <string name="gl_critique_press_cover_why">Wird das Pressing überspielt, bleiben wenige Spieler hinter dem Ball und Konter werden zu Schüssen.</string>
+    <string name="gl_critique_press_cover_try">Füge ein Prinzip zur Restverteidigung in der Phase Angriff hinzu oder gib einem Spieler die Rolle Sechser oder absichernder Verteidiger.</string>
+    <string name="gl_critique_single_buildup_title">Nur eine Idee im Spielaufbau</string>
+    <string name="gl_critique_single_buildup_why">Gegen ein starkes Pressing hast du keine zweite Option.</string>
+    <string name="gl_critique_single_buildup_try">Füge ein Prinzip zum Überspielen hinzu, wenn das Pressing hoch steht.</string>
+    <string name="gl_critique_press_cue_title">Pressing ohne Signal des Gegners</string>
+    <string name="gl_critique_press_cue_why">Dein Pressing hängt nur an deinem eigenen Ballverlust oder Ballgewinn. Die Spieler wissen dann nicht, auf welchen Moment des Gegners sie anspringen sollen.</string>
+    <string name="gl_critique_press_cue_try">Binde das Pressing an einen Moment des Gegners wie einen Rückpass oder eine schlechte Ballannahme.</string>
+    <string name="gl_critique_cover_advanced_title">Absicherungsrolle auf einer vorgerückten Startposition</string>
+    <string name="gl_critique_cover_advanced_try">Gib die Rolle einem Spieler, der tiefer startet, oder füge ein Prinzip zur Restverteidigung hinzu.</string>
+    <string name="gl_critique_empty_core_title">Leere Kernphasen</string>
+    <string name="gl_critique_empty_core_why">Spielaufbau und Verteidigen bestimmen die Identität; ohne sie gibt es nichts zu testen.</string>
+    <string name="gl_critique_empty_core_try">Füge jeder Phase mindestens ein Prinzip mit einem Auslöser hinzu.</string>
+    <string name="gl_critique_weakest_title">Schwächste Phase: %1$s</string>
+    <string name="gl_critique_weakest_try">Teste Phase %1$s gegen ihre Situationen und füge dann ein Prinzip für die Prüfung hinzu, die zuerst scheitert.</string>
+    <string name="gl_critique_no_pass_title">Phase %1$s hat Prinzipien, aber noch keine bestandene Prüfung</string>
+    <string name="gl_critique_no_pass_why_one">Du hast %1$d Prinzip in Phase %2$s geschrieben, aber keine der %3$d Prüfungen in den Situationen, die sie testen, besteht — das Geschriebene ist ungetestet.</string>
+    <string name="gl_critique_no_pass_why_many">Du hast %1$d Prinzipien in Phase %2$s geschrieben, aber keine der %3$d Prüfungen in den Situationen, die sie testen, besteht — das Geschriebene ist ungetestet.</string>
+    <string name="gl_critique_no_pass_try">Führe die Situationen der Phase %1$s aus und ändere jeweils ein Prinzip, bis eines besteht.</string>
+    <string name="gl_critique_opp_weakness_title">Kein Plan gegen die Schwäche (%1$s)</string>
+    <string name="gl_critique_opp_weakness_why">Dieser Gegner hat eine Schwäche: %1$s. Dein Modell nutzt sie nie.</string>
+    <string name="gl_critique_opp_weakness_try">Füge ein Prinzip hinzu (%1$s) und wiederhole den Belastungstest.</string>
+    <string name="gl_weakest_none">Keine Phase ist die schwächste: Jede Phase beantwortet die Situationen, die sie testen — die Lücke liegt, wenn überhaupt, in dem, was die Situationen nicht testen.</string>
+    <string name="gl_weakest_line_one">Schwächste Phase: %1$s — %2$d Prüfung unbeantwortet in den Situationen, die sie testen%3$s.</string>
+    <string name="gl_weakest_line_many">Schwächste Phase: %1$s — %2$d Prüfungen unbeantwortet in den Situationen, die sie testen%3$s.</string>
+    <string name="gl_weakest_suffix_none">, und dort sind keine Prinzipien geschrieben</string>
+    <string name="gl_weakest_suffix_one">, mit %1$d geschriebenem Prinzip</string>
+    <string name="gl_weakest_suffix_many">, mit %1$d geschriebenen Prinzipien</string>
+    <string name="gl_next_challenge">Deine Sparring-Hinweise sind erledigt. Verteidige jetzt dies: %1$s</string>
+    <string name="gl_status_na">Nicht getestet: trifft auf dein Modell nicht zu</string>
+    <string name="gl_status_covered">Auf dem Papier beantwortet</string>
+    <string name="gl_status_partial">Teilweise beantwortet</string>
+    <string name="gl_status_exposed">Noch keine Antwort in deinem Modell</string>
+    <string name="gl_summary_covered">Abgedeckt</string>
+    <string name="gl_summary_line">%1$s · %2$d/%3$d Prüfungen%4$s</string>
+    <string name="gl_summary_blocking_none">" · keine blockierenden Probleme"</string>
+    <string name="gl_summary_blocking_one">" · %1$d blockierendes Problem"</string>
+    <string name="gl_summary_blocking_many">" · %1$d blockierende Probleme"</string>
+    <string name="gl_verdict_na">Nicht getestet: Diese Situation trifft auf das Modell nicht zu.</string>
+    <string name="gl_verdict_passed">Bestanden: Das Modell beantwortet diese Situation und hat kein blockierendes Problem.</string>
+    <string name="gl_verdict_covered_blocked_one">Auf dem Papier beantwortet, aber das Modell hat %1$d blockierendes Problem — behebe das zuerst.</string>
+    <string name="gl_verdict_covered_blocked_many">Auf dem Papier beantwortet, aber das Modell hat %1$d blockierende Probleme — behebe diese zuerst.</string>
+    <string name="gl_verdict_partial">Teilweise beantwortet: %1$d von %2$d Prüfungen haben noch keine Antwort.</string>
+    <string name="gl_verdict_exposed">Noch keine Antwort im Modell.</string>
+    <string name="gl_step_situation">Die Situation</string>
+    <string name="gl_step_applies">Trifft das auf dein Modell zu?</string>
+    <string name="gl_grounded_none">Verfasste Situation, nicht aus einem echten Spiel übernommen.</string>
+    <!-- TypographyDashes: 2-1 is a half-time score, not a numeric range; hyphen is conventional score notation. -->
+    <string name="gl_grounded_ht" tools:ignore="TypographyDashes">Gestützt auf Frankreich gegen Kroatien, WM-Finale 2018 (Halbzeit 2-1) (StatsBomb open data).</string>
+    <string name="gl_immediate_press">Du gewinnst den Ball hoch, aber die Spieler hinter dem Pressingspieler bleiben offen.</string>
+    <string name="gl_immediate_drop_block">Du schützt den Raum hinter deiner Kette, aber der Gegner behält den Ball.</string>
+    <string name="gl_immediate_overload">Die Überzahl auf der Ballseite gewinnt den ersten Pass, aber die andere Seite ist dünner besetzt.</string>
+    <string name="gl_immediate_switch_play">Der Ball erreicht die andere Seite, wo die Abwehr verschieben muss.</string>
+    <string name="gl_immediate_play_through">Du brichst ihre erste Linie, wenn der Pass möglich ist; ein schlechter Pass gibt den Ball in der Mitte zurück.</string>
+    <string name="gl_immediate_long_ball">Du überspringst die erste Linie, aber der Zweikampf ist oft ein Münzwurf.</string>
+    <string name="gl_immediate_counter_press">Du versuchst, den Ball in Sekunden zurückzugewinnen, während die Absicherung noch in Bewegung sein kann.</string>
+    <string name="gl_immediate_rest_defence">Spieler bleiben hinten, also ist ein Ballverlust sicherer, aber langsamer zurückzugewinnen.</string>
+    <string name="gl_immediate_direct_counter">Du nutzt den Raum, bevor ihre Ordnung steht, mit weniger Spielern vorne.</string>
+    <string name="gl_immediate_hold_possession">Du hältst den Ball und ermüdest sie, gibst ihnen aber Zeit, sich zu formieren.</string>
+    <string name="gl_immediate_crowd_box">Mehr Spieler im Strafraum geben mehr Schusschancen, aber weniger Absicherung beim Konter.</string>
+    <string name="gl_immediate_zonal_mark">Verteidiger halten Räume, also können Läufer übergeben werden, aber zwischen den Zonen öffnen sich Lücken.</string>
+    <string name="gl_immediate_man_mark">Jeder Angreifer hat einen Verteidiger, also kann ein Lauf einen Verteidiger aus seiner Position ziehen.</string>
+    <string name="gl_reaction_high_press_press">Sie pressen mit dir, also wird der nächste Pass in denselben Kanal gezwungen.</string>
+    <string name="gl_reaction_high_press_patient">Sie halten ihr Pressing aufrecht und wollen den nächsten Pass abfangen.</string>
+    <string name="gl_reaction_high_press_direct">Sie lassen ihre Kette fallen, um den zweiten Ball zu gewinnen.</string>
+    <string name="gl_reaction_high_press_compact">Sie halten ihre hohe Linie und pressen den ersten Pass.</string>
+    <string name="gl_reaction_low_block_press">Sie stehen tiefer und lassen dein Pressing in den Block laufen.</string>
+    <string name="gl_reaction_low_block_patient">Sie bleiben kompakt und warten auf einen ungenauen Pass vor ihnen.</string>
+    <string name="gl_reaction_low_block_direct">Sie gewinnen das Kopfballduell und halten die Blockformation.</string>
+    <string name="gl_reaction_low_block_compact">Sie bleiben in ihrer Ordnung und bieten keine Lücken zum Angreifen.</string>
+    <string name="gl_reaction_counter_press">Sie brechen durch die Lücke, die du beim Pressen lässt.</string>
+    <string name="gl_reaction_counter_patient">Sie fallen zurück und suchen den schnellen Konter, wenn du den Ball verlierst.</string>
+    <string name="gl_reaction_counter_direct">Sie nutzen die Chance, mit Tempo zu kontern.</string>
+    <string name="gl_reaction_counter_compact">Sie halten einen schnellen Stürmer für den Raum hinter dir bereit.</string>
+    <string name="gl_reaction_possession_press">Sie spielen mit kurzen Pässen um dein Pressing herum.</string>
+    <string name="gl_reaction_possession_patient">Sie halten den Ball und lassen ihn laufen, bis du deine Ordnung verlässt.</string>
+    <string name="gl_reaction_possession_direct">Sie halten ihre Linie und warten, bis du zurückkommst.</string>
+    <string name="gl_reaction_possession_compact">Sie halten den Ball und lassen sich im Spielaufbau Zeit.</string>
+    <string name="gl_outcome_note_answered">Dein Modell gibt diese Antwort auf diesen Auslöser.</string>
+    <string name="gl_outcome_note_other">Dein Modell sagt hier stattdessen: %1$s.</string>
+    <string name="gl_outcome_note_none">Dein Modell hat keine Antwort auf diesen Auslöser in dieser Phase, also improvisieren die Spieler.</string>
+    <string name="gl_outcome_reaction_exploits">Das ist eine bekannte Schwäche dieser Mannschaft (%1$s), also funktioniert die Aktion gegen sie.</string>
+    <string name="gl_contradictions_empty_detail">Keine Prinzipien in irgendeiner Phase, also gibt es nichts zu prüfen.</string>
+    <string name="gl_tension_title">Gemischte Philosophie über die Phasen hinweg</string>
+    <string name="gl_tension_detail">Du hältst den Ball im Angriff, spielst aber direkt, sobald du ihn gewinnst. Die Spieler wechseln die Philosophie beim ersten Ballwechsel.</string>
+    <string name="gl_simulate_refusal">Behebe zuerst die blockierenden Probleme und füge Prinzipien für Spielaufbau und Verteidigen hinzu.</string>
+    <string name="gl_scenario_000">Abstoß gegen hohes Pressing</string>
+    <string name="gl_scenario_001">Ihre vordere Dreierreihe schiebt hoch und deckt deine Innenverteidiger und deinen Sechser. Dein Torwart hat den Ball.</string>
+    <string name="gl_scenario_002">Ihr Pressing ist mannorientiert auf deine erste Linie.</string>
+    <string name="gl_scenario_003">Deine Spieler sind unter Druck ballsicher (hier nicht bewertet).</string>
+    <string name="gl_scenario_004">Hast du einen geplanten Weg aus dem Pressing?</string>
+    <string name="gl_scenario_005">Dein Spielaufbau benennt, wie der Ball die erste Linie verlässt.</string>
+    <string name="gl_scenario_006">Nichts in deinem Spielaufbau sagt, wie ihr die erste Linie beim Abstoß oder wenn der Torwart den Ball hält überspielt, also improvisieren die Spieler und der Torwart hat oft keine sichere Option.</string>
+    <string name="gl_scenario_007">Hast du eine zweite Option, wenn die erste geschlossen ist?</string>
+    <string name="gl_scenario_008">Du kannst zwischen dem Spiel durch die Linien und dem Überspielen des Pressings wechseln.</string>
+    <string name="gl_scenario_009">Mit nur einer Option kann ein Gegner, der sie kennt, sie dir wegnehmen.</string>
+    <string name="gl_scenario_010">Ist der Torwart Teil des Plans?</string>
+    <string name="gl_scenario_011">Der Torwart wird eingesetzt, um einen freien Spieler zu schaffen.</string>
+    <string name="gl_scenario_012">Der Torwart wird nicht eingesetzt, also spielst du mit zehn gegen ihr Pressing.</string>
+    <string name="gl_scenario_013">Ballbesitz gegen einen tiefen Block</string>
+    <string name="gl_scenario_014">Sie stehen tief in zwei kompakten Ketten und lassen die Außenräume offen. Du hast den Ball in ihrer Hälfte.</string>
+    <string name="gl_scenario_015">Sie bleiben kompakt und warten auf einen Fehler, statt zu pressen.</string>
+    <string name="gl_scenario_016">Du hast viel Ballbesitz; die Frage ist, was du damit machst.</string>
+    <string name="gl_scenario_017">Bewegst du sie seitwärts (Seitenwechsel oder Überzahl)?</string>
+    <string name="gl_scenario_018">Den Ball von Seite zu Seite zu spielen streckt ihre Ketten und öffnet Lücken.</string>
+    <string name="gl_scenario_019">Ohne einen Weg, sie zu bewegen, spielst du vor dem Block und sie müssen ihre Ordnung nie aufgeben.</string>
+    <string name="gl_scenario_020">Hast du Spieler, die außen bleiben?</string>
+    <string name="gl_scenario_021">Die Breite wird durch Rollen oder durch die Formation gegeben.</string>
+    <string name="gl_scenario_022">Niemand hält die Breite, also kann der Block eng bleiben.</string>
+    <string name="gl_scenario_023">Ist der Konter gegen dich abgesichert, während du angreifst?</string>
+    <string name="gl_scenario_024">Du hältst Spieler hinter dem Ball für den Moment, in dem er verloren geht.</string>
+    <string name="gl_scenario_025">Nichts sagt, wer hinten bleibt, also könnte ihr erster Pass offenen Raum erreichen, wenn du den Ball mit vielen Spielern vorne verlierst.</string>
+    <string name="gl_scenario_026">Du verlierst den Ball in ihrer Hälfte gegen eine konterstarke Mannschaft</string>
+    <string name="gl_scenario_027">Sie wollen ihn gewinnen und mit Tempo in den Raum hinter deinem Mittelfeld vorstoßen.</string>
+    <string name="gl_scenario_028">Sie haben mindestens einen schnellen Stürmer.</string>
+    <string name="gl_scenario_029">Du verlierst den Ball hoch auf dem Feld.</string>
+    <string name="gl_scenario_030">Hast du eine Regel für die ersten fünf Sekunden nach dem Ballverlust?</string>
+    <string name="gl_scenario_031">Deine Mannschaft weiß, ob sie den Ball pressen oder sich zurückziehen soll.</string>
+    <string name="gl_scenario_032">Keine Regel für den Ballverlust: Manche Spieler jagen, manche fallen zurück, und dazwischen entstehen Lücken.</string>
+    <string name="gl_scenario_033">Erklärt dein Modell eine Absicherung für den Ballverlust?</string>
+    <string name="gl_scenario_034">Auf dem Papier (in deinen Prinzipien oder Rollen erklärt, nicht im Spiel geprüft) bleiben Spieler hinten, wenn das Pressing überspielt wird.</string>
+    <string name="gl_scenario_035">Nichts in deinem Modell hält Spieler hinten, wenn das Gegenpressing überspielt wird, also könnte der Konter auf deine letzte Kette treffen.</string>
+    <string name="gl_scenario_036">Passt das Gegenpressing zur Absicherung?</string>
+    <string name="gl_scenario_037">Pressen und Absichern arbeiten zusammen.</string>
+    <string name="gl_scenario_038">Gegenpressing ohne Restverteidigung ist eine risikoreiche Wette darauf, den Ball in Sekunden zu gewinnen.</string>
+    <string name="gl_scenario_039">Verteidigen gegen eine geduldige Ballbesitzmannschaft</string>
+    <string name="gl_scenario_040">Sie lassen den Ball langsam mit kurzen Pässen laufen und warten darauf, dass du deine Ordnung verlässt.</string>
+    <string name="gl_scenario_041">Sie sind ballsicher und geraten unter Druck nicht in Panik.</string>
+    <string name="gl_scenario_042">Du hast den Ball die meiste Zeit nicht.</string>
+    <string name="gl_scenario_043">Hat dein Pressing bestimmte Auslöser?</string>
+    <string name="gl_scenario_044">Du presst in gewählten Momenten oder hältst eine Ordnung; beides ist klar.</string>
+    <string name="gl_scenario_045">Ohne Auslöser wird Pressen zu zufälligem Jagen, das Passwege öffnet.</string>
+    <string name="gl_scenario_046">Ist klar, wer das Pressing startet?</string>
+    <string name="gl_scenario_047">Ein erster Pressingspieler ist benannt, also können die anderen folgen.</string>
+    <string name="gl_scenario_048">Niemand ist benannt, der zuerst geht, also startet das Pressing spät oder in Teilen.</string>
+    <string name="gl_scenario_049">Gibt es einen Plan für den Moment, in dem du den Ball gewinnst?</string>
+    <string name="gl_scenario_050">Du weißt, ob du direkt gehen oder den Ball halten sollst.</string>
+    <string name="gl_scenario_051">Wenn du ihn gewinnst, gibt es keinen Plan, und du gibst ihn direkt zurück.</string>
+    <string name="gl_scenario_052">Minute 75 eines hochintensiven Plans</string>
+    <string name="gl_scenario_053">Du presst und gegenpresst das ganze Spiel. Die Spieler sind müde und die Abstände zwischen den Ketten wachsen.</string>
+    <string name="gl_scenario_054">Das Fitnesslevel kennt die App nicht. Das prüft nur, ob du Müdigkeit eingeplant hast.</string>
+    <string name="gl_scenario_055">Hast du eine weniger intensive Version des Modells?</string>
+    <string name="gl_scenario_056">Du bist nicht 90 Minuten auf volle Intensität angewiesen, oder du hast eine Alternative.</string>
+    <string name="gl_scenario_057">Pressen und Gegenpressen ohne Alternative bedeutet, dass der Plan spät im Spiel zusammenbricht.</string>
+    <string name="gl_scenario_058">Dein Modell hat kein Pressing oder Gegenpressing, also ist ein intensiver Plan nichts, worauf es sich stützt. Füge eines hinzu, um zu testen, wie es sich bei Müdigkeit hält.</string>
+    <!-- TypographyDashes: 1-0 is a match score, not a numeric range; hyphen is conventional score notation. -->
+    <string name="gl_scenario_059" tools:ignore="TypographyDashes">Führung 1-0 in der 80. Minute</string>
+    <string name="gl_scenario_060">Du liegst vorne. Sie schieben Spieler nach vorne und jagen den Ausgleich; deine Spieler sind müde.</string>
+    <string name="gl_scenario_061">Die Führung beträgt ein Tor.</string>
+    <string name="gl_scenario_062">Die Frage ist, ob sich dein Modell mit dem Spielstand ändert oder unabhängig davon gleich spielt.</string>
+    <string name="gl_scenario_063">Hat dein Modell einen Weg, eine Führung zu verteidigen?</string>
+    <string name="gl_scenario_064">Du kannst das Risiko senken, indem du tiefer stehst oder den Ball hältst.</string>
+    <!-- TypographyDashes: 1-0 and 0-0 are match scores, not numeric ranges; hyphen is conventional score notation. -->
+    <string name="gl_scenario_065" tools:ignore="TypographyDashes">Dein Modell spielt bei 1-0 genauso wie bei 0-0, also gehst du spät dieselben Risiken ein.</string>
+    <string name="gl_scenario_066">Hast du einen sicheren Weg aus deiner eigenen Hälfte?</string>
+    <string name="gl_scenario_067">Du hast einen Weg, den Druck zu lösen.</string>
+    <string name="gl_scenario_068">Keine Entlastungsoption, also halten sie den Ball in deiner Hälfte.</string>
+    <string name="gl_scenario_069">Offensive Standardsituation gegen einen tiefen Block</string>
+    <string name="gl_scenario_070">Du gewinnst einen Eckball. Sie verteidigen ihn mit zehn Spielern im Strafraum und lassen niemanden vorne.</string>
+    <string name="gl_scenario_071">Sie stehen tief und warten auf einen Fehler, statt zu pressen.</string>
+    <string name="gl_scenario_072">Eine Standardsituation ist deine beste Chance, sie zu knacken.</string>
+    <string name="gl_scenario_073">Greifst du bei deiner eigenen Standardsituation den Strafraum an?</string>
+    <string name="gl_scenario_074">Deine Standardsituation schickt Spieler, um den Ball anzugreifen.</string>
+    <string name="gl_scenario_075">Nichts in deinem Standardsituationsplan greift den Strafraum an, also wird der Eckball zu niemand Bestimmtem geflankt.</string>
+    <string name="gl_scenario_076">Ist jemand bestimmt, sie zu schlagen oder sie zu attackieren?</string>
+    <string name="gl_scenario_077">Ein Schütze oder ein kopfballstarker Spieler ist bestimmt, sodass die Variante einen Verantwortlichen hat.</string>
+    <string name="gl_scenario_078">Niemand ist für die Ausführung oder den ersten Kontakt bestimmt, sodass die Variante davon abhängt, wer gerade dort steht.</string>
+    <string name="gl_scenario_079">Ist der Konter abgesichert, wenn die Standardsituation scheitert?</string>
+    <string name="gl_scenario_080">Du hältst Spieler hinter dem Ball für den Fall, dass er geklärt wird.</string>
+    <string name="gl_scenario_081">Nichts sagt, wer hinten bleibt, sodass ein geklärter Eckball zu ihrem Konter werden kann.</string>
+    <string name="gl_scenario_082">Einen Eckball gegen eine größere Mannschaft verteidigen</string>
+    <string name="gl_scenario_083">Sie gewinnen einen Eckball. Ihre Innenverteidiger kommen nach vorne und du bist in der Luft unterlegen.</string>
+    <string name="gl_scenario_084">Sie haben mindestens einen großen Spieler, der den Ball attackiert.</string>
+    <string name="gl_scenario_085">Du musst den Strafraum verteidigen, nicht nur den Ball.</string>
+    <string name="gl_scenario_086">Hast du einen Markierungsplan für ihre Standardsituation?</string>
+    <string name="gl_scenario_087">Du verteidigst den Strafraum im Raum oder Mann gegen Mann — beides ist ein Plan.</string>
+    <string name="gl_scenario_088">Kein Markierungsplan für ihre Standardsituation: Spieler decken gleichzeitig Raum und Gegenspieler, und niemand attackiert den Ball.</string>
+    <string name="gl_scenario_089">Ist jemand bestimmt, den Rand des Strafraums zu bewachen?</string>
+    <string name="gl_scenario_090">Jemand sichert den zweiten Ball.</string>
+    <string name="gl_scenario_091">Niemand bewacht den Rand, sodass ein geklärter Eckball bei ihrem Spieler landet.</string>
+    <string name="gl_scenario_092">Weißt du, was du tun sollst, wenn du den ersten Ball gewinnst?</string>
+    <string name="gl_scenario_093">Nur noch zehn Mann nach einer roten Karte</string>
+    <string name="gl_scenario_094">Ein Spieler wird in der zweiten Halbzeit vom Platz gestellt. Du hast zehn Spieler und dasselbe Spiel zu spielen.</string>
+    <string name="gl_scenario_095">Der Platzverweis trifft dich, nicht sie.</string>
+    <string name="gl_scenario_096">Die Frage ist, ob sich dein Modell verändert, wenn du einen Spieler weniger hast.</string>
+    <string name="gl_scenario_097">Hast du eine risikoärmere Formation für zehn Mann?</string>
+    <string name="gl_scenario_098">Du kannst tiefer stehen oder den Ball halten, statt dem Spiel hinterherzulaufen.</string>
+    <string name="gl_scenario_099">Dein Modell spielt mit zehn Mann genauso wie mit elf, sodass die Lücken, die du lässt, größer werden.</string>
+    <string name="gl_scenario_100">Hast du eine Möglichkeit, den Druck zu lösen?</string>
+    <string name="gl_scenario_101">Du hast einen Ausweg aus deiner eigenen Hälfte.</string>
+    <string name="gl_scenario_102">Ist die Absicherung festgelegt, wenn du mit zehn Mann immer noch presst?</string>
+    <string name="gl_scenario_103">Auch beim Pressen mit zehn Mann bleiben Spieler hinter dem Ball.</string>
+    <string name="gl_scenario_104">Pressen mit zehn Mann und ohne Absicherung bedeutet, dass der Konter auf deine letzte Kette trifft.</string>
+    <string name="gl_scenario_105">Kurzer Eckball gegen einen tiefen Block</string>
+    <string name="gl_scenario_106">Du gewinnst einen Eckball. Sie verteidigen den Strafraum mit zehn Spielern, und ihre erste Kette rückt heraus, um einen kurzen Eckball zu stellen.</string>
+    <string name="gl_scenario_107">Die erste Variante ist in dem Moment gedeckt, in dem du sie versuchst.</string>
+    <string name="gl_scenario_108">Hast du eine zweite Variante, wenn die erste gedeckt ist?</string>
+    <string name="gl_scenario_109">Ein kurzer Eckball oder eine einstudierte zweite Variante gibt dir einen anderen Weg hinein.</string>
+    <string name="gl_scenario_110">Mit nur einer Variante nimmt dir ein Team, das sie liest, deine beste Chance weg.</string>
+    <string name="gl_scenario_111">Ist der Konter abgesichert, wenn der kurze Eckball scheitert?</string>
+    <string name="gl_scenario_112">Verlängerung am kurzen Pfosten nach ihrem Eckball</string>
+    <string name="gl_scenario_113">Sie gewinnen einen Eckball und spielen ihn zum kurzen Pfosten, wo ein einlaufender Spieler ihn auf die andere Seite verlängert.</string>
+    <string name="gl_scenario_114">Sie haben einen einlaufenden Spieler, der den kurzen Pfosten attackiert.</string>
+    <string name="gl_scenario_115">Die Gefahr ist die Verlängerung, nicht der erste Ball.</string>
+    <string name="gl_scenario_116">Ist jemand bestimmt, den zweiten Ball am langen Pfosten zu bewachen?</string>
+    <string name="gl_scenario_117">Jemand bewacht die andere Seite für die Verlängerung.</string>
+    <string name="gl_scenario_118">Niemand bewacht den langen Pfosten, sodass ein verlängerter Eckball bei ihrem Spieler landet.</string>
+    <string name="gl_scenario_119">Weißt du, was du tun sollst, wenn du den verlängerten Ball gewinnst?</string>
+    <string name="gl_scenario_120">Nur noch zehn Mann, während du einem Tor hinterherläufst</string>
+    <string name="gl_scenario_121">Ein Spieler wird vom Platz gestellt und du liegst zurück. Du hast zehn Spieler, ein Tor zu erzielen und ein Team, das tief steht.</string>
+    <string name="gl_scenario_122">Du musst auch mit einem Spieler weniger Chancen kreieren.</string>
+    <string name="gl_scenario_123">Kannst du mit zehn Mann immer noch Chancen kreieren?</string>
+    <string name="gl_scenario_124">Du kannst einen tiefen Block immer noch seitwärts bewegen oder eine Seite überladen.</string>
+    <string name="gl_scenario_125">Mit zehn Mann und ohne Möglichkeit, sie zu bewegen, passt du vor dem Block hin und her und kreierst nie eine Chance.</string>
+    <string name="gl_scenario_126">Nur noch zehn Mann, während du eine Führung verteidigst</string>
+    <string name="gl_scenario_127">Ein Spieler wird vom Platz gestellt und du liegst vorne. Du hast zehn Spieler, eine Führung zu verteidigen und ein Team, das auf den Ausgleich drängt.</string>
+    <string name="gl_scenario_128">Die Frage ist, ob sich dein Modell verändert, wenn du einen Spieler weniger hast und vorne liegst.</string>
+    <string name="gl_scenario_129">Sind ihre Standardsituationen abgesichert, während sie dem Ausgleich hinterherlaufen?</string>
+    <string name="gl_scenario_130">Du hast einen Markierungsplan für die Eckbälle und Freistöße, die sie gewinnen werden.</string>
+    <string name="gl_scenario_131">Kein Markierungsplan für ihre Standardsituationen, sodass der Ausgleich nach einem ruhenden Ball fallen kann.</string>
+    <!-- TypographyDashes: 0-1 is a match score, not a numeric range; hyphen is conventional score notation. -->
+    <string name="gl_scenario_132" tools:ignore="TypographyDashes">0-1 hinterherlaufen, 80. Minute</string>
+    <string name="gl_scenario_133">Du liegst ein Tor zurück und hast noch zehn Minuten. Sie stehen tief in zwei kompakten Ketten und warten auf den Schlusspfiff.</string>
+    <string name="gl_scenario_134">Der Rückstand beträgt ein Tor.</string>
+    <string name="gl_scenario_135">Die Frage ist, ob dein Modell einen Gang zum Aufholen hat oder unabhängig davon immer gleich spielt.</string>
+    <string name="gl_scenario_136">Hast du eine Möglichkeit, einen tiefen Block spät zu knacken?</string>
+    <string name="gl_scenario_137">Du kannst sie seitwärts bewegen oder eine Seite überladen, wenn die Zeit knapp ist.</string>
+    <string name="gl_scenario_138">Ohne eine Möglichkeit, sie zu bewegen, passt du vor dem Block hin und her bis zum Schlusspfiff.</string>
+    <string name="gl_scenario_139">Entscheidest du dich dafür, den Ball hoch zurückzugewinnen?</string>
+    <string name="gl_scenario_140">Du presst oder betreibst Gegenpressing, um den Ball in ihrer Hälfte zu halten.</string>
+    <string name="gl_scenario_141">Ohne Pressing klären sie den Ball und die Uhr läuft herunter.</string>
+    <string name="gl_scenario_142">Hast du einen Weg über Standardsituationen zurück ins Spiel?</string>
+    <string name="gl_scenario_143">Nichts in deinem Plan für Standardsituationen attackiert den Strafraum, sodass ein später Eckball zu niemand Bestimmtem geflankt wird.</string>
+    <!-- TypographyDashes: 2-0 is a match score, not a numeric range; hyphen is conventional score notation. -->
+    <string name="gl_scenario_144" tools:ignore="TypographyDashes">Eine 2-0-Führung verteidigen, noch 20 Minuten</string>
+    <string name="gl_scenario_145">Du liegst zwei Tore vorne. Sie schieben Spieler nach vorne, gehen Risiken ein und werden Standardsituationen gewinnen, während sie dem Spiel hinterherlaufen.</string>
+    <string name="gl_scenario_146">Die Führung beträgt zwei Tore.</string>
+    <string name="gl_scenario_147">Die Frage ist, ob dein Modell das Risiko senkt oder immer gleich weiter spielt.</string>
+    <!-- TypographyDashes: 2-0 and 0-0 are match scores, not numeric ranges; hyphen is conventional score notation. -->
+    <string name="gl_scenario_148" tools:ignore="TypographyDashes">Dein Modell spielt bei 2-0 genauso wie bei 0-0, sodass du dieselben Risiken eingehst, ohne etwas zu gewinnen.</string>
+    <string name="gl_scenario_149">Kein Markierungsplan für ihre Standardsituationen, sodass ein Anschlusstor nach einem ruhenden Ball fallen kann.</string>
+    <string name="gl_scenario_150">Du gewinnst den Ball hoch in ihrer Hälfte</string>
+    <string name="gl_scenario_151">Ihr Innenverteidiger wird am Ball gestellt und du gewinnst ihn 25 Meter vor ihrem Tor.</string>
+    <string name="gl_scenario_152">Du gewinnst den Ball hoch, während ihre Ordnung auseinandergezogen ist.</string>
+    <string name="gl_scenario_153">Die Frage ist, was du in den ersten Sekunden machst — und was passiert, wenn der Konter scheitert.</string>
+    <string name="gl_scenario_154">Weißt du, ob du kontern oder den Ball halten sollst?</string>
+    <string name="gl_scenario_155">Du spielst direkt nach vorne oder hältst den Ball — beides ist ein Plan für die ersten Sekunden.</string>
+    <string name="gl_scenario_156">Wenn du den Ball hoch gewinnst, gibt es keinen Plan, und der Moment verpufft, während die Spieler einander ansehen.</string>
+    <string name="gl_scenario_157">Gibt es Breite, um sie auseinanderzuziehen, während du konterst?</string>
+    <string name="gl_scenario_158">Niemand hält die Breite, also rücken sie eng zusammen und der Konter läuft gegen eine Wand.</string>
+    <string name="gl_scenario_159">Wenn der Konter scheitert, ist der Gegenkonter abgesichert?</string>
+    <string name="gl_scenario_160">Nichts legt fest, wer hinten bleibt, also wird aus einem gescheiterten Konter ihr Konter.</string>
+    <string name="gl_scenario_161">Du verlierst den Ball in deiner eigenen Hälfte</string>
+    <string name="gl_scenario_162">Dein Innenverteidiger wird am Ball gepresst und verliert ihn 30 Meter vor deinem eigenen Tor.</string>
+    <string name="gl_scenario_163">Sie haben Läufer bereit, die den Raum angreifen.</string>
+    <string name="gl_scenario_164">Du hast Sekunden, keine Minuten, um dich zu organisieren.</string>
+    <string name="gl_scenario_165">Hast du eine Regel für einen Ballverlust tief in deiner Hälfte?</string>
+    <string name="gl_scenario_166">Dein Team weiß, ob es pressen, die Position halten oder sich zurückziehen soll.</string>
+    <string name="gl_scenario_167">Keine Regel für einen Ballverlust tief in deiner Hälfte: Manche Spieler jagen hinterher, manche fallen zurück, und der Schuss kommt, bevor die Ordnung steht.</string>
+    <string name="gl_scenario_168">Ist die Absicherung für den Konter festgelegt?</string>
+    <string name="gl_scenario_169">Auf dem Papier bleiben Spieler hinten, wenn das Pressing überspielt wird.</string>
+    <string name="gl_scenario_170">Nichts in deinem Modell hält Spieler hinten, also trifft der Konter auf deine letzte Kette.</string>
+    <string name="gl_scenario_171">Kommt der Torwart hinter der Linie heraus?</string>
+    <string name="gl_scenario_172">Der Torwart ist Teil des Plans, wenn die Linie überspielt wird.</string>
+    <string name="gl_scenario_173">Der Torwart wird nicht einbezogen, also gibt es keine Antwort auf einen Ball über die Abwehr hinweg.</string>
+    <string name="gl_scenario_174">Zweiter Ball nach einem Zweikampf im Mittelfeld</string>
+    <string name="gl_scenario_175">Ein langer Ball fällt ins Mittelfeld, dein Mittelfeldspieler geht in den Zweikampf, und der Ball springt weg.</string>
+    <!-- TypographyDashes: 50-50 is an even duel split, not a numeric range. -->
+    <string name="gl_scenario_176" tools:ignore="TypographyDashes">Der Zweikampf steht 50-50; der zweite Ball entscheidet den Moment.</string>
+    <string name="gl_scenario_177">Bei beiden Teams rücken Läufer nach.</string>
+    <string name="gl_scenario_178">Hast du eine Regel für den freien Ball?</string>
+    <string name="gl_scenario_179">Dein Team reagiert auf den freien Ball, statt ihm nur zuzusehen.</string>
+    <string name="gl_scenario_180">Keine Regel für den zweiten Ball: Die Spieler sehen nur zu, und der Gegner reagiert zuerst.</string>
+    <string name="gl_scenario_181">Ist ein Balleroberer für Zweikämpfe im Mittelfeld benannt?</string>
+    <string name="gl_scenario_182">Ein Balleroberer ist benannt, also hat der Zweikampf einen Verantwortlichen.</string>
+    <string name="gl_scenario_183">Niemand ist benannt, um den Zweikampf im Mittelfeld zu gewinnen, also hängt es davon ab, wer zufällig gerade dort ist.</string>
+    <string name="gl_scenario_184">Wenn du den zweiten Ball verlierst, ist der Konter abgesichert?</string>
+    <string name="gl_scenario_185">Nichts legt fest, wer hinten bleibt, also wird aus einem verlorenen zweiten Ball ihr Konter.</string>
+    <string name="gl_scenario_186">Außen im Spielaufbau in der Falle</string>
+    <string name="gl_scenario_187">Dein Außenverteidiger bekommt den Ball außen, mit der Außenlinie hinter sich, während ihr Flügelspieler ihn anläuft.</string>
+    <string name="gl_scenario_188">Der Spieler außen wird in dem Moment gepresst, in dem er den Ball bekommt.</string>
+    <string name="gl_scenario_189">Die Frage ist, ob der Ball diese Seite verlassen kann.</string>
+    <string name="gl_scenario_190">Hast du einen Ausweg aus der Falle außen?</string>
+    <string name="gl_scenario_191">Du verlagerst das Spiel oder spielst dich durch — beides bringt den Ball aus der Falle heraus.</string>
+    <string name="gl_scenario_192">Nichts in deinem Spielaufbau bringt den Ball aus der Falle außen heraus, also wird der Außenverteidiger zum langen Ball gezwungen oder verliert ihn.</string>
+    <string name="gl_scenario_193">Hat der Außenverteidiger Unterstützung nach innen?</string>
+    <string name="gl_scenario_194">Ein einrückender Außenverteidiger oder eine lange Option gibt dem Spieler in der Falle einen Ausweg.</string>
+    <string name="gl_scenario_195">Der Spieler außen ist allein, also muss das Pressing nur einen Spieler schlagen.</string>
+    <string name="gl_scenario_196">Kann der Torwart der freie Spieler sein?</string>
+    <string name="gl_scenario_197">Ihr Pressing geht Mann gegen Mann auf deinen Sechser</string>
+    <string name="gl_scenario_198">Ihr Stürmer fällt auf deinen Sechser zurück, sobald der Ball zu einem Innenverteidiger geht.</string>
+    <string name="gl_scenario_199">Dein Sechser ist der Spieler, der Abwehr und Mittelfeld verbindet.</string>
+    <string name="gl_scenario_200">Ihn aus dem Spiel zu nehmen, ist ihr ganzer Plan.</string>
+    <string name="gl_scenario_201">Hast du einen Weg vorbei, wenn dein Sechser aus dem Spiel genommen wird?</string>
+    <string name="gl_scenario_202">Du kannst das Pressing umgehen, wenn der Sechser gedeckt wird.</string>
+    <string name="gl_scenario_203">Ist der Sechser gedeckt und gibt es keine Umgehung, kann der Ball nur zurück zum Torwart.</string>
+    <string name="gl_scenario_204">Ist die Rolle des Sechsers benannt?</string>
+    <string name="gl_scenario_205">Der Sechser ist benannt, also weiß das Team, wen das Pressing jagt.</string>
+    <string name="gl_scenario_206">Niemand ist als Sechser benannt, also jagt das Pressing einen Spieler, mit dem das Team nicht geplant hat.</string>
+    <string name="gl_scenario_207">Kannst du das Pressing stattdessen seitlich verschieben?</string>
+    <string name="gl_scenario_208">Du kannst den Angriffspunkt von der gepressten Seite weg verlagern.</string>
+    <string name="gl_scenario_209">Ohne Seitenwechsel bleibt der Ball auf der Seite, auf der sie pressen.</string>
+    <string name="gl_scenario_210">Sie lassen deine Innenverteidiger den Ball haben</string>
+    <string name="gl_scenario_211">Sie fallen zurück und laden deine Innenverteidiger ein, den Ball zu führen, und warten auf den Pass ins Mittelfeld, um zuzuschlagen.</string>
+    <string name="gl_scenario_212">Sie pressen nicht; sie warten auf einen Fehler.</string>
+    <string name="gl_scenario_213">Die Einladung ist eine Falle, kein Geschenk.</string>
+    <string name="gl_scenario_214">Hast du einen Weg, dich durch diese Einladung zu spielen?</string>
+    <string name="gl_scenario_215">Du spielst durch die Falle hindurch oder über sie hinweg, statt in sie hinein.</string>
+    <string name="gl_scenario_216">Nichts legt fest, wie du die Einladung nutzt, also geht der Ball in die Mittelfeldfalle, die sie gestellt haben.</string>
+    <string name="gl_scenario_217">Ist der Konter abgesichert, wenn deine Innenverteidiger aufrücken?</string>
+    <string name="gl_scenario_218">Nichts legt fest, wer hinten bleibt, also wird aus einem Ballverlust im Mittelfeld ihr Konter.</string>
+    <string name="gl_scenario_219">Kannst du den Angriffspunkt verlagern?</string>
+    <string name="gl_scenario_220">Du kannst sie seitlich verschieben und den Raum angreifen, den sie freigeben.</string>
+    <string name="gl_scenario_221">Ohne Seitenwechsel spielst du vor einer gestellten Falle.</string>
+    <!-- TypographyDashes: 2-1 is a match score, not a numeric range; hyphen is conventional score notation. -->
+    <string name="gl_scenario_222" tools:ignore="TypographyDashes">2-1-Führung zur Halbzeit gegen das Team mit dem Ball</string>
+    <!-- TypographyDashes: 2-1 is a match score, not a numeric range; hyphen is conventional score notation. -->
+    <string name="gl_scenario_223" tools:ignore="TypographyDashes">WM-Finale 2018: Du bist Frankreich und führst zur Halbzeit 2-1 gegen Kroatien. Sie hatten die meiste Zeit den Ball und werden 45 Minuten lang dem Ausgleich hinterherlaufen. Was sagt dein Modell für die zweite Halbzeit?</string>
+    <string name="gl_scenario_224">Die Führung beträgt zur Halbzeit ein Tor.</string>
+    <string name="gl_scenario_225">Kroatien hatte die meiste Zeit den Ball (52 der 78 ausgewerteten Ereignisse).</string>
+    <!-- TypographyDashes: 2-1 and 0-0 are match scores, not numeric ranges; hyphen is conventional score notation. -->
+    <string name="gl_scenario_226" tools:ignore="TypographyDashes">Dein Modell spielt bei 2-1 genauso wie bei 0-0, also gehst du dieselben Risiken ein, obwohl du eine Führung verteidigen musst.</string>
+    <string name="gl_scenario_227">Ist der Konter gegen dich abgesichert, während du tiefer stehst?</string>
+</resources>

@@ -1,0 +1,452 @@
+package com.pitchcraft.coach;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+import android.content.Context;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.GradientDrawable;
+import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import java.util.HashSet;
+import java.util.Collections;
+
+import org.json.JSONArray;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+
+/**
+ * Create whole-family exhibit redesign (2026-12-30): one plaque
+ * grammar from hero index to session chapters to teaching week.
+ * Targeted family test + render assertions for the integrator's
+ * combined preflight; exact-head frames judge the pixels.
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34)
+public class CreateExhibitRedesignTest {
+
+    @Test
+    public void indexGeometryPeeksFirstPlaqueWhole() {
+        assertEquals(56, CreateBentoView.INDEX_HEAD_DP);
+        assertEquals(72, CreateBentoView.indexPeekDp(1f));
+        // Below-hero reserve = row + primary + row + head + section
+        // + first plaque row, so row 01 ends above the dock band.
+        assertEquals(16 + 56 + 16 + 56 + 40 + 72,
+                CreateBentoView.belowHeroDp(1f));
+        assertEquals(467, CreateBentoView.heroHeightDp(891, 0, 1f));
+        assertTrue(CreateBentoView.heroHeightDp(891, 0, 2f) >= 300);
+        assertTrue(CreateBentoView.plaqueRowDp(1f) >= 48);
+    }
+
+    @Test
+    public void studiosSurfacesAreUnboxedPlaques() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout plate = CreateStudiosUi.plate(c, false);
+        LinearLayout drawer = CreateStudiosUi.proseDrawer(c,
+                new HashSet<>(), "why", "Why this door", "One line",
+                false, Collections.singletonList("Full text."));
+        LinearLayout icon = CreateStudiosUi.iconAction(c,
+                SessionIcons.Kind.SHARE, "PDF", "Export PDF", () -> { });
+        LinearLayout route = CreateStudiosUi.routeBar(c,
+                new int[]{15, 20}, 0, 0, at -> { });
+        for (LinearLayout v : new LinearLayout[]{plate, drawer, icon, route}) {
+            assertEquals("create-plaque-surface", v.getTag());
+            assertTrue("boxed surface: " + v.getBackground(),
+                    !(v.getBackground() instanceof GradientDrawable));
+        }
+        for (LinearLayout v : new LinearLayout[]{plate, drawer, route}) {
+            View rule = v.getChildAt(0);
+            assertTrue("first child not hairline: " + rule.getBackground(),
+                    rule.getBackground() instanceof ColorDrawable);
+        }
+        // Icon action is a plaque row: hairline first, full
+        // width, 56dp floor (iteration 7, tile deleted).
+        assertTrue(icon.getChildAt(0).getBackground()
+                instanceof ColorDrawable);
+        assertEquals(-1, icon.getLayoutParams().width);
+        TextView chip = CreateStudiosUi.chip(c, "Press", false,
+                "Press choice", () -> { });
+        assertTrue(!(chip.getBackground() instanceof GradientDrawable));
+        assertEquals(TrequoTheme.TEXT_MUTED, chip.getCurrentTextColor());
+        // Choice row, not a chip: full width, wraps whole, one stop.
+        assertEquals("create-choice-row", chip.getTag());
+        assertTrue(!chip.isSingleLine() && chip.getEllipsize() == null);
+        assertEquals(-1, chip.getLayoutParams().width);
+    }
+
+    @Test
+    public void headlineNeverClipsAt320OrXl() {
+        assertEquals(64, CreateBentoView.headlineSp(411, 1f));
+        assertEquals(44, CreateBentoView.headlineSp(320, 1f));
+        assertEquals(48, CreateBentoView.headlineSp(411, 2f));
+        assertEquals(44, CreateBentoView.headlineSp(320, 2f));
+    }
+
+    @Test
+    public void drillCardWhyStandsOnThePlaqueWhole() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout card = CreateStudiosUi.drillCard(c, 0, "Pressing",
+                "Rondo", "15 min", "Reason line.", "Why paragraph.");
+        assertTrue(card.isFocusable());
+        assertTrue(String.valueOf(card.getContentDescription())
+                .contains("Why paragraph."));
+        boolean whyVisible = false;
+        for (int i = 0; i < card.getChildCount(); i++) {
+            View v = card.getChildAt(i);
+            if (v instanceof TextView && "Why paragraph.".equals(
+                    ((TextView) v).getText().toString())) whyVisible = true;
+        }
+        assertTrue("why paragraph hidden from sighted coaches", whyVisible);
+    }
+
+    @Test
+    public void doorIsUnboxedPlaqueSpeakingOnce() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout door = CreateStudiosUi.door(c, "Save chapter",
+                "Name, minutes and focus stay in this session",
+                true, () -> { });
+        assertEquals("create-door", door.getTag());
+        assertTrue("door boxed: " + door.getBackground(),
+                !(door.getBackground() instanceof GradientDrawable));
+        assertTrue(door.isClickable() && door.isFocusable());
+        assertEquals("Save chapter. Name, minutes and focus stay in this session",
+                String.valueOf(door.getContentDescription()));
+        // Hairline rule first; gold spent once, on the arrow.
+        assertTrue(door.getChildAt(0).getBackground()
+                instanceof ColorDrawable);
+        assertEquals(PremiumUi.HAIRLINE,
+                ((ColorDrawable) door.getChildAt(0).getBackground()).getColor());
+        LinearLayout row = (LinearLayout) door.getChildAt(1);
+        TextView arrow = (TextView) row.getChildAt(1);
+        assertEquals(TrequoTokens.EXHIBIT_GOLD, arrow.getCurrentTextColor());
+        LinearLayout quiet = CreateStudiosUi.door(c, "Open Drill Library",
+                "Every drill, searchable", false, () -> { });
+        TextView quietArrow = (TextView)
+                ((LinearLayout) quiet.getChildAt(1)).getChildAt(1);
+        assertEquals(TrequoTheme.TEXT_MUTED, quietArrow.getCurrentTextColor());
+    }
+
+    @Test
+    public void sessionChromeSpeaksGerman() {
+        Context c = RuntimeEnvironment.getApplication();
+        android.content.res.Configuration de =
+                new android.content.res.Configuration(c.getResources().getConfiguration());
+        de.setLocale(java.util.Locale.GERMAN);
+        Context deCtx = c.createConfigurationContext(de);
+        assertEquals("Kapitel hinzufügen",
+                deCtx.getString(R.string.create_door_add_chapter));
+        assertEquals("← Erstellen",
+                deCtx.getString(R.string.create_door_back));
+        assertEquals("Kapitel 1: Rondo, 12 Minuten, ab Minute 0",
+                deCtx.getString(R.string.create_hub_chapter_cd, 1, "Rondo", 12, 0));
+        assertEquals("Noch keine Kapitel",
+                CreateStudiosUi.routeCaption(deCtx, 0, 0));
+        assertEquals("Show Worked example · 4 lines",
+                CreateStudiosUi.drawerLabel(c, false, "Worked example", 4));
+    }
+
+    @Test
+    public void sessionPlanFocalIsUnboxedPlaque() throws Exception {
+        Context c = RuntimeEnvironment.getApplication();
+        JSONArray blocks = new JSONArray(
+                "[{\"name\":\"Warm-up\",\"minutes\":15},"
+                        + "{\"name\":\"Rondo\",\"minutes\":20}]");
+        CreateHubArt.Focal focal = new CreateHubArt.Focal(c, blocks, () -> { });
+        assertEquals(CreateHubArt.LEAD_TAG, focal.getTag());
+        assertTrue("focal boxed: " + focal.getBackground(),
+                !(focal.getBackground() instanceof GradientDrawable));
+        assertTrue(focal.getChildAt(0).getBackground()
+                instanceof ColorDrawable);
+        assertTrue(String.valueOf(focal.getContentDescription())
+                .contains("35 minutes"));
+        // One TalkBack stop: children hidden behind the summary.
+        for (int i = 0; i < focal.getChildCount(); i++) {
+            assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS,
+                    focal.getChildAt(i).getImportantForAccessibility());
+        }
+    }
+
+    @Test
+    public void choiceIndexStacksEveryOptionInTheRoom() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout row = CreateStudiosUi.row(c);
+        row.addView(CreateStudiosUi.chip(c, "Tactical", true,
+                "Tactical chapter type, selected", () -> { }));
+        row.addView(CreateStudiosUi.chip(c, "Technical", false,
+                "Technical chapter type", () -> { }));
+        LinearLayout index = CreateStudiosUi.chipRail(c, row);
+        // No sideways rail: index stacks vertical, hairline over
+        // every choice, nothing hidden off the right edge.
+        assertEquals(LinearLayout.VERTICAL, row.getOrientation());
+        assertEquals("create-choice-index", row.getTag());
+        assertEquals(4, row.getChildCount());
+        assertTrue(row.getChildAt(0).getBackground()
+                instanceof ColorDrawable);
+        assertEquals("create-choice-row", row.getChildAt(1).getTag());
+        // Iteration 6: no scroll container at all -- the index
+        // itself is the surface, no sideways TalkBack trap.
+        assertTrue(index == row);
+        assertTrue(!(index instanceof android.widget.ScrollView));
+    }
+
+    @Test
+    public void sessionPlanSpeaksGerman() throws Exception {
+        Context c = RuntimeEnvironment.getApplication();
+        android.content.res.Configuration de =
+                new android.content.res.Configuration(c.getResources().getConfiguration());
+        de.setLocale(java.util.Locale.GERMAN);
+        Context deCtx = c.createConfigurationContext(de);
+        JSONArray blocks = new JSONArray(
+                "[{\"name\":\"Aufwärmen\",\"minutes\":15}]");
+        CreateHubArt.Focal focal = new CreateHubArt.Focal(deCtx, blocks, () -> { });
+        assertTrue(String.valueOf(focal.getContentDescription())
+                .contains("15 Minuten insgesamt"));
+        assertTrue(String.valueOf(focal.getContentDescription())
+                .contains("Öffnet die Einheit."));
+        assertEquals("Trainingsplan",
+                deCtx.getString(R.string.create_lead_label));
+    }
+
+    @Test
+    public void plaqueCaptionsWrapWholeNeverTruncated() {
+        Context c = RuntimeEnvironment.getApplication();
+        String longCaption = "A long German plaque caption that must "
+                + "wrap whole at 320dp XL instead of truncating";
+        android.widget.TextView cap =
+                CreateStudiosUi.caption(c, longCaption);
+        assertEquals(longCaption, cap.getText().toString());
+        assertTrue(!cap.isSingleLine());
+        assertEquals(null, cap.getEllipsize());
+        android.widget.TextView lab = CreateStudiosUi.label(
+                c, longCaption, TrequoTheme.TEXT_MUTED);
+        assertEquals(longCaption, lab.getText().toString());
+        assertTrue(!lab.isSingleLine());
+        assertEquals(null, lab.getEllipsize());
+        // Door caption visible whole (was oneLine-truncated at 72).
+        LinearLayout door = CreateStudiosUi.door(
+                c, "Door", longCaption, false, () -> { });
+        assertTrue(String.valueOf(door.getContentDescription())
+                .contains(longCaption));
+    }
+
+    @Test
+    public void workingSurfacesJoinTheExhibit() {
+        Context c = RuntimeEnvironment.getApplication();
+        // Choice disc is drawn, not a glyph inside the text;
+        // chosen state also stands in words under the choice.
+        TextView chip = CreateStudiosUi.chip(c, "Press", true,
+                "Press choice", () -> { });
+        assertEquals("Press\nChosen", chip.getText().toString());
+        assertTrue(chip.getCompoundDrawables()[0] != null);
+        // Route chapters are full-width stacked plaque rows
+        // (iteration 9), never sideways segments: 56dp floor,
+        // whole width, state in words on the row.
+        LinearLayout route = CreateStudiosUi.routeBar(c,
+                new int[]{5, 40}, 0, 0, at -> { });
+        LinearLayout first = (LinearLayout) route.getChildAt(1);
+        assertEquals("rail-step-0", first.getTag());
+        assertEquals(-1, first.getLayoutParams().width);
+        assertTrue(first.getMinimumHeight() >= PremiumUi.dp(c, 56));
+        assertTrue(first.isClickable());
+        // Field plate labels its field and floors it at 56dp.
+        android.widget.EditText field = new android.widget.EditText(c);
+        LinearLayout plate = CreateStudiosUi.fieldPlate(c, 0, "Name", field);
+        LinearLayout head = (LinearLayout) plate.getChildAt(1);
+        TextView label = (TextView) head.getChildAt(1);
+        assertEquals(field.getId(), label.getLabelFor());
+        assertEquals(PremiumUi.dp(c, 56), field.getMinHeight());
+        // Drawer speaks its summary once, never title twice.
+        LinearLayout drawer = CreateStudiosUi.proseDrawer(c,
+                new HashSet<>(), "why2", "Why", "Summary line",
+                false, Collections.singletonList("Full."));
+        LinearLayout drawerHead = (LinearLayout) drawer.getChildAt(1);
+        String spoken = String.valueOf(drawerHead.getContentDescription());
+        assertTrue(spoken.contains("Summary line"));
+        assertTrue(spoken.indexOf("Why") == spoken.lastIndexOf("Why"));
+    }
+
+    @Test
+    public void stateInWordsAndLeadRowsStackWhole() throws Exception {
+        Context c = RuntimeEnvironment.getApplication();
+        android.content.res.Configuration de =
+                new android.content.res.Configuration(c.getResources().getConfiguration());
+        de.setLocale(java.util.Locale.GERMAN);
+        Context deCtx = c.createConfigurationContext(de);
+        // State is words, not disc fill / ink alone, EN + DE.
+        assertEquals("Done", c.getString(R.string.create_state_done));
+        assertEquals("Erledigt", deCtx.getString(R.string.create_state_done));
+        assertEquals("Als Nächstes", deCtx.getString(R.string.create_state_next));
+        assertEquals("Aktuelle Stufe", deCtx.getString(R.string.create_state_current));
+        assertEquals("Offen", deCtx.getString(R.string.create_state_upcoming));
+        assertEquals("2 von 4 Schritten erledigt",
+                deCtx.getString(R.string.create_journey_progress, 2, 4));
+        // Lead rows: 56dp plaque floor, name over minutes.
+        JSONArray blocks = new JSONArray(
+                "[{\"name\":\"Aufwärmen mit Ball\",\"minutes\":15}]");
+        CreateHubArt.Focal focal = new CreateHubArt.Focal(deCtx, blocks, () -> { });
+        boolean rowSeen = false;
+        for (int i = 0; i < focal.getChildCount(); i++) {
+            View v = focal.getChildAt(i);
+            if (CreateHubArt.ROW_TAG.equals(v.getTag())) {
+                rowSeen = true;
+                assertTrue(v.getMinimumHeight() >= PremiumUi.dp(deCtx, 56));
+                LinearLayout row = (LinearLayout) v;
+                // index + stacked name/minutes column, no
+                // right-hand minutes squeeze column.
+                assertEquals(2, row.getChildCount());
+                assertEquals(LinearLayout.VERTICAL,
+                        ((LinearLayout) row.getChildAt(1)).getOrientation());
+            }
+        }
+        assertTrue(rowSeen);
+        // Giant numeral keeps German noun capitals spoken.
+        LinearLayout cell = CreateStudiosUi.giantNumeral(
+                deCtx, "20", "Minuten", TrequoTheme.TEXT);
+        assertEquals("20 Minuten", String.valueOf(cell.getContentDescription()));
+    }
+
+    @Test
+    public void stateWordsStandOnEveryPlaqueEnDe() throws Exception {
+        Context c = RuntimeEnvironment.getApplication();
+        android.content.res.Configuration de =
+                new android.content.res.Configuration(c.getResources().getConfiguration());
+        de.setLocale(java.util.Locale.GERMAN);
+        Context deCtx = c.createConfigurationContext(de);
+        assertEquals("Chosen", c.getString(R.string.create_state_chosen));
+        assertEquals("Ausgewählt", deCtx.getString(R.string.create_state_chosen));
+        assertEquals("Geöffnet", deCtx.getString(R.string.create_state_open));
+        assertEquals("Geschlossen", deCtx.getString(R.string.create_state_closed));
+        assertEquals("Über dem Ziel", deCtx.getString(R.string.create_state_over));
+        assertEquals("15 Minuten · ab Minute 0",
+                deCtx.getString(R.string.create_route_chapter_line, 15, 0));
+        assertEquals("Noch nicht", deCtx.getString(R.string.create_rubric_score_0));
+        assertEquals("Teilweise", deCtx.getString(R.string.create_rubric_score_1));
+        assertEquals("Stark", deCtx.getString(R.string.create_rubric_score_2));
+        // Drawer open state is a visible word, EN + DE.
+        LinearLayout drawer = CreateStudiosUi.proseDrawer(deCtx,
+                new HashSet<>(), "state9", "Warum", "Kurz",
+                false, Collections.singletonList("Lang."));
+        LinearLayout head = (LinearLayout) drawer.getChildAt(1);
+        LinearLayout copy = (LinearLayout) head.getChildAt(0);
+        TextView state = (TextView) copy.getChildAt(copy.getChildCount() - 1);
+        assertEquals("Geschlossen — tippen zum Zeigen",
+                state.getText().toString());
+        // Lead lists every block; nothing hides behind a count.
+        JSONArray six = new JSONArray(
+                "[{\"name\":\"A\",\"minutes\":5},{\"name\":\"B\",\"minutes\":5},"
+                + "{\"name\":\"C\",\"minutes\":5},{\"name\":\"D\",\"minutes\":5},"
+                + "{\"name\":\"E\",\"minutes\":5},{\"name\":\"F\",\"minutes\":5}]");
+        CreateHubArt.Focal focal = new CreateHubArt.Focal(c, six, () -> { });
+        int rows = 0;
+        for (int i = 0; i < focal.getChildCount(); i++) {
+            if (CreateHubArt.ROW_TAG.equals(focal.getChildAt(i).getTag())) rows++;
+        }
+        assertEquals(6, rows);
+    }
+
+    @Test
+    public void goldOnceAndLowerRoomCompleteEnDe() {
+        Context c = RuntimeEnvironment.getApplication();
+        android.content.res.Configuration de =
+                new android.content.res.Configuration(c.getResources().getConfiguration());
+        de.setLocale(java.util.Locale.GERMAN);
+        Context deCtx = c.createConfigurationContext(de);
+        // Raised plate rule is ink, never gold: gold once per room
+        // stays on the primary door arrow (asserted above).
+        LinearLayout raised = CreateStudiosUi.plate(c, true);
+        assertEquals(TrequoTheme.TEXT,
+                ((ColorDrawable) raised.getChildAt(0).getBackground()).getColor());
+        // Over-target track is ink + words, no warning/green fill.
+        LinearLayout route = CreateStudiosUi.routeBar(c,
+                new int[]{50}, -1, 40, at -> { });
+        LinearLayout over = (LinearLayout) route.getChildAt(2);
+        LinearLayout track = (LinearLayout) over.getChildAt(1);
+        assertEquals(TrequoTheme.TEXT,
+                ((ColorDrawable) track.getChildAt(0).getBackground()).getColor());
+        // Lower room complete EN+DE: no-plan index, week cue/commit,
+        // routine trigger/counter/basis, closing next step.
+        assertEquals("Noch kein Plan \u2014 beginne unten mit Werkzeug 01",
+                deCtx.getString(R.string.create_index_no_plan));
+        assertTrue(deCtx.getString(R.string.create_week_cue_0).contains("Zweik\u00e4mpfe"));
+        assertTrue(deCtx.getString(R.string.create_week_commit_5).startsWith("Festlegen"));
+        assertEquals("12 Belastungseinheiten \u00b7 Intensit\u00e4tsgrenze 85%",
+                deCtx.getString(R.string.create_week_load_units, 12, 85));
+        assertTrue(deCtx.getString(R.string.create_routine_near_trigger)
+                .contains("kurzen Pfosten"));
+        assertTrue(deCtx.getString(R.string.create_routine_basis)
+                .contains("angenommene Lehrprioritaet")
+                || deCtx.getString(R.string.create_routine_basis)
+                        .contains("angenommene Lehrpriorit\u00e4t"));
+        assertEquals("Zur\u00fcck zur Einheit",
+                deCtx.getString(R.string.create_closing_title));
+        assertEquals("Back to the session",
+                c.getString(R.string.create_closing_title));
+        // Drill plaque stacks numeral over category (no sideways squeeze).
+        LinearLayout drill = CreateStudiosUi.drillCard(deCtx, 0,
+                "Pressing im Halbfeld", "Rondo", "15 min", "Grund.", "Warum.");
+        assertEquals("01", ((TextView) drill.getChildAt(1)).getText().toString());
+        assertEquals("Pressing im Halbfeld",
+                ((TextView) drill.getChildAt(2)).getText().toString());
+    }
+
+    @Test
+    public void oneCompleteIndexPerRoomEnDe() throws Exception {
+        Context c = RuntimeEnvironment.getApplication();
+        android.content.res.Configuration de =
+                new android.content.res.Configuration(c.getResources().getConfiguration());
+        de.setLocale(java.util.Locale.GERMAN);
+        Context deCtx = c.createConfigurationContext(de);
+        // Named route index: chapter name + focus stand on the
+        // row and in its spoken label, EN + DE (was nameless).
+        LinearLayout route = CreateStudiosUi.routeBar(deCtx,
+                new int[]{15, 20}, -1, 0, at -> { },
+                new String[]{"Aufwärmen", "Rondo"},
+                new String[]{"Passrhythmus", "Pressingauslöser"});
+        LinearLayout first = (LinearLayout) route.getChildAt(1);
+        assertEquals("rail-step-0", first.getTag());
+        assertTrue(String.valueOf(first.getContentDescription())
+                .contains("Aufwärmen"));
+        LinearLayout copy = (LinearLayout) ((LinearLayout)
+                first.getChildAt(0)).getChildAt(1);
+        assertEquals("Aufwärmen",
+                ((TextView) copy.getChildAt(0)).getText().toString());
+        // Widths: full-width row, 56dp floor, name wraps whole
+        // at 320dp/XL/DE instead of squeezing beside minutes.
+        assertEquals(-1, first.getLayoutParams().width);
+        assertTrue(first.getMinimumHeight() >= PremiumUi.dp(deCtx, 56));
+        assertTrue(!((TextView) copy.getChildAt(0)).isSingleLine());
+        assertEquals(null, ((TextView) copy.getChildAt(0)).getEllipsize());
+        assertEquals("Pressingauslöser",
+                ((TextView) ((LinearLayout) ((LinearLayout) route
+                        .getChildAt(2)).getChildAt(0)).getChildAt(1))
+                        .getChildAt(3)).getText().toString());
+        // Plan plaque speaks every block whole, not a count.
+        JSONArray blocks = new JSONArray(
+                "[{\"name\":\"Aufwärmen\",\"minutes\":15,\"focus\":\"Passrhythmus\"},"
+                + "{\"name\":\"Rondo\",\"minutes\":20}]");
+        CreateHubArt.Focal focal = new CreateHubArt.Focal(deCtx, blocks, () -> { });
+        String spoken = String.valueOf(focal.getContentDescription());
+        assertTrue(spoken.contains("Block 1: Aufwärmen, 15 Minuten, ab Minute 0"));
+        assertTrue(spoken.contains("Passrhythmus"));
+        assertTrue(spoken.contains("Block 2: Rondo, 20 Minuten, ab Minute 15"));
+        // Journey/ladder/scenario rooms complete EN+DE.
+        assertEquals("Als Nächstes: Entscheidung",
+                deCtx.getString(R.string.create_journey_next_stop, "Entscheidung"));
+        assertEquals("Stufe 2 von 3",
+                deCtx.getString(R.string.create_ladder_stage_of, 2, 3));
+        assertEquals("Taktik",
+                deCtx.getString(R.string.create_ladder_type_tactical));
+        assertEquals("No saved scenarios yet",
+                c.getString(R.string.create_scenarios_empty));
+        assertTrue(deCtx.getString(R.string.create_session_empty_next)
+                .contains("Kapiteltreppe"));
+        assertEquals("Szenario 2: Angriff, Breite halten",
+                deCtx.getString(R.string.create_scenario_spoken,
+                        2, "Angriff", "Breite halten"));
+    }
+}

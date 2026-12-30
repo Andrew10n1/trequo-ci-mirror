@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AnalyseHub + MatchLabScreen chrome (27 Dec 2026): every user-visible
+     literal owned by AnalyseHub (match analysis, match log form/summary,
+     coaching cycle, board workflow/share/accessible controls) and the
+     MatchLabScreen entry/sample chrome (story index, data-depth and
+     study-tools rails, France-Croatia sample header/intro, figures table)
+     moved to resources. EN in values/ and values-en/ mirrors the former
+     literals exactly (ahu_clear_body one-form is the grammatical singular
+     of the former line); stored event type/zone values stay canonical EN.
+     CHECKED_PERSONAL_USE: German checked by the lane author pair-by-pair
+     against the EN source, du-form, Spielstudie/Spielmodell/Taktiktafel
+     as in existing DE strings. MatchAnalysisAreas area copy, MatchLab
+     deep story/desk/clip/practice copy and data-row names are separate
+     surfaces, not in this file. -->
+<resources>
+
+    <string name="ahu_back_study">← Spielstudie</string>
+    <string name="ahu_match_analysis">Spielanalyse</string>
+    <string name="ahu_analysis_subtitle">Nur, was dein Protokoll sagen kann. Deine Worte, keine Analytik.</string>
+    <string name="ahu_no_events_title">Noch keine Ereignisse protokolliert</string>
+    <string name="ahu_no_events_body">Protokolliere zuerst Ereignisse, damit deine Beobachtungen bei diesem Spiel bleiben.</string>
+    <string name="ahu_no_timestamp_title">Diese Ereignisse haben keinen Zeitstempel</string>
+    <string name="ahu_no_timestamp_body">Beobachtungen lassen sich nicht an dieses Protokoll binden und werden deshalb nicht gespeichert. Neue Ereignisse haben einen Zeitstempel.</string>
+    <string name="ahu_five_questions">Fünf Fragen</string>
+    <string name="ahu_seventeen_areas">Siebzehn Bereiche</string>
+    <string name="ahu_note_saved">" · deine Notiz gespeichert"</string>
+    <string name="ahu_observation_label">Deine Beobachtung (keine Analytik)</string>
+    <string name="ahu_observation_cd">Deine Beobachtung zu %1$s</string>
+    <string name="ahu_open_match_review">Spielrückblick öffnen</string>
+    <string name="ahu_back_match_study">← Spielstudie</string>
+    <string name="ahu_log_title">Spielereignis protokollieren</string>
+    <string name="ahu_event_type">Ereignisart</string>
+    <string name="ahu_team">Mannschaft</string>
+    <string name="ahu_period">Spielabschnitt</string>
+    <string name="ahu_zone">Spielfeldzone</string>
+    <string name="ahu_type_shot">Schuss</string>
+    <string name="ahu_type_goal">Tor</string>
+    <string name="ahu_type_chance">Torchance</string>
+    <string name="ahu_type_key_pass">Schlüsselpass</string>
+    <string name="ahu_type_line_break">Linienbruch</string>
+    <string name="ahu_type_cross">Flanke</string>
+    <string name="ahu_type_turnover">Ballverlust</string>
+    <string name="ahu_type_tackle">Zweikampf</string>
+    <string name="ahu_type_recovery">Ballgewinn</string>
+    <string name="ahu_type_press_won">Pressing-Ballgewinn</string>
+    <string name="ahu_type_corner">Eckball</string>
+    <string name="ahu_type_free_kick">Freistoß</string>
+    <string name="ahu_type_throw_in">Einwurf</string>
+    <string name="ahu_team_us">Wir</string>
+    <string name="ahu_team_opponent">Gegner</string>
+    <string name="ahu_first_half">1. Halbzeit</string>
+    <string name="ahu_second_half">2. Halbzeit</string>
+    <string name="ahu_zone_defensive">Defensives Drittel</string>
+    <string name="ahu_zone_middle">Mittleres Drittel</string>
+    <string name="ahu_zone_attacking">Angriffsdrittel</string>
+    <string name="ahu_minute_hint">Spielminute (1–120)</string>
+    <string name="ahu_player_hint">Spielernummer (optional)</string>
+    <string name="ahu_video_hint">Clipzeit, m:ss (optional, damit dein Spielmodell diesen Clip lesen kann)</string>
+    <string name="ahu_receiver_hint">Empfängernummer (nur Schlüsselpass / Linienbruch)</string>
+    <string name="ahu_section_event">Ereignis</string>
+    <string name="ahu_section_pitch_zone">Spielfeldzone</string>
+    <string name="ahu_pitch_spot">Position auf dem Feld (optional)</string>
+    <string name="ahu_save_event">Ereignis speichern</string>
+    <string name="ahu_minute_enter">Gib die Spielminute ein.</string>
+    <string name="ahu_minute_range">Die Minute muss zwischen 1 und 120 liegen.</string>
+    <string name="ahu_save_event_failed">Dieses Ereignis konnte nicht gespeichert werden.</string>
+    <string name="ahu_match_events">%1$d SPIELEREIGNISSE</string>
+    <string name="ahu_tally">"%1$d WIR   ·   %2$d GEGNER"</string>
+    <string name="ahu_first_half_count">"1. HALBZEIT  %1$d"</string>
+    <string name="ahu_second_half_count">"    2. HALBZEIT  %1$d"</string>
+    <string name="ahu_timeline_title">Zeitverlauf deiner Einträge</string>
+    <string name="ahu_timeline_caps">ZEITVERLAUF DEINER EINTRÄGE</string>
+    <string name="ahu_map_legend">Oben: wir. Unten: Gegner. Größerer Punkt mit Ring: Tor. Lücken heißen nicht protokolliert, nicht, dass nichts passiert ist.</string>
+    <string name="ahu_log_first">Protokolliere dein erstes Ereignis, um die Spielkarte aufzubauen.</string>
+    <string name="ahu_export_pdf">Spielbericht als PDF exportieren</string>
+    <string name="ahu_report_title">Spielanalyse-Bericht</string>
+    <string name="ahu_latest_events">Neueste Ereignisse</string>
+    <string name="ahu_remove_event_cd">Ereignis entfernen: %1$s</string>
+    <string name="ahu_remove_event_title">Dieses Ereignis entfernen?</string>
+    <string name="ahu_remove_event_body">Die anderen Ereignisse bleiben.</string>
+    <string name="ahu_remove">Entfernen</string>
+    <string name="ahu_keep">Behalten</string>
+    <string name="ahu_clear_log">Spielprotokoll löschen</string>
+    <string name="ahu_clear_log_title">Spielprotokoll löschen?</string>
+    <string name="ahu_clear_all">Alle löschen</string>
+    <string name="ahu_cycle_title">Verbundener Coaching-Zyklus</string>
+    <string name="ahu_continue_step">Weiter · %1$s</string>
+    <string name="ahu_cycle_empty">Protokolliere mindestens ein Spielereignis, bevor du einen Zyklus aus Spieleindrücken startest.</string>
+    <string name="ahu_cycle_intro">Mach aus einer protokollierten Spielbeobachtung eine Tafel-Antwort, einen Einheitenplan, ein Spielmodell-Prinzip und eine Reflexion. Fertigstellen ist keine automatische Meisterwertung.</string>
+    <string name="ahu_problem_hint">Beschreibe das Coaching-Problem, das diese Ereignisse aufwerfen</string>
+    <string name="ahu_start_cycle">Coaching-Zyklus starten →</string>
+    <string name="ahu_problem_min">Beschreibe das Coaching-Problem in mindestens 20 Zeichen.</string>
+    <string name="ahu_log_one_first">Protokolliere zuerst mindestens ein Spielereignis.</string>
+    <string name="ahu_resume_cycle">Setze zuerst den aktiven Coaching-Zyklus fort oder schließe ihn ab.</string>
+    <string name="ahu_start_cycle_failed">Der Coaching-Zyklus konnte nicht gestartet werden: %1$s</string>
+    <string name="ahu_cycle_invalid">Der gespeicherte Coaching-Zyklus war ungültig und wurde gelöscht.</string>
+    <string name="ahu_cycle_unreadable">Der gespeicherte Coaching-Zyklus konnte nicht gelesen werden und wurde gelöscht.</string>
+    <string name="ahu_step_board">Taktiktafel</string>
+    <string name="ahu_step_session">Einheitenplaner</string>
+    <string name="ahu_step_model">Modellkarte</string>
+    <string name="ahu_step_growth">Entwicklungsreflexion</string>
+    <string name="ahu_evidence_title">Mitgenommene Eindrücke</string>
+    <string name="ahu_evidence_board">Tafel-Antwort · %1$s</string>
+    <string name="ahu_training_session">Trainingseinheit</string>
+    <string name="ahu_evidence_model">Spielmodell · %1$s — %2$s</string>
+    <string name="ahu_team_principle">Teamprinzip</string>
+    <string name="ahu_saved_session_plan">deinen gespeicherten Einheitenplan</string>
+    <string name="ahu_saved_game_model">dein gespeichertes Spielmodell-Prinzip</string>
+    <string name="ahu_and_join">" und "</string>
+    <string name="ahu_replace_title">Diesen Schritt ersetzen?</string>
+    <string name="ahu_replace_body">Erneutes Speichern verwirft %1$s. Behalte deine gespeicherte Arbeit, um alles zu lassen, wie es ist.</string>
+    <string name="ahu_replace_discard">Ersetzen und verwerfen</string>
+    <string name="ahu_keep_saved">Gespeicherte Arbeit behalten</string>
+    <string name="ahu_save_cycle_failed">Der Coaching-Zyklus konnte nicht gespeichert werden: %1$s</string>
+    <string name="ahu_no_active_cycle">Es gibt keinen aktiven Coaching-Zyklus.</string>
+    <string name="ahu_unknown_stage">Unbekannte Stufe des Coaching-Zyklus.</string>
+    <string name="ahu_complete_first">Schließe zuerst den Schritt %1$s ab.</string>
+    <string name="ahu_prereq_match">Spiel</string>
+    <string name="ahu_prereq_board">Tafel</string>
+    <string name="ahu_prereq_session">Einheit</string>
+    <string name="ahu_prereq_game_model">Spielmodell</string>
+    <string name="ahu_board_cycle_title">Coaching-Zyklus · Tafel-Antwort</string>
+    <string name="ahu_board_draw_hint">Zeichne mindestens einen Pass oder Lauf und erkläre dann, warum die Antwort das Spielproblem angeht.</string>
+    <string name="ahu_rationale_hint">Erkläre deine taktische Entscheidung</string>
+    <string name="ahu_save_response">Antwort speichern → Einheitenplaner</string>
+    <string name="ahu_rationale_min">Erkläre deine taktische Entscheidung in mindestens 20 Zeichen.</string>
+    <string name="ahu_board_change_min">Ändere die Tafel und füge mindestens einen Pass- oder Laufpfeil hinzu, bevor du speicherst.</string>
+    <string name="ahu_share_busy">Das vorherige Bild wird noch vorbereitet.</string>
+    <string name="ahu_board_image_failed">Das Tafelbild konnte nicht erstellt werden.</string>
+    <string name="ahu_preparing_image">Tafelbild wird vorbereitet…</string>
+    <string name="ahu_board_label">Trequo-Tafel</string>
+    <string name="ahu_share_board_image">Tafelbild teilen</string>
+    <string name="ahu_share_failed">Das Tafelbild konnte nicht geteilt werden: %1$s</string>
+    <string name="ahu_export_start_failed">Der Export des Tafelbilds konnte nicht gestartet werden.</string>
+    <string name="ahu_a11y_title">Platzieren und bewegen ohne Ziehen</string>
+    <string name="ahu_a11y_subtitle">Gehe die Objekte durch, verschiebe das gewählte, höre eine Beschreibung</string>
+    <string name="ahu_prev_object">Vorheriges Objekt</string>
+    <string name="ahu_next_object">Nächstes Objekt</string>
+    <string name="ahu_place_centre">Gewähltes Werkzeug in die Mitte setzen</string>
+    <string name="ahu_up">Hoch</string>
+    <string name="ahu_down">Runter</string>
+    <string name="ahu_left">Links</string>
+    <string name="ahu_right">Rechts</string>
+    <string name="ahu_describe_board">Tafel beschreiben</string>
+    <string name="mlc_your_match">Dein Spiel</string>
+    <string name="mlc_zero_events">0 Ereignisse · An der Seitenlinie protokollieren · Hier studieren · Urteile zurückgehalten — noch keine Stichprobe</string>
+    <plurals name="mlc_events_line">
+        <item quantity="one">%1$d Ereignis · Wir %2$d · Gegner %3$d · %4$s</item>
+        <item quantity="other">%1$d Ereignisse · Wir %2$d · Gegner %3$d · %4$s</item>
+    </plurals>
+    <string name="mlc_guided_kicker">Geführt · Nächster Schritt: dein Spiel · Stichprobe + Unsicherheit</string>
+    <string name="matchsim_uncertainty_line">Unsicherheit: Ein Lauf ist eine dünne Stichprobe — der Seed platziert die Chancen. Vergleiche Läufe und die Sensitivitätsprüfung in der Nachbesprechung, bevor du dein Modell änderst.</string>
+    <string name="debrief_guided_empty">Nächster Schritt: die heutige Einheit — erst trainieren, das Urteil folgt den Belegen.</string>
+    <string name="debrief_guided_scored">Nächster Schritt: die Änderung für morgen unten übernehmen oder anpassen — die Belege bleiben unberührt.</string>
+    <string name="mlc_debrief_kicker">Rückblick · Nachbesprechung</string>
+    <string name="mlc_debrief_title">Einheiten-Nachbesprechung</string>
+    <string name="mlc_debrief_sub">Bewertungen, Notizen und die nächste Einheit</string>
+    <string name="mlc_debrief_cd">Einheiten-Nachbesprechung öffnen: Bewertungen, Notizen und die nächste Einheit</string>
+    <string name="mlc_unguided_tools">Ungeführt · Studienwerkzeuge</string>
+    <string name="mlc_rail_opposition">Gegner</string>
+    <string name="mlc_rail_tagging">Markieren</string>
+    <string name="mlc_data_depth">Datentiefe</string>
+    <string name="mlc_rail_opposition_cd">Geführten Gegnerbericht öffnen: Beobachte sie zuerst selbst</string>
+    <string name="mlc_rail_tagging_cd">Geführtes Profi-Markieren öffnen: Markiere wie ein Analyst</string>
+    <string name="mlc_rail_data_cd">Datentiefe: Vorhersageprüfungen und die Datentiefen-Leiter</string>
+    <string name="mlc_photos_credit">Fotos: Pexels.</string>
+    <string name="mlc_data_kicker">SPIELSTUDIE · DATENTIEFE</string>
+    <string name="mlc_study_tools">Studienwerkzeuge</string>
+    <string name="mlc_tool_video">Videoanalyse</string>
+    <string name="mlc_tool_guided">Geführt</string>
+    <string name="mlc_tool_analysis">Analyse</string>
+    <string name="mlc_tool_review">Rückblick</string>
+    <string name="mlc_tool_events">Ereignisse</string>
+    <string name="mlc_tool_tagger">Markierer</string>
+    <string name="mlc_tool_log">Protokoll</string>
+    <string name="mlc_tool_pro_matches">Profispiele</string>
+    <string name="mlc_tool_board">Tafel</string>
+    <string name="mlc_tool_notebook">Notizbuch</string>
+    <string name="mlc_tool_simulator">Spielsimulator</string>
+    <string name="mlc_tool_video_cd">Ein Spiel mit Video analysieren</string>
+    <string name="mlc_tool_guided_cd">Ein Spiel analysieren (geführt)</string>
+    <string name="mlc_tool_review_cd">Spielrückblick</string>
+    <string name="mlc_tool_events_cd">Spielereignisse</string>
+    <string name="mlc_tool_tagger_cd">Spiel-Markierer</string>
+    <string name="mlc_tool_log_cd">Studienprotokoll</string>
+    <string name="mlc_tool_pro_cd">Profispiele studieren</string>
+    <string name="mlc_tool_notebook_cd">Analyse-Notizbuch</string>
+    <string name="mlc_tool_simulator_cd">Spielsimulator</string>
+    <string name="mlc_sample_kicker">SPIELSTUDIE · WM-FINALE · 15. JULI 2018</string>
+    <string name="mlc_sample_title">Das Finale, das Frankreich ohne Ball gewann</string>
+    <string name="mlc_france">Frankreich</string>
+    <string name="mlc_croatia">Kroatien</string>
+    <string name="mlc_match_line_fallback">Frankreich 4–2 Kroatien · Luschniki, Moskau · 15. Juli 2018</string>
+    <string name="mlc_referee">"Schiedsrichter %1$s · "</string>
+    <string name="mlc_formation_missing">Formation von %1$s nicht aufgezeichnet</string>
+    <string name="mlc_video_arrives">Das Video des ganzen Spiels kommt mit dem Video-Datenstudien-Build — die Tafel unten ist vorerst die Studie.</string>
+    <string name="mlc_sample_missing_title">Die Beispieldaten fehlen</string>
+    <string name="mlc_sample_missing_body">Die Frankreich–Kroatien-Studiendaten wurden nicht aus der App geladen. Hier ist nichts erfunden, also gibt es nichts zu zeigen.</string>
+    <string name="mlc_decide">Entscheide %1$s</string>
+    <string name="mlc_minute_note">Die Minuten auf der Tafel sind StatsBomb-Minuten; die Übertragungsuhr zeigte bei den Toren eine Minute später.</string>
+    <string name="mlc_data_source">Daten: StatsBomb Open Data · WM 2018 · Spiel 8658.</string>
+    <string name="mlc_data_prefix">Daten: %1$s</string>
+    <string name="mlc_stat_shots">Schüsse</string>
+    <string name="mlc_stat_passes">Pässe</string>
+    <string name="mlc_stat_goals">Tore</string>
+    <string name="mlc_stat_final_third_wins">Ballgewinne im Angriffsdrittel</string>
+    <string name="mlc_stat_pass_completion">Passquote %</string>
+    <string name="mlc_stat_duels_won">Gewonnene Zweikämpfe</string>
+    <string name="mlc_stat_pressures">Pressingaktionen (Angriffsdrittel)</string>
+    <string name="mlc_takeaway">Und die Trophäe ging an die Seite ohne Ball.</string>
+    <string name="mlc_match_data">SPIELDATEN</string>
+    <plurals name="ahu_clear_body">
+        <item quantity="one">Das %1$d protokollierte Ereignis löschen? Das kann nicht rückgängig gemacht werden.</item>
+        <item quantity="other">Alle %1$d protokollierten Ereignisse löschen? Das kann nicht rückgängig gemacht werden.</item>
+    </plurals>
+    <plurals name="ahu_evidence_match">
+        <item quantity="one">Spieleindruck · %1$d protokolliertes Ereignis</item>
+        <item quantity="other">Spieleindrücke · %1$d protokollierte Ereignisse</item>
+    </plurals>
+    <plurals name="ahu_evidence_session">
+        <item quantity="one">Einheitenplan · %1$s · %2$d Block</item>
+        <item quantity="other">Einheitenplan · %1$s · %2$d Blöcke</item>
+    </plurals>
+    <string name="debrief_uncertainty_prefix">Unsicherheit. </string>
+</resources>

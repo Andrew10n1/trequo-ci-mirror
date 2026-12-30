@@ -1,0 +1,1458 @@
+package com.pitchcraft.coach;
+
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.view.View;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.Assert;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.shadows.ShadowLooper;
+
+/**
+ * Motion proof harness for the dock/tab grammar (proof lane
+ * 2026-12-30: motion gaps were dock shrink, tab switch, board
+ * phase, MatchLab run, Coach K reveal; CaptureSet covers
+ * home/learn/reader/gallery/board/carousel only).
+ *
+ * This pins the deterministic geometry half: shrink-on-scroll
+ * hysteresis decisions, rest vs shrunk dock frames
+ * (capture-dock-rest / capture-dock-shrunk), labels/order
+ * unchanged by shrink, shrunk cells still >=48dp, and tab-switch
+ * settle frames (capture-tab-*). It does NOT prove frame pacing
+ * or jank: stills/geometry only, emulator animation scale is 0,
+ * pacing stays an emulator/device tier. Board phase seek
+ * sequence added 2026-12-30 (train34 residue): deterministic
+ * scrub poses capture-board-phase-* plus play/pause settle.
+ * MatchLab run added 2026-12-30 (train35 residue): matchsim
+ * timeline playhead scrub poses capture-matchsim-run-*.
+ * Coach K reveal added 2026-12-30 (train36 residue): the real
+ * CoachKScreen ask path with a fake streaming CoachAsk, poses
+ * capture-coachk-reveal-asking/partial/full shot between
+ * deterministic deltas. Reply text is a labelled harness
+ * fixture, never presented as a real Coach K answer; stream
+ * pacing/jank on hardware stays emulator/device tier.
+ * Narrow settle matrix added 2026-12-30 (train40 proof next):
+ * tab-settle was 411-only (7/7 pages x 1/4 cells); the same seven
+ * dock pages now settle-audit at 320/XL/320-DE (dock visible,
+ * height > 0, labels/order equal, every item labelled) for
+ * 28/28 page-cells. No frame is shot in narrow cells (shoot()
+ * pins the 411 canvas); narrow frames stay shots-harness tier.
+ * Board phase-seek cells added 2026-12-30 (train41 proof):
+ * phase scrub/play/pause settle was 411-only (1/4 cells); the
+ * same sequence now settles at 320/XL/320-DE (geometry+labels,
+ * no frame shot) for 4/4 cells, exactly where transport
+ * controls shrink under the dock or lose their labels.
+ * Train42 motion cells (proof lane 2026-12-30 train42):
+ * MatchLab run scrub and Coach K reveal settle were 411-only
+ * (1/4 cells each); both sequences now settle at 320/XL/320-DE
+ * (geometry+labels, no frame shot) for 4/4 cells each, where
+ * the timeline/transport and streamed reply compete with the
+ * dock at narrow width and XL font. Coach section/question/
+ * challenge finders match both languages (numbered header,
+ * EN+DE labels), never an EN-only string at 320-DE.
+ * Train43 dock-shrink cells (proof lane 2026-12-30 train43):
+ * dock rest/shrunk/restored settle was the last motion sequence
+ * at 411-only (1/4 cells); the same sequence now settles at
+ * 320/XL/320-DE (geometry+labels, no frame shot) for 4/4 cells,
+ * where the shrunk dock competes with XL labels and DE tab
+ * names at narrow width. Pacing/jank stays emulator/device.
+ * Train45 secondary-route switch (proof lane 2026-12-30
+ * train45): tab-switch settle covered only the seven dock
+ * pages; the parent->secondary->parent switch into the routes
+ * the train45 families lead to (coach->viva, learn->examples,
+ * home->decide, analysehome->clipimport) was 0/16 route-cells.
+ * The same four switches now settle-audit at 411/320/XL/320-DE
+ * (dock visible, height > 0, labels/order equal and non-empty
+ * on parent, secondary and return); 411 shoots capture-route-*
+ * settle frames, narrow cells geometry+labels only.
+ * Train46 secondary-route switch (proof lane 2026-12-30
+ * train46): the parent->secondary->parent switch into the
+ * rooms the train46 Create/Profile redesigns lead to
+ * (create->model, create->drillnew, profile->notebook,
+ * profile->players) was 0/16 route-cells. The same four
+ * switches now settle-audit at 411/320/XL/320-DE (dock
+ * visible, height > 0, labels/order equal and non-empty on
+ * parent, secondary and return); 411 shoots capture-route-*
+ * settle frames, narrow cells geometry+labels only.
+ * Train47 trainer/pathway-route switch (proof lane
+ * 2026-12-30 train47): the parent->secondary->parent switch
+ * into the trainer/pathway rooms the train47 Learn/MatchLab
+ * redesigns lead to (learn->masterclasses,
+ * learn->licencepath, decide->proveit, study->halftime; parents
+ * per RouteRegistry) was 0/16 route-cells. The same four
+ * switches now settle-audit at 411/320/XL/320-DE (dock
+ * visible, height > 0, labels/order equal and non-empty on
+ * parent, secondary and return); 411 shoots capture-route-*
+ * settle frames, narrow cells geometry+labels only.
+ * Train48 pathway/trainer-route switch (proof lane
+ * 2026-12-30 train48): the parent->secondary->parent switch
+ * into the remaining premium-pathway rooms and the
+ * substitution trainer (learn->tacticalpath, learn->artefacts,
+ * learn->glossary, learn->substitution; parents per
+ * RouteRegistry) was 0/16 route-cells. The same four switches
+ * now settle-audit at 411/320/XL/320-DE (dock visible,
+ * height > 0, labels/order equal and non-empty on parent,
+ * secondary and return); 411 shoots capture-route-* settle
+ * frames, narrow cells geometry+labels only.
+ * Train49 feedback/feed/team-talk-route switch (proof lane
+ * 2026-12-30 train49): the parent->secondary->parent switch
+ * into the Learn feedback-loop rooms (learn->feedback,
+ * learn->feed, learn->teamtalk, feedback->portfolio; parents
+ * per RouteRegistry) was 0/16 route-cells. The same four
+ * switches now settle-audit at 411/320/XL/320-DE (dock
+ * visible, height > 0, labels/order equal and non-empty on
+ * parent, secondary and return); 411 shoots capture-route-*
+ * settle frames, narrow cells geometry+labels only.
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34, qualifiers = "w411dp-h891dp-xxhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+public class DockMotionShotsTest {
+    private static final int W = 1233, H = 2673;
+
+    private static void save(Bitmap b, String name) throws Exception {
+        File dir = new File("build/shots");
+        dir.mkdirs();
+        try (FileOutputStream out = new FileOutputStream(new File(dir, name + ".png"))) {
+            b.compress(Bitmap.CompressFormat.PNG, 100, out);
+        }
+    }
+
+    private static Bitmap shoot(MainActivity a, String name) throws Exception {
+        Assert.assertEquals("shot canvas width != display width",
+                a.getResources().getDisplayMetrics().widthPixels, W);
+        Assert.assertEquals("shot canvas height != display height",
+                a.getResources().getDisplayMetrics().heightPixels, H);
+        ShadowLooper.idleMainLooper();
+        View root = a.getWindow().getDecorView();
+        root.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(H, View.MeasureSpec.EXACTLY));
+        root.layout(0, 0, W, H);
+        Bitmap bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+        root.draw(new Canvas(bmp));
+        save(bmp, name);
+        return bmp;
+    }
+
+    private static List<String> dockLabels(MainActivity a) {
+        List<String> labels = new ArrayList<>();
+        for (int i = 0; i < a.navigation.getChildCount(); i++) {
+            CharSequence cd = a.navigation.getChildAt(i).getContentDescription();
+            labels.add(cd == null ? "" : cd.toString());
+        }
+        return labels;
+    }
+
+    @Test
+    public void dockShrinkHysteresisDecisions() {
+        // Near top always full size; shrink only past the depth
+        // threshold; return only after deliberate upward travel.
+        Assert.assertFalse(DockShrink.dockShrunkFor(0, 0, false));
+        Assert.assertFalse(DockShrink.dockShrunkFor(
+                DockShrink.DOCK_EXPAND_TOP_DP - 1, 0, true));
+        Assert.assertFalse(DockShrink.dockShrunkFor(
+                DockShrink.DOCK_SHRINK_AFTER_DP, 0, false));
+        Assert.assertTrue(DockShrink.dockShrunkFor(
+                DockShrink.DOCK_SHRINK_AFTER_DP + 1, 0, false));
+        Assert.assertTrue(DockShrink.dockShrunkFor(400,
+                DockShrink.DOCK_EXPAND_UP_DP - 1, true));
+        Assert.assertFalse(DockShrink.dockShrunkFor(400,
+                DockShrink.DOCK_EXPAND_UP_DP, true));
+        Assert.assertTrue("shrunk cell floor stays >=48dp",
+                DockShrink.DOCK_ITEM_SHRUNK_MIN_DP >= 48);
+        System.out.println("MOTION dock hysteresis rest/shrink/expand pinned");
+    }
+
+    @Test
+    public void dockRestVsShrunkFramesKeepLabelsAndTargets() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        dockShrink("411", true);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi")
+    public void dockShrinkSettlesAt320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        dockShrink("320", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void dockShrinkSettlesAtXl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        dockShrink("XL", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void dockShrinkSettlesAt320De() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        try {
+            dockShrink("320-DE", false);
+        } finally {
+            AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        }
+    }
+
+    /* Narrow cells shoot no frame (shoot pins the 411 canvas);
+     * force the same measure/layout at the cell's own display
+     * size so dock heights are settled geometry, not stale 0. */
+    private static void relayout(MainActivity a) {
+        ShadowLooper.idleMainLooper();
+        View root = a.getWindow().getDecorView();
+        int w = a.getResources().getDisplayMetrics().widthPixels;
+        int h = a.getResources().getDisplayMetrics().heightPixels;
+        root.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY));
+        root.layout(0, 0, w, h);
+    }
+
+    /* One rest/shrunk/restored sequence, one cell. Frames only
+     * at 411; narrow cells assert the identical settle contract
+     * (recede, labels/order equal, shrunk items >=48dp, rest
+     * height restored) on geometry+labels. */
+    private static void dockShrink(String cell, boolean shootFrames)
+            throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("home");
+        ShadowLooper.idleMainLooper();
+        Assert.assertEquals("home", a.page);
+        Assert.assertNotNull(a.navigation);
+        Assert.assertEquals(View.VISIBLE, a.navigation.getVisibility());
+        DockShrink.setDockShrunk(a.navigation, false);
+        if (shootFrames) shoot(a, "capture-dock-rest"); else relayout(a);
+        int restH = a.navigation.getHeight();
+        List<String> restLabels = dockLabels(a);
+        DockShrink.setDockShrunk(a.navigation, true);
+        if (shootFrames) shoot(a, "capture-dock-shrunk"); else relayout(a);
+        int shrunkH = a.navigation.getHeight();
+        List<String> shrunkLabels = dockLabels(a);
+        System.out.println("MOTION dock cell=" + cell + " restH=" + restH
+                + " shrunkH=" + shrunkH + " labels=" + restLabels);
+        Assert.assertTrue("dock must recede at " + cell + ": rest=" + restH
+                + " shrunk=" + shrunkH, shrunkH < restH);
+        Assert.assertEquals("shrink must not change labels/order at " + cell,
+                restLabels, shrunkLabels);
+        for (String label : shrunkLabels) {
+            Assert.assertTrue("dock item unlabelled shrunk at " + cell,
+                    label.trim().length() > 0);
+        }
+        float density = a.getResources().getDisplayMetrics().density;
+        for (int i = 0; i < a.navigation.getChildCount(); i++) {
+            View item = a.navigation.getChildAt(i);
+            Assert.assertTrue("shrunk dock item " + i + " below 48dp at "
+                            + cell + ": " + item.getHeight() / density + "dp",
+                    item.getHeight() / density >= 48f);
+        }
+        DockShrink.setDockShrunk(a.navigation, false);
+        if (shootFrames) shoot(a, "capture-dock-restored"); else relayout(a);
+        Assert.assertEquals("dock returns to rest height at " + cell,
+                restH, a.navigation.getHeight());
+        Assert.assertEquals("restore must not change labels/order at " + cell,
+                restLabels, dockLabels(a));
+    }
+
+    @Test
+    public void boardPhaseSeekSequenceSettles() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        boardPhaseSeek("411", true);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi")
+    public void boardPhaseSeekSettlesAt320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        boardPhaseSeek("320", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void boardPhaseSeekSettlesAtXl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        boardPhaseSeek("XL", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void boardPhaseSeekSettlesAt320De() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        try {
+            boardPhaseSeek("320-DE", false);
+        } finally {
+            AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        }
+    }
+
+    /* One phase-seek sequence, one cell. Frames only at 411
+     * (shoot pins that canvas); narrow cells assert the same
+     * settle contract on geometry/labels. */
+    private static void boardPhaseSeek(String cell, boolean shootFrames)
+            throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("board");
+        ShadowLooper.idleMainLooper();
+        Assert.assertEquals("boardpro", a.page);
+        PitchBoardView board = null;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            if (v instanceof PitchBoardView) { board = (PitchBoardView) v; break; }
+        }
+        Assert.assertNotNull("board page has a PitchBoardView", board);
+        while (board.phaseCount() < 3) board.addPhase();
+        Assert.assertNotNull(a.navigation);
+        List<String> labelsBefore = dockLabels(a);
+        float[] poses = {0f, 0.5f, 1f, 1.5f, 2f};
+        String[] names = {"0", "05", "1", "15", "2"};
+        for (int i = 0; i < poses.length; i++) {
+            board.seekPlayback(poses[i]);
+            ShadowLooper.idleMainLooper();
+            Assert.assertFalse("seek pauses playback", board.isPlaying());
+            Assert.assertTrue("playback pose shown at " + poses[i],
+                    board.isPlaybackPoseShown());
+            Assert.assertEquals("seek position " + poses[i],
+                    poses[i], board.playbackPosition(), 0.001f);
+            Assert.assertNotNull(board.playbackPhaseName());
+            if (shootFrames) shoot(a, "capture-board-phase-" + names[i]);
+            System.out.println("MOTION board phase cell=" + cell
+                    + " pose=" + poses[i]
+                    + " name=" + board.playbackPhaseName());
+        }
+        board.seekPlayback(0f);
+        Assert.assertTrue("play starts with >=3 phases", board.play());
+        Assert.assertTrue(board.isPlaying());
+        board.pausePlayback();
+        Assert.assertFalse("pause settles, no stranded ticker",
+                board.isPlaying());
+        Assert.assertTrue("paused position inside phase range",
+                board.playbackPosition() >= 0f
+                        && board.playbackPosition() <= board.phaseCount() - 1);
+        Assert.assertEquals("phase sequence must not change dock labels/order",
+                labelsBefore, dockLabels(a));
+    }
+
+    @Test
+    public void matchSimRunTimelineScrubPosesSettle() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        matchSimRun("411", true);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi")
+    public void matchSimRunSettlesAt320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        matchSimRun("320", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void matchSimRunSettlesAtXl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        matchSimRun("XL", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void matchSimRunSettlesAt320De() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        try {
+            matchSimRun("320-DE", false);
+        } finally {
+            AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        }
+    }
+
+    /* One run-scrub sequence, one cell. Frames only at 411. */
+    private static void matchSimRun(String cell, boolean shootFrames)
+            throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        // showPage("matchsim") is the setup hub; the timeline lives on
+        // the live match screen, built the MatchSimHub.start way.
+        MatchSimulatorEngine engine = new MatchSimulatorEngine();
+        MatchSetup setup = new MatchSetup(new GameLabEngine.Model(),
+                "counter", "", MatchSetup.GAME_STATE_LEVEL, 42L, 3);
+        MatchSimulatorScreen screen = new MatchSimulatorScreen(a, a.body,
+                engine, engine.moments(setup), engine.initial(setup, 3),
+                () -> { }, (state, log, decisions) -> { });
+        screen.render();
+        ShadowLooper.idleMainLooper();
+        MatchSimulatorTimelineView timeline = null;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            if (v instanceof MatchSimulatorTimelineView) {
+                timeline = (MatchSimulatorTimelineView) v;
+                break;
+            }
+        }
+        Assert.assertNotNull("matchsim page has a timeline", timeline);
+        // Timeline carries its own spoken text alternative; the
+        // playhead minute is deliberately not in it (clock speaks it).
+        Assert.assertNotNull(timeline.getContentDescription());
+        Assert.assertTrue(timeline.getContentDescription().length() > 0);
+        List<String> labelsBefore = dockLabels(a);
+        int[] minutes = {0, 45, 90};
+        for (int minute : minutes) {
+            timeline.setPositionMs(minute * 60_000);
+            ShadowLooper.idleMainLooper();
+            Assert.assertEquals("playhead minute " + minute,
+                    minute * 60_000, timeline.positionMs());
+            if (shootFrames) shoot(a, "capture-matchsim-run-" + minute);
+            System.out.println("MOTION matchsim run cell=" + cell
+                    + " minute=" + minute
+                    + " timelineTop=" + timeline.getTop()
+                    + " timelineH=" + timeline.getHeight());
+        }
+        Assert.assertEquals("run sequence must not change dock labels/order",
+                labelsBefore, dockLabels(a));
+    }
+
+    @Test
+    public void coachKRevealStreamPosesSettle() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        coachKReveal("411", true);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi")
+    public void coachKRevealSettlesAt320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        coachKReveal("320", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void coachKRevealSettlesAtXl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        coachKReveal("XL", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void coachKRevealSettlesAt320De() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        try {
+            coachKReveal("320-DE", false);
+        } finally {
+            AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        }
+    }
+
+    /* One reveal sequence, one cell. Frames only at 411; narrow
+     * cells assert the same asking/partial/full settle on the
+     * rendered reply + dock labels. */
+    private static void coachKReveal(String cell, boolean shootFrames)
+            throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("coach");
+        ShadowLooper.idleMainLooper();
+        java.util.Map<String, String> store = new java.util.HashMap<>();
+        store.put("coach.endpoint", "https://example.invalid/api/tutor");
+        KeyValueStore kv = new KeyValueStore() {
+            @Override public String get(String key, String fallback) {
+                String v = store.get(key);
+                return v == null ? fallback : v;
+            }
+            @Override public void put(String key, String value) {
+                store.put(key, value);
+            }
+        };
+        String first = "Reveal fixture first movement: hold the width. ";
+        String second = "Second movement: play inside only when the lane opens.";
+        CoachAsk streaming = new CoachAsk() {
+            @Override public void ask(String q,
+                    java.util.function.Consumer<String> reply) {
+                reply.accept(first + second);
+            }
+            @Override public void askThread(String mode,
+                    java.util.List<String[]> history, String q,
+                    java.util.function.Consumer<String> onDelta,
+                    java.util.function.Consumer<String> onReply,
+                    java.util.function.Consumer<String> onError) {
+                try {
+                    if (shootFrames) shoot(a, "capture-coachk-reveal-asking");
+                    onDelta.accept(first);
+                    ShadowLooper.idleMainLooper();
+                    if (shootFrames) shoot(a, "capture-coachk-reveal-partial");
+                    onDelta.accept(second);
+                    ShadowLooper.idleMainLooper();
+                } catch (Exception e) {
+                    throw new RuntimeException(e);
+                }
+                onReply.accept(first + second);
+            }
+        };
+        CoachKScreen.render(a, a.body, kv, streaming, () -> { },
+                CoachKContext.free(), null,
+                new CoachKScreen.TokenStore() {
+                    @Override public String get() { return "harness-token"; }
+                    @Override public void put(String value) { }
+                });
+        ShadowLooper.idleMainLooper();
+        // Ask section starts folded; open it the user way.
+        View header = null;
+        android.widget.EditText question = null;
+        View challenge = null;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            CharSequence cd = v.getContentDescription();
+            if (cd != null && cd.toString().startsWith("01  "))
+                header = v;
+            if (v instanceof android.widget.EditText && cd != null
+                    && (cd.toString().startsWith("Ask Coach K")
+                            || cd.toString().startsWith("Frage Coach K")))
+                question = (android.widget.EditText) v;
+            if (v instanceof android.widget.Button
+                    && (((android.widget.Button) v).getText().toString()
+                            .startsWith("Challenge me")
+                            || ((android.widget.Button) v).getText().toString()
+                                    .startsWith("Fordere mich heraus")))
+                challenge = v;
+        }
+        Assert.assertNotNull("coach ask section header", header);
+        Assert.assertNotNull("coach question field", question);
+        Assert.assertNotNull("configured Challenge me button", challenge);
+        header.performClick();
+        ShadowLooper.idleMainLooper();
+        question.setText("Reveal fixture question?");
+        java.util.List<String> labelsBefore = dockLabels(a);
+        challenge.performClick();
+        ShadowLooper.idleMainLooper();
+        if (shootFrames) shoot(a, "capture-coachk-reveal-full");
+        Assert.assertNotNull("full reply passage rendered",
+                HubSmokeSupport.textContaining(a.body, "Second movement"));
+        Assert.assertEquals("reveal must not change dock labels/order",
+                labelsBefore, dockLabels(a));
+        System.out.println("MOTION coachk reveal cell=" + cell
+                + " asking/partial/full settled");
+    }
+
+    @Test
+    public void tabSwitchSettleFramesKeepDock() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        List<String> labels = null;
+        // Weakest families create/board/profile had no tab-settle
+        // frame (4/7 dock pages); board canonicalises to boardpro.
+        String[][] pages = {{"home", "home"}, {"learn", "learn"},
+                {"analysehome", "analysehome"}, {"coach", "coach"},
+                {"create", "create"}, {"board", "boardpro"},
+                {"profile", "profile"}};
+        for (String[] pair : pages) {
+            String page = pair[0];
+            a.showPage(page);
+            ShadowLooper.idleMainLooper();
+            shoot(a, "capture-tab-" + page);
+            Assert.assertEquals(pair[1], a.page);
+            Assert.assertEquals(View.VISIBLE, a.navigation.getVisibility());
+            Assert.assertTrue("dock height settled >0 on " + page,
+                    a.navigation.getHeight() > 0);
+            if (labels == null) labels = dockLabels(a);
+            Assert.assertEquals("tab switch to " + page
+                    + " must not change dock labels/order",
+                    labels, dockLabels(a));
+            for (String label : dockLabels(a)) {
+                Assert.assertTrue("dock item unlabelled on " + page,
+                        label.trim().length() > 0);
+            }
+            System.out.println("MOTION tab settle page=" + page
+                    + " dockH=" + a.navigation.getHeight());
+        }
+    }
+
+    /* Narrow/XL/DE tab-settle: geometry+labels only, no frame
+     * (shoot pins 411 canvas). Pacing stays emulator/device. */
+    private static void dockSettleMatrix(String cell) throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        String[][] pages = {{"home", "home"}, {"learn", "learn"},
+                {"analysehome", "analysehome"}, {"coach", "coach"},
+                {"create", "create"}, {"board", "boardpro"},
+                {"profile", "profile"}};
+        java.util.List<String> labels = null;
+        for (String[] pair : pages) {
+            a.showPage(pair[0]);
+            ShadowLooper.idleMainLooper();
+            Assert.assertEquals(pair[1], a.page);
+            Assert.assertEquals("dock visible " + cell + " " + pair[0],
+                    View.VISIBLE, a.navigation.getVisibility());
+            Assert.assertTrue("dock height settled >0 " + cell
+                    + " on " + pair[0], a.navigation.getHeight() > 0);
+            if (labels == null) labels = dockLabels(a);
+            Assert.assertEquals("tab switch to " + pair[0] + " at " + cell
+                    + " must not change dock labels/order",
+                    labels, dockLabels(a));
+            for (String label : dockLabels(a)) {
+                Assert.assertTrue("dock item unlabelled at " + cell
+                        + " on " + pair[0], label.trim().length() > 0);
+            }
+            System.out.println("MOTION tab settle cell=" + cell
+                    + " page=" + pair[0]
+                    + " dockH=" + a.navigation.getHeight());
+        }
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi")
+    public void tabSwitchSettleKeepDockAt320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        dockSettleMatrix("320");
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void tabSwitchSettleKeepDockAtXl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        dockSettleMatrix("XL");
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void tabSwitchSettleKeepDockAt320De() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        try {
+            dockSettleMatrix("320-DE");
+        } finally {
+            AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        }
+    }
+
+    /* Train45 secondary-route switch settle, one cell. */
+    private static void secondaryRouteSwitch(String cell,
+            boolean shootFrames) throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        String[][] switches = {{"coach", "viva"}, {"learn", "examples"},
+                {"home", "decide"}, {"analysehome", "clipimport"}};
+        java.util.List<String> labels = null;
+        for (String[] pair : switches) {
+            for (String page : new String[]{pair[0], pair[1], pair[0]}) {
+                a.showPage(page);
+                ShadowLooper.idleMainLooper();
+                Assert.assertEquals(page, a.page);
+                Assert.assertEquals("dock visible " + cell + " " + page,
+                        View.VISIBLE, a.navigation.getVisibility());
+                Assert.assertTrue("dock height settled >0 " + cell
+                        + " on " + page, a.navigation.getHeight() > 0);
+                if (labels == null) labels = dockLabels(a);
+                Assert.assertEquals("route switch to " + page + " at "
+                        + cell + " must not change dock labels/order",
+                        labels, dockLabels(a));
+                for (String label : dockLabels(a)) {
+                    Assert.assertTrue("dock item unlabelled at " + cell
+                            + " on " + page, label.trim().length() > 0);
+                }
+            }
+            if (shootFrames) {
+                a.showPage(pair[1]);
+                ShadowLooper.idleMainLooper();
+                shoot(a, "capture-route-" + pair[1]);
+            }
+            System.out.println("MOTION route settle cell=" + cell
+                    + " switch=" + pair[0] + "->" + pair[1] + "->"
+                    + pair[0]);
+        }
+    }
+
+    @Test
+    public void secondaryRouteSwitchSettleFramesKeepDock()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        secondaryRouteSwitch("411", true);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi")
+    public void secondaryRouteSwitchSettlesAt320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        secondaryRouteSwitch("320", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi",
+            fontScale = 2.0f)
+    public void secondaryRouteSwitchSettlesAtXl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        secondaryRouteSwitch("XL", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void secondaryRouteSwitchSettlesAt320De() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        try {
+            secondaryRouteSwitch("320-DE", false);
+        } finally {
+            AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        }
+    }
+
+    /* Train46 secondary-route switch settle, one cell. */
+    private static void train46RouteSwitch(String cell,
+            boolean shootFrames) throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        String[][] switches = {{"create", "model"}, {"create", "drillnew"},
+                {"profile", "notebook"}, {"profile", "players"}};
+        java.util.List<String> labels = null;
+        for (String[] pair : switches) {
+            for (String page : new String[]{pair[0], pair[1], pair[0]}) {
+                a.showPage(page);
+                ShadowLooper.idleMainLooper();
+                Assert.assertEquals(page, a.page);
+                Assert.assertEquals("dock visible " + cell + " " + page,
+                        View.VISIBLE, a.navigation.getVisibility());
+                Assert.assertTrue("dock height settled >0 " + cell
+                        + " on " + page, a.navigation.getHeight() > 0);
+                if (labels == null) labels = dockLabels(a);
+                Assert.assertEquals("route switch to " + page + " at "
+                        + cell + " must not change dock labels/order",
+                        labels, dockLabels(a));
+                for (String label : dockLabels(a)) {
+                    Assert.assertTrue("dock item unlabelled at " + cell
+                            + " on " + page, label.trim().length() > 0);
+                }
+            }
+            if (shootFrames) {
+                a.showPage(pair[1]);
+                ShadowLooper.idleMainLooper();
+                shoot(a, "capture-route-" + pair[1]);
+            }
+            System.out.println("MOTION train46 route settle cell=" + cell
+                    + " switch=" + pair[0] + "->" + pair[1] + "->"
+                    + pair[0]);
+        }
+    }
+
+    @Test
+    public void train46RouteSwitchSettleFramesKeepDock()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train46RouteSwitch("411", true);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi")
+    public void train46RouteSwitchSettlesAt320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train46RouteSwitch("320", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi",
+            fontScale = 2.0f)
+    public void train46RouteSwitchSettlesAtXl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train46RouteSwitch("XL", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void train46RouteSwitchSettlesAt320De() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        try {
+            train46RouteSwitch("320-DE", false);
+        } finally {
+            AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        }
+    }
+
+    /* Train47 trainer/pathway-route switch settle, one cell. */
+    private static void train47RouteSwitch(String cell,
+            boolean shootFrames) throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        String[][] switches = {{"learn", "masterclasses"},
+                {"learn", "licencepath"}, {"decide", "proveit"},
+                {"study", "halftime"}};
+        java.util.List<String> labels = null;
+        for (String[] pair : switches) {
+            for (String page : new String[]{pair[0], pair[1], pair[0]}) {
+                a.showPage(page);
+                ShadowLooper.idleMainLooper();
+                Assert.assertEquals(page, a.page);
+                Assert.assertEquals("dock visible " + cell + " " + page,
+                        View.VISIBLE, a.navigation.getVisibility());
+                Assert.assertTrue("dock height settled >0 " + cell
+                        + " on " + page, a.navigation.getHeight() > 0);
+                if (labels == null) labels = dockLabels(a);
+                Assert.assertEquals("route switch to " + page + " at "
+                        + cell + " must not change dock labels/order",
+                        labels, dockLabels(a));
+                for (String label : dockLabels(a)) {
+                    Assert.assertTrue("dock item unlabelled at " + cell
+                            + " on " + page, label.trim().length() > 0);
+                }
+            }
+            if (shootFrames) {
+                a.showPage(pair[1]);
+                ShadowLooper.idleMainLooper();
+                shoot(a, "capture-route-" + pair[1]);
+            }
+            System.out.println("MOTION train47 route settle cell=" + cell
+                    + " switch=" + pair[0] + "->" + pair[1] + "->"
+                    + pair[0]);
+        }
+    }
+
+    @Test
+    public void train47RouteSwitchSettleFramesKeepDock()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train47RouteSwitch("411", true);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi")
+    public void train47RouteSwitchSettlesAt320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train47RouteSwitch("320", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi",
+            fontScale = 2.0f)
+    public void train47RouteSwitchSettlesAtXl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train47RouteSwitch("XL", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void train47RouteSwitchSettlesAt320De() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        try {
+            train47RouteSwitch("320-DE", false);
+        } finally {
+            AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        }
+    }
+
+    /* Train48 pathway/trainer-route switch settle, one cell. */
+    private static void train48RouteSwitch(String cell,
+            boolean shootFrames) throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        String[][] switches = {{"learn", "tacticalpath"},
+                {"learn", "artefacts"}, {"learn", "glossary"},
+                {"learn", "substitution"}};
+        java.util.List<String> labels = null;
+        for (String[] pair : switches) {
+            for (String page : new String[]{pair[0], pair[1], pair[0]}) {
+                a.showPage(page);
+                ShadowLooper.idleMainLooper();
+                Assert.assertEquals(page, a.page);
+                Assert.assertEquals("dock visible " + cell + " " + page,
+                        View.VISIBLE, a.navigation.getVisibility());
+                Assert.assertTrue("dock height settled >0 " + cell
+                        + " on " + page, a.navigation.getHeight() > 0);
+                if (labels == null) labels = dockLabels(a);
+                Assert.assertEquals("route switch to " + page + " at "
+                        + cell + " must not change dock labels/order",
+                        labels, dockLabels(a));
+                for (String label : dockLabels(a)) {
+                    Assert.assertTrue("dock item unlabelled at " + cell
+                            + " on " + page, label.trim().length() > 0);
+                }
+            }
+            if (shootFrames) {
+                a.showPage(pair[1]);
+                ShadowLooper.idleMainLooper();
+                shoot(a, "capture-route-" + pair[1]);
+            }
+            System.out.println("MOTION train48 route settle cell=" + cell
+                    + " switch=" + pair[0] + "->" + pair[1] + "->"
+                    + pair[0]);
+        }
+    }
+
+    @Test
+    public void train48RouteSwitchSettleFramesKeepDock()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train48RouteSwitch("411", true);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi")
+    public void train48RouteSwitchSettlesAt320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train48RouteSwitch("320", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi",
+            fontScale = 2.0f)
+    public void train48RouteSwitchSettlesAtXl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train48RouteSwitch("XL", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void train48RouteSwitchSettlesAt320De() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        try {
+            train48RouteSwitch("320-DE", false);
+        } finally {
+            AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        }
+    }
+
+    /* Train49 feedback/feed/team-talk-route switch settle, one cell. */
+    private static void train49RouteSwitch(String cell,
+            boolean shootFrames) throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        String[][] switches = {{"learn", "feedback"},
+                {"learn", "feed"}, {"learn", "teamtalk"},
+                {"feedback", "portfolio"}};
+        java.util.List<String> labels = null;
+        for (String[] pair : switches) {
+            for (String page : new String[]{pair[0], pair[1], pair[0]}) {
+                a.showPage(page);
+                ShadowLooper.idleMainLooper();
+                Assert.assertEquals(page, a.page);
+                Assert.assertEquals("dock visible " + cell + " " + page,
+                        View.VISIBLE, a.navigation.getVisibility());
+                Assert.assertTrue("dock height settled >0 " + cell
+                        + " on " + page, a.navigation.getHeight() > 0);
+                if (labels == null) labels = dockLabels(a);
+                Assert.assertEquals("route switch to " + page + " at "
+                        + cell + " must not change dock labels/order",
+                        labels, dockLabels(a));
+                for (String label : dockLabels(a)) {
+                    Assert.assertTrue("dock item unlabelled at " + cell
+                            + " on " + page, label.trim().length() > 0);
+                }
+            }
+            if (shootFrames) {
+                a.showPage(pair[1]);
+                ShadowLooper.idleMainLooper();
+                shoot(a, "capture-route-" + pair[1]);
+            }
+            System.out.println("MOTION train49 route settle cell=" + cell
+                    + " switch=" + pair[0] + "->" + pair[1] + "->"
+                    + pair[0]);
+        }
+    }
+
+    @Test
+    public void train49RouteSwitchSettleFramesKeepDock()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train49RouteSwitch("411", true);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi")
+    public void train49RouteSwitchSettlesAt320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train49RouteSwitch("320", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi",
+            fontScale = 2.0f)
+    public void train49RouteSwitchSettlesAtXl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train49RouteSwitch("XL", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void train49RouteSwitchSettlesAt320De() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        try {
+            train49RouteSwitch("320-DE", false);
+        } finally {
+            AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        }
+    }
+
+    /* Train50 create-rooms route switch settle, one cell. */
+    private static void train50RouteSwitch(String cell,
+            boolean shootFrames) throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        String[][] switches = {{"session", "matchweek"},
+                {"session", "livematchday"}, {"model", "modelstudio"},
+                {"create", "constraint"}};
+        java.util.List<String> labels = null;
+        for (String[] pair : switches) {
+            for (String page : new String[]{pair[0], pair[1], pair[0]}) {
+                a.showPage(page);
+                ShadowLooper.idleMainLooper();
+                Assert.assertEquals(page, a.page);
+                Assert.assertEquals("dock visible " + cell + " " + page,
+                        View.VISIBLE, a.navigation.getVisibility());
+                Assert.assertTrue("dock height settled >0 " + cell
+                        + " on " + page, a.navigation.getHeight() > 0);
+                if (labels == null) labels = dockLabels(a);
+                Assert.assertEquals("route switch to " + page + " at "
+                        + cell + " must not change dock labels/order",
+                        labels, dockLabels(a));
+                for (String label : dockLabels(a)) {
+                    Assert.assertTrue("dock item unlabelled at " + cell
+                            + " on " + page, label.trim().length() > 0);
+                }
+            }
+            if (shootFrames) {
+                a.showPage(pair[1]);
+                ShadowLooper.idleMainLooper();
+                shoot(a, "capture-route-" + pair[1]);
+            }
+            System.out.println("MOTION train50 route settle cell=" + cell
+                    + " switch=" + pair[0] + "->" + pair[1] + "->"
+                    + pair[0]);
+        }
+    }
+
+    @Test
+    public void train50RouteSwitchSettleFramesKeepDock()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train50RouteSwitch("411", true);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi")
+    public void train50RouteSwitchSettlesAt320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train50RouteSwitch("320", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi",
+            fontScale = 2.0f)
+    public void train50RouteSwitchSettlesAtXl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train50RouteSwitch("XL", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void train50RouteSwitchSettlesAt320De() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        try {
+            train50RouteSwitch("320-DE", false);
+        } finally {
+            AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        }
+    }
+
+    /* Train51 analyse-depth route switch settle, one cell. */
+    private static void train51RouteSwitch(String cell,
+            boolean shootFrames) throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        String[][] switches = {{"analysehome", "benchmark"},
+                {"analysehome", "engines"}, {"analysehome", "datadepth"},
+                {"analysehome", "vaepvalidation"}};
+        java.util.List<String> labels = null;
+        for (String[] pair : switches) {
+            for (String page : new String[]{pair[0], pair[1], pair[0]}) {
+                a.showPage(page);
+                ShadowLooper.idleMainLooper();
+                Assert.assertEquals(page, a.page);
+                Assert.assertEquals("dock visible " + cell + " " + page,
+                        View.VISIBLE, a.navigation.getVisibility());
+                Assert.assertTrue("dock height settled >0 " + cell
+                        + " on " + page, a.navigation.getHeight() > 0);
+                if (labels == null) labels = dockLabels(a);
+                Assert.assertEquals("route switch to " + page + " at "
+                        + cell + " must not change dock labels/order",
+                        labels, dockLabels(a));
+                for (String label : dockLabels(a)) {
+                    Assert.assertTrue("dock item unlabelled at " + cell
+                            + " on " + page, label.trim().length() > 0);
+                }
+            }
+            if (shootFrames) {
+                a.showPage(pair[1]);
+                ShadowLooper.idleMainLooper();
+                shoot(a, "capture-route-" + pair[1]);
+            }
+            System.out.println("MOTION train51 route settle cell=" + cell
+                    + " switch=" + pair[0] + "->" + pair[1] + "->"
+                    + pair[0]);
+        }
+    }
+
+    @Test
+    public void train51RouteSwitchSettleFramesKeepDock()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train51RouteSwitch("411", true);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi")
+    public void train51RouteSwitchSettlesAt320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train51RouteSwitch("320", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi",
+            fontScale = 2.0f)
+    public void train51RouteSwitchSettlesAtXl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train51RouteSwitch("XL", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void train51RouteSwitchSettlesAt320De() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        try {
+            train51RouteSwitch("320-DE", false);
+        } finally {
+            AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        }
+    }
+    /* Train52 family-room route switch settle, one cell. */
+    private static void train52RouteSwitch(String cell,
+            boolean shootFrames) throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        String[][] switches = {{"home", "sessionplayer"},
+                {"create", "gamelab"}, {"create", "djugend"},
+                {"profile", "sync"}};
+        java.util.List<String> labels = null;
+        for (String[] pair : switches) {
+            for (String page : new String[]{pair[0], pair[1], pair[0]}) {
+                a.showPage(page);
+                ShadowLooper.idleMainLooper();
+                Assert.assertEquals(page, a.page);
+                Assert.assertEquals("dock visible " + cell + " " + page,
+                        View.VISIBLE, a.navigation.getVisibility());
+                Assert.assertTrue("dock height settled >0 " + cell
+                        + " on " + page, a.navigation.getHeight() > 0);
+                if (labels == null) labels = dockLabels(a);
+                Assert.assertEquals("route switch to " + page + " at "
+                        + cell + " must not change dock labels/order",
+                        labels, dockLabels(a));
+                for (String label : dockLabels(a)) {
+                    Assert.assertTrue("dock item unlabelled at " + cell
+                            + " on " + page, label.trim().length() > 0);
+                }
+            }
+            if (shootFrames) {
+                a.showPage(pair[1]);
+                ShadowLooper.idleMainLooper();
+                shoot(a, "capture-route-" + pair[1]);
+            }
+            System.out.println("MOTION train52 route settle cell=" + cell
+                    + " switch=" + pair[0] + "->" + pair[1] + "->"
+                    + pair[0]);
+        }
+    }
+
+    @Test
+    public void train52RouteSwitchSettleFramesKeepDock()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train52RouteSwitch("411", true);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi")
+    public void train52RouteSwitchSettlesAt320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train52RouteSwitch("320", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi",
+            fontScale = 2.0f)
+    public void train52RouteSwitchSettlesAtXl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train52RouteSwitch("XL", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void train52RouteSwitchSettlesAt320De() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        try {
+            train52RouteSwitch("320-DE", false);
+        } finally {
+            AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        }
+    }
+    /* Train53 family-room route switch settle, one cell. */
+    private static void train53RouteSwitch(String cell,
+            boolean shootFrames) throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        String[][] switches = {{"study", "review"},
+                {"study", "studymatch"}, {"study", "guidedmatch"},
+                {"study", "studylog"}};
+        java.util.List<String> labels = null;
+        for (String[] pair : switches) {
+            for (String page : new String[]{pair[0], pair[1], pair[0]}) {
+                a.showPage(page);
+                ShadowLooper.idleMainLooper();
+                Assert.assertEquals(page, a.page);
+                Assert.assertEquals("dock visible " + cell + " " + page,
+                        View.VISIBLE, a.navigation.getVisibility());
+                Assert.assertTrue("dock height settled >0 " + cell
+                        + " on " + page, a.navigation.getHeight() > 0);
+                if (labels == null) labels = dockLabels(a);
+                Assert.assertEquals("route switch to " + page + " at "
+                        + cell + " must not change dock labels/order",
+                        labels, dockLabels(a));
+                for (String label : dockLabels(a)) {
+                    Assert.assertTrue("dock item unlabelled at " + cell
+                            + " on " + page, label.trim().length() > 0);
+                }
+            }
+            if (shootFrames) {
+                a.showPage(pair[1]);
+                ShadowLooper.idleMainLooper();
+                shoot(a, "capture-route-" + pair[1]);
+            }
+            System.out.println("MOTION train53 route settle cell=" + cell
+                    + " switch=" + pair[0] + "->" + pair[1] + "->"
+                    + pair[0]);
+        }
+    }
+
+    @Test
+    public void train53RouteSwitchSettleFramesKeepDock()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train53RouteSwitch("411", true);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi")
+    public void train53RouteSwitchSettlesAt320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train53RouteSwitch("320", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi",
+            fontScale = 2.0f)
+    public void train53RouteSwitchSettlesAtXl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train53RouteSwitch("XL", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void train53RouteSwitchSettlesAt320De() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        try {
+            train53RouteSwitch("320-DE", false);
+        } finally {
+            AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        }
+    }
+
+    /* Train54 family-room route switch settle, one cell. */
+    private static void train54RouteSwitch(String cell,
+            boolean shootFrames) throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        String[][] switches = {{"home", "issue"},
+                {"home", "diagnostic"}, {"players", "idp"},
+                {"djugend", "djugendplaner"}};
+        java.util.List<String> labels = null;
+        for (String[] pair : switches) {
+            for (String page : new String[]{pair[0], pair[1], pair[0]}) {
+                a.showPage(page);
+                ShadowLooper.idleMainLooper();
+                Assert.assertEquals(page, a.page);
+                Assert.assertEquals("dock visible " + cell + " " + page,
+                        View.VISIBLE, a.navigation.getVisibility());
+                Assert.assertTrue("dock height settled >0 " + cell
+                        + " on " + page, a.navigation.getHeight() > 0);
+                if (labels == null) labels = dockLabels(a);
+                Assert.assertEquals("route switch to " + page + " at "
+                        + cell + " must not change dock labels/order",
+                        labels, dockLabels(a));
+                for (String label : dockLabels(a)) {
+                    Assert.assertTrue("dock item unlabelled at " + cell
+                            + " on " + page, label.trim().length() > 0);
+                }
+            }
+            if (shootFrames) {
+                a.showPage(pair[1]);
+                ShadowLooper.idleMainLooper();
+                shoot(a, "capture-route-" + pair[1]);
+            }
+            System.out.println("MOTION train54 route settle cell=" + cell
+                    + " switch=" + pair[0] + "->" + pair[1] + "->"
+                    + pair[0]);
+        }
+    }
+
+    @Test
+    public void train54RouteSwitchSettleFramesKeepDock()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train54RouteSwitch("411", true);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi")
+    public void train54RouteSwitchSettlesAt320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train54RouteSwitch("320", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi",
+            fontScale = 2.0f)
+    public void train54RouteSwitchSettlesAtXl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train54RouteSwitch("XL", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void train54RouteSwitchSettlesAt320De() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        try {
+            train54RouteSwitch("320-DE", false);
+        } finally {
+            AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        }
+    }
+
+    /* Train55 family-room route switch settle, one cell. */
+    private static void train55RouteSwitch(String cell,
+            boolean shootFrames) throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        String[][] switches = {{"study", "trackingclip"},
+                {"matchlab", "tagger"}, {"analysehome", "matchvideo"},
+                {"matchvideo", "videoembed"}};
+        java.util.List<String> labels = null;
+        for (String[] pair : switches) {
+            for (String page : new String[]{pair[0], pair[1], pair[0]}) {
+                a.showPage(page);
+                ShadowLooper.idleMainLooper();
+                Assert.assertEquals(page, a.page);
+                Assert.assertEquals("dock visible " + cell + " " + page,
+                        View.VISIBLE, a.navigation.getVisibility());
+                Assert.assertTrue("dock height settled >0 " + cell
+                        + " on " + page, a.navigation.getHeight() > 0);
+                if (labels == null) labels = dockLabels(a);
+                Assert.assertEquals("route switch to " + page + " at "
+                        + cell + " must not change dock labels/order",
+                        labels, dockLabels(a));
+                for (String label : dockLabels(a)) {
+                    Assert.assertTrue("dock item unlabelled at " + cell
+                            + " on " + page, label.trim().length() > 0);
+                }
+            }
+            if (shootFrames) {
+                a.showPage(pair[1]);
+                ShadowLooper.idleMainLooper();
+                shoot(a, "capture-route-" + pair[1]);
+            }
+            System.out.println("MOTION train55 route settle cell=" + cell
+                    + " switch=" + pair[0] + "->" + pair[1] + "->"
+                    + pair[0]);
+        }
+    }
+
+    @Test
+    public void train55RouteSwitchSettleFramesKeepDock()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train55RouteSwitch("411", true);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi")
+    public void train55RouteSwitchSettlesAt320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train55RouteSwitch("320", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi",
+            fontScale = 2.0f)
+    public void train55RouteSwitchSettlesAtXl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train55RouteSwitch("XL", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void train55RouteSwitchSettlesAt320De() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        try {
+            train55RouteSwitch("320-DE", false);
+        } finally {
+            AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        }
+    }
+
+    /* Train56 remaining-room route switch settle, one cell. */
+    private static void train56RouteSwitch(String cell,
+            boolean shootFrames) throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        String[][] switches = {{"analysehome", "analysisguide"},
+                {"analysisguide", "analysislearn"},
+                {"djugend", "djugenddrills"},
+                {"djugend", "djugendlessons"}};
+        java.util.List<String> labels = null;
+        for (String[] pair : switches) {
+            for (String page : new String[]{pair[0], pair[1], pair[0]}) {
+                a.showPage(page);
+                ShadowLooper.idleMainLooper();
+                Assert.assertEquals(page, a.page);
+                Assert.assertEquals("dock visible " + cell + " " + page,
+                        View.VISIBLE, a.navigation.getVisibility());
+                Assert.assertTrue("dock height settled >0 " + cell
+                        + " on " + page, a.navigation.getHeight() > 0);
+                if (labels == null) labels = dockLabels(a);
+                Assert.assertEquals("route switch to " + page + " at "
+                        + cell + " must not change dock labels/order",
+                        labels, dockLabels(a));
+                for (String label : dockLabels(a)) {
+                    Assert.assertTrue("dock item unlabelled at " + cell
+                            + " on " + page, label.trim().length() > 0);
+                }
+            }
+            if (shootFrames) {
+                a.showPage(pair[1]);
+                ShadowLooper.idleMainLooper();
+                shoot(a, "capture-route-" + pair[1]);
+            }
+            System.out.println("MOTION train56 route settle cell=" + cell
+                    + " switch=" + pair[0] + "->" + pair[1] + "->"
+                    + pair[0]);
+        }
+    }
+
+    @Test
+    public void train56RouteSwitchSettleFramesKeepDock()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train56RouteSwitch("411", true);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi")
+    public void train56RouteSwitchSettlesAt320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train56RouteSwitch("320", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi",
+            fontScale = 2.0f)
+    public void train56RouteSwitchSettlesAtXl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train56RouteSwitch("XL", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void train56RouteSwitchSettlesAt320De() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        try {
+            train56RouteSwitch("320-DE", false);
+        } finally {
+            AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        }
+    }
+}

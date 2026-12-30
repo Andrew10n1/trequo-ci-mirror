@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home-screen widget (R8 sub-lane C, 12 Dec 2026; dark violet 15 Dec 2026):
+     deep-violet ground (#201438, PremiumUi.GROUND), violet rule (#B896FF), giant numeral,
+     one line. RemoteViews only: no custom views, no nested weights.
+     Ids widget_root/title/line/action preserved from audit item 7;
+     widget_numeral + widget_numeral_label are additive. Any lane touching
+     this layout or trequo_widget_info.xml must 3-way against this file. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/widget_ground"
+    android:padding="20dp"
+    android:contentDescription="@string/widget_label">
+
+    <TextView
+        android:id="@+id/widget_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/widget_label"
+        android:textAllCaps="true"
+        android:letterSpacing="0.18"
+        android:textColor="@color/trequo_accent_violet"
+        android:textSize="11sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/widget_numeral"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:includeFontPadding="false"
+        android:text="@string/widget_numeral_default"
+        android:textColor="@color/trequo_cream"
+        android:textSize="44sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/widget_numeral_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:letterSpacing="0.18"
+        android:text="@string/widget_today_label"
+        android:textColor="@color/trequo_muted_lavender"
+        android:textSize="11sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="56dp"
+        android:layout_height="3dp"
+        android:layout_marginTop="12dp"
+        android:background="@color/trequo_accent_violet" />
+
+    <TextView
+        android:id="@+id/widget_line"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:maxLines="2"
+        android:ellipsize="end"
+        android:textColor="@color/trequo_text_secondary"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/widget_action"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="@string/widget_action"
+        android:textColor="@color/trequo_accent_violet"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+</LinearLayout>

@@ -1,0 +1,8 @@
+<resources>
+    <!-- Custom TalkBack actions on the board (PitchBoardView): step between
+         objects without touch. Audit item 5, 10 Dec 2026. -->
+    <item name="board_action_next_object" type="id" />
+    <item name="board_action_prev_object" type="id" />
+    <!-- Persistent banner marker: transient banners must not evict it. -->
+    <item name="banner_persistent" type="id" />
+</resources>

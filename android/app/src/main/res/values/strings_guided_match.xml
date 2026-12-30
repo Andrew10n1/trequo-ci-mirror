@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Guided match analysis chrome (26 Dec 2026): every user-visible literal
+     owned by GuidedMatchAnalysisScreen and its GuidedMatchSections
+     leaderboards (choose/session/brief/walkthrough/report/feedback chrome,
+     field hints, status lines, TalkBack descriptions) moved to resources.
+     EN in values/ and values-en/ mirrors the former literals exactly,
+     templates and leading-space/double-space suffixes included (quoted in
+     XML so Android preserves the spacing); the question banner reuses
+     al_your_question. CHECKED_PERSONAL_USE: German checked by the lane
+     author against the EN source, du-form, Lesart/Rubrik/Eventdaten as in
+     existing DE strings. GuidedMatchAnalysis model copy (focus/phase/
+     prediction/feedback/stage/data labels, assignment, worked examples)
+     and AnalyseJourney copy are separate surfaces, not in this file. -->
+<resources>
+
+    <plurals name="gm_data_arrived">
+        <item quantity="one">Data arrived: %1$d stored video analysis re-checked against StatsBomb event data.</item>
+        <item quantity="other">Data arrived: %1$d stored video analyses re-checked against StatsBomb event data.</item>
+    </plurals>
+    <string name="gm_kicker">ANALYSE · GUIDED</string>
+    <string name="gm_title">Analyse a match</string>
+    <string name="gm_sub">Predict. Commit. Get answered.</string>
+    <string name="gm_framework_shape">FRAMEWORK SHAPE — NOT A REAL SHAPE</string>
+    <string name="gm_how_title">How this works</string>
+    <string name="gm_how_body">Choose any match — even a new one. Predict first, walk the phases, commit your reads, then get answered by event data where it exists and by Coach K + rubric on reasoning where it does not.</string>
+    <string name="gm_assignment_due">Daily assignment · due</string>
+    <string name="gm_assignment_next">Daily assignment · next</string>
+    <string name="gm_assignment_drawer">The assignment</string>
+    <string name="gm_continue">Continue analysis</string>
+    <string name="gm_choose_lens">Choose the lens</string>
+    <string name="gm_stat_completed">COMPLETED</string>
+    <string name="gm_stat_rubric">RUBRIC /10</string>
+    <string name="gm_stat_stage">STAGE</string>
+    <string name="gm_ladder_guided">Guided</string>
+    <string name="gm_ladder_fade">Hints fade</string>
+    <string name="gm_ladder_solo">Solo</string>
+    <string name="gm_why_stage">Why this stage</string>
+    <string name="gm_fade_suffix">" Fade thresholds are a starting rule, calibrated by your stored history."</string>
+    <string name="gm_find_match">Find the match</string>
+    <string name="gm_where_from">Where matches come from</string>
+    <string name="gm_where_body">Search/import covers the StatsBomb catalogue and fixture search; study matches are official-channel videos, re-verified live. New matches with no event data run as honest video analysis.</string>
+    <string name="gm_search_import">Search / import a match</string>
+    <string name="gm_study_pro">Study pro matches (official channels)</string>
+    <string name="gm_picked">Your picked match</string>
+    <string name="gm_video_only_label">VIDEO ONLY · no event data for this match yet</string>
+    <string name="gm_how_runs">How this runs</string>
+    <string name="gm_how_runs_body">Guided video-only analysis for the match you picked in Analyse: predict, watch, commit. Import event data later and the stored reads get re-checked.</string>
+    <string name="gm_start_video_only">Start guided video-only analysis</string>
+    <string name="gm_list_imported">Imported matches</string>
+    <string name="gm_list_statsbomb">StatsBomb event data on device</string>
+    <string name="gm_list_canonical">Canonical worked examples</string>
+    <string name="gm_list_study">Study matches</string>
+    <string name="gm_empty_title">No matches to choose yet</string>
+    <string name="gm_empty_body">Catalogue matches with event data appear here when they load. You can still add a match by hand below.</string>
+    <plurals name="gm_matches_count">
+        <item quantity="one">%1$d match</item>
+        <item quantity="other">%1$d matches</item>
+    </plurals>
+    <string name="gm_analyse_cd">Analyse %1$s. %2$s</string>
+    <string name="gm_event_data_label">Event data · feedback checks your reads</string>
+    <string name="gm_video_only_row">Video only · no event data yet</string>
+    <string name="gm_new_match">New match</string>
+    <string name="gm_not_catalogue">NOT IN ANY CATALOGUE YET</string>
+    <string name="gm_verify_title">Verification, before anything is saved</string>
+    <string name="gm_verify_body">Paste the official-channel video. It is verified against the channel you name before anything is saved — offline or unverified stays unsaved, never labelled official. No event data is invented: your reads are stored and re-checked if StatsBomb publishes the match.</string>
+    <string name="gm_home_team">Home team</string>
+    <string name="gm_away_team">Away team</string>
+    <string name="gm_date_hint">Date (yyyy-mm-dd, optional but helps the data re-check)</string>
+    <string name="gm_competition">Competition (optional)</string>
+    <string name="gm_video_hint">Official YouTube link or video id</string>
+    <string name="gm_channel_hint">Expected official channel name</string>
+    <string name="gm_verify_start">Verify official video &amp; start</string>
+    <string name="gm_status_both_teams">Name both teams first.</string>
+    <string name="gm_status_bad_link">That does not look like a YouTube link or video id.</string>
+    <string name="gm_status_name_channel">Name the expected official channel — verification needs it.</string>
+    <string name="gm_status_already_verifying">Already verifying the official channel — wait for that check to finish.</string>
+    <string name="gm_status_verifying">Verifying the official channel…</string>
+    <string name="gm_status_cannot_verify">Could not verify right now (offline or YouTube did not answer). Nothing was saved as official — retry when connected.</string>
+    <string name="gm_status_build_failed">Could not build the match entry. Check both teams.</string>
+    <string name="gm_status_mismatch">Channel mismatch: the video belongs to \"%1$s\", not \"%2$s\". Nothing was saved.</string>
+    <string name="gm_status_dead">That video is gone (404). Nothing was saved.</string>
+    <string name="gm_status_blocked">YouTube blocked the check for that video. Nothing was saved as official.</string>
+    <string name="gm_reports">Your match reports</string>
+    <string name="gm_portfolio">PORTFOLIO</string>
+    <string name="gm_history_rubric">" · rubric %1$s/10"</string>
+    <string name="gm_awaiting">" · awaiting event data"</string>
+    <string name="gm_data_checked">" · data-checked"</string>
+    <string name="gm_cannot_start">Could not start: stored analysis history is unreadable and was left untouched rather than overwritten.</string>
+    <string name="gm_vs">VS</string>
+    <string name="gm_event_shape">EVENT SHAPE — NOT TRACKING FORMATION</string>
+    <string name="gm_pitch_shows">What the pitch shows</string>
+    <string name="gm_pitch_event_body">Event shape: average location by recorded position (gold home, rose away). Event data, not tracking formation.</string>
+    <string name="gm_pitch_framework_brief">Framework shape only — commit your predictions before the event shape is revealed.</string>
+    <string name="gm_pitch_framework_none">Framework shape only — this match has no event data yet, so no real shape is claimed. Your shape guess is part of the brief.</string>
+    <string name="gm_watch_video">Watch official video</string>
+    <string name="gm_all_matches">← All matches</string>
+    <string name="gm_predict_title">Predict before reveal</string>
+    <string name="gm_brief_kicker">PRE-MATCH BRIEF</string>
+    <string name="gm_worked_example">Worked example</string>
+    <string name="gm_fading_title">Scaffolding is fading</string>
+    <string name="gm_fading_body">Worked example unlocks after you commit — scaffolding is fading.</string>
+    <string name="gm_solo_kicker">SOLO — NO REVEAL BEFORE YOUR REPORT</string>
+    <string name="gm_solo_rules">Solo rules</string>
+    <string name="gm_solo_body">Solo attempt: no worked example, no hints, no data reveal until your full report is committed.</string>
+    <string name="gm_shape_guess_home">%1$s shape guess (e.g. 4–3–3, spare player?)</string>
+    <string name="gm_shape_guess_away">%1$s shape guess</string>
+    <string name="gm_even">Even</string>
+    <string name="gm_why_hint">Why? (one line of reasoning)</string>
+    <string name="gm_commit_predictions">Commit predictions · start walkthrough</string>
+    <string name="gm_status_commit_every">Commit every prediction first — a choice for each question. Being wrong is useful only if it was written down.</string>
+    <string name="gm_status_predictions_committed">Predictions committed. Now decide phase by phase.</string>
+    <string name="gm_decide_title">Decide. Commit. Answered.</string>
+    <string name="gm_reads_committed">READS COMMITTED</string>
+    <string name="gm_unlock_report">UNLOCK REPORT</string>
+    <string name="gm_phase_reads">PHASE READS</string>
+    <string name="gm_how_answers">How the walkthrough answers you</string>
+    <plurals name="gm_walk_body">
+        <item quantity="one">%1$d of %2$d phase reads committed. At least %3$d unlock the full report.</item>
+        <item quantity="other">%1$d of %2$d phase reads committed. At least %3$d unlock the full report.</item>
+    </plurals>
+    <string name="gm_walk_solo_suffix">" Solo: nothing is revealed until the report is committed."</string>
+    <string name="gm_walk_video_suffix">" Video-only: reads are stored for the data re-check."</string>
+    <string name="gm_walk_guided_suffix">" Guided: each committed read is answered with event evidence."</string>
+    <string name="gm_full_report">The full report</string>
+    <string name="gm_reads_unlock">READS TO UNLOCK</string>
+    <string name="gm_when_unlocks">When the report unlocks</string>
+    <string name="gm_enough_reads">Enough reads to write the full report. You can keep adding phases first.</string>
+    <plurals name="gm_commit_at_least">
+        <item quantity="one">Commit at least %1$d phase read before the report.</item>
+        <item quantity="other">Commit at least %1$d phase reads before the report.</item>
+    </plurals>
+    <string name="gm_write_report">Write the full report</string>
+    <plurals name="gm_status_commit_first">
+        <item quantity="one">Commit at least %1$d phase read first.</item>
+        <item quantity="other">Commit at least %1$d phase reads first.</item>
+    </plurals>
+    <string name="gm_committed">COMMITTED</string>
+    <string name="gm_watch_for">Watch for</string>
+    <string name="gm_hint">Hint</string>
+    <string name="gm_show_hint">Show hint</string>
+    <string name="gm_your_read">Your read%1$s: %2$s · decision %3$s%4$s</string>
+    <string name="gm_your_read_minute">" (%1$d')"</string>
+    <string name="gm_your_read_change">" · change: %1$s"</string>
+    <string name="gm_data_answers">Data answers: %1$s</string>
+    <string name="gm_stored_recheck">Stored for re-check — no event data for this match yet.</string>
+    <string name="gm_minute_hint">Minute (optional)</string>
+    <string name="gm_observation_hint">What do you see? (observation, evidence first)</string>
+    <string name="gm_change_hint">What would you change?</string>
+    <string name="gm_on_top">%1$s on top</string>
+    <string name="gm_change_team">Change %1$s</string>
+    <string name="gm_confidence">Confidence %1$d</string>
+    <string name="gm_commit_read">Commit read</string>
+    <string name="gm_update_read">Update read</string>
+    <string name="gm_status_read_needs">A read needs an observation and a decision. Decide, then commit.</string>
+    <string name="gm_status_read_committed">%1$s read committed.</string>
+    <string name="gm_report_kicker">COMMITTED BEFORE FEEDBACK</string>
+    <string name="gm_step_observation">Observation</string>
+    <string name="gm_step_interpretation">Interpretation</string>
+    <string name="gm_step_falsification">Falsification</string>
+    <string name="gm_step_principle">Principle</string>
+    <string name="gm_step_adjustment">Adjustment</string>
+    <string name="gm_how_write">How to write it</string>
+    <string name="gm_write_solo">Solo attempt: this report is the reveal point. Nothing has been shown yet.</string>
+    <string name="gm_write_guided">Write it as one connected read: observation → interpretation → what would prove you wrong → transferable principle → adjustment.</string>
+    <string name="gm_field_observation">Observation — what actually happened, with evidence</string>
+    <string name="gm_field_interpretation">Interpretation — why it happened</string>
+    <string name="gm_field_falsification">Falsification — what would prove this reading wrong?</string>
+    <string name="gm_field_principle">Principle — what transfers to the next match?</string>
+    <string name="gm_field_adjustment">Adjustment — what would you change, concretely?</string>
+    <string name="gm_tested_next">Tested next time</string>
+    <string name="gm_one_followup">One falsifiable follow-up</string>
+    <string name="gm_followup_body">One falsifiable follow-up for a later imported match. It activates only on a match imported after this report.</string>
+    <string name="gm_followup_title_hint">Follow-up title (e.g. Press still forces wide build-up)</string>
+    <string name="gm_threshold_hint">Threshold (number)</string>
+    <string name="gm_at_least">At least threshold</string>
+    <string name="gm_at_most">At most threshold</string>
+    <string name="gm_commit_report">Commit report · get feedback</string>
+    <string name="gm_status_threshold">The Tested-next-time follow-up needs a numeric threshold, or clear its title to skip it.</string>
+    <string name="gm_status_report_needs">The report needs observation, interpretation, falsification and principle before feedback.</string>
+    <string name="gm_status_feedback_in">Feedback is in.</string>
+    <string name="gm_feedback">Feedback</string>
+    <string name="gm_stat_predictions">PREDICTIONS</string>
+    <string name="gm_rubric_bar">REASONING RUBRIC — NOT MATCH TRUTH</string>
+    <string name="gm_verdict">The verdict</string>
+    <plurals name="gm_events_count">
+        <item quantity="one">%1$s · %2$d event</item>
+        <item quantity="other">%1$s · %2$d events</item>
+    </plurals>
+    <string name="gm_predictions_checked">Predictions checked</string>
+    <string name="gm_prediction_line">%1$s: you chose %2$s → %3$s</string>
+    <string name="gm_prediction_line_evidence">%1$s: you chose %2$s → %3$s. %4$s</string>
+    <string name="gm_share_report">Share match report</string>
+    <string name="gm_print_report">Print match report (PDF)</string>
+    <string name="gm_phase_reads_checked">Phase reads checked</string>
+    <string name="gm_phase_line">%1$s%2$s: %3$s → %4$s</string>
+    <string name="gm_phase_line_evidence">%1$s%2$s: %3$s → %4$s. %5$s</string>
+    <string name="gm_phase_minute">" %1$d'"</string>
+    <string name="gm_reasoning_rubric">Reasoning rubric</string>
+    <string name="gm_stat_observation">OBSERVATION</string>
+    <string name="gm_stat_interpretation">INTERPRETATION</string>
+    <string name="gm_stat_falsification">FALSIFICATION</string>
+    <string name="gm_stat_principle">PRINCIPLE</string>
+    <string name="gm_what_rubric_grades">What the rubric grades</string>
+    <string name="gm_rubric_body">Reasoning quality, not match truth; evidence recorded to your profile.</string>
+    <string name="gm_tested_scheduled">Tested next time: scheduled — activates on the next imported match for %1$s after this report.</string>
+    <string name="gm_tested_activated">Tested next time: activated against a later imported match. See Outcome checks in Match Study for the verdict.</string>
+    <string name="gm_awaiting_body">Awaiting event data: import this match from the StatsBomb catalogue when published and these exact reads re-check automatically.</string>
+    <string name="gm_coachk_challenge">Coach K · challenge my reasoning</string>
+    <string name="gm_open_match_study">Open Match Study data</string>
+    <string name="gm_complete_analysis">Complete analysis</string>
+    <string name="gm_status_saved_next">Saved to your portfolio. Next %1$s: %2$s</string>
+    <string name="gm_another_match">Analyse another match</string>
+    <string name="gm_timeline">Timeline of moments</string>
+    <string name="gm_every_moment">Every moment, in order</string>
+    <string name="gm_who_drove">Who drove it</string>
+    <string name="gm_board_toggle">"⇄  %1$s — tap for %2$s"</string>
+    <string name="gm_most_pressures">Most pressures</string>
+    <string name="gm_progressive_carries">Progressive carries</string>
+    <string name="gm_progressive_passes">Progressive passes</string>
+    <string name="gm_no_ranked">No ranked actions for %1$s in the stored events.</string>
+    <string name="gm_counts_body">Event counts from the stored StatsBomb sample%1$s. A count is not a rating.</string>
+    <string name="gm_counts_trimmed">" (trimmed — sample counts, not match totals)"</string>
+</resources>

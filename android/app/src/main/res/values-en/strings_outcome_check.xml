@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OutcomeCheck copy (26 Dec 2026): metric labels/definitions, the
+     check line and judge notes owned by OutcomeCheck, plus the MatchLab
+     "Tested next time" fold that records and shows the checks. The
+     pure-logic model resolves the same copy from its EN/DE tables via
+     german-flag overloads; these resources are the resource form,
+     asserted equal to the tables per index by
+     OutcomeCheckGermanStringsTest. EN in values/ and values-en/
+     mirrors the former literals exactly; DE in values-de/ differs for
+     every key. CHECKED_PERSONAL_USE: German checked by the lane author
+     against the EN source, du-form; team display names are localised
+     for display only, stored team/metric/status values stay canonical.
+     -->
+<resources>
+    <string name="oc_metric_final_third_wins">Final-third ball wins</string>
+    <string name="oc_metric_pressing_triggers">Pressing triggers</string>
+    <string name="oc_metric_progressive_passes">Progressive passes</string>
+    <string name="oc_metric_team_xg">Team xG</string>
+    <string name="oc_metric_shots">Shots</string>
+    <string name="oc_metric_goals">Goals</string>
+    <string name="oc_metric_team_xt">Team xT</string>
+    <string name="oc_def_final_third_wins">Ball Recovery + Interception, x ≥ 80</string>
+    <string name="oc_def_pressing_triggers">Presses that met the ball within 3s and 10 yards</string>
+    <string name="oc_def_progressive_passes">Passes gaining ≥ 10 yards toward goal</string>
+    <string name="oc_def_team_xg">StatsBomb xG, summed over the team\'s shots</string>
+    <string name="oc_def_shots">Shots by the team</string>
+    <string name="oc_def_goals">Goals by the team</string>
+    <string name="oc_def_team_xt">Expected Threat created — needs a fittable xT grid</string>
+    <string name="oc_metric_lower_final_third_wins">final-third ball wins</string>
+    <string name="oc_metric_lower_pressing_triggers">pressing triggers</string>
+    <string name="oc_metric_lower_progressive_passes">progressive passes</string>
+    <string name="oc_metric_lower_team_xg">team xg</string>
+    <string name="oc_metric_lower_shots">shots</string>
+    <string name="oc_metric_lower_goals">goals</string>
+    <string name="oc_metric_lower_team_xt">team xt</string>
+    <string name="oc_at_least">at least</string>
+    <string name="oc_at_most">at most</string>
+    <string name="oc_line_head">"“%1$s” — %2$s, %3$s %4$s %5$s. "</string>
+    <string name="oc_line_pending">Not tested yet — import the next match, then check.</string>
+    <string name="oc_line_confirmed">Confirmed: %1$s happened.</string>
+    <string name="oc_line_refuted">Did not happen: %1$s.</string>
+    <string name="oc_line_uncheckable">Could not be checked. %1$s</string>
+    <string name="oc_note_xt_unfitted">xT could not be fitted on the imported pool — too few located actions / xG shots pooled across matches. Import more StatsBomb matches first.</string>
+    <string name="oc_note_uncomputable">The metric could not be computed from this match.</string>
+    <string name="oc_fold_title">Tested next time</string>
+    <string name="oc_fold_sub">Did the plan work? The next match decides.</string>
+    <string name="oc_fold_intro">A prediction with a number, checked against the next imported match — never against this one. Import a full StatsBomb match, then check.</string>
+    <string name="oc_none_recorded">No test recorded yet.</string>
+    <string name="oc_check_now">Check now</string>
+    <string name="oc_toast_none_checked">No test could be checked yet — import the next match first.</string>
+    <plurals name="oc_toast_checked">
+        <item quantity="one">%1$d test checked.</item>
+        <item quantity="other">%1$d tests checked.</item>
+    </plurals>
+    <string name="oc_record_label">Record a test for the next match:</string>
+    <string name="oc_title_hint">What will happen? e.g. We win the ball high</string>
+    <string name="oc_team_france">France</string>
+    <string name="oc_team_croatia">Croatia</string>
+    <string name="oc_at_least_chip">At least</string>
+    <string name="oc_at_most_chip">At most</string>
+    <string name="oc_target_hint">How many / how much? e.g. 10</string>
+    <string name="oc_save_test">Save test</string>
+    <string name="oc_toast_need_number">Give the test a number — how many, or how much.</string>
+    <string name="oc_toast_save_failed">That test could not be saved — give it a title, a team and a number.</string>
+    <string name="oc_toast_saved">Test saved — it will be checked against the next imported match.</string>
+</resources>

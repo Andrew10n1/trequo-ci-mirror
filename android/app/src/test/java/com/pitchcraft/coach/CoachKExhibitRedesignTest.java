@@ -1,0 +1,236 @@
+package com.pitchcraft.coach;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.Test;
+
+/**
+ * Coach K whole-family exhibit redesign (2026-12-30): framed artwork,
+ * plaque question/rows, counter clear of shell chrome, German hero
+ * text for all five usable scenarios, numbered plaque index.
+ * Pure geometry/copy pins; frames judged same train it lands.
+ */
+public class CoachKExhibitRedesignTest {
+
+    @Test
+    public void roomGeometryKeepsCounterClearOfShellChrome() {
+        assertTrue("shell reserve covers search+TQ", MockCoach.SHELL_RESERVE_DP >= 96);
+        assertTrue("framed artwork cap, not poster", MockCoach.FRAME_H_DP <= 300);
+        assertTrue("mat inside frame", MockCoach.MAT_DP >= 8);
+        assertTrue("plaque row touch floor", MockCoach.PLAQUE_ROW_DP >= 64);
+        assertTrue("ask row touch floor", MockCoach.ASK_ROW_DP >= 56);
+    }
+
+    @Test
+    public void roomGeometryWholeAboveDockCoachk2() {
+        // Tall room 411x823 (891 - dock): framed work sized from
+        // the room with the verdict/defend block reserved whole
+        // (coachk3), choices + ask whole above dock.
+        assertEquals(173, CoachKExhibitGeometry.frameHeightDp(823, 411, 1f));
+        assertTrue("choices whole 411",
+                CoachKExhibitGeometry.choicesBottomDp(823, 411, 1f) <= 823);
+        assertTrue("ask whole 411",
+                CoachKExhibitGeometry.askBottomDp(823, 411, 1f) <= 823);
+        assertTrue("ask whole 411 XL1.3",
+                CoachKExhibitGeometry.askBottomDp(823, 411, 1.3f) <= 823);
+        // Short room 320x572 (640 - dock): frame floor, A-C whole.
+        assertEquals(CoachKExhibitGeometry.FRAME_MIN_DP,
+                CoachKExhibitGeometry.frameHeightDp(572, 320, 1f));
+        assertTrue("choices whole 320",
+                CoachKExhibitGeometry.choicesBottomDp(572, 320, 1f) <= 572);
+        // 320-XL: choice A whole above dock (was dock-sliced),
+        // question autosize cap shrinks, row floor grows.
+        assertTrue("choice A whole 320XL",
+                CoachKExhibitGeometry.choiceABottomDp(572, 320, 2f) <= 572);
+        assertEquals(34, CoachKExhibitGeometry.questionSp(411, 1f));
+        assertEquals(28, CoachKExhibitGeometry.questionSp(320, 1f));
+        assertEquals(26, CoachKExhibitGeometry.questionSp(320, 2f));
+        assertTrue("row floor XL",
+                CoachKExhibitGeometry.plaqueRowDp(2f)
+                        > CoachKExhibitGeometry.plaqueRowDp(1f));
+        assertTrue("duotone", CoachKExhibitGeometry.ART_DESAT >= 0.8f);
+        assertEquals(CoachKExhibitGeometry.ART_DESAT, MockCoach.PHOTO_DESAT, 0f);
+    }
+
+    @Test
+    public void verdictBlockReservedSoSelectionMovesNothingCoachk3() {
+        // Reserved block = 3 verdict lines + defend row, at every
+        // font scale; the frame, not the choices, absorbs XL.
+        assertEquals(115, CoachKExhibitGeometry.feedbackBlockDp(1f));
+        assertEquals(CoachKExhibitGeometry.FEEDBACK_DP,
+                CoachKExhibitGeometry.feedbackBlockDp(1f));
+        assertTrue("block grows XL",
+                CoachKExhibitGeometry.feedbackBlockDp(2f)
+                        > CoachKExhibitGeometry.feedbackBlockDp(1f));
+        assertEquals(48, CoachKExhibitGeometry.DEFEND_DP);
+        assertEquals(3, CoachKExhibitGeometry.FEEDBACK_LINES);
+        // Ask still whole at 411 1.0x and 1.3x with the honest
+        // reserve; choice A still whole at 320-XL.
+        assertTrue("ask whole 411 coachk3",
+                CoachKExhibitGeometry.askBottomDp(823, 411, 1f) <= 823);
+        assertTrue("ask whole 411 XL1.3 coachk3",
+                CoachKExhibitGeometry.askBottomDp(823, 411, 1.3f) <= 823);
+        assertTrue("choices whole 320 coachk3",
+                CoachKExhibitGeometry.choicesBottomDp(572, 320, 1f) <= 572);
+        assertTrue("choice A whole 320XL coachk3",
+                CoachKExhibitGeometry.choiceABottomDp(572, 320, 2f) <= 572);
+        // Frame stays a work, never a strip, at the tall room.
+        assertTrue("frame is a work",
+                CoachKExhibitGeometry.frameHeightDp(823, 411, 1f)
+                        >= CoachKExhibitGeometry.FRAME_MIN_DP);
+    }
+
+    @Test
+    public void germanHeroTextCoversAllFiveUsableScenarios() {
+        String[][] shown = {
+                {"final-cold", "outside-cutback", "inside-pass", "inside-shot"},
+                {"build-cold-2", "wide-winger", "long-pin", "short-pivot"},
+                {"trans-cold-2", "drive-pass", "drive-carry", "secure-side"},
+                {"read-guided", "cutback-week", "split", "cross-week"},
+                {"read-cold", "recreate-b", "recreate-a", "both-equal"},
+        };
+        for (String[] scenario : shown) {
+            for (String field : new String[]{"theme", "question"}) {
+                String de = MockCoach.germanText(scenario[0], field, "EN-FALLBACK");
+                assertFalse(scenario[0] + " " + field + " German", "EN-FALLBACK".equals(de));
+                assertFalse(de.trim().isEmpty());
+            }
+            for (int i = 1; i < scenario.length; i++) {
+                for (String kind : new String[]{"opt:", "why:", "cost:"}) {
+                    String de = MockCoach.germanText(scenario[0], kind + scenario[i], "EN-FALLBACK");
+                    assertFalse(scenario[0] + " " + kind + scenario[i],
+                            "EN-FALLBACK".equals(de));
+                    assertFalse(de.trim().isEmpty());
+                }
+            }
+        }
+        assertEquals("unknown scenario degrades to fallback, never blank",
+                "EN", MockCoach.germanText("nope", "question", "EN"));
+    }
+
+    @Test
+    public void vivaHeadlineIsGermanAndTwoLinesCoachk4() {
+        assertEquals("Defend the decision.\nOut loud.",
+                CoachKVivaScreen.vivaHeadline(false));
+        assertEquals("Verteidige die Entscheidung.\nLaut.",
+                CoachKVivaScreen.vivaHeadline(true));
+    }
+
+    @Test
+    public void challengeCommitAndOfflineLabelCoachk5() {
+        assertEquals("I used it today", UpgradePanels.challengeCommitLabel(false));
+        assertEquals("Heute genutzt", UpgradePanels.challengeCommitLabel(true));
+        // Regression: coachk4 offlineLabel recursed into itself;
+        // EN must be the engine constant, DE its translation.
+        assertEquals(CoachKViva.OFFLINE_LABEL,
+                CoachKVivaScreen.offlineLabelText(false));
+        assertTrue(CoachKVivaScreen.offlineLabelText(true)
+                .contains("nicht verf\u00fcgbar"));
+        assertFalse(CoachKVivaScreen.offlineLabelText(true)
+                .contains("not available"));
+    }
+
+    @Test
+    public void replyAiLabelCoachk6() {
+        // EN is the safeguards constant verbatim; DE translation,
+        // never the EN label in the DE frame.
+        assertEquals(CoachSafeguards.AI_LABEL,
+                CoachKScreen.aiLabelText(false));
+        assertTrue(CoachKScreen.aiLabelText(true).contains("ungepr\u00fcft"));
+        assertFalse(CoachKScreen.aiLabelText(true).contains("unverified"));
+    }
+
+    @Test
+    public void vivaUnavailableStateCoachk7() {
+        assertEquals("Coach K returned no question. ",
+                CoachKVivaScreen.noQuestionText(false));
+        assertTrue(CoachKVivaScreen.noQuestionText(true).contains("keine Frage"));
+        assertFalse(CoachKVivaScreen.noQuestionText(true).contains("returned"));
+    }
+
+    @Test
+    public void vivaVerdictAndRubricTotalCoachk8() {
+        // Verdict/total lines EN+DE; weakest named by label,
+        // never the raw engine id in either frame.
+        assertTrue(CoachKVivaScreen.verdictLine(false, 63, 4)
+                .contains("63%"));
+        assertTrue(CoachKVivaScreen.verdictLine(true, 63, 4)
+                .contains("Deterministische Rubrik"));
+        assertFalse(CoachKVivaScreen.verdictLine(true, 63, 4)
+                .contains("Deterministic rubric"));
+        assertTrue(CoachKVivaScreen.rubricTotalLine(false, 5, 8,
+                CoachKViva.Element.EVIDENCE.label).contains("5/8"));
+        assertTrue(CoachKVivaScreen.rubricTotalLine(true, 5, 8,
+                CoachKViva.Element.EVIDENCE.label).contains("Zug gesamt"));
+        assertFalse(CoachKVivaScreen.rubricTotalLine(true, 5, 8,
+                CoachKViva.Element.EVIDENCE.label).contains("Turn total"));
+    }
+
+    @Test
+    public void openGalleryStateLineCoachk9() {
+        // State in words EN+DE, ready and not set up; the next
+        // room is named and nothing is folded in either frame.
+        assertTrue(CoachKScreen.stateLine(false, true)
+                .contains("Coach K is set up"));
+        assertTrue(CoachKScreen.stateLine(false, true)
+                .contains("room 01"));
+        assertTrue(CoachKScreen.stateLine(false, false)
+                .contains("not set up yet"));
+        assertTrue(CoachKScreen.stateLine(false, false)
+                .contains("room 04"));
+        assertTrue(CoachKScreen.stateLine(true, true)
+                .contains("ist eingerichtet"));
+        assertTrue(CoachKScreen.stateLine(true, false)
+                .contains("noch nicht eingerichtet"));
+        assertFalse(CoachKScreen.stateLine(true, false)
+                .contains("not set up"));
+        assertTrue(CoachKScreen.stateLine(true, true)
+                .contains("nichts"));
+    }
+
+    @Test
+    public void galleryPlanRoomOfLineCoachk10() {
+        // Place in the gallery in words EN+DE, every room.
+        for (int n = 1; n <= 5; n++) {
+            assertEquals("Room 0" + n + " of 05",
+                    CoachKScreen.roomOfLine(false, n));
+            assertEquals("Raum 0" + n + " von 05",
+                    CoachKScreen.roomOfLine(true, n));
+        }
+        assertFalse(CoachKScreen.roomOfLine(true, 1).contains("Room"));
+    }
+
+    @Test
+    public void thresholdFootLoopCopyCoachk11() {
+        // End-of-room in words EN+DE for every room; room 05
+        // closes the gallery; plan row never leaks EN in DE.
+        for (int n = 1; n < 5; n++) {
+            assertEquals("End of room 0" + n + ".",
+                    CoachKScreen.footLine(false, n));
+            assertEquals("Ende von Raum 0" + n + ".",
+                    CoachKScreen.footLine(true, n));
+        }
+        assertEquals("End of the gallery.",
+                CoachKScreen.footLine(false, 5));
+        assertEquals("Ende der Galerie.",
+                CoachKScreen.footLine(true, 5));
+        assertTrue(CoachKScreen.planLine(false)
+                .contains("gallery plan"));
+        assertTrue(CoachKScreen.planLine(true)
+                .contains("Galerieplan"));
+        assertFalse(CoachKScreen.planLine(true)
+                .contains("Back to"));
+        assertFalse(CoachKScreen.footLine(true, 1)
+                .contains("End of"));
+    }
+
+    @Test
+    public void plaqueIndexIsNumberedAndGerman() {
+        assertEquals("01  Work through this moment", MockCoach.sectionTitle(1, false));
+        assertEquals("01  Diesen Moment durcharbeiten", MockCoach.sectionTitle(1, true));
+        assertEquals("03  Was Coach K sich merkt", MockCoach.sectionTitle(3, true));
+        assertEquals("05  Herausforderung von heute", MockCoach.sectionTitle(5, true));
+    }
+}

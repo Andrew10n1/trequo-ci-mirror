@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Analyse-home chrome (26 Dec 2026): every user-visible literal owned by
+     AnalyseHomeScreen (guided journey kickers, pick-a-match search/filters,
+     catalogue options/status lines, more-ways tiles, match-card chrome)
+     moved from inline homeCopy(en, de) pairs to resources. EN in values/
+     and values-en/ mirrors the former literals exactly; DE in values-de/
+     is the former inline German verbatim (ah_engines_title was EN-only).
+     CHECKED_PERSONAL_USE: German checked by the lane author against the EN
+     source, du-form and Team/Katalog/Eventdaten as in existing DE strings.
+     AnalyseJourney question/step/next copy, model coverage/honesty lines
+     and catalogue row data are separate surfaces, not in this file. -->
+<resources>
+    <string name="ah_pick_kicker">2 · Pick a match</string>
+    <string name="ah_each_result">Each result says what it has.</string>
+    <string name="ah_query_hint">Team, competition or year</string>
+    <string name="ah_search">Search</string>
+    <string name="ah_competition_hint">Competition (optional)</string>
+    <string name="ah_from_hint">From date YYYY-MM-DD (optional)</string>
+    <string name="ah_to_hint">To date YYYY-MM-DD (optional)</string>
+    <string name="ah_filters_open">"Filters  ‹"</string>
+    <string name="ah_filters_closed">"Filters  ›"</string>
+    <string name="ah_filters_hide">Hide competition and date filters</string>
+    <string name="ah_filters_show">Show competition and date filters</string>
+    <string name="ah_catalogue_intro">"Search refreshes the catalogues if they are stale. Each result says whether the board can move or you watch on the official site. "</string>
+    <string name="ah_refresh_now">Refresh catalogues now</string>
+    <string name="ah_add_statsbomb">Add StatsBomb event matches for this search</string>
+    <string name="ah_add_wyscout">Add Wyscout event matches (1,941, CC BY 4.0)</string>
+    <string name="ah_showing_events_only">Showing: event-data matches only (tap for all)</string>
+    <string name="ah_showing_all">Showing: all matches (tap for event-data only)</string>
+    <string name="ah_filters_help">Filters pill above: competition and From/To dates, a year in the search box (archive season), or toggle event-data only. Undated matches drop out when a date bound is set. Results are paged %1$d at a time with the total shown.</string>
+    <string name="ah_delete_cached">Delete cached catalogue + personal data on this device</string>
+    <plurals name="ah_deleted_cached">
+        <item quantity="one">Deleted %1$d cached catalogue feed (incl. API-Football catalogue cache and Euro/UCL archive feeds) and cached index rows. Imported matches stay.</item>
+        <item quantity="other">Deleted %1$d cached catalogue feeds (incl. API-Football catalogue cache and Euro/UCL archive feeds) and cached index rows. Imported matches stay.</item>
+    </plurals>
+    <string name="ah_refresh_catalogues">Refresh catalogues</string>
+    <string name="ah_import_clip">Import a clip</string>
+    <string name="ah_open_demo">Open the demo</string>
+    <string name="ah_matches_to_open">Matches to open</string>
+    <plurals name="ah_showing_home">
+        <item quantity="one">Showing %1$d of %2$d match to open</item>
+        <item quantity="other">Showing %1$d of %2$d matches to open</item>
+    </plurals>
+    <string name="ah_import_clip_detail">Your video. Mark the corners, Trequo measures.</string>
+    <string name="ah_replay_title">How to read a replay</string>
+    <string name="ah_replay_detail">Four moves: clip to evidence.</string>
+    <string name="ah_demo_tile_title">Try the tracked demo clip</string>
+    <string name="ah_demo_tile_detail">Video, board and evidence, moving together.</string>
+    <string name="ah_saved_title">Saved analyses</string>
+    <string name="ah_saved_none">None yet. Save a moment from a match.</string>
+    <plurals name="ah_saved_count">
+        <item quantity="one">%1$d saved on your Profile.</item>
+        <item quantity="other">%1$d saved on your Profile.</item>
+    </plurals>
+    <string name="ah_data_depth_title">Data depth</string>
+    <string name="ah_data_depth_detail">Recruitment, radars, uncertainty, explainers, examples, artefacts, quiz.</string>
+    <string name="ah_engines_title">Engines</string>
+    <string name="ah_engines_detail">Match, player, predictive, training, coaching — with uncertainty and provenance.</string>
+    <string name="ah_match_study_title">Match study</string>
+    <string name="ah_match_study_detail">Study log, match lab, half-time trainer.</string>
+    <string name="ah_resources_title">All match resources</string>
+    <string name="ah_resources_detail">Catalogues, clips, data and stats — wired, link-only or not yet, labelled.</string>
+    <string name="ah_honesty">No web video is downloaded. Official video plays on the official site, or in-app only where an embed is offered.</string>
+    <string name="ah_wyscout_unreachable_empty">Wyscout index unreachable or empty. On-device matches still work:</string>
+    <string name="ah_wyscout_unreachable">Wyscout index unreachable. On-device matches still work:</string>
+    <plurals name="ah_wyscout_added">
+        <item quantity="one">%1$d Wyscout event match added (CC BY 4.0, index cached). Search a team, pick a match, import its events.</item>
+        <item quantity="other">%1$d Wyscout event matches added (CC BY 4.0, index cached). Search a team, pick a match, import its events.</item>
+    </plurals>
+    <string name="ah_question_kicker">1 · Ask one question</string>
+    <string name="ah_journey_cd">Journey: question, pick a match, read evidence, interpret, next step</string>
+    <string name="ah_next_step">Next step</string>
+    <string name="ah_look_for">". Look for: "</string>
+    <string name="ah_refreshing">"Refreshing catalogues… "</string>
+    <string name="ah_auto_refresh">" Auto-refreshes on open/search when stale. "</string>
+    <string name="ah_offline">Offline, no cached catalogues. Demo, saved and imported clips still work.</string>
+    <plurals name="ah_catalogue_loaded">
+        <item quantity="one">"%1$d catalogue match loaded. "</item>
+        <item quantity="other">"%1$d catalogue matches loaded. "</item>
+    </plurals>
+    <plurals name="ah_showing">
+        <item quantity="one">Showing %1$d of %2$d match</item>
+        <item quantity="other">Showing %1$d of %2$d matches</item>
+    </plurals>
+    <string name="ah_event_data_only_suffix">" · event-data only"</string>
+    <string name="ah_date_to">" to "</string>
+    <string name="ah_no_statsbomb_match">"No StatsBomb competition or team match like that; try \"World Cup\" or a team in a covered competition. Personal research use."</string>
+    <plurals name="ah_partly_loaded">
+        <item quantity="one">Partly loaded: showing %1$d match (memory only, not cached offline).</item>
+        <item quantity="other">Partly loaded: showing %1$d matches (memory only, not cached offline).</item>
+    </plurals>
+    <string name="ah_catalogue_unreachable_retried">Catalogue unreachable (retried once). On-device matches still work:</string>
+    <string name="ah_catalogue_unreachable">Catalogue unreachable. On-device matches still work:</string>
+    <string name="ah_statsbomb_added">%1$d StatsBomb matches added (personal research, index rows cached on device). Search again.</string>
+    <plurals name="ah_show_all_matches">
+        <item quantity="one">"Show all %1$d match  ›"</item>
+        <item quantity="other">"Show all %1$d matches  ›"</item>
+    </plurals>
+    <string name="ah_show_fewer">Show fewer matches</string>
+    <plurals name="ah_show_all_cd">
+        <item quantity="one">Show all %1$d match</item>
+        <item quantity="other">Show all %1$d matches</item>
+    </plurals>
+    <plurals name="ah_show_next">
+        <item quantity="one">Show next %1$d of %2$d match</item>
+        <item quantity="other">Show next %1$d of %2$d matches</item>
+    </plurals>
+    <string name="ah_not_available">: not available</string>
+    <string name="ah_open_match">Open %1$s</string>
+    <string name="ah_sources_suffix">" Sources: "</string>
+</resources>

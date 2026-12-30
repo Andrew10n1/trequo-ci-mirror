@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Partial #2 (23 Dec 2026): Metrica events / 360 persistence status lines.
+     Kept out of strings.xml per lane ownership; same keys in values-en/de. -->
+<resources>
+    <string name="partial9_metrica_stored">Previously imported on this device — %1$s</string>
+    <string name="partial9_metrica_stored_corrupt">A previously stored Metrica events file could not be read (%1$s). It was left in place; importing again replaces it.</string>
+    <plurals name="partial9_metrica_events_stored">
+        <item quantity="one">%1$d frame-anchored event stored on this device beside the clip, so combined analysis reloads after restart.</item>
+        <item quantity="other">%1$d frame-anchored events stored on this device beside the clip, so combined analysis reloads after restart.</item>
+    </plurals>
+</resources>

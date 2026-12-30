@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Learn catalogue room (Learn2 whole-family redesign, 2026-12-30):
+     exhibit index copy for the catalogue under the hero. EN here,
+     DE in values-de; values and values-en stay identical. -->
+<resources>
+    <string name="learn_catalogue_academy_title">What will you learn next?</string>
+    <string name="learn_catalogue_academy_cd">%1$d of %2$d lessons at mastery level (level 3 of 3)</string>
+    <string name="learn_catalogue_touchline">Coach\'s touchline</string>
+    <string name="learn_catalogue_touchline_sub">Football education</string>
+    <string name="learn_catalogue_train">Train</string>
+    <string name="learn_catalogue_train_sub">Substitution Lab, masterclasses and the team talk</string>
+    <string name="learn_catalogue_sub_lab">Substitution Lab</string>
+    <string name="learn_catalogue_sub_lab_sub">Choose from a real bench; compare with the match sample</string>
+    <string name="learn_catalogue_masterclasses">Masterclasses</string>
+    <string name="learn_catalogue_masterclasses_sub">Pressing, build-up, set pieces — decide, commit, get answered</string>
+    <plurals name="learn_catalogue_retrieval_due">
+        <item quantity="one">%1$d retrieval retry is due — missed questions and weak teach-backs, back after more than 24 hours so each counts as a fresh first attempt.</item>
+        <item quantity="other">%1$d retrieval retries are due — missed questions and weak teach-backs, back after more than 24 hours so each counts as a fresh first attempt.</item>
+    </plurals>
+    <string name="learn_catalogue_search_hint">Search tracks and lessons</string>
+    <string name="learn_catalogue_empty_title">No match</string>
+    <string name="learn_catalogue_empty_body">No tracks or lessons match that search.</string>
+    <string name="learn_catalogue_next">Next · %1$s</string>
+    <string name="learn_catalogue_track_cd">Track %1$d, %2$s. %3$s. %4$d of %5$d lessons proficient or above.%6$s Tap to expand or collapse.</string>
+    <string name="learn_catalogue_track_cd_next">" Next lesson: %1$s."</string>
+    <plurals name="learn_catalogue_browse_tracks">
+        <item quantity="one">Browse the track →</item>
+        <item quantity="other">Browse all %1$d tracks →</item>
+    </plurals>
+    <plurals name="learn_catalogue_browse_tracks_cd">
+        <item quantity="one">Browse the track</item>
+        <item quantity="other">Browse all %1$d tracks</item>
+    </plurals>
+    <string name="learn_catalogue_hide_library">Hide the full track library ←</string>
+    <string name="learn_catalogue_hide_library_cd">Hide the full track library</string>
+    <string name="learn_catalogue_train_review_closed">Train, review &amp; collections →</string>
+    <string name="learn_catalogue_train_review_open">Train, review &amp; collections ←</string>
+    <string name="learn_catalogue_see_section">See the full section →</string>
+    <string name="learn_catalogue_hide_section">Hide the full section ←</string>
+    <string name="learn_catalogue_decide">Decide — today\'s decision, then the match simulator</string>
+    <string name="learn_catalogue_feedback">Feedback — debrief and growth</string>
+    <string name="learn_catalogue_journey_session">Session</string>
+    <string name="learn_catalogue_journey_lesson">Lesson</string>
+    <string name="learn_catalogue_journey_study">Study</string>
+    <string name="learn_catalogue_journey_decision">Decision</string>
+    <string name="learn_catalogue_journey_done">done</string>
+    <string name="learn_catalogue_journey_now">now</string>
+    <string name="learn_catalogue_journey_next">next</string>
+    <string name="learn_catalogue_journey_later">later</string>
+    <string name="learn_catalogue_journey_cd">Journey: %1$s, %2$s, %3$s, %4$s. Study and decision follow this lesson.</string>
+    <string name="learn_cover_track">Track</string>
+    <string name="learn_cover_proficient">lessons proficient or above</string>
+    <string name="learn_cover_complete">Track complete</string>
+    <string name="learn_cover_locked">Locked · %1$s</string>
+    <string name="learn_cover_cd">Track %1$d, %2$s. %3$d of %4$d lessons proficient or above. %5$s</string>
+    <string name="learn_panel_recommended">Recommended first: %1$s</string>
+    <string name="learn_panel_competencies">Competencies you build</string>
+    <string name="learn_panel_mastery">How mastery is judged</string>
+    <string name="learn_panel_capstone">Capstone task</string>
+    <string name="learn_panel_capstone_status">Capstone status: %1$s · preparation, not a licence - assessed practice belongs to the association course.</string>
+    <string name="learn_panel_open_capstones">Open capstones &amp; transfer checks →</string>
+    <string name="learn_panel_revision">Revision</string>
+    <string name="learn_panel_evidence">Evidence basis</string>
+    <string name="learn_panel_expand_cd">%1$s. Tap to expand.</string>
+    <string name="learn_panel_collapse_cd">%1$s. Tap to collapse.</string>
+    <string name="learn_artefact_next_step">Next step: %1$s — strengthen this source.</string>
+    <string name="learn_recall_title">Quick recall</string>
+    <string name="learn_recall_counter">Question %1$d of %2$d from "%3$s" (from your finished lessons)</string>
+    <string name="learn_recall_correct">Correct.</string>
+    <string name="learn_recall_wrong">Not this one. Correct: %1$s</string>
+    <string name="learn_recall_next">Next question</string>
+    <string name="learn_recall_finish">Finish</string>
+    <string name="learn_recall_done">Done for now. Recall checks show what you can bring back, not how good a coach you are.</string>
+    <string name="learn_recall_concept_summary">Concept recall for this lesson: %1$d%%, weakest concept: %2$s. %3$s</string>
+    <string name="learn_recall_concept_question">question %1$d</string>
+    <string name="learn_recall_concept_label">Lesson-quiz based concept recall — not fitted mastery, not coaching competence.</string>
+    <string name="learn_journey_state_done">Done</string>
+    <string name="learn_journey_state_review">Review due</string>
+    <string name="learn_journey_state_next">Next</string>
+    <string name="learn_journey_state_open">Open</string>
+    <string name="learn_journey_state_locked">Locked</string>
+    <string name="learn_journey_review_due">review due</string>
+    <string name="learn_journey_session_today">Today\'s session</string>
+    <string name="learn_journey_tap_open">Tap to open it.</string>
+    <string name="learn_journey_tap_unlock">Tap to go to the lesson that unlocks it.</string>
+    <string name="learn_scene_folio">Scene %1$s of %2$s</string>
+    <string name="learn_scene_folio_cd">Scene %1$d of %2$d</string>
+    <string name="learn_chapter_heading">First chapters</string>
+    <string name="learn_chapter_folio">Track %1$s · chapter %2$s</string>
+    <string name="learn_chapter_cd">Chapter %1$d: %2$s. Tap to open it.</string>
+</resources>

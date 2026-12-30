@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AnalysisReadout copy (26 Dec 2026): team/period/third labels, the
+     readout notes and the caller labels AnalysisReadout passes to
+     AnalysisConfidence, plus the AnalyseHub readout headers, unplaced
+     line and Us/Opp row that display it. The pure-logic model resolves
+     the same copy from its EN/DE tables via german-flag overloads;
+     these resources are the resource form, asserted equal to the
+     tables per index by AnalysisReadoutGermanStringsTest. EN in
+     values/ and values-en/ mirrors the former literals exactly; DE in
+     values-de/ differs for every key. CHECKED_PERSONAL_USE: German
+     checked by the lane author against the EN source, du-form; stored
+     team/period/zone/type values stay canonical, only display copy is
+     localised. -->
+<resources>
+    <string name="ar_team_us">Us</string>
+    <string name="ar_team_opponent">Opponent</string>
+    <string name="ar_team_unknown">Unknown team</string>
+    <string name="ar_period_first">1st half</string>
+    <string name="ar_period_second">2nd half</string>
+    <string name="ar_period_unknown">Unknown period</string>
+    <string name="ar_third_defensive">Defensive third</string>
+    <string name="ar_third_middle">Middle third</string>
+    <string name="ar_third_attacking">Attacking third</string>
+    <string name="ar_untyped">Untyped</string>
+    <plurals name="ar_note_unknown">
+        <item quantity="one">Logged events with no recognised team: %1$d; with no recognised period: %2$d. They stay in the total but are never guessed into a team or half.</item>
+        <item quantity="other">Logged events with no recognised team: %1$d; with no recognised period: %2$d. They stay in the total but are never guessed into a team or half.</item>
+    </plurals>
+    <plurals name="ar_note_logged">
+        <item quantity="one">This reads only the %1$d event you logged. A missing event means not logged, not that it did not happen. Each extra event moves these shares, so use them to decide what to watch back, not as a finding.</item>
+        <item quantity="other">This reads only the %1$d events you logged. A missing event means not logged, not that it did not happen. Each extra event moves these shares, so use them to decide what to watch back, not as a finding.</item>
+    </plurals>
+    <plurals name="ar_note_turnovers">
+        <item quantity="one">%1$d of %2$d logged turnovers by us was in our defensive third. One reading to test on video: the ball is being lost where it is hardest to recover. The log cannot show why, or whether the opponent set a trap.</item>
+        <item quantity="other">%1$d of %2$d logged turnovers by us were in our defensive third. One reading to test on video: the ball is being lost where it is hardest to recover. The log cannot show why, or whether the opponent set a trap.</item>
+    </plurals>
+    <plurals name="ar_note_shots">
+        <item quantity="one">Shots, chances and goals logged: %1$d for us, %2$d for the opponent. The log does not record shot quality, so equal counts do not mean an equal contest.</item>
+        <item quantity="other">Shots, chances and goals logged: %1$d for us, %2$d for the opponent. The log does not record shot quality, so equal counts do not mean an equal contest.</item>
+    </plurals>
+    <plurals name="ar_note_halves">
+        <item quantity="one">%1$d event in the 1st half and %2$d in the 2nd. A gap can reflect when you were logging as much as what happened.</item>
+        <item quantity="other">%1$d events in the 1st half and %2$d in the 2nd. A gap can reflect when you were logging as much as what happened.</item>
+    </plurals>
+    <string name="ar_share_events">Our share of logged events</string>
+    <string name="ar_reliability_what">zone reads from this log</string>
+    <string name="ar_coverage_label">zone recorded for</string>
+    <string name="ar_share_turnovers">Our logged turnovers in our defensive third</string>
+    <string name="ar_shrinkage_label">Defensive-third turnover share</string>
+    <string name="ar_prior_label">an equal-thirds prior</string>
+    <string name="ar_share_shots">Our share of logged shots, chances and goals</string>
+    <string name="ar_interp_means">these counts describe what was logged, with the intervals showing how far a share could move on this sample size alone.</string>
+    <string name="ar_interp_not">why anything happened, what the opponent intended, or what the unlogged events would show.</string>
+    <string name="ar_interp_next">watch back the moments behind the biggest count, then log the same way next match and compare like with like.</string>
+    <string name="ar_what_log_shows">What the log shows</string>
+    <string name="ar_what_log_shows_caps">WHAT THE LOG SHOWS</string>
+    <string name="ar_how_to_read">How to read it</string>
+    <string name="ar_how_to_read_caps">HOW TO READ IT</string>
+    <plurals name="ar_unplaced">
+        <item quantity="one">%1$d event without a recognised pitch zone</item>
+        <item quantity="other">%1$d events without a recognised pitch zone</item>
+    </plurals>
+    <string name="ar_us_opp">"Us %1$d  ·  Opp %2$d"</string>
+</resources>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PracticalPortfolio copy (26 Dec 2026): progression line with
+     GameLabEngine phase-name embed, qualification expiry /
+     attention / line wording and the portfolio disclaimer. The
+     pure-logic portfolio resolves the same copy from its EN/DE
+     tables via german-flag overloads; these resources are the
+     resource form, asserted equal to the tables per index by
+     PracticalPortfolioGermanStringsTest. EN in values/ and
+     values-en/ mirrors the former literals exactly.
+     CHECKED_PERSONAL_USE: German checked by the lane author
+     against the EN source, du-form; stored phase ids,
+     qualification name/body/reference, timestamps and counts
+     stay canonical, only display copy is localised. Strings with
+     leading/trailing/double spaces are quoted so Android does
+     not strip or collapse them. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <string name="pp_phase_build_up">Build-up</string>
+    <string name="pp_phase_attack">Attack</string>
+    <string name="pp_phase_defend">Defend</string>
+    <string name="pp_phase_win_ball">Win the ball</string>
+    <string name="pp_phase_lose_ball">Lose the ball</string>
+    <string name="pp_phase_set_pieces">Set pieces</string>
+    <string name="pp_progression_streak">"Assessed streak: "</string>
+    <string name="pp_progression_no_pass">no pass in a row right now</string>
+    <!-- PluralsCandidate: singular/plural already split as the pp_progression_pass_one/_many pair selected by count; this is the one form, so a plurals resource would duplicate the existing selection. -->
+    <string name="pp_progression_pass_one" tools:ignore="PluralsCandidate">%1$d pass in a row</string>
+    <!-- PluralsCandidate: singular/plural already split as the pp_progression_pass_one/_many pair selected by count; this is the many form, so a plurals resource would duplicate the existing selection. -->
+    <string name="pp_progression_pass_many" tools:ignore="PluralsCandidate">%1$d passes in a row</string>
+    <string name="pp_progression_best">" (best %1$d)"</string>
+    <!-- PluralsCandidate: "passed" is a number-invariant participle after the %2$d of %3$d ratio. -->
+    <string name="pp_progression_weakest" tools:ignore="PluralsCandidate">" · Weakest assessed phase: %1$s — %2$d of %3$d passed"</string>
+    <string name="pp_expiry_none">No expiry recorded</string>
+    <string name="pp_expiry_expired">Expired</string>
+    <string name="pp_expiry_today">Expires today</string>
+    <string name="pp_expiry_tomorrow">Expires tomorrow</string>
+    <!-- PluralsCandidate: 0/1-day cases have their own strings (pp_expiry_today/pp_expiry_tomorrow); this form is only reached with 2+ days, always plural. -->
+    <string name="pp_expiry_in_days" tools:ignore="PluralsCandidate">Expires in %1$d days</string>
+    <string name="pp_attention_one">1 qualification needs attention</string>
+    <!-- PluralsCandidate: singular/plural already split as the pp_attention_one/_many pair selected by count; this is the many form, so a plurals resource would duplicate the existing selection. -->
+    <string name="pp_attention_many" tools:ignore="PluralsCandidate">%1$d qualifications need attention</string>
+    <string name="pp_qualification_untitled">Untitled qualification</string>
+    <string name="pp_qualification_earned">" · earned %1$s"</string>
+    <string name="pp_disclaimer">Your own record, held on this device. Trequo does not verify qualifications, does not replace supervised practice or safeguarding processes, and this portfolio is not an accredited qualification.</string>
+
+</resources>

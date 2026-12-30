@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- API 31+: exclude the local-only player welfare file, the local-only diagnostics log and the
+     secrets file from cloud backup and device-to-device transfer. Secrets are device-bound
+     (AndroidKeyStore) and must never ride along in a backup or transfer (FP-14). -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="pitchcraft_playerdev.xml" />
+        <exclude domain="sharedpref" path="trequo_diagnostics.xml" />
+        <exclude domain="sharedpref" path="pitchcraft-secrets.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="pitchcraft_playerdev.xml" />
+        <exclude domain="sharedpref" path="trequo_diagnostics.xml" />
+        <exclude domain="sharedpref" path="pitchcraft-secrets.xml" />
+    </device-transfer>
+</data-extraction-rules>

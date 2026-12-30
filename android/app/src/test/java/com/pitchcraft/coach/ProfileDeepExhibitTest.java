@@ -1,0 +1,407 @@
+package com.pitchcraft.coach;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.Test;
+
+/**
+ * Profile3 deep exhibit grammar: pure, runs standalone before
+ * enqueue. Rendered-frame assertions live in HubSmokeProfileTest.
+ */
+public class ProfileDeepExhibitTest {
+    @Test public void platesNumberFromExhibit03() {
+        assertEquals(3, ProfileDeepExhibit.FIRST_PLATE);
+        assertEquals("03", ProfileDeepExhibit.plateNumeral(3));
+        assertEquals("09", ProfileDeepExhibit.plateNumeral(9));
+        assertEquals("10", ProfileDeepExhibit.plateNumeral(10));
+        // A stale counter can never renumber a deep room into
+        // the Exhibit 02 portrait room above it.
+        assertEquals("03", ProfileDeepExhibit.plateNumeral(1));
+    }
+
+    @Test public void plaqueRowsAreTouchSafeAndGrowWithScale() {
+        assertEquals(72, ProfileDeepExhibit.plaqueRowDp(1.0f));
+        assertTrue(ProfileDeepExhibit.plaqueRowDp(1.3f) > 72);
+        assertEquals(ProfileDeepExhibit.plaqueRowDp(1.3f),
+                ProfileDeepExhibit.plaqueRowDp(2.0f));
+        assertTrue(ProfileDeepExhibit.plaqueRowDp(0.8f) >= 72);
+    }
+
+    @Test public void evidenceRowsKeepReadableFloor() {
+        assertEquals(56, ProfileDeepExhibit.evidenceRowDp(1.0f));
+        assertTrue(ProfileDeepExhibit.evidenceRowDp(1.3f) > 56);
+        assertTrue(ProfileDeepExhibit.evidenceRowDp(0.8f) >= 56);
+    }
+
+    @Test public void plateTitlesShrinkCapOnNarrowRoomsOnly() {
+        assertEquals(30, ProfileDeepExhibit.plateTitleSp(411, false));
+        assertEquals(26, ProfileDeepExhibit.plateTitleSp(320, false));
+        assertEquals(24, ProfileDeepExhibit.plateTitleSp(411, true));
+        assertEquals(24, ProfileDeepExhibit.plateTitleSp(320, true));
+    }
+
+    @Test public void goldStaysInFirstRoomOnly() {
+        assertEquals(0, ProfileDeepExhibit.GOLD_BELOW_FIRST_ROOM);
+        assertTrue(ProfileDeepExhibit.NUMERAL_WIDTH_DP >= 40);
+    }
+
+    @Test public void trackIndexSpeaksBothLanguages() {
+        // Profile11: plaque track index replaces the gold-bar
+        // chart; plate, row fallback and empty line EN+DE,
+        // stored track names verbatim in both languages.
+        assertEquals("The record by track",
+                ProfileDeepExhibit.plateLabel("track-index", false));
+        assertEquals("Die Akte je Weg",
+                ProfileDeepExhibit.plateLabel("track-index", true));
+        assertEquals("Track 3",
+                ProfileDeepExhibit.trackRowName("  ", 2, false));
+        assertEquals("Weg 3",
+                ProfileDeepExhibit.trackRowName(null, 2, true));
+        assertEquals("Foundations",
+                ProfileDeepExhibit.trackRowName(" Foundations ", 0, true));
+        assertTrue(ProfileDeepExhibit.trackIndexEmpty(false)
+                .contains("open Learn"));
+        assertTrue(ProfileDeepExhibit.trackIndexEmpty(true)
+                .contains("Lernen"));
+        assertEquals(0, ProfileDeepExhibit.GOLD_BELOW_FIRST_ROOM);
+    }
+
+    @Test public void evidenceIndexSpeaksBothLanguages() {
+        // Profile12: plaque evidence index replaces the boxed
+        // gold chips; plate, row names, empty line and spoken
+        // door EN+DE, stored clauses verbatim.
+        assertEquals("The evidence, up close",
+                ProfileDeepExhibit.plateLabel("evidence-index", false));
+        assertEquals("Die Nachweise im Blick",
+                ProfileDeepExhibit.plateLabel("evidence-index", true));
+        assertEquals("Decide",
+                ProfileDeepExhibit.evidenceIndexName("DECIDE", false));
+        assertEquals("Entscheiden",
+                ProfileDeepExhibit.evidenceIndexName("DECIDE", true));
+        assertEquals("Spieler",
+                ProfileDeepExhibit.evidenceIndexName("PLAYERS", true));
+        assertEquals("Evidence",
+                ProfileDeepExhibit.evidenceIndexName("  ", false));
+        assertEquals("No evidence recorded yet",
+                ProfileDeepExhibit.evidenceIndexLine(
+                        "No evidence recorded", false));
+        assertEquals("Noch kein Nachweis gespeichert",
+                ProfileDeepExhibit.evidenceIndexLine("", true));
+        assertEquals("Weak on rest defence",
+                ProfileDeepExhibit.evidenceIndexLine(
+                        " Weak on rest defence ", true));
+        assertTrue(ProfileDeepExhibit.evidenceIndexSpoken(
+                "Decide", "No evidence recorded yet", false)
+                .endsWith("Open all six domains."));
+        assertTrue(ProfileDeepExhibit.evidenceIndexSpoken(
+                "Entscheiden", "Noch kein Nachweis gespeichert", true)
+                .contains("sechs Bereiche"));
+        assertEquals(0, ProfileDeepExhibit.GOLD_BELOW_FIRST_ROOM);
+    }
+
+    @Test public void everyPlateSpeaksGermanNotEnglish() {
+        // Profile5: no hard-coded English plate under a German
+        // Exhibit 02. Every key resolves, DE is a real German
+        // label (never the English one, never the raw key).
+        for (String key : ProfileDeepExhibit.PLATE_KEYS) {
+            String en = ProfileDeepExhibit.plateLabel(key, false);
+            String de = ProfileDeepExhibit.plateLabel(key, true);
+            assertFalse(key + " EN blank", en.isEmpty());
+            assertFalse(key + " DE blank", de.isEmpty());
+            assertFalse(key + " DE is raw key", de.equals(key));
+            assertFalse(key + " DE leaks EN: " + de, de.equals(en));
+        }
+        assertEquals("Missionskarte",
+                ProfileDeepExhibit.plateLabel("mission-map", true));
+        assertEquals("Mission map",
+                ProfileDeepExhibit.plateLabel("mission-map", false));
+        assertEquals("Nachweise, R\u00FCckblick & Wachstum",
+                ProfileDeepExhibit.plateLabel("evidence-tail", true));
+    }
+
+    @Test public void foldDoorStateWordAndSpokenBothLanguages() {
+        assertEquals("Show", ProfileDeepExhibit.foldStateWord(false, false));
+        assertEquals("Hide", ProfileDeepExhibit.foldStateWord(true, false));
+        assertEquals("Anzeigen", ProfileDeepExhibit.foldStateWord(false, true));
+        assertEquals("Ausblenden", ProfileDeepExhibit.foldStateWord(true, true));
+        assertEquals("Show: Licence & studios",
+                ProfileDeepExhibit.foldSpoken("Licence & studios", false, false));
+        assertEquals("Ausblenden: Lizenz & Studios",
+                ProfileDeepExhibit.foldSpoken("Lizenz & Studios", true, true));
+        assertFalse(ProfileDeepExhibit.foldGlyph(false)
+                .equals(ProfileDeepExhibit.foldGlyph(true)));
+    }
+
+    @Test public void recordBodySpeaksBothLanguages() {
+        // Profile6: body under the plates, not just titles.
+        // EN notebook line byte-identical (pinned in HubSmoke).
+        assertEquals("Notebook: 0 saved entries.",
+                ProfileDeepExhibit.notebookLine(0, false));
+        assertEquals("Notizbuch: 3 gespeicherte Eintr\u00E4ge.",
+                ProfileDeepExhibit.notebookLine(3, true));
+        assertTrue(ProfileDeepExhibit.goalsEmptyLine(5, false)
+                .startsWith("No goals yet. Add up to 5"));
+        assertTrue(ProfileDeepExhibit.goalsEmptyLine(5, true)
+                .startsWith("Noch keine Ziele."));
+        assertTrue(ProfileDeepExhibit.goalsFullLine(5, true)
+                .contains("offene Ziele"));
+        assertEquals("Show 4 more lessons",
+                ProfileDeepExhibit.showMoreLine(4, true, false));
+        assertEquals("4 weitere Versuche anzeigen",
+                ProfileDeepExhibit.showMoreLine(4, false, true));
+        assertEquals("Assessed practice",
+                ProfileDeepExhibit.proofKindLabel("practice", false));
+        assertEquals("Bewertete Praxis",
+                ProfileDeepExhibit.proofKindLabel("practice", true));
+        assertEquals("Evidence",
+                ProfileDeepExhibit.proofKindLabel("unknown", false));
+        assertEquals("Zustimmen",
+                ProfileDeepExhibit.verdictWord("agree", true));
+        assertEquals("Agree",
+                ProfileDeepExhibit.verdictWord("agree", false));
+        assertEquals("custom",
+                ProfileDeepExhibit.verdictWord("custom", true));
+    }
+
+    @Test public void goalRowsStateActionAndSpokenBothLanguages() {
+        assertEquals("Open", ProfileDeepExhibit.goalStateWord(false, false));
+        assertEquals("Erledigt", ProfileDeepExhibit.goalStateWord(true, true));
+        assertEquals("Done", ProfileDeepExhibit.goalActionWord(false, false));
+        assertEquals("Wieder \u00F6ffnen",
+                ProfileDeepExhibit.goalActionWord(true, true));
+        assertEquals("Mark goal done: Scan earlier",
+                ProfileDeepExhibit.goalSpoken(false, "Scan earlier", false));
+        assertEquals("Ziel wieder \u00F6ffnen: Scan earlier",
+                ProfileDeepExhibit.goalSpoken(true, "Scan earlier", true));
+        assertEquals("Ziel entfernen: Scan earlier",
+                ProfileDeepExhibit.goalRemoveSpoken("Scan earlier", true));
+        // Goal rows reuse the evidence-row floor: 56dp at 1.0,
+        // growing with font scale, never a small text button.
+        assertTrue(ProfileDeepExhibit.evidenceRowDp(1.3f) > 56);
+    }
+
+    @Test public void modelLinesSpeakBothLanguagesEnIdentical() {
+        // Profile7: EN byte-identical to the model lines,
+        // DE real German, numbers unchanged.
+        assertEquals("No completed sessions in the last 7 days.",
+                ProfileDeepExhibit.weeklyLine(0, 7, 0, false));
+        assertEquals("Completed 3 of the last 7 days, about 40 minutes of work.",
+                ProfileDeepExhibit.weeklyLine(3, 7, 40, false));
+        assertTrue(ProfileDeepExhibit.weeklyLine(3, 7, 40, true)
+                .startsWith("3 der letzten 7 Tage"));
+        assertEquals("Recurring: Scanning was your debrief focus on 3 of the last 7 days, still coming up.",
+                ProfileDeepExhibit.recurringLine("Scanning", 3, 7, true, false));
+        assertTrue(ProfileDeepExhibit.recurringLine("Scanning", 3, 7, true, true)
+                .startsWith("Wiederkehrend: Scanning"));
+        assertEquals("Attacking \u00B7 Unrated \u00B7 from Decision Trainer, in-possession principles",
+                ProfileDeepExhibit.attributeLine("Attacking", -1, 9, 0,
+                        "Decision Trainer, in-possession principles", false));
+        assertEquals("Angriff \u00B7 Ohne Wertung \u00B7 aus Entscheidungs-Trainer, Prinzipien in Ballbesitz",
+                ProfileDeepExhibit.attributeLine("Attacking", -1, 9, 0,
+                        "Decision Trainer, in-possession principles", true));
+        assertEquals("Tactical \u00B7 Competent 11/20 \u00B1 4 \u00B7 n=2 \u00B7 from Decision Trainer, all attempts",
+                ProfileDeepExhibit.attributeLine("Tactical", 11, 4, 2,
+                        "Decision Trainer, all attempts", false));
+        assertTrue(ProfileDeepExhibit.attributeLine("Tactical", 11, 4, 2,
+                "Decision Trainer, all attempts", true).startsWith("Taktik \u00B7 Kompetent 11/20"));
+        assertEquals("No coaching cycles completed yet.",
+                ProfileDeepExhibit.cyclesLine(0, 0, false));
+        assertEquals("2 coaching cycles completed \u00B7 1 with an AI assessment estimate",
+                ProfileDeepExhibit.cyclesLine(2, 1, false));
+        assertTrue(ProfileDeepExhibit.cyclesLine(2, 1, true)
+                .contains("Coaching-Zyklen abgeschlossen"));
+        assertEquals("No evidence yet \u00B7 12 lessons",
+                ProfileDeepExhibit.trackLine(0, 12, 0, 0, false));
+        assertEquals("3 of 12 quizzed \u00B7 1 with assessed practice \u00B7 2 proficient or higher",
+                ProfileDeepExhibit.trackLine(3, 12, 1, 2, false));
+        assertTrue(ProfileDeepExhibit.trackLine(3, 12, 1, 2, true)
+                .contains("mit Quiz"));
+        assertEquals("Session Designer: no saved session plans yet.",
+                ProfileDeepExhibit.sessionLine(0, 0, 0, "", false));
+        assertEquals("Session Designer: 2 saved plans \u00B7 1 older entry without an id (may repeat one session) \u00B7 1 review logged \u00B7 last plan saved 1 Jan 2027. Plans are planned, not delivered.",
+                ProfileDeepExhibit.sessionLine(2, 1, 1, "1 Jan 2027", false));
+        assertTrue(ProfileDeepExhibit.sessionLine(2, 1, 1, "1. Jan. 2027", true)
+                .startsWith("Einheiten-Designer: 2 gespeicherte Pl\u00E4ne"));
+        assertEquals("Scanning \u00B7 date not recorded \u00B7 passed (AI estimate) \u00B7 application 7/10, specificity 6.5/10, evidence 8/10, reflection 5/10",
+                ProfileDeepExhibit.historyLine("Scanning", "", "", true, true,
+                        7, 6.5, 8, 5, false));
+        assertTrue(ProfileDeepExhibit.historyLine("Scanning", "", "", true, true,
+                7, 6.5, 8, 5, true).contains("bestanden (KI-Sch\u00E4tzung)"));
+        assertEquals("Level 2 \u00B7 Proficient \u00B7 missing: quiz at 80% or more",
+                ProfileDeepExhibit.ladderLine(2, "Proficient", false,
+                        ProfileDeepExhibit.ladderMissing("quiz at 80% or more", false), false));
+        assertEquals("Niveau 2 \u00B7 Kompetent \u00B7 fehlt: Quiz mit 80 % oder mehr",
+                ProfileDeepExhibit.ladderLine(2, "Proficient", false,
+                        ProfileDeepExhibit.ladderMissing("quiz at 80% or more", true), true));
+        assertTrue(ProfileDeepExhibit.ladderMissing(
+                "a practice artefact (completeness floor: 120+ char explanation, 80+ char artefact \u2014 completeness, not quality)", true)
+                .startsWith("ein Praxis-Artefakt (Vollst\u00E4ndigkeitsgrenze: 120+ Zeichen"));
+        assertTrue(ProfileDeepExhibit.ladderNextTask(
+                "Save a practice artefact for this lesson.", true)
+                .startsWith("Speichere ein Praxis-Artefakt"));
+        assertEquals("unknown phrase",
+                ProfileDeepExhibit.ladderMissing("unknown phrase", true));
+        assertEquals("nicht bewertet",
+                ProfileDeepExhibit.quizStateWord("not assessed", true));
+        assertEquals("not assessed",
+                ProfileDeepExhibit.quizStateWord("not assessed", false));
+        assertEquals("Meine Mannschaft",
+                ProfileDeepExhibit.plateLabel("my-team", true));
+    }
+
+    @Test public void lastModelLinesSpeakBothLanguagesEnIdentical() {
+        // Profile8: domain names, overview, mastery,
+        // uncertainty, gap and mission. EN byte-identical
+        // to the model lines, DE real German, same counts.
+        for (String domain : ProfileDeepExhibit.DOMAINS) {
+            assertEquals(domain,
+                    ProfileDeepExhibit.domainName(domain, false));
+            String de = ProfileDeepExhibit.domainName(domain, true);
+            assertFalse(domain + " DE leaks EN", de.equals(domain));
+            assertFalse(de.isEmpty());
+        }
+        assertEquals("Entscheidungsfindung",
+                ProfileDeepExhibit.domainName("Decision-making", true));
+        assertEquals("Custom domain",
+                ProfileDeepExhibit.domainName("Custom domain", true));
+        String raw = "3 decision scenarios attempted \u00B7 1 due for review \u00B7 "
+                + "2 assessed practice passes \u00B7 1 completed coaching cycles. "
+                + "Counts of evidence, not a score or a completion percentage.";
+        assertEquals(raw, ProfileDeepExhibit.overviewLine(
+                raw, 3, 1, 2, 1, false));
+        assertTrue(ProfileDeepExhibit.overviewLine(
+                raw, 3, 1, 2, 1, true).startsWith(
+                        "3 Entscheidungsszenarien versucht"));
+        assertTrue(ProfileDeepExhibit.overviewLine(
+                "Nothing recorded yet. A finished quiz, a decision attempt, "
+                        + "an assessed practice task or a logged match creates evidence.",
+                0, 0, 0, 0, true).startsWith("Noch nichts eingetragen."));
+        assertEquals("Novice", ProfileDeepExhibit.masteryWord(0, false));
+        assertEquals("Developing", ProfileDeepExhibit.masteryWord(1, false));
+        assertEquals("Proficient", ProfileDeepExhibit.masteryWord(2, false));
+        assertEquals("Master", ProfileDeepExhibit.masteryWord(3, false));
+        assertEquals("Einsteiger", ProfileDeepExhibit.masteryWord(0, true));
+        assertEquals("Kompetent", ProfileDeepExhibit.masteryWord(2, true));
+        assertEquals("Meister", ProfileDeepExhibit.masteryWord(3, true));
+        assertEquals("No judged evidence yet \u00B7 coverage 2 of 4 stored fields \u00B7 radius stays at the centre",
+                ProfileDeepExhibit.uncertaintyLine(
+                        false, 2, -1, 0, 0, "", false, false));
+        assertTrue(ProfileDeepExhibit.uncertaintyLine(
+                false, 2, -1, 0, 0, "", false, true)
+                .startsWith("Noch keine beurteilten Nachweise"));
+        assertEquals("Judged level 2.5 of 3 (recency-weighted, keyword rubric \u2014 not a validated grade) \u00B7 n=4 \u00B7 spread 1 \u00B7 last 1 Jan 2027 \u00B7 stale \u2014 re-check",
+                ProfileDeepExhibit.uncertaintyLine(
+                        true, 4, 2.5, 4, 1, "1 Jan 2027", true, false));
+        assertTrue(ProfileDeepExhibit.uncertaintyLine(
+                true, 4, 2.5, 4, 1, "01.01.2027", true, true)
+                .startsWith("Beurteiltes Niveau 2,5 von 3"));
+        assertEquals("You predicted level 2; there is no judged evidence to compare yet \u2014 the mission below creates the first record.",
+                ProfileDeepExhibit.gapLine(2, false, -1, false));
+        assertTrue(ProfileDeepExhibit.gapLine(2, false, -1, true)
+                .startsWith("Du hast Niveau 2 vorhergesagt"));
+        assertEquals("Your prediction matches the judged evidence (gap under half a level).",
+                ProfileDeepExhibit.gapLine(2, true, 2.4, false));
+        assertEquals("You predicted 1.0 levels above the judged evidence \u2014 check what the records actually show.",
+                ProfileDeepExhibit.gapLine(3, true, 2.0, false));
+        assertEquals("You predicted 1.0 levels below the judged evidence \u2014 the records are stronger than your read.",
+                ProfileDeepExhibit.gapLine(1, true, 2.0, false));
+        assertTrue(ProfileDeepExhibit.gapLine(3, true, 2.0, true)
+                .startsWith("Du hast 1,0 Niveaus \u00FCber"));
+        assertEquals("One Decision Trainer scenario, first attempt unaided: name the cue, the cost and the opponent response before you pick. Stored next priority: Revisit scanning.",
+                ProfileDeepExhibit.missionTask(
+                        "Decision-making", "Revisit scanning.", false));
+        assertTrue(ProfileDeepExhibit.missionTask(
+                "Decision-making", "Revisit scanning.", true)
+                .startsWith("Ein Szenario im Entscheidungs-Trainer"));
+        assertTrue(ProfileDeepExhibit.missionTask(
+                "Game analysis", "", true)
+                .startsWith("Trage einen Spielmoment ein"));
+        assertTrue(ProfileDeepExhibit.missionTask(
+                "Skill gain", "", true)
+                .startsWith("Beantworte zuerst die f\u00E4lligen"));
+        assertEquals("Do the next stored-evidence step for this domain and save the artefact.",
+                ProfileDeepExhibit.missionTask("Unknown", "", false));
+    }
+
+    @Test public void notebookRoomSpeaksBothLanguages() {
+        // Profile9: Notebook plates/doors/entries EN+DE, user
+        // tags verbatim sentence-case, never caps-shouted.
+        assertEquals("Football Notebook",
+                ProfileDeepExhibit.plateLabel("notebook", false));
+        assertEquals("Fu\u00DFball-Notizbuch",
+                ProfileDeepExhibit.plateLabel("notebook", true));
+        assertEquals("Entries",
+                ProfileDeepExhibit.plateLabel("notebook-entries", false));
+        assertEquals("Eintr\u00E4ge",
+                ProfileDeepExhibit.plateLabel("notebook-entries", true));
+        assertEquals("Coaching note \u00B7 1 Jan 2027",
+                ProfileDeepExhibit.notebookEntryLabel(
+                        "", "1 Jan 2027", false));
+        assertEquals("Trainernotiz \u00B7 01.01.2027",
+                ProfileDeepExhibit.notebookEntryLabel(
+                        "  ", "01.01.2027", true));
+        assertEquals("Pressing, D-Jugend \u00B7 1 Jan 2027",
+                ProfileDeepExhibit.notebookEntryLabel(
+                        "Pressing, D-Jugend", "1 Jan 2027", true));
+        assertEquals("Lesson response",
+                ProfileDeepExhibit.notebookLessonLabel(false));
+        assertEquals("Lektionsantwort",
+                ProfileDeepExhibit.notebookLessonLabel(true));
+        assertEquals("Open note",
+                ProfileDeepExhibit.notebookOpenWord(false, false));
+        assertEquals("Notiz \u00F6ffnen",
+                ProfileDeepExhibit.notebookOpenWord(false, true));
+        assertEquals("Read response",
+                ProfileDeepExhibit.notebookOpenWord(true, false));
+        assertEquals("Antwort lesen",
+                ProfileDeepExhibit.notebookOpenWord(true, true));
+        assertEquals("Tags and a short observation",
+                ProfileDeepExhibit.notebookNewCaption(false));
+        assertFalse(ProfileDeepExhibit.notebookNewCaption(true)
+                .equals(ProfileDeepExhibit.notebookNewCaption(false)));
+        assertEquals("Show 3 more",
+                ProfileDeepExhibit.notebookShowMore(3, false));
+        assertEquals("3 weitere anzeigen",
+                ProfileDeepExhibit.notebookShowMore(3, true));
+        assertEquals("Could not save the note.",
+                ProfileDeepExhibit.notebookSaveError(false));
+        assertFalse(ProfileDeepExhibit.notebookSaveError(true)
+                .equals(ProfileDeepExhibit.notebookSaveError(false)));
+    }
+
+    @Test public void syncRoomSpeaksBothLanguages() {
+        assertEquals("Cloud Sync",
+                ProfileDeepExhibit.plateLabel("cloud-sync", false));
+        assertEquals("Cloud-Sync",
+                ProfileDeepExhibit.plateLabel("cloud-sync", true));
+        assertEquals("Your connection",
+                ProfileDeepExhibit.plateLabel(
+                        "sync-connection", false));
+        assertEquals("Deine Verbindung",
+                ProfileDeepExhibit.plateLabel(
+                        "sync-connection", true));
+        assertEquals("Move your data",
+                ProfileDeepExhibit.plateLabel("sync-move", false));
+        assertEquals("Deine Daten bewegen",
+                ProfileDeepExhibit.plateLabel("sync-move", true));
+        for (String key : new String[]{"requirements", "save",
+                "push", "restore"}) {
+            assertFalse(key, ProfileDeepExhibit
+                    .syncDoorCaption(key, false).isEmpty());
+            assertFalse(key, ProfileDeepExhibit
+                    .syncDoorCaption(key, true)
+                    .equals(ProfileDeepExhibit
+                            .syncDoorCaption(key, false)));
+        }
+        assertEquals("Undo last import",
+                ProfileDeepExhibit.syncUndoLabel("import", false));
+        assertEquals("R\u00FCckg\u00E4ngig: import",
+                ProfileDeepExhibit.syncUndoLabel("import", true));
+        assertEquals("Cancel",
+                ProfileDeepExhibit.syncCancel(false));
+        assertEquals("Abbrechen",
+                ProfileDeepExhibit.syncCancel(true));
+    }
+}

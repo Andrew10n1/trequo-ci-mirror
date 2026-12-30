@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MatchLabReport copy (26 Dec 2026): the lab report headings,
+     counts, clip lines, guided/answer/self-mark and set-piece
+     routine lines, recorded-practice section and closing, plus its
+     embeds (MatchClipStore.line, PracticalPortfolio.labLine/
+     dateText, ClipGuided prompts and challenges). The pure-logic
+     report resolves the same copy from its EN/DE tables via
+     german-flag overloads; these resources are the resource form,
+     asserted equal to the tables per index by
+     MatchLabReportGermanStringsTest. EN in values/ and values-en/
+     mirrors the former literals exactly. CHECKED_PERSONAL_USE:
+     German checked by the lane author against the EN source,
+     du-form; stored phase/event ids, routine values, labels,
+     answers and lab kinds/titles stay canonical, only display copy
+     is localised. Strings with leading/trailing/double spaces are
+     quoted so Android does not strip or collapse them. "Clips",
+     "Quiz: " and the punctuation-only reason template are identical
+     in EN and DE by language. -->
+<resources>
+
+    <string name="mlr_title">Match lab report</string>
+    <string name="mlr_live_data">Live data</string>
+    <string name="mlr_live_empty">No events are logged yet, so there is nothing to read.</string>
+    <plurals name="mlr_live_counts">
+        <item quantity="one">%1$d event · %2$d ours · %3$d theirs.</item>
+        <item quantity="other">%1$d events · %2$d ours · %3$d theirs.</item>
+    </plurals>
+    <string name="mlr_clips">Clips</string>
+    <string name="mlr_clips_empty">No clips recorded.</string>
+    <string name="mlr_clip_event">" · event %1$s"</string>
+    <string name="mlr_clip_in">" · in %1$ds"</string>
+    <string name="mlr_clip_out">, out %1$ds</string>
+    <string name="mlr_guided">"  Guided — %1$s"</string>
+    <string name="mlr_answer">"  Answer — %1$s"</string>
+    <string name="mlr_self_mark">"  Self-mark — %1$d of 4 evaluate lines seen."</string>
+    <string name="mlr_routine">"  Set-piece routine — delivery: %1$s"</string>
+    <string name="mlr_routine_target">, target: %1$s</string>
+    <string name="mlr_routine_logic">, logic: %1$s</string>
+    <string name="mlr_routine_verdict">"  Routine verdict — %1$s"</string>
+    <string name="mlr_routine_reason">: %1$s</string>
+    <string name="mlr_practice">Recorded practice</string>
+    <string name="mlr_practice_empty">Nothing recorded yet. Practice from a clip is recorded in the portfolio only when you finish it.</string>
+    <string name="mlr_closing">These are questions the log raises and work you recorded, not findings. The app does not infer causes or grade the performance.</string>
+    <string name="mlr_clip_start">Start of the clip</string>
+    <string name="mlr_clip_untitled">Untitled clip</string>
+    <string name="mlr_kind_drill">"Drill: "</string>
+    <string name="mlr_kind_quiz">"Quiz: "</string>
+    <string name="mlr_kind_decision">"Decision: "</string>
+    <string name="mlr_kind_assessed">"Assessed: "</string>
+    <string name="mlr_kind_self_mark">"Self-mark: "</string>
+    <string name="mlr_date_not_recorded">date not recorded</string>
+    <string name="mlr_prompt_structures_title">Structures</string>
+    <string name="mlr_prompt_structures">Which shape are you in? What does each unit do when the ball moves?</string>
+    <string name="mlr_prompt_objectives_title">Objectives</string>
+    <string name="mlr_prompt_objectives">What are you trying to do in possession? How do you progress — through, around, or over?</string>
+    <string name="mlr_prompt_space_title">Space &amp; time</string>
+    <string name="mlr_prompt_space">Where is the space? Who creates it, and who uses it first?</string>
+    <string name="mlr_prompt_key_title">Key moments</string>
+    <string name="mlr_prompt_key">Which moment decided this passage — a duel, a run, a decision? What changed after it?</string>
+    <string name="mlr_prompt_opponent_title">Opponent intention</string>
+    <string name="mlr_prompt_opponent">What is the opponent trying to do? What would you do to stop it?</string>
+    <string name="mlr_prompt_solutions_title">Solutions</string>
+    <string name="mlr_prompt_solutions">What are your options from here? Which one do you take, and why?</string>
+    <string name="mlr_ch1_title">The bypassed press</string>
+    <string name="mlr_ch1_situation">Their press is beaten in one pass. What did the passer see that the pressers did not?</string>
+    <string name="mlr_ch1_eval1">Name the trigger — what invited the press.</string>
+    <string name="mlr_ch1_eval2">Name the passing lane the press left open.</string>
+    <string name="mlr_ch1_eval3">Name who received and what they did first.</string>
+    <string name="mlr_ch1_eval4">Name what the press should have done instead.</string>
+    <string name="mlr_ch2_title">Low block, no space</string>
+    <string name="mlr_ch2_situation">Eleven behind the ball and no room between the lines. How do you open it?</string>
+    <string name="mlr_ch2_eval1">Name the space that is still open — wide, deep, or behind.</string>
+    <string name="mlr_ch2_eval2">Name the runner who can attack it.</string>
+    <string name="mlr_ch2_eval3">Name the pass that finds them.</string>
+    <string name="mlr_ch2_eval4">Name the risk if the pass fails.</string>
+    <string name="mlr_ch3_title">The counter-attack trade</string>
+    <string name="mlr_ch3_situation">You win the ball high and the game opens up. When do you go, and when do you keep it?</string>
+    <string name="mlr_ch3_eval1">Name how many opponents are behind the ball.</string>
+    <string name="mlr_ch3_eval2">Name the first pass after the win — forward or safe.</string>
+    <string name="mlr_ch3_eval3">Name the runner the defence cannot track.</string>
+    <string name="mlr_ch3_eval4">Name what you do if the counter dies.</string>
+</resources>

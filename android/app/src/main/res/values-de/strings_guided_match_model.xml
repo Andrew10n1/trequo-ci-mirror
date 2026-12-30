@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Guided-match model copy (26 Dec 2026): focus labels, phase
+     titles/prompts/hints/worked examples, brief/prediction questions,
+     feedback, stageLine, dataLabel, assignment, progression reason,
+     coach context and report markdown owned by GuidedMatchAnalysis.
+     The pure-logic model resolves the same copy from its EN/DE tables
+     via german-flag overloads; these resources are the resource form,
+     asserted equal to the tables per index by
+     GuidedMatchModelGermanStringsTest. EN in values/ and values-en/
+     mirrors the former literals exactly; DE in values-de/ differs for
+     every key. CHECKED_PERSONAL_USE: German checked by the lane author
+     against the EN source, du-form and Lesart/Rubrik/Eventdaten/
+     Musterbeispiel as in existing DE strings. Embedded readings from
+     StatsBombAnalysis/AnalysisConfidence/FeedbackRubric are separate
+     surfaces, not in this file. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <string name="gmm_focus_full_match">Gesamtes Spiel</string>
+    <string name="gmm_focus_build_up">Spielaufbau</string>
+    <string name="gmm_focus_pressing">Pressingverhalten</string>
+    <string name="gmm_focus_transitions">Umschaltmomente</string>
+    <string name="gmm_focus_final_third">Letztes Drittel</string>
+    <string name="gmm_focus_set_pieces">Standardsituationen</string>
+    <string name="gmm_focus_opposition">Gegnerbericht</string>
+    <string name="gmm_data_label_event">EVENTDATEN · StatsBomb Open Data (Public Data User Agreement)</string>
+    <string name="gmm_data_label_video">NUR VIDEO · Noch keine Eventdaten für dieses Spiel — Videoanalyse</string>
+    <string name="gmm_source_imported">Importiert · %1$s%2$s</string>
+    <string name="gmm_source_stored">StatsBomb-Katalog · importierte Eventdaten</string>
+    <string name="gmm_source_study">Studienspiel · offizieller Kanal</string>
+    <string name="gmm_source_study_event">" · Eventdaten importiert"</string>
+    <string name="gmm_source_canonical">Kanonische Musterbeispiel-Bibliothek</string>
+    <string name="gmm_source_manual">Neues Spiel · offizielles Video geprüft</string>
+    <string name="gmm_source_catalogue">Katalogauswahl · nur Ergebnis/Link, noch keine Eventdaten</string>
+    <string name="gmm_report_data">Daten: %1$s</string>
+    <string name="gmm_report_source">Quelle: %1$s</string>
+    <string name="gmm_report_phase_reads">## Phasen-Lesarten</string>
+    <string name="gmm_report_heading">## Bericht</string>
+    <string name="gmm_report_observation">Beobachtung: %1$s</string>
+    <string name="gmm_report_interpretation">Deutung: %1$s</string>
+    <string name="gmm_report_falsification">Widerlegung: %1$s</string>
+    <string name="gmm_report_feedback">## Rückmeldung</string>
+    <string name="gmm_report_methods">Methoden: Eventdaten sind kein Tracking; Nur-Video-Lesarten sind die Beobachtungen des Trainers, keine Messwerte. Nur für den persönlichen Gebrauch.</string>
+    <string name="gmm_opp_shape_title">Grundordnung</string>
+    <string name="gmm_opp_shape_watch">Halte die erste geordnete Defensiv- und Angriffsordnung fest. Zähle Linien, nicht Trikots.</string>
+    <string name="gmm_opp_shape_decide">Was ist ihre Grundordnung mit und gegen den Ball, und wo ist der freie Spieler?</string>
+    <string name="gmm_opp_shape_hint">Benenne die Linienhöhen und den freien Spieler, bevor du die Formation benennst.</string>
+    <string name="gmm_opp_shape_example">Musterbeispiel: „Gegen den Ball stehen sie im 4–4–2 mit eingerücktem ballfernem Flügel; der freie Spieler ist ihr linker Innenverteidiger, also sollte unser erstes Anlaufen im Bogen nach rechts lenken.“</string>
+    <string name="gmm_opp_buildup_title">Aufbauwege</string>
+    <string name="gmm_opp_buildup_watch">Verfolge den ersten Pass vom Torwart und die nächsten zwei Pässe. Welcher Seite vertrauen sie?</string>
+    <string name="gmm_opp_buildup_decide">Wohin läuft ihr Spielaufbau, und auf welchen Pass können wir springen?</string>
+    <string name="gmm_opp_buildup_hint">Achte auf die Körperstellung des Empfängers: Ein geschlossener Empfänger ist eine Einladung zum Anlaufen.</string>
+    <string name="gmm_opp_buildup_example">Musterbeispiel: „Sie bauen links über den Außenverteidiger auf; empfängt er mit Blick zum eigenen Tor, springt unser Flügel und der Stürmer schirmt den Rückpass ab.“</string>
+    <string name="gmm_opp_press_title">Pressingverhalten</string>
+    <string name="gmm_opp_press_watch">Beobachte, was ihr Pressing auslöst: Rückpass, unsauberer Kontakt, Seitenlinie oder gar nichts?</string>
+    <string name="gmm_opp_press_decide">Wann laufen sie an, wie hoch, und welchen Raum lässt das Pressing dahinter?</string>
+    <string name="gmm_opp_press_hint">Ein Pressing ohne Deckungsschatten ist ein Sprint, keine Falle.</string>
+    <string name="gmm_opp_press_example">Musterbeispiel: „Der Auslöser ist der Pass ins Mittelfeld mit Rücken zum Tor; beide Achter springen, also gehört unsere Zehn in den Raum dahinter.“</string>
+    <string name="gmm_opp_chances_title">Chancenerarbeitung</string>
+    <string name="gmm_opp_chances_watch">Notiere, wie jeder Angriff ins letzte Drittel kommt: durch, außen herum, darüber oder aus einem Fehler.</string>
+    <string name="gmm_opp_chances_decide">Was ist ihr wiederholbarer Chancenweg, und was müssen wir zuerst schützen?</string>
+    <string name="gmm_opp_chances_hint">Trenne den Weg, den sie wählen, von dem Weg, den der Spielstand ihnen aufzwingt.</string>
+    <string name="gmm_opp_chances_example">Musterbeispiel: „Ihre Chancen entstehen aus Rückpässen, nachdem der rechte Flügel den Außenverteidiger isoliert; schütze den Elfmeterpunkt vor dem kurzen Pfosten.“</string>
+    <string name="gmm_opp_setpieces_title">Standardgefahr</string>
+    <string name="gmm_opp_setpieces_watch">Notiere Hereingabeart, Zone des ersten Kontakts und wer den zweiten Ball angreift.</string>
+    <string name="gmm_opp_setpieces_decide">Was ist die Standardgefahr, und was ist unser Plan für Zuordnung und Entlastung?</string>
+    <string name="gmm_opp_setpieces_hint">Der erste Kontakt ist nur die halbe Routine; der zweite Ball entscheidet den Schuss.</string>
+    <string name="gmm_opp_setpieces_example">Musterbeispiel: „Ecken mit Effet zum Tor in die Zone am kurzen Pfosten, zwei Blocker, ein Spieler am Strafraumrand für zweite Bälle; wir lassen eine Entlastung hoch stehen, um das Nachladen zu stoppen.“</string>
+    <string name="gmm_opp_gameplan_title">Spielplan</string>
+    <string name="gmm_opp_gameplan_watch">Mache aus den Lesarten drei Prioritäten: mit Ball, gegen den Ball, Umschalten.</string>
+    <string name="gmm_opp_gameplan_decide">Welche drei Spielplan-Prioritäten würdest du der Mannschaft geben?</string>
+    <string name="gmm_opp_gameplan_hint">Ein Plan, der fünf Prioritäten braucht, hat keine. Ordne sie nach Rang.</string>
+    <string name="gmm_opp_gameplan_example">Musterbeispiel: „1) Ihren linken Aufbau anlaufen. 2) Rückpässe schützen. 3) Den Raum hinter ihren springenden Achtern innerhalb von zwei Pässen angreifen.“</string>
+    <string name="gmm_main_buildup_title">Spielaufbau</string>
+    <string name="gmm_main_buildup_watch">Beobachte die erste Phase: Torwart, Innenverteidiger, Sechser. Wer ist frei, wer ist abgeschirmt?</string>
+    <string name="gmm_main_buildup_decide">Wer baut sauberer auf, und welchen Pass würdest du anlaufen oder schützen?</string>
+    <string name="gmm_main_buildup_hint">Zähle die Spieler hinter der ersten Pressinglinie, bevor du Mut beurteilst.</string>
+    <string name="gmm_main_buildup_example">Musterbeispiel: „Ihr Sechser ist abgeschirmt, also geht der Aufbau früh nach außen; das Anlaufen des ersten Kontakts des Außenverteidigers stellt sie an der Linie in die Falle.“</string>
+    <string name="gmm_main_pressing_title">Anlaufen</string>
+    <string name="gmm_main_pressing_watch">Finde den Auslöser. Welcher genaue Pass, Kontakt oder welche Körperstellung startet den Sprung?</string>
+    <string name="gmm_main_pressing_decide">Wessen Pressing wirkt, und was ist der Auswegpass?</string>
+    <string name="gmm_main_pressing_hint">Beurteile das Pressing am nächsten Pass, den es erzwingt, nicht am Sprinten.</string>
+    <string name="gmm_main_pressing_example">Musterbeispiel: „Das Pressing wirkt, wenn der Empfänger geschlossen ist; der Ausweg ist die Verlagerung, also muss der ballferne Flügel breit bleiben.“</string>
+    <string name="gmm_main_transitions_title">Umschaltmomente</string>
+    <string name="gmm_main_transitions_watch">Halte bei jedem Ballgewinn und -verlust an. Erster Blick nach vorn, erster Lauf, Restverteidigung hinter dem Ball.</string>
+    <string name="gmm_main_transitions_decide">Wer gewinnt die fünf Sekunden nach dem Ballwechsel, und warum?</string>
+    <string name="gmm_main_transitions_hint">Die Restverteidigung wird vor dem Angriff entschieden, nicht nach dem Verlust.</string>
+    <string name="gmm_main_transitions_example">Musterbeispiel: „Sie kontern mit drei Läufern, lassen aber zwei hinter dem Ball; ein sicherer Pass tötet den Konter und legt die ballferne Seite offen.“</string>
+    <string name="gmm_main_finalthird_title">Letztes Drittel</string>
+    <string name="gmm_main_finalthird_watch">Notiere, wie Angriffe enden: Rückpass, Flanke, Distanzschuss, Ballverlust. Wo ist der freie Spieler?</string>
+    <string name="gmm_main_finalthird_decide">Woher kommen die besten Chancen, und was würdest du ändern?</string>
+    <string name="gmm_main_finalthird_hint">Chancenqualität schlägt Schussanzahl. Frage, von wo geschossen wurde.</string>
+    <string name="gmm_main_finalthird_example">Musterbeispiel: „Die meisten Schüsse sind überhastet von außen; der freie Spieler steht am Strafraumrand, also einmal zurückspielen statt direkt flanken.“</string>
+    <string name="gmm_main_setpieces_title">Standardsituationen</string>
+    <string name="gmm_main_setpieces_watch">Hereingabe, Blocker, erster Kontakt, zweiter Ball. Notiere die Routine, nicht nur das Ergebnis.</string>
+    <string name="gmm_main_setpieces_decide">Wer droht bei Standardsituationen, und was ist die defensive Korrektur?</string>
+    <string name="gmm_main_setpieces_hint">Eine Routine ist wiederholbar; ein Gewühl ist es nicht. Trenne beides.</string>
+    <string name="gmm_main_setpieces_example">Musterbeispiel: „Die Verlängerung am kurzen Pfosten erzeugt den zweiten Kontakt; stelle den besten Kopfballspieler in die Verlängerungszone, nicht nur zum größten Angreifer.“</string>
+    <string name="gmm_main_gamestate_title">Spielstand</string>
+    <string name="gmm_main_gamestate_watch">Nach jedem Tor und um Minute 60: Linienhöhe, Tempo, Wechsel, Risiko.</string>
+    <string name="gmm_main_gamestate_decide">Wie hat der Spielstand den Plan verändert, und war die Reaktion richtig?</string>
+    <string name="gmm_main_gamestate_hint">Führen und Hinterherlaufen sind verschiedene Sportarten. Benenne, was sich geändert hat.</string>
+    <string name="gmm_main_gamestate_example">Musterbeispiel: „Beim 1:0 fielen sie fünf Meter und liefen den Sechser nicht mehr an; die richtige Antwort war frühere Breite, nicht ein weiterer Stürmer.“</string>
+    <string name="gmm_pred_home">Heim</string>
+    <string name="gmm_pred_away">Auswärts</string>
+    <string name="gmm_pred_format">%1$s (%2$s / %3$s / ausgeglichen)</string>
+    <string name="gmm_pred_territory">Wer kontrolliert das Territorium (Präsenz im letzten Drittel)?</string>
+    <string name="gmm_pred_chances">Wer erarbeitet die besseren Chancen (xG, falls Daten eintreffen)?</string>
+    <string name="gmm_pred_setpieces">Wer droht mehr bei Standardsituationen?</string>
+    <string name="gmm_pred_pressing">Wessen Pressing erzwingt mehr Fehler?</string>
+    <string name="gmm_brief_shapes">Ordnungen: Rate %1$s und %2$s mit und gegen den Ball, bevor du schaust. Wo ist jeweils der freie Spieler?</string>
+    <string name="gmm_brief_key_territory">Schlüsselfrage: Welcher Pass, welche Zone oder welches Duell entscheidet das Territorium?</string>
+    <string name="gmm_brief_key_chances">Schlüsselfrage: Woher kommen die besten Chancen — durch, außen herum, darüber, Umschalten oder Standardsituation?</string>
+    <string name="gmm_brief_setpiece_lens">Standard-Linse: Hereingabeart, Zone des ersten Kontakts, Besitzer des zweiten Balls.</string>
+    <string name="gmm_brief_opposition_lens">Gegner-Linse: Was würdest du deiner Mannschaft in drei Prioritäten sagen?</string>
+    <string name="gmm_brief_pressing_lens">Pressing-Linse: Benenne Auslöser und Auswegpass vor dem Anstoß.</string>
+    <string name="gmm_brief_commit">Lege die Vorhersagen unten vor jeder Aufdeckung fest. Falsch zu liegen hilft nur, wenn die Vorhersage vorher aufgeschrieben war.</string>
+    <string name="gmm_worked_canonical">Kanonisches Musterbeispiel — %1$s: %2$s</string>
+    <string name="gmm_worked_teaches">" Lehrt: %1$s"</string>
+    <string name="gmm_worked_phase">Musterbeispiel (%1$s): %2$s Achte auf die Form: erst Beobachtung, dann Bedeutung, dann Anpassung.</string>
+    <string name="gmm_prog_first">Erste Analyse (%1$s): geführt, mit Musterbeispiel und Hinweisen.</string>
+    <string name="gmm_prog_thin">Die Rubrik-Evidenz ist noch dünn (Schnitt %1$s/10), also bleibt die volle Führung.</string>
+    <string name="gmm_prog_solo">Die Evidenz sagt, du kannst diesen Typ allein: Versuche es selbstständig, vollständiger Bericht festgelegt vor jeder Aufdeckung.</string>
+    <string name="gmm_prog_fade">Die Führung blendet aus: Impulse bleiben, Hinweise nur auf Anfrage, Musterbeispiel nach deiner Festlegung.</string>
+    <string name="gmm_assign_continue">Weiter: %1$s</string>
+    <string name="gmm_assign_today">Heutige Analyse: %1$s</string>
+    <string name="gmm_assign_next">Nächste Analyse: %1$s</string>
+    <string name="gmm_assign_line">%1$s Wähle irgendein Spiel — neue Spiele sind willkommen; Nur-Video-Lesarten werden gespeichert und erneut geprüft, wenn Daten eintreffen.</string>
+    <string name="gmm_stage_guided_full">Stufe 1 · Geführt (Musterbeispiel + Hinweise)</string>
+    <string name="gmm_stage_guided_fading">Stufe 1 · Geführt, Führung blendet aus (Hinweise auf Anfrage)</string>
+    <string name="gmm_stage_solo">Stufe 2 · Selbstständig (keine Aufdeckung vor dem vollständigen Bericht)</string>
+    <string name="gmm_stage_feedback">Stufe 3 · Rückmeldung</string>
+    <string name="gmm_session_title">Geführte Spielanalyse</string>
+    <string name="gmm_evidence_title">Geführte Spielanalyse · %1$s</string>
+    <string name="gmm_fb_no_data_pred">Noch keine Eventdaten für dieses Spiel — für erneute Prüfung gespeichert.</string>
+    <string name="gmm_fb_video_read">Nur-Video-Lesart — für erneute Prüfung gespeichert, falls StatsBomb dieses Spiel veröffentlicht.</string>
+    <string name="gmm_fb_no_data_1">Noch keine Eventdaten für dieses Spiel — Videoanalyse. Die Rückmeldung unten beurteilt nur die Begründungsqualität; keine Spieldaten wurden erfunden.</string>
+    <string name="gmm_fb_no_data_2">Deine festgelegten Lesarten bleiben gespeichert. Veröffentlicht StatsBomb dieses Spiel und importierst du es, werden sie gegen die Daten erneut geprüft.</string>
+    <string name="gmm_fb_recheck">Daten-Neuprüfung: StatsBomb-Eventdaten für dieses Spiel wurden nach deiner Videoanalyse importiert. Deine ursprünglichen festgelegten Lesarten wurden unverändert dagegen geprüft.</string>
+    <string name="gmm_judge_territory">Verortete Aktionen im letzten Drittel: %1$s %2$s, %3$s %4$s (Anteil der Eventorte, kein Tracking-Field-Tilt). %5$s %6$s</string>
+    <string name="gmm_judge_share_label">Anteil verorteter Aktionen im letzten Drittel von %1$s</string>
+    <string name="gmm_judge_chances">Chancenqualität: %1$s %2$s\n%3$s\n%4$s\n%5$s\n%6$s</string>
+    <string name="gmm_judge_setpieces">Standard-xG: %1$s %2$s, %3$s %4$s aus Play-Pattern-Events in der Datei.</string>
+    <string name="gmm_judge_pressing">Pressing-Evidenz (Auslöser + Ballgewinne im letzten Drittel): %1$s %2$s, %3$s %4$s.</string>
+    <string name="gmm_judge_none">Für diese Vorhersage gibt es keine Datenprüfung.</string>
+    <string name="gmm_judge_stored_source">gespeicherte Eventdaten</string>
+    <string name="gmm_ev_progressive">Progressive Pässe: %1$s %2$d, %3$s %4$d. %5$s</string>
+    <string name="gmm_ev_transitions">Schüsse innerhalb von 15 Sekunden nach Ballgewinn/Abfangen (Eventsequenz-Proxy): %1$s %2$d, %3$s %4$d. Erzwungene Ballverluste: %5$s %6$d, %7$s %8$d.</string>
+    <string name="gmm_ev_best_chance">" Kontext der besten Chance: %1$s (Schusskontext aus dem Eventort; Spielerpositionen aus dem Freeze-Frame werden im aktuellen normalisierten Modell nicht aufbewahrt)."</string>
+    <string name="gmm_ev_goals">Tore in der Datei: %1$s %2$d, %3$s %4$d. %5$s %6$s</string>
+    <plurals name="gmm_fb_event_data">
+        <item quantity="one">Eventdaten-Rückmeldung aus %1$d gespeichertem Event%2$s. StatsBomb Open Data, Public Data User Agreement.</item>
+        <item quantity="other">Eventdaten-Rückmeldung aus %1$d gespeicherten Events%2$s. StatsBomb Open Data, Public Data User Agreement.</item>
+    </plurals>
+    <string name="gmm_fb_trimmed">" (gekürzte Stichprobe — Zahlen sind Stichprobenzahlen, keine Gesamtwerte des Spiels)"</string>
+    <string name="gmm_fb_this_file">diese Eventdatei</string>
+    <string name="gmm_fb_stored_share">gespeicherte Events als Anteil der vollständigen Datei</string>
+    <string name="gmm_fb_territory">Territorium: verortete Aktionen im letzten Drittel %1$s %2$s, %3$s %4$s (Anteil der Eventorte; keine Trackingdaten, also keine Pitch-Control-Behauptung).</string>
+    <string name="gmm_fb_sequences">Sequenzen: %1$s %2$s Proxy aufeinanderfolgender Events — die normalisierte Datei hat keine Ballbesitz-ID.</string>
+    <string name="gmm_fb_claim">Deine Behauptung gegen die Daten: %1$s</string>
+    <string name="gmm_interp_buildup_means">Zahlen progressiver Pässe und Bahnanteile beschreiben, wohin verortete Pässe in dieser Eventdatei gingen, wobei das Intervall des Vorwärtsanteils seine Stichprobengröße zeigt.</string>
+    <string name="gmm_interp_buildup_not">Aufbaustruktur oder Nutzung des freien Spielers; Eventdaten haben keine Positionen ohne Ball, also steht die Ordnung zwischen Pässen nicht in dieser Datei.</string>
+    <!-- Typos: "die die Zahlen beguenstigen" is correct German (relative pronoun + article), not a repeated word. -->
+    <string name="gmm_interp_buildup_next" tools:ignore="Typos">schaue zwei Aufbausequenzen gegen die Bahn, die die Zahlen begünstigen, und benenne den freien Spieler, den die Daten nicht sehen können.</string>
+    <string name="gmm_interp_pressing_means">abgeleitete Auslöser zählen Pressingaktionen, die den Ball innerhalb von 3 Sekunden und 10 Yards erreichten, und der Anteil erzwungener Fehler trägt sein Intervall.</string>
+    <string name="gmm_interp_pressing_not">dass das Pressing gut organisiert war oder die Fehler verursacht hat; Auslöser sind eine abgeleitete Regel über Events, keine aufgezeichnete Pressingstruktur.</string>
+    <!-- Typos: "die die Events nicht zeigen" is correct German (relative pronoun + article), not a repeated word. -->
+    <string name="gmm_interp_pressing_next" tools:ignore="Typos">schaue die erzwungenen Fehler und ein überspieltes Pressing und prüfe Auslöser und Deckungsschatten, die die Events nicht zeigen können.</string>
+    <string name="gmm_interp_transitions_means">Umschaltschüsse sind ein Eventsequenz-Proxy: Schüsse innerhalb von 15 Sekunden nach Ballgewinn oder Abfangen in der gespeicherten Reihenfolge.</string>
+    <string name="gmm_interp_transitions_not">Konterqualität oder -geschwindigkeit; ohne Tracking gibt es in dieser Datei keine Laufwege, Abstände oder defensive Rückzugsordnung.</string>
+    <string name="gmm_interp_transitions_next">schaue den Ballgewinn vor jedem Umschaltschuss und prüfe, ob die Abwehr wirklich ungeordnet war.</string>
+    <string name="gmm_interp_finalthird_means">Anbieter-xG summiert die Chancen in der Datei, und die ungefähre Torzahl-Spanne zeigt, wie weit Tore allein durch Abschlussvarianz vom xG liegen können.</string>
+    <string name="gmm_interp_finalthird_not">dass ein Team dauerhaft gut oder schlecht abgeschlossen hat oder dass das Anbieter-xG-Modell bei diesen Schüssen recht hat.</string>
+    <string name="gmm_interp_finalthird_next">schaue die größte Chance jedes Teams und vergleiche xG mit Toren über mehr Spiele, bevor du Abschlüsse beurteilst.</string>
+    <string name="gmm_interp_setpieces_means">Standardgruppen lesen nur play_pattern, und das xG jeder Gruppe trägt eine Verlässlichkeitsnote aus ihrer Schussanzahl.</string>
+    <string name="gmm_interp_setpieces_not">Routinenqualität aus einer Handvoll Hereingaben; ein Spiel enthält selten genug Standardsituationen, um Design von Varianz zu trennen.</string>
+    <string name="gmm_interp_setpieces_next">schaue jede Hereingabe in der größten Gruppe und vergleiche dieselbe Routine über mehr Spiele.</string>
+    <string name="gmm_interp_gamestate_means">Tore in der Datei und Tempoblöcke beschreiben, wann aufgezeichnete Events fielen, mit angegebenem n.</string>
+    <string name="gmm_interp_gamestate_not">Spielplanerfolg oder Mannschaftsordnung; Tempo auf einer gekürzten Stichprobe beschreibt die Stichprobe, und Eventdaten tragen keine Formation zwischen Events.</string>
+    <string name="gmm_interp_gamestate_next">prüfe den ruhigsten Block auf Video: War es Kontrolle, eine Flaute oder fehlende Events?</string>
+    <string name="gmm_interp_default_means">diese Zahlen beschreiben die gespeicherten Events, mit n und Intervallen, wo ein Anteil gelesen wird.</string>
+    <string name="gmm_interp_default_not">Ursache, Absicht oder was als Nächstes geschieht. %1$s</string>
+    <string name="gmm_interp_default_next">schaue die Momente hinter der größten Zahl und vergleiche Gleiches mit Gleichem über mehr Spiele.</string>
+    <string name="gmm_coach_match">Spiel: %1$s · Fokus %2$s · %3$s</string>
+    <string name="gmm_coach_stage">Stufe: %1$s</string>
+    <string name="gmm_coach_limits">Evidenzgrenzen: %1$s %2$s Intervalle, n und Verlässlichkeitsnoten in den Evidenzzeilen gehören zur Lesart; fordere jede Behauptung heraus, die ihnen vorauseilt.</string>
+    <string name="gmm_coach_prediction">Vorhersage %1$s: gewählt %2$s%3$s · Urteil %4$s%5$s</string>
+    <string name="gmm_coach_because">" weil %1$s"</string>
+    <string name="gmm_coach_read">Lesart %1$s %2$s%3$s · Entscheidung %4$s%5$s · Urteil %6$s</string>
+    <string name="gmm_coach_adjustment">" · Anpassung %1$s"</string>
+    <string name="gmm_coach_report_obs">Bericht-Beobachtung: %1$s</string>
+    <string name="gmm_coach_report_interp">Bericht-Deutung: %1$s</string>
+    <string name="gmm_coach_report_fals">Bericht-Widerlegung: %1$s</string>
+    <string name="gmm_coach_report_principle">Bericht-Prinzip: %1$s</string>
+    <string name="gmm_coach_rubric">Rubrik (Begründungsqualität, nicht Spielwahrheit): Beobachtung %1$d, Deutung %2$d, Widerlegung %3$d, Prinzip %4$d /10.</string>
+    <string name="gmm_coach_title">Geführte Analyse · %1$s</string>
+    <string name="gmm_timeline_goal">%1$d\' · TOR · %2$s%3$s</string>
+    <string name="gmm_shape_unknown">Unbekannt</string>
+</resources>

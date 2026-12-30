@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MatchLabReport copy (26 Dec 2026): the lab report headings,
+     counts, clip lines, guided/answer/self-mark and set-piece
+     routine lines, recorded-practice section and closing, plus its
+     embeds (MatchClipStore.line, PracticalPortfolio.labLine/
+     dateText, ClipGuided prompts and challenges). The pure-logic
+     report resolves the same copy from its EN/DE tables via
+     german-flag overloads; these resources are the resource form,
+     asserted equal to the tables per index by
+     MatchLabReportGermanStringsTest. EN in values/ and values-en/
+     mirrors the former literals exactly. CHECKED_PERSONAL_USE:
+     German checked by the lane author against the EN source,
+     du-form; stored phase/event ids, routine values, labels,
+     answers and lab kinds/titles stay canonical, only display copy
+     is localised. Strings with leading/trailing/double spaces are
+     quoted so Android does not strip or collapse them. "Clips",
+     "Quiz: " and the punctuation-only reason template are identical
+     in EN and DE by language. -->
+<resources>
+
+    <string name="mlr_title">Spiel-Laborbericht</string>
+    <string name="mlr_live_data">Live-Daten</string>
+    <string name="mlr_live_empty">Noch sind keine Ereignisse erfasst, daher gibt es nichts zu lesen.</string>
+    <plurals name="mlr_live_counts">
+        <item quantity="one">%1$d Ereignis · %2$d unsere · %3$d ihre.</item>
+        <item quantity="other">%1$d Ereignisse · %2$d unsere · %3$d ihre.</item>
+    </plurals>
+    <string name="mlr_clips">Clips</string>
+    <string name="mlr_clips_empty">Keine Clips aufgezeichnet.</string>
+    <string name="mlr_clip_event">" · Ereignis %1$s"</string>
+    <string name="mlr_clip_in">" · Einstieg %1$ds"</string>
+    <string name="mlr_clip_out">, Ausstieg %1$ds</string>
+    <string name="mlr_guided">"  Geführt — %1$s"</string>
+    <string name="mlr_answer">"  Antwort — %1$s"</string>
+    <string name="mlr_self_mark">"  Selbstbewertung — %1$d von 4 Bewertungszeilen gesehen."</string>
+    <string name="mlr_routine">"  Standardsituation-Routine — Ausführung: %1$s"</string>
+    <string name="mlr_routine_target">, Ziel: %1$s</string>
+    <string name="mlr_routine_logic">, Logik: %1$s</string>
+    <string name="mlr_routine_verdict">"  Routine-Urteil — %1$s"</string>
+    <string name="mlr_routine_reason">: %1$s</string>
+    <string name="mlr_practice">Aufgezeichnete Praxis</string>
+    <string name="mlr_practice_empty">Noch nichts aufgezeichnet. Praxis aus einem Clip wird erst im Portfolio aufgezeichnet, wenn du sie abschließt.</string>
+    <string name="mlr_closing">Das sind Fragen, die das Protokoll aufwirft, und Arbeit, die du aufgezeichnet hast, keine Befunde. Die App leitet keine Ursachen ab und bewertet die Leistung nicht.</string>
+    <string name="mlr_clip_start">Anfang des Clips</string>
+    <string name="mlr_clip_untitled">Clip ohne Titel</string>
+    <string name="mlr_kind_drill">"Übung: "</string>
+    <string name="mlr_kind_quiz">"Quiz: "</string>
+    <string name="mlr_kind_decision">"Entscheidung: "</string>
+    <string name="mlr_kind_assessed">"Bewertet: "</string>
+    <string name="mlr_kind_self_mark">"Selbstbewertung: "</string>
+    <string name="mlr_date_not_recorded">Datum nicht erfasst</string>
+    <string name="mlr_prompt_structures_title">Strukturen</string>
+    <string name="mlr_prompt_structures">In welcher Form stehst du? Was tut jede Einheit, wenn sich der Ball bewegt?</string>
+    <string name="mlr_prompt_objectives_title">Ziele</string>
+    <string name="mlr_prompt_objectives">Was versuchst du in Ballbesitz? Wie kommst du voran — durch, um oder über?</string>
+    <string name="mlr_prompt_space_title">Raum &amp; Zeit</string>
+    <string name="mlr_prompt_space">Wo ist der Raum? Wer schafft ihn, und wer nutzt ihn zuerst?</string>
+    <string name="mlr_prompt_key_title">Schlüsselmomente</string>
+    <string name="mlr_prompt_key">Welcher Moment entschied diese Passage — ein Zweikampf, ein Lauf, eine Entscheidung? Was änderte sich danach?</string>
+    <string name="mlr_prompt_opponent_title">Gegnerabsicht</string>
+    <string name="mlr_prompt_opponent">Was versucht der Gegner zu tun? Was würdest du tun, um es zu stoppen?</string>
+    <string name="mlr_prompt_solutions_title">Lösungen</string>
+    <string name="mlr_prompt_solutions">Welche Optionen hast du von hier? Welche nimmst du, und warum?</string>
+    <string name="mlr_ch1_title">Das überspielte Pressing</string>
+    <string name="mlr_ch1_situation">Ihr Pressing wird mit einem Pass geschlagen. Was sah der Passgeber, das die Pressenden nicht sahen?</string>
+    <string name="mlr_ch1_eval1">Nenne den Auslöser — was lud zum Pressing ein.</string>
+    <string name="mlr_ch1_eval2">Nenne die Passlinie, die das Pressing offen ließ.</string>
+    <string name="mlr_ch1_eval3">Nenne, wer annahm und was er zuerst tat.</string>
+    <string name="mlr_ch1_eval4">Nenne, was das Pressing stattdessen hätte tun sollen.</string>
+    <string name="mlr_ch2_title">Tiefer Block, kein Raum</string>
+    <string name="mlr_ch2_situation">Elf hinter dem Ball und kein Raum zwischen den Linien. Wie öffnest du ihn?</string>
+    <string name="mlr_ch2_eval1">Nenne den Raum, der noch offen ist — breit, tief oder dahinter.</string>
+    <string name="mlr_ch2_eval2">Nenne den Läufer, der ihn angreifen kann.</string>
+    <string name="mlr_ch2_eval3">Nenne den Pass, der ihn findet.</string>
+    <string name="mlr_ch2_eval4">Nenne das Risiko, wenn der Pass misslingt.</string>
+    <string name="mlr_ch3_title">Der Konter-Handel</string>
+    <string name="mlr_ch3_situation">Du gewinnst den Ball hoch und das Spiel öffnet sich. Wann gehst du, und wann behältst du ihn?</string>
+    <string name="mlr_ch3_eval1">Nenne, wie viele Gegner hinter dem Ball sind.</string>
+    <string name="mlr_ch3_eval2">Nenne den ersten Pass nach dem Gewinn — vorwärts oder sicher.</string>
+    <string name="mlr_ch3_eval3">Nenne den Läufer, den die Abwehr nicht verfolgen kann.</string>
+    <string name="mlr_ch3_eval4">Nenne, was du tust, wenn der Konter stirbt.</string>
+</resources>

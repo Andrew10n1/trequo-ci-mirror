@@ -1,0 +1,201 @@
+package com.pitchcraft.coach;
+
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.TextView;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowLooper;
+
+/**
+ * Lesson whole-family exhibit redesign pin (2026-12-30): framed
+ * opener artwork, framed stage, scene rail and log plaque on the
+ * real lesson screen; Enter keeps its label/handler at the 56dp
+ * exhibit CTA floor with the gold slab deleted (hairline row).
+ * Structure only; after-frames are judged same train it lands.
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34, qualifiers = "w411dp-h891dp-xxhdpi")
+public class LessonExhibitRedesignTest {
+    private static View tagged(View root, String tag) {
+        for (View v : HubSmokeSupport.all(root)) {
+            if (tag.equals(v.getTag())) return v;
+        }
+        return null;
+    }
+
+    @Test public void lessonEntryIsOneExhibitRoom() {
+        MainActivity a = HubSmokeSupport.boot();
+        a.learn.openLesson("f-13");
+        ShadowLooper.idleMainLooper();
+        assertNotNull("opener", tagged(a.body, "immersive.scene-opener"));
+        assertNotNull("framed opener artwork",
+                tagged(a.body, "lesson-opener-frame"));
+        assertNotNull("framed stage artwork",
+                tagged(a.body, "lesson-stage-frame"));
+        assertNotNull("scene rail", tagged(a.body, "lesson-scene-rail"));
+        assertNotNull("log plaque row", tagged(a.body, "scene.log"));
+        TextView enter = null;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            if (v instanceof TextView
+                    && "Enter the scene".contentEquals(
+                            ((TextView) v).getText())) {
+                enter = (TextView) v;
+            }
+        }
+        assertNotNull("Enter the scene kept", enter);
+        assertTrue("exhibit CTA 56dp floor",
+                enter.getMinimumHeight() >= PremiumUi.dp(a, 56));
+        assertTrue("Enter stays clickable", enter.isClickable());
+    }
+
+    @Test public void quizIsFramedDuotonePlaque() {
+        MainActivity a = HubSmokeSupport.boot();
+        a.learn.openLesson("f-13", 3);
+        ShadowLooper.idleMainLooper();
+        assertNotNull("framed quiz artwork",
+                tagged(a.body, "quiz-photo-frame"));
+        View band = tagged(a.body, "quiz-photo-band");
+        assertNotNull("quiz photo band kept", band);
+        assertTrue("quiz photo duotone-graded, no raw colour strip",
+                band instanceof ImageView
+                        && ((ImageView) band).getColorFilter() != null);
+        assertNotNull("serif question plaque",
+                tagged(a.body, "quiz-question-plaque"));
+    }
+
+    @Test public void unavailableIsSquarePlaqueHairlineCta() {
+        MainActivity a = HubSmokeSupport.boot();
+        a.learn.openLesson("lesson3-missing");
+        ShadowLooper.idleMainLooper();
+        assertNotNull("unavailable plaque",
+                tagged(a.body, "lesson-unavailable-poster"));
+        View back = tagged(a.body, "lesson-unavailable-back");
+        assertNotNull("back to tracks kept", back);
+        assertTrue("back stays clickable", back.isClickable());
+        assertTrue("exhibit CTA 56dp floor",
+                back.getMinimumHeight() >= PremiumUi.dp(a, 56));
+        assertTrue("back label kept", back instanceof TextView
+                && "Back to tracks".contentEquals(
+                        ((TextView) back).getText()));
+    }
+
+    @Test public void quizResultIsExhibitVerdictPlaque() {
+        MainActivity a = HubSmokeSupport.boot();
+        a.learn.openLesson("f-13", 4);
+        ShadowLooper.idleMainLooper();
+        assertNotNull("serif score headline",
+                tagged(a.body, "quiz-result-score"));
+        assertNotNull("mastery in words",
+                tagged(a.body, "quiz-result-mastery"));
+        assertNotNull("verdict fact plaque",
+                tagged(a.body, "quiz-result-verdict"));
+        assertNotNull("honesty plaque",
+                tagged(a.body, "quiz-result-honesty"));
+        View transfer = tagged(a.body, "quiz-result-transfer");
+        assertNotNull("transfer way-on kept", transfer);
+        assertTrue("transfer stays clickable", transfer.isClickable());
+        assertTrue("exhibit CTA 56dp floor",
+                transfer.getMinimumHeight() >= PremiumUi.dp(a, 56));
+        assertNotNull("return way-on kept",
+                tagged(a.body, "quiz-result-return"));
+        boolean knowledge = false;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            if (v instanceof TextView && ((TextView) v).getText() != null
+                    && ((TextView) v).getText().toString()
+                            .startsWith("Knowledge:")) {
+                knowledge = true;
+            }
+        }
+        assertTrue("knowledge fact kept in words", knowledge);
+    }
+
+    @Test public void decideStepIsExhibitRoom() {
+        MainActivity a = HubSmokeSupport.boot();
+        a.learn.openLesson("f-13", 1);
+        ShadowLooper.idleMainLooper();
+        assertNotNull("serif decide headline",
+                tagged(a.body, "lesson-decide-headline"));
+        assertNotNull("illustrative-positions note plaque",
+                tagged(a.body, "lesson-decide-note"));
+        View save = tagged(a.body, "lesson-decide-save");
+        assertNotNull("save way-on in words", save);
+        assertTrue("save stays clickable", save.isClickable());
+        assertTrue("exhibit CTA 56dp floor",
+                save.getMinimumHeight() >= PremiumUi.dp(a, 56));
+        assertTrue("save label kept in words", save instanceof TextView
+                && "Save and see critique".contentEquals(
+                        ((TextView) save).getText()));
+        assertNotNull("Coach K ask kept as hairline row",
+                tagged(a.body, "lesson-decide-coachk"));
+    }
+
+    @Test public void applyStepIsExhibitRoomWithPracticeIndex() {
+        MainActivity a = HubSmokeSupport.boot();
+        a.learn.openLesson("f-13", 2);
+        ShadowLooper.idleMainLooper();
+        assertNotNull("serif apply headline",
+                tagged(a.body, "lesson-apply-headline"));
+        assertNotNull("practical task plaque",
+                tagged(a.body, "lesson-apply-task"));
+        assertNotNull("practice index plaque",
+                tagged(a.body, "lesson-practice-index"));
+        for (String route : new String[]{"boardpro", "matchlab",
+                "session", "model"}) {
+            View row = tagged(a.body, "lesson-practice-" + route);
+            assertNotNull("practice route " + route, row);
+            assertTrue("practice route clickable " + route,
+                    row.isClickable());
+            assertTrue("practice row 56dp floor " + route,
+                    row.getMinimumHeight() >= PremiumUi.dp(a, 56));
+        }
+        View assess = tagged(a.body, "lesson-apply-assessment");
+        assertNotNull("assessment way-on in words", assess);
+        assertTrue("assessment stays clickable", assess.isClickable());
+        assertTrue("exhibit CTA 56dp floor",
+                assess.getMinimumHeight() >= PremiumUi.dp(a, 56));
+    }
+
+    @Test public void transferCheckIsExhibitRoom() {
+        MainActivity a = HubSmokeSupport.boot();
+        a.learn.openLesson("l1-2");
+        ShadowLooper.idleMainLooper();
+        a.learn.openTransferCheck("");
+        ShadowLooper.idleMainLooper();
+        assertNotNull("serif transfer headline",
+                tagged(a.body, "lesson-transfer-headline"));
+        assertNotNull("match plaque",
+                tagged(a.body, "lesson-transfer-match"));
+        assertNotNull("question plaque",
+                tagged(a.body, "lesson-transfer-question"));
+        assertNotNull("option index plaque",
+                tagged(a.body, "lesson-transfer-options"));
+        int optionRows = 0;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            if (v.getTag() instanceof String
+                    && ((String) v.getTag()).startsWith(
+                            "lesson-transfer-option-")) {
+                optionRows++;
+                assertTrue("option row clickable", v.isClickable());
+                assertTrue("option row 56dp floor",
+                        v.getMinimumHeight() >= PremiumUi.dp(a, 56));
+            }
+        }
+        assertTrue("at least two options in words", optionRows >= 2);
+        for (String field : new String[]{"cue", "cost", "change",
+                "response"}) {
+            assertNotNull("reasoning field " + field,
+                    tagged(a.body, "lesson-transfer-field-" + field));
+        }
+        View submit = tagged(a.body, "lesson-transfer-submit");
+        assertNotNull("submit way-on in words", submit);
+        assertTrue("submit stays clickable", submit.isClickable());
+        assertTrue("exhibit CTA 56dp floor",
+                submit.getMinimumHeight() >= PremiumUi.dp(a, 56));
+    }
+}

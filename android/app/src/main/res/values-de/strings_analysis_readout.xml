@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AnalysisReadout copy (26 Dec 2026): team/period/third labels, the
+     readout notes and the caller labels AnalysisReadout passes to
+     AnalysisConfidence, plus the AnalyseHub readout headers, unplaced
+     line and Us/Opp row that display it. The pure-logic model resolves
+     the same copy from its EN/DE tables via german-flag overloads;
+     these resources are the resource form, asserted equal to the
+     tables per index by AnalysisReadoutGermanStringsTest. EN in
+     values/ and values-en/ mirrors the former literals exactly; DE in
+     values-de/ differs for every key. CHECKED_PERSONAL_USE: German
+     checked by the lane author against the EN source, du-form; stored
+     team/period/zone/type values stay canonical, only display copy is
+     localised. -->
+<resources>
+    <string name="ar_team_us">Wir</string>
+    <string name="ar_team_opponent">Gegner</string>
+    <string name="ar_team_unknown">Unbekanntes Team</string>
+    <string name="ar_period_first">1. Halbzeit</string>
+    <string name="ar_period_second">2. Halbzeit</string>
+    <string name="ar_period_unknown">Unbekannter Abschnitt</string>
+    <string name="ar_third_defensive">Abwehrdrittel</string>
+    <string name="ar_third_middle">Mitteldrittel</string>
+    <string name="ar_third_attacking">Angriffsdrittel</string>
+    <string name="ar_untyped">Ohne Typ</string>
+    <plurals name="ar_note_unknown">
+        <item quantity="one">Protokollierte Ereignisse ohne erkanntes Team: %1$d; ohne erkannten Abschnitt: %2$d. Sie bleiben in der Gesamtzahl, werden aber nie einem Team oder einer Halbzeit zugeordnet geraten.</item>
+        <item quantity="other">Protokollierte Ereignisse ohne erkanntes Team: %1$d; ohne erkannten Abschnitt: %2$d. Sie bleiben in der Gesamtzahl, werden aber nie einem Team oder einer Halbzeit zugeordnet geraten.</item>
+    </plurals>
+    <plurals name="ar_note_logged">
+        <item quantity="one">Dies liest nur das %1$d Ereignis, das du protokolliert hast. Ein fehlendes Ereignis heißt nicht protokolliert, nicht dass es nicht geschah. Jedes weitere Ereignis verschiebt diese Anteile, also nutze sie, um zu entscheiden, was du dir noch einmal ansiehst, nicht als Befund.</item>
+        <item quantity="other">Dies liest nur die %1$d Ereignisse, die du protokolliert hast. Ein fehlendes Ereignis heißt nicht protokolliert, nicht dass es nicht geschah. Jedes weitere Ereignis verschiebt diese Anteile, also nutze sie, um zu entscheiden, was du dir noch einmal ansiehst, nicht als Befund.</item>
+    </plurals>
+    <plurals name="ar_note_turnovers">
+        <item quantity="one">%1$d von %2$d protokollierten Ballverlusten von uns war in unserem Abwehrdrittel. Eine Lesart zum Prüfen im Video: Der Ball geht dort verloren, wo er am schwersten zurückzugewinnen ist. Das Protokoll kann nicht zeigen, warum, oder ob der Gegner eine Falle stellte.</item>
+        <item quantity="other">%1$d von %2$d protokollierten Ballverlusten von uns waren in unserem Abwehrdrittel. Eine Lesart zum Prüfen im Video: Der Ball geht dort verloren, wo er am schwersten zurückzugewinnen ist. Das Protokoll kann nicht zeigen, warum, oder ob der Gegner eine Falle stellte.</item>
+    </plurals>
+    <plurals name="ar_note_shots">
+        <item quantity="one">Protokollierte Schüsse, Chancen und Tore: %1$d für uns, %2$d für den Gegner. Das Protokoll erfasst keine Schussqualität, also bedeuten gleiche Zahlen keinen ausgeglichenen Wettstreit.</item>
+        <item quantity="other">Protokollierte Schüsse, Chancen und Tore: %1$d für uns, %2$d für den Gegner. Das Protokoll erfasst keine Schussqualität, also bedeuten gleiche Zahlen keinen ausgeglichenen Wettstreit.</item>
+    </plurals>
+    <plurals name="ar_note_halves">
+        <item quantity="one">%1$d Ereignis in der 1. Halbzeit und %2$d in der 2. Eine Lücke kann widerspiegeln, wann du protokolliert hast, ebenso wie das, was geschah.</item>
+        <item quantity="other">%1$d Ereignisse in der 1. Halbzeit und %2$d in der 2. Eine Lücke kann widerspiegeln, wann du protokolliert hast, ebenso wie das, was geschah.</item>
+    </plurals>
+    <string name="ar_share_events">Unser Anteil an den protokollierten Ereignissen</string>
+    <string name="ar_reliability_what">Zonen-Lesarten aus diesem Protokoll</string>
+    <string name="ar_coverage_label">Zone erfasst für</string>
+    <string name="ar_share_turnovers">Unsere protokollierten Ballverluste in unserem Abwehrdrittel</string>
+    <string name="ar_shrinkage_label">Anteil der Ballverluste im Abwehrdrittel</string>
+    <string name="ar_prior_label">eine Gleichverteilung über die Drittel als Prior</string>
+    <string name="ar_share_shots">Unser Anteil an den protokollierten Schüssen, Chancen und Toren</string>
+    <string name="ar_interp_means">diese Zahlen beschreiben, was protokolliert wurde, und die Intervalle zeigen, wie weit ein Anteil allein durch diese Stichprobengröße wandern könnte.</string>
+    <string name="ar_interp_not">warum etwas geschah, was der Gegner beabsichtigte oder was die nicht protokollierten Ereignisse zeigen würden.</string>
+    <string name="ar_interp_next">sieh dir die Momente hinter der größten Zahl noch einmal an, protokolliere dann im nächsten Spiel auf dieselbe Weise und vergleiche Gleiches mit Gleichem.</string>
+    <string name="ar_what_log_shows">Was das Protokoll zeigt</string>
+    <string name="ar_what_log_shows_caps">WAS DAS PROTOKOLL ZEIGT</string>
+    <string name="ar_how_to_read">So liest du es</string>
+    <string name="ar_how_to_read_caps">SO LIEST DU ES</string>
+    <plurals name="ar_unplaced">
+        <item quantity="one">%1$d Ereignis ohne erkannte Spielfeldzone</item>
+        <item quantity="other">%1$d Ereignisse ohne erkannte Spielfeldzone</item>
+    </plurals>
+    <string name="ar_us_opp">"Wir %1$d  ·  Geg %2$d"</string>
+</resources>

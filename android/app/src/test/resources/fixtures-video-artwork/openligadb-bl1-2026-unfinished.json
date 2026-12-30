@@ -1,0 +1,43 @@
+{
+ "matchID": 83256,
+ "matchDateTime": "2026-12-05T15:30:00",
+ "timeZoneID": "W. Europe Standard Time",
+ "leagueId": 4937,
+ "leagueName": "1. Fußball-Bundesliga 2026/2027",
+ "leagueSeason": 2026,
+ "leagueShortcut": "bl1",
+ "matchDateTimeUTC": "2026-12-05T14:30:00Z",
+ "group": {
+  "groupName": "12. Spieltag",
+  "groupOrderID": 12,
+  "groupID": 50644
+ },
+ "team1": {
+  "teamId": 1635,
+  "teamName": "RB Leipzig",
+  "shortName": "Leipzig",
+  "teamIconUrl": "https://i.imgur.com/Rpwsjz1.png",
+  "teamGroupName": null,
+  "tla": null,
+  "wikidataId": null
+ },
+ "team2": {
+  "teamId": 81,
+  "teamName": "1. FSV Mainz 05",
+  "shortName": "Mainz",
+  "teamIconUrl": "https://upload.wikimedia.org/wikipedia/commons/9/9e/Logo_Mainz_05.svg",
+  "teamGroupName": null,
+  "tla": null,
+  "wikidataId": "Q105254"
+ },
+ "lastUpdateDateTime": "2026-11-20T12:04:13.88",
+ "matchIsFinished": false,
+ "matchResults": [],
+ "goals": [],
+ "location": {
+  "locationID": 478,
+  "locationCity": "Leipzig",
+  "locationStadium": "Red Bull Arena"
+ },
+ "numberOfViewers": null
+}

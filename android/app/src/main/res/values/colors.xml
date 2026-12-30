@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App background token, same value as TrequoTheme.BG / PremiumUi.GROUND.
+         Dark violet 15 Dec 2026 (owner direction, supersedes the same-day paper theme):
+         deep-violet page #201438 — the window background, colorPrimaryDark, colorControlNormal and the
+         API 31+ splash background all point at trequo_bg, and light status/nav icons
+         are set in styles.xml, so the chrome stays coherent on the violet page. -->
+    <color name="trequo_bg">#201438</color>
+    <!-- Bright accents on the dark-violet page (15 Dec 2026), matching AccentPalette.
+         The royal_gold key is kept for preference compatibility but now carries violet. -->
+    <color name="trequo_accent_royal_gold">#B896FF</color>
+    <color name="trequo_accent_acid_lime">#D4F74A</color>
+    <color name="trequo_accent_pitch_green">#2FE37A</color>
+    <color name="trequo_accent_ice_blue">#5CC8FF</color>
+    <color name="trequo_accent_amber">#F2C14E</color>
+    <color name="trequo_accent_violet">#B896FF</color>
+    <color name="trequo_accent_teal">#2DD4C8</color>
+    <color name="trequo_accent_rose">#F783B8</color>
+    <!-- Widget / chrome text tokens, matching PremiumUi (loose-colour sweep 26 Dec 2026). -->
+    <color name="trequo_cream">#F3EDF8</color>
+    <color name="trequo_muted_lavender">#9C8BB5</color>
+    <color name="trequo_text_secondary">#D9CDEA</color>
+    <color name="trequo_hairline">#4A2E68</color>
+</resources>

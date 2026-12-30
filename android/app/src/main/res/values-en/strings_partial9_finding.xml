@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Partial #4 (23 Dec 2026): tap a saved finding on Profile to settle
+     (confirm/refute), flip, or reopen it. Separate values file so this
+     lane stays purely additive; values-en mirrors it, values-de is the
+     German copy. Status words are the coach-facing labels for the
+     stored open/confirmed/refuted values. -->
+<resources>
+    <string name="finding_status_open">Open</string>
+    <string name="finding_status_confirmed">Confirmed</string>
+    <string name="finding_status_refuted">Refuted</string>
+    <string name="finding_status_line">Status: %1$s</string>
+    <string name="finding_next_check">Next check: %1$s</string>
+    <string name="finding_card_cd">Saved finding: %1$s. Status %2$s. %3$s Double-tap to settle this finding.</string>
+    <string name="finding_card_cd_settled">Saved finding: %1$s. Status %2$s. %3$s Double-tap to reopen or change this verdict.</string>
+    <string name="finding_tap_settle">Tap to settle ›</string>
+    <string name="finding_tap_reopen">Tap to reopen ›</string>
+    <string name="finding_sheet_prompt_open">Did the next check settle it? Confirm or refute only on what you actually saw — keeping it open is honest too.</string>
+    <string name="finding_sheet_prompt_settled">This finding is settled. Reopen it if the evidence changed, or flip the verdict if you settled it the wrong way.</string>
+    <string name="finding_action_confirm">Confirm finding</string>
+    <string name="finding_action_refute">Refute finding</string>
+    <string name="finding_action_confirm_instead">Mark confirmed instead</string>
+    <string name="finding_action_refute_instead">Mark refuted instead</string>
+    <string name="finding_action_reopen">Reopen finding</string>
+    <string name="finding_action_keep_open">Not yet — keep open</string>
+    <string name="finding_action_keep_confirmed">Keep confirmed</string>
+    <string name="finding_action_keep_refuted">Keep refuted</string>
+    <string name="finding_action_cd">%1$s: %2$s</string>
+    <string name="finding_done_confirmed">Finding confirmed: %1$s</string>
+    <string name="finding_done_refuted">Finding refuted: %1$s</string>
+    <string name="finding_done_reopened">Finding reopened: %1$s</string>
+    <string name="finding_done_failed">That finding is no longer saved, so nothing was changed.</string>
+</resources>

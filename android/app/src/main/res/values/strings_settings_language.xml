@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings index + language page copy (27 Dec 2026): the whole
+     index surface and the new Language section, resolved from
+     SettingsCopy EN/DE tables via AppLanguage (Settings choice,
+     English default); these resources are the resource form,
+     asserted equal to the tables per index by
+     SettingsLanguageGermanStringsTest. EN in values/ and values-en/
+     mirrors the former index literals exactly; DE in values-de/
+     differs for every key except the Coach K name.
+     CHECKED_PERSONAL_USE: German checked by the lane author
+     against the EN source, du-form. -->
+<resources>
+    <string name="stl_back_profile">← Profile</string>
+    <string name="stl_back_settings">← Settings</string>
+    <string name="stl_overline">Profile · manage</string>
+    <string name="stl_title">Settings</string>
+    <string name="stl_section_appearance_name">Appearance</string>
+    <string name="stl_section_appearance_sub">Accent, text size, motion</string>
+    <string name="stl_section_language_name">Language</string>
+    <string name="stl_section_language_sub">English default, Deutsch optional</string>
+    <string name="stl_section_notifications_name">Notifications</string>
+    <string name="stl_section_notifications_sub">Reminders and daily briefing</string>
+    <string name="stl_section_learning_name">Learning feel</string>
+    <string name="stl_section_learning_sub">Haptics and quiet mode</string>
+    <string name="stl_section_coach_name">Coach K</string>
+    <string name="stl_section_coach_sub">What is shared, connection</string>
+    <string name="stl_section_data_name">Your data</string>
+    <string name="stl_section_data_sub">Backup, restore, Cloud Sync, erase</string>
+    <string name="stl_section_about_name">About and privacy</string>
+    <string name="stl_section_about_sub">Version, credits, what leaves device</string>
+    <string name="stl_language_kicker">APP LANGUAGE</string>
+    <string name="stl_language_intro">Trequo starts in English. Choose Deutsch and the whole app follows — menus, analysis and settings — whatever language your phone is set to.</string>
+    <string name="stl_english_name">English</string>
+    <string name="stl_english_sub">Default</string>
+    <string name="stl_german_name">German (Deutsch)</string>
+    <string name="stl_german_sub">Whole app in German</string>
+    <string name="stl_selected">Selected</string>
+    <string name="stl_language_note">Lessons keep their own language where no translation exists yet; everything around them follows this choice.</string>
+</resources>

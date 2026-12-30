@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bugscan lane E (24 Dec 2026): shared format strings for the remaining
+     SetTextI18n concatenations (glyph joins of already-localised text) plus
+     the disclosure content descriptions that were hardcoded English.
+     EN in values/ and values-en/ (byte-identical), DE in values-de/. -->
+<resources>
+    <string name="ui_disclosure_label">"%1$s  %2$s"</string>
+    <string name="ui_label_colon_value">%1$s: %2$s</string>
+    <string name="ui_two_parts_dot">%1$s · %2$s</string>
+    <string name="ui_two_parts_slash">%1$s / %2$s</string>
+    <string name="ui_two_parts_dash">%1$s — %2$s</string>
+    <string name="ui_two_parts">%1$s%2$s</string>
+    <string name="ui_three_parts">%1$s%2$s%3$s</string>
+    <string name="ui_two_lines">%1$s\n%2$s</string>
+    <string name="ui_confirm_question">%1$s?</string>
+    <string name="ui_prefix_count">%1$s%2$d</string>
+    <string name="ui_seconds_short">%1$ds</string>
+    <string name="ui_option_label">"  %1$s   %2$s"</string>
+    <string name="ui_event_minute">%1$d\' — %2$s</string>
+    <string name="ui_leading_space">" %1$s"</string>
+    <string name="ui_article_video">video</string>
+    <string name="ui_choose">Choose</string>
+    <string name="ui_choose_cd">%1$s: %2$s. Tap to change.</string>
+    <string name="ui_expanded_cd">%1$s, expanded</string>
+    <string name="ui_collapsed_cd">%1$s, collapsed</string>
+    <string name="ui_tap_expand_cd">%1$s. Tap to expand.</string>
+    <string name="ui_expanded_tap_collapse_cd">%1$s. Expanded. Tap to collapse.</string>
+    <string name="ui_collapsed_tap_expand_cd">%1$s. Collapsed. Tap to expand.</string>
+    <string name="ui_details_tap_expand_cd">Details. Tap to expand.</string>
+    <string name="ui_details_expanded_tap_collapse_cd">Details. Expanded. Tap to collapse.</string>
+    <string name="coachk_filed_self_rating">" Self-rating (yours, not a grade): %1$d/5."</string>
+    <string name="coachk_filed_no_rating">" No self-rating given."</string>
+    <plurals name="coachk_filed_evidence"><item quantity="one">" Filed as competency evidence (%1$d filed). Assessor scoring is not wired yet — no AI score is stored."</item><item quantity="other">" Filed as competency evidence (%1$d filed). Assessor scoring is not wired yet — no AI score is stored."</item></plurals>
+    <string name="tracking_period_status">Period %1$d. %2$s</string>
+</resources>

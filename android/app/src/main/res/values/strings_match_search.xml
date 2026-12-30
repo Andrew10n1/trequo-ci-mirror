@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Match-search chrome (26 Dec 2026): every user-visible literal owned by
+     MatchSearchActivity (kicker/title/back, source pills, fixture/open/
+     catalogue steps, data step, video step, hints, status/error lines,
+     no-connection banner) moved to resources. EN in values/ and values-en/
+     mirrors the former hardcoded strings exactly; DE in values-de/.
+     CHECKED_PERSONAL_USE: German checked by the lane author against the EN
+     source, du-form and Team/Katalog/Ereignisdaten as in existing DE strings.
+     Model constants (licence/honesty/coverage lines), ResourceHub labels and
+     catalogue/fixture row data are separate surfaces, not in this file. -->
+<resources>
+    <string name="ms_kicker">ANALYSE · SEARCH FOR A MATCH</string>
+    <string name="ms_title">Find a match to study</string>
+    <string name="ms_back">← Back</string>
+    <string name="ms_loading_competitions">Loading competitions…</string>
+    <string name="ms_pick_again">Pick the match again to continue — your search text was kept.</string>
+    <string name="ms_three_steps">Three steps: find the fixture, import its event data, find the official video. %1$s</string>
+    <string name="ms_recent_archive_pill">Recent + archive catalogues — top 5, Zamalek, World Cup, Euros (free, auto-refresh)</string>
+    <string name="ms_refreshing_catalogues">Refreshing catalogues…</string>
+    <string name="ms_zamalek_pill">Zamalek SC — Egypt archive + CAF guidance (API-Football archive 2022–2024 with your key)</string>
+    <string name="ms_refreshing_egypt">Refreshing Egypt catalogue…</string>
+    <string name="ms_koora_pill">Koora Now - fresh Zamalek / CAF page (personal use)</string>
+    <string name="ms_browse_statsbomb_pill">Browse the StatsBomb catalogue (free, no key)</string>
+    <string name="ms_api_football_pill">Search fixtures: API-Football (free tier, 100/day)</string>
+    <string name="ms_football_data_pill">Search fixtures: football-data.org (free, 13 competitions)</string>
+    <string name="ms_needs_key_suffix">%1$s — needs a key in Settings</string>
+    <string name="ms_search_by_team">Search %1$s by team and date. Results are NOT cached — they live only on this screen, and the free tiers are small, so search once, not in a loop. Only an imported match is saved.</string>
+    <string name="ms_af_catalogue">API-Football catalogue (your key, archive): free plan seasons %1$d-%2$d, 100 requests/day. Current season is plan-blocked and will say so, never show as empty. %3$s</string>
+    <string name="ms_season_selected">● Season %1$d</string>
+    <string name="ms_season_unselected">○ Season %1$d</string>
+    <string name="ms_load_catalogue_season">Load catalogue season (cached 24h)</string>
+    <string name="ms_team_hint">Team (e.g. Arsenal)</string>
+    <string name="ms_from_hint">From date (yyyy-MM-dd)</string>
+    <string name="ms_to_hint">To date (yyyy-MM-dd)</string>
+    <string name="ms_search_fixtures">Search fixtures</string>
+    <string name="ms_open_refresh_line">%1$s Auto-refreshes on open/search when stale. %2$s %3$s</string>
+    <string name="ms_open_search_hint">Search team, competition or date (e.g. Zamalek, Arsenal 2026, World Cup)</string>
+    <string name="ms_search_refreshes">Search (refreshes if stale)</string>
+    <string name="ms_refresh_now">Refresh now</string>
+    <plurals name="ms_open_matches_count">
+        <item quantity="one">%1$d match. Scores/fixtures only here; next step adds event data where available or saves video-only for analysis.</item>
+        <item quantity="other">%1$d matches. Scores/fixtures only here; next step adds event data where available or saves video-only for analysis.</item>
+    </plurals>
+    <string name="ms_showing_first">Showing first %1$d — narrow the search.</string>
+    <string name="ms_catalogues_unreachable">Catalogues unreachable and no cached copy — check connection, then Refresh now.</string>
+    <plurals name="ms_catalogue_loaded">
+        <item quantity="one">%1$d catalogue match loaded. %2$s</item>
+        <item quantity="other">%1$d catalogue matches loaded. %2$s</item>
+    </plurals>
+    <string name="ms_egypt_published">Egypt current season is published in the CC0 catalogue.</string>
+    <string name="ms_egypt_unpublished">Egypt current season is not published in the CC0 catalogue yet (checked this refresh) — archive shown; fresh CAF/Egypt needs your API-Football key in Settings.</string>
+    <string name="ms_pick_competition">Pick a competition. Seasons follow.</string>
+    <string name="ms_loading_matches">Loading matches…</string>
+    <string name="ms_catalogue_search_hint">Search teams or date (e.g. France 2018)</string>
+    <string name="ms_search">Search</string>
+    <plurals name="ms_sb_matches_count">
+        <item quantity="one">%1$d match, %2$d with StatsBomb data. Only matches with data can be imported with data.</item>
+        <item quantity="other">%1$d matches, %2$d with StatsBomb data. Only matches with data can be imported with data.</item>
+    </plurals>
+    <string name="ms_unavailable_with_data">Unavailable with data: this match is outside the shippable catalogues\' event coverage. Pick a catalogue match, import your own clip, or search the fixture APIs and save it as video-only. No data will be invented for it.</string>
+    <string name="ms_import_data_for">Import event data for</string>
+    <string name="ms_import_statsbomb_pill">Import StatsBomb data (full events, personal research)</string>
+    <string name="ms_downloading_match_data">Downloading match data…</string>
+    <string name="ms_official_clips_title">Official clips</string>
+    <string name="ms_clip_search_desc">Official-channel clip search for %1$s. Link only; nothing is downloaded.</string>
+    <string name="ms_footy_intro">Or import 11footy data — league matches since 2001, shots + xG + cards (CC BY-NC, personal use). One competition part is downloaded (up to ~35 MB) and kept only in memory; leaving this screen discards it. Only the match you import is saved on the device.</string>
+    <string name="ms_footy_part_label">11footy part</string>
+    <string name="ms_load_footy_part">Load this 11footy part</string>
+    <string name="ms_downloading_footy_part">Downloading the 11footy part…</string>
+    <string name="ms_footy_snapshot">%1$s — snapshots are labelled with their age, never presented as live.</string>
+    <string name="ms_footy_search_hint">Search the part by team or date</string>
+    <string name="ms_search_part">Search the part</string>
+    <string name="ms_importing_footy">Importing 11footy data…</string>
+    <string name="ms_skip_data_pill">Skip data — save as video-only (needs an official video next)</string>
+    <string name="ms_find_video_for">Find the official video for</string>
+    <string name="ms_video_intro">Paste a link (free, 0 search units) or search the YouTube Data API (100 quota units a search — the daily quota is 10,000). A video is paired only after the official check passes.</string>
+    <string name="ms_paste_link_hint">Paste a YouTube link…</string>
+    <string name="ms_check_link">Check this link</string>
+    <string name="ms_not_youtube_link">That is not a YouTube video link.</string>
+    <string name="ms_checking_video">Checking the video…</string>
+    <string name="ms_youtube_search_hint">Search YouTube (e.g. France v Croatia highlights)</string>
+    <string name="ms_search_youtube">Search YouTube</string>
+    <string name="ms_searching_youtube">Searching YouTube…</string>
+    <string name="ms_done_picker">Done — back to the picker</string>
+    <string name="ms_load_sb_failed">Couldn\'t load the StatsBomb catalogue — check the connection and try again.</string>
+    <string name="ms_catalogue_empty">The catalogue came back empty.</string>
+    <string name="ms_load_matches_failed">Couldn\'t load the matches — check the connection and try again.</string>
+    <string name="ms_load_af_failed">Couldn\'t load the API-Football catalogue — check the connection and the key.</string>
+    <plurals name="ms_archive_fixtures">
+        <item quantity="one">%1$d archive fixture, season %2$d. %3$s</item>
+        <item quantity="other">%1$d archive fixtures, season %2$d. %3$s</item>
+    </plurals>
+    <plurals name="ms_archive_fixtures_cached">
+        <item quantity="one">%1$d archive fixture, season %2$d (cached, no quota spent). %3$s</item>
+        <item quantity="other">%1$d archive fixtures, season %2$d (cached, no quota spent). %3$s</item>
+    </plurals>
+    <string name="ms_stored_copy_failed">Stored copy failed: %1$s</string>
+    <string name="ms_download_data_failed">Couldn\'t download the match data.</string>
+    <string name="ms_footy_releases_failed">Couldn\'t reach the 11footy releases — try again.</string>
+    <string name="ms_footy_part_empty">The part downloaded but had no matches in it.</string>
+    <plurals name="ms_footy_part_matches">
+        <item quantity="one">%1$d match in this part. Search for yours.</item>
+        <item quantity="other">%1$d matches in this part. Search for yours.</item>
+    </plurals>
+    <string name="ms_imported_status">Imported: %1$s%2$s Saved on this device, so it works offline. Guided next steps: 1) read the score/xG story, 2) check chance quality, 3) call one freeze moment before the reveal, 4) save one coaching point. Or pair the official video next.%3$s</string>
+    <string name="ms_score_mismatch_note">— note: the shot-goal count does not match the score.</string>
+    <string name="ms_import_failed">The import failed.</string>
+    <string name="ms_youtube_search_failed">Couldn\'t search YouTube — check the connection and the key.</string>
+    <string name="ms_no_videos_found">No videos found for that search.</string>
+    <string name="ms_video_unverified">That video could not be verified as official and embeddable. It can still be opened in YouTube, but it will not be saved here.</string>
+    <string name="ms_saved_video_only">Saved as a video-only entry: %1$s</string>
+    <string name="ms_save_video_failed">Could not save the video entry.</string>
+    <string name="ms_video_paired">Video paired: %1$s</string>
+    <string name="ms_pair_video_failed">Could not pair the video.</string>
+    <string name="ms_import_first">Import a match first, then pair its video.</string>
+    <string name="ms_no_connection">No connection. Catalogues need the network; your saved matches still work offline.</string>
+</resources>

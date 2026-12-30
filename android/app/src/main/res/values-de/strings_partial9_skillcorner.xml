@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Partial #3 (23 Dec 2026): SkillCorner Open Data import pick flow.
+     Kept out of strings.xml per lane ownership; same keys in values/values-en. -->
+<resources>
+    <string name="partial9_skillcorner_pick_match">SkillCorner Open Data (MIT-Lizenz, SkillCorner nennen): Wähle die Match-Datei &lt;id&gt;_match.json aus deinem heruntergeladenen Match-Ordner. Trequo bündelt und lädt nichts.</string>
+    <string name="partial9_skillcorner_pick_tracking">Wähle die Tracking-Datei &lt;id&gt;_tracking_extrapolated.jsonl aus demselben Match-Ordner (etwa 90 MB; sie wird gestreamt, nicht ganz geladen).</string>
+    <string name="partial9_skillcorner_pick_dynamic">Wähle die Datei &lt;id&gt;_dynamic_events.csv oder brich ab, um sie zu überspringen (nur Tracking).</string>
+    <string name="partial9_skillcorner_pick_phases">Wähle die Datei &lt;id&gt;_phases_of_play.csv oder brich ab, um sie zu überspringen und jetzt zu importieren.</string>
+    <string name="partial9_skillcorner_importing">Deine SkillCorner-Dateien werden importiert…</string>
+    <string name="partial9_skillcorner_cancelled">SkillCorner-Import abgebrochen. Nächster Schritt: SkillCorner-Route erneut antippen und Match-JSON plus Tracking-JSONL aus einem Match-Ordner wählen, oder Katalog-/Video-Route nutzen.</string>
+    <string name="partial9_skillcorner_no_picker">Kein Dateiwähler verfügbar. Nächster Schritt: Ereignisdaten aus einem Katalog importieren oder nur Video analysieren.</string>
+    <string name="partial9_skillcorner_unreadable">Diese %1$s-Datei konnte nicht gelesen werden (fehlt oder leer). Wähle sie erneut oder brich ab.</string>
+    <string name="partial9_skillcorner_unreadable_cap">Diese %1$s-Datei konnte nicht gelesen werden (fehlt oder über %2$d MB). Wähle sie erneut oder brich ab.</string>
+    <string name="partial9_skillcorner_save_failed">Importiert, aber der Clip konnte auf diesem Gerät nicht gespeichert werden. Nächster Schritt: Platz schaffen und die SkillCorner-Route erneut antippen.</string>
+    <string name="partial9_skillcorner_retry">Tippe die SkillCorner-Route erneut an, um es noch einmal zu versuchen.</string>
+</resources>

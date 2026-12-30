@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Coach K self-rating cycle (incl. back to unrated) and collapsed
+         duplicate thread display. German translation; keep in parity with
+         values/values-en strings_coachk_rating.xml. -->
+    <string name="coachk_self_rating_unrated">Selbsteinschätzung: nicht bewertet — antippen, um 1–5 festzulegen (deine Einschätzung, keine Note)</string>
+    <plurals name="coachk_self_rating_value">
+        <item quantity="one">Selbsteinschätzung: %1$d Punkt von 5 — antippen zum Ändern; nach 5 wird sie wieder auf „nicht bewertet“ zurückgesetzt (deine Einschätzung, keine Note)</item>
+        <item quantity="other">Selbsteinschätzung: %1$d Punkte von 5 — antippen zum Ändern; nach 5 wird sie wieder auf „nicht bewertet“ zurückgesetzt (deine Einschätzung, keine Note)</item>
+    </plurals>
+    <plurals name="coachk_thread_saved_messages">
+        <item quantity="one">Verlauf bisher (%1$d gespeicherte Nachricht auf diesem Gerät)</item>
+        <item quantity="other">Verlauf bisher (%1$d gespeicherte Nachrichten auf diesem Gerät)</item>
+    </plurals>
+    <plurals name="coachk_thread_latest_entries">
+        <item quantity="one">Es werden die letzten %1$d von %2$d Eintrag angezeigt.</item>
+        <item quantity="other">Es werden die letzten %1$d von %2$d Einträgen angezeigt.</item>
+    </plurals>
+    <string name="coachk_thread_duplicates_note">Identische aufeinanderfolgende Kopien werden einmal angezeigt; die gespeicherten Kopien bleiben unverändert erhalten.</string>
+    <plurals name="coachk_thread_duplicate_copies">
+        <item quantity="one">einmal angezeigt (%1$d gespeicherte Kopie)</item>
+        <item quantity="other">einmal angezeigt (%1$d identische gespeicherte Kopien)</item>
+    </plurals>
+    <string name="coachk_thread_role_coach">Coach K</string>
+    <string name="coachk_thread_role_you">Du</string>
+    <string name="coachk_thread_row">%1$s · %2$s: %3$s</string>
+    <string name="coachk_thread_row_repeated">%1$s (%2$s)</string>
+</resources>

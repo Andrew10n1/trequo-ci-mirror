@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Partial9 lint lane: status/label strings moved out of setText literals
+     (SetTextI18n). EN in values/ and values-en/, DE in values-de/. -->
+<resources>
+    <string name="lint_sync_credentials_saved">Sync credentials saved securely.</string>
+    <string name="lint_sync_credentials_save_failed">Could not save credentials: %1$s</string>
+    <string name="lint_sync_enter_endpoint">Enter the HTTPS sync endpoint.</string>
+    <string name="lint_sync_already_running">A sync is already running — wait for it to finish, then try again.</string>
+    <string name="lint_sync_encrypt_failed">Could not encrypt sync credential: %1$s</string>
+    <string name="lint_sync_checking_cloud">Checking the cloud copy…</string>
+    <string name="lint_sync_uploading">Uploading encrypted-transport backup…</string>
+    <string name="lint_sync_push_cancelled">Push cancelled. The cloud copy was not changed.</string>
+    <string name="lint_sync_downloading">Downloading backup…</string>
+    <string name="lint_sync_restoring">Restoring backup…</string>
+    <string name="lint_sync_restore_cancelled">Restore cancelled. This device\'s data was not changed.</string>
+    <string name="lint_sync_uploaded">Cloud backup uploaded successfully.</string>
+    <string name="lint_clip_no_picker">No file picker is available on this device.</string>
+    <string name="lint_clip_corners_not_pitch">These corners do not make a pitch yet. Adjust them first.</string>
+    <string name="lint_clip_mark_corners">Mark the pitch corners first.</string>
+    <string name="lint_clip_analysis_running">Analysis is already running.</string>
+    <string name="lint_clip_analysing_players">Analysing players: %1$d%%</string>
+    <string name="lint_clip_no_preview_frame">No preview frame could be read. You can still set the corners on the grid.</string>
+    <string name="lint_profile_toggle_open">%1$s  ‹</string>
+    <string name="lint_profile_toggle_closed">%1$s  ›</string>
+    <string name="lint_profile_write_claim">Write the claim this supports.</string>
+    <string name="lint_profile_source_check_running">Already checking a source — wait for that result, then check again.</string>
+    <string name="lint_profile_checking">Checking…</string>
+    <string name="lint_profile_coachk_assessing">Coach K is assessing the linked evidence and changed-condition response…</string>
+    <string name="lint_profile_add_scenario">Add a changed-condition scenario and a specific adaptation (at least 20 characters each).</string>
+    <string name="lint_profile_cycle_too_large">The saved cycle is too large to assess safely.</string>
+    <string name="lint_profile_assessment_saved">Assessment saved. Feedback is available in Growth.</string>
+    <string name="lint_profile_invalid_rubric">Coach K returned an invalid cycle rubric: %1$s</string>
+    <string name="lint_profile_assessment_failed">Coach K assessment failed: %1$s</string>
+    <string name="lint_profile_prepare_failed">Could not prepare cycle evidence: %1$s</string>
+    <string name="lint_session_summary">"%1$s" · %2$s · %3$s min · %4$s players</string>
+    <string name="lint_session_describe_problem">Describe the problem in a little more detail first (12+ characters).</string>
+    <string name="lint_session_pdf_failed">PDF could not open on this device. Your plan is saved — try again.</string>
+    <string name="lint_session_delete_archived_question">Delete archived item?</string>
+    <string name="lint_session_store_failed">This device could not store the session. It is still here, but it will be lost when the app closes — free some space and save again.</string>
+</resources>

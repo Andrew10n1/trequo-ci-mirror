@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "count": 5,
+  "lessons": [
+    {
+      "id": "f-01",
+      "stage": "foundation",
+      "order": 1,
+      "title": "Was ein Trainer wirklich tut",
+      "links": ["https://www.uefa.com/example-source/"]
+    },
+    {
+      "id": "f-02",
+      "stage": "foundation",
+      "order": 2,
+      "title": "Fixture lesson two",
+      "links": []
+    },
+    {
+      "id": "b-01",
+      "stage": "B",
+      "order": 1,
+      "title": "Fixture B lesson",
+      "links": []
+    },
+    {
+      "id": "a-01",
+      "stage": "A",
+      "order": 1,
+      "title": "Fixture A lesson",
+      "links": []
+    },
+    {
+      "id": "p-120",
+      "stage": "Pro",
+      "order": 120,
+      "title": "Fixture Pro lesson",
+      "links": []
+    },
+    {
+      "id": "",
+      "stage": "A",
+      "order": 99,
+      "title": "Blank id, skipped"
+    },
+    {
+      "id": 42,
+      "stage": "A",
+      "order": 98,
+      "title": "Non-string id, skipped"
+    },
+    {
+      "stage": "A",
+      "order": 97,
+      "title": "No id, skipped"
+    }
+  ]
+}

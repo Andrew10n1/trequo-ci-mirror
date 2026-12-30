@@ -1,0 +1,303 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Render-only Robolectric classes draw views and write PNGs for a human to look at; they assert nothing and they
+// cost roughly four fifths of a full run. They belong to the opt-in shots tier:
+//   ./gradlew shotsTest                    renders the reviewed-baseline classes (the visual gate input) plus the
+//                                          evidence classes below, whose PNGs are published for human re-measure
+//   ./gradlew shotsTest -PtrequoShotsAll   renders every shot class (~3,800 images, ~10 minutes on 4 cores)
+// Shot classes that also assert real behaviour (CanvasShotsTest, CoachIntelligenceShotsTest, CoverageGridShotsTest,
+// VisualLanguageShotsTest, RedesignShotsTest, ReaderChecksShotsTest, ...) stay in the fast tier.
+def renderOnlyShotClasses = [
+        // 'AnalyseHubShotsTest' removed 2026-12-24 (lane F-14): no such test file; stale tier entry matched nothing.
+        'BoardPlaybackShotsTest',
+        'CreateHubShotsTest',
+        'CycleDrillShotsTest',
+        'DiagramShotsTest',
+        'DrillShotTest',
+        'GameScreensShotsTest',
+        'ImmersiveJourneyShotsTest',
+        'ImmersivePhaseShotsTest',
+        'ImmersiveTransformationShotsTest',
+        'LearnCoachIntelligenceShotsTest',
+        'LearnHubShotsTest',
+        'MockupCompareRenderTest', // BK210: asserts nothing, ~25 native renders; shots tier only
+        'LessonSequenceShotsTest',
+        'LessonStageShotsTest',
+        'PlayerShotTest',
+        'ProfileHubShotsTest',
+        'ReaderTypographyShotsTest',
+        'SecondaryShotsTest',
+        'SequenceShotsTest',
+        'StateCardShotsTest',
+        'TrackChaptersShotsTest',
+        'VideoPlayerShotsTest',
+]
+// The only shot output with a reviewed baseline (android/visual-baselines). Rendering more than this by default
+// produced ~4,000 images of which two were ever gated; add a class here when its images get a baseline.
+def gatedShotClasses = ['CycleDrillShotsTest']
+// Evidence classes: asserting fast-tier classes whose renders are the pixel evidence for the redesign
+// (CaptureSet: Home/Learn/reader/gallery/carousel/dome/mask capture frames; Redesign: home/learn/analyse/
+// create/profile/board/session/growth/settings hubs at three font scales, lesson steps, editorial hubs;
+// RenderProof: the rp-* hero/320dp/XL/DE/dock-crop matrix visual_evidence_gate.py pins by name+size).
+// They also run in the fast tier, but shotsTest depends on cleanShots, which deletes build/shots, so
+// without rendering them here their PNGs never survived to the visual-evidence branch: every published
+// set held only the 4 gated cd-* shots and Home/Learn/gallery could not be re-measured (2026-12-21).
+// RenderProof was missing here (2026-12-25): rp-* only survived when the fast-tier run in the same job
+// had just written them and cleanShots had not wiped them, so the evidence gate failed rp missing.
+// They have no baselines; visual_compare runs with --unexpected warn, so they report UNTRACKED and the
+// cd-* gate (baselines, thresholds, missing/diff failures) is unchanged. Add a class here only if it
+// already passes in the fast tier, so shotsTest cannot go red on an unproven render-only class.
+// SettingsDetailShotsTest joined 2026-12-30 (proof lane): set-* hub+7 section
+// frames existed in the fast tier but cleanShots wiped them before publish, so
+// the train33 Settings redesign section pages were UNJUDGED (only rd- index).
+def evidenceShotClasses = ['CaptureSetShotsTest', 'RedesignShotsTest', 'RenderProofShotsTest', 'SearchMatchLabShotsTest', 'CapabilityVerdictShotsTest', 'DockMotionShotsTest', 'SettingsDetailShotsTest']
+// Only the task name selects the tier: gradle.startParameter.taskNames also carries --tests values, so a
+// "…CanvasShotsTest" filter used to switch the tier on and then fail with "No tests found".
+def shotsTier = project.hasProperty('trequoShots') || project.hasProperty('trequoShotsAll') ||
+        gradle.startParameter.taskNames.any { it.tokenize(':').last() == 'shotsTest' }
+def shotsAll = project.hasProperty('trequoShotsAll')
+
+android {
+    namespace 'com.pitchcraft.coach'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.pitchcraft.coach'
+        minSdk 26
+        // W5 lint-to-0 (2026-12-24): OldTargetApi was the last warning.
+        // Back is already dispatcher-based (enableOnBackInvokedCallback
+        // + OnBackInvokedCallback in Main/ArticleWeb/DrillLibrary/
+        // StudyVideo; onBackPressed remains only as the API<33 path),
+        // edge-to-edge was enforced at target 35 with no opt-out in the
+        // manifest/themes, and no activity locks orientation/resize, so
+        // the Android 16 behaviour changes have no known surface here.
+        // Expected lint 0, NOT measured in this VM: integrator confirms
+        // on exact-head CI + emulator/device back walk before install;
+        // if either fails, revert this one line + ratchet to 1 and fix
+        // forward — never suppress OldTargetApi. See
+        // docs/old-target-api-36.md.
+        targetSdk 36
+        // CI passes TREQUO_VERSION_CODE=<run_number> so every candidate APK
+        // is distinguishable on-device (verify P3-3); local builds stay 3
+        // (code lane C-29 bump, versionName 1.1.1).
+        versionCode((System.getenv('TREQUO_VERSION_CODE') ?: '3') as int)
+        versionName '1.1.1'
+        // Audit C-06: personal device is arm64; shipping ONNX native libs
+        // for arm32/x86/x86_64 was the bulk of the ~150 MB APK. Widen this
+        // list if the app ever targets another ABI.
+        // Emulator connected tests run on x86_64 guests (Sengi/Buildkite
+        // KVM hosts); an arm64-only APK is "not compatible" there and
+        // connectedDebugAndroidTest finds 0 compatible devices (Sengi
+        // 52254333656). Opt-in property widens the ABI set for that
+        // test build only; default/release/owner APK stays arm64-only.
+        def trequoAbis = ['arm64-v8a']
+        if (project.hasProperty('trequoEmulatorAbi')) trequoAbis += 'x86_64'
+        ndk { abiFilters(*trequoAbis) }
+        testInstrumentationRunner 'com.pitchcraft.coach.TrequoVideoInstrumentation'
+    }
+    // Java 17 language features (records, switch expressions) used by the staged lane classes;
+    // D8 desugars them for minSdk 26. AGP 8.7.3 supports source/target 17.
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    signingConfigs {
+        // Release signing is read from the environment so no key is ever committed.
+        // Without TREQUO_KEYSTORE the release build stays unsigned.
+        if (System.getenv('TREQUO_KEYSTORE')) {
+            release {
+                storeFile file(System.getenv('TREQUO_KEYSTORE'))
+                storePassword System.getenv('TREQUO_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('TREQUO_KEY_ALIAS')
+                keyPassword System.getenv('TREQUO_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            // Audit C-06: R8 + resource shrink for release. Debug (the owner
+            // install path) is unchanged. Integrator: a minified APK must
+            // still be runtime-checked once before it is the install build.
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (System.getenv('TREQUO_KEYSTORE')) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+    // AppBundleLocaleChanges: this app ships as a direct APK (personal
+    // install), not Play split delivery; language splits would strip
+    // the in-app DE switch resources. Disabling the split is the
+    // lint-suggested configuration, behaviour unchanged for APKs.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+    lint {
+        // Verify P1-3: report files the count ratchet parses.
+        // lint-baseline.xml landed 2026-12-28 reviewed issue by issue:
+        // it holds exactly ONE issue, OldTargetApi for targetSdk 36
+        // (AGP 8.13.2 lint knows a newer API; compileSdk/platform 37
+        // plus the Android 17 behaviour audit and every CI workflow's
+        // SDK install are not yet auditable/provable, so target 36
+        // stays deliberate). This is not a blanket suppression and no
+        // ceiling moved (ratchet stays 0/0): any other warning still
+        // fails, and the baseline entry must be deleted in the same
+        // commit that bumps targetSdk. See docs/old-target-api-36.md.
+        baseline file("lint-baseline.xml")
+        abortOnError true
+        warningsAsErrors false
+        textReport true
+        xmlReport true
+        // Build #69: HTML report generation is pure memory on the 4 GB
+        // shape; the ratchet parses XML and humans read text. No check
+        // is disabled and no ceiling moves.
+        htmlReport false
+        checkDependencies false
+        // Fix-all lane 5: arm64-only is deliberate (abiFilters above: personal
+        // arm64 device, APK size; ChromeOS/x86_64 is not a target). Targeted
+        // disable of this one issue only, not a blanket suppression.
+        disable 'ChromeOsAbiSupport'
+    }
+    testOptions {
+        unitTests.includeAndroidResources = true
+        unitTests.all {
+            // Robolectric loads the whole curriculum and inflates real views; the default 512 MB test heap OOMs around the
+            // editorial/reader tests and the failures after it cascade. Fork so a long run starts from a clean heap.
+            // Two forks of 1200m keep heap x forks well under the 8 GB runner; 2 x 2.5g was OOM-killed.
+            // forkEvery=250 never fired: 457 fast-tier classes / 2 forks ~= 229, so each fork kept every
+            // Robolectric sandbox, static curriculum tree and unrecycled render buffer to the end. 80
+            // restarts each fork ~3 times, making the documented "clean heap" intent real without
+            // changing heap, filters or any test — no assertion or coverage is weakened.
+            // Full failure detail in the CI log: the default short format
+            // hid assertion messages and stack traces, so a red run named
+            // the failing tests but not why (CI #838 diagnosis).
+            testLogging {
+                exceptionFormat = 'full'
+                showCauses = true
+                showStackTraces = true
+            }
+            // Default unchanged (1200m x 2 forks on the 8 GB runners).
+            // Memory-tight shapes (Buildkite linux-small, 4 GB) pass
+            // -PtrequoTestForks=1 -PtrequoTestHeap=1024m so forks +
+            // build JVM + client fit; see .buildkite/pipeline.yml.
+            maxHeapSize = (project.findProperty('trequoTestHeap') ?: '1200m') as String
+            maxParallelForks = (project.findProperty('trequoTestForks') ?: '2') as int
+            // Headless AWT in every test fork: Robolectric native
+            // graphics (cd-* shot renders) must never try to connect
+            // to an X11 server on CI images that have none. Off-screen
+            // rendering is unaffected; no test creates a window.
+            systemProperty 'java.awt.headless', 'true'
+            // Memory-tight shapes pass -PtrequoForkEvery=40: restart
+            // forks twice as often so native-graphics/metaspace
+            // accumulation cannot OOM-kill the run (build #64 exit
+            // 137 after the failures were already named).
+            forkEvery = (project.findProperty('trequoForkEvery') ?: '80') as int
+            if (shotsTier) {
+                // An explicit --tests filter wins; adding the tier's own includes on top of it makes Gradle reject the
+                // run ("Unknown command-line option"), which blocked rendering a single affected screen class.
+                def hasTestsFlag = gradle.startParameter.taskRequests.any { req -> req.args.any { it.startsWith('--tests') } }
+                if (!hasTestsFlag) {
+                    def classes = shotsAll ? (renderOnlyShotClasses + evidenceShotClasses + 'ScreenshotsTest')
+                            : (gatedShotClasses + evidenceShotClasses)
+                    classes.each { filter.includeTestsMatching "com.pitchcraft.coach.${it}.*" }
+                }
+                // shotstest depends on cleanShots, so always render: an UP-TO-DATE skip would hand the visual gate an
+                // empty directory.
+                outputs.upToDateWhen { false }
+            } else {
+                // Buildkite unit sharding (build #67: one fork, 4920 tests,
+                // 2 vCPU could not finish inside the 1200s phase bound --
+                // throughput, not a hang). -PtrequoUnitShard=0..3 selects a
+                // disjoint first-letter range; the four ranges union to the
+                // whole fast tier, nothing dropped, assertions unchanged.
+                // Ranges balanced by class count (792 test classes):
+                // 0=A-D 242, 1=E-L 169, 2=M-R 179, 3=S-Z 202.
+                def unitShard = project.findProperty('trequoUnitShard')
+                if (unitShard != null) {
+                    def ranges = [['J','K','O','S','T','V'], ['A','C','F','G','Q','W','X'],
+                                  ['B','D','E','M','N','U','Z'], ['H','I','L','P','R','Y']]
+                    ranges[unitShard as int].each { filter.includeTestsMatching "com.pitchcraft.coach.${it}*" }
+                }
+                renderOnlyShotClasses.each { filter.excludeTestsMatching "com.pitchcraft.coach.${it}.*" }
+                // ScreenshotsTest mixes bulk renders with nodeTextAudit and edgelessDiagramDrawsNodes, which are real
+                // regression checks: exclude its render* methods only.
+                filter.excludeTestsMatching 'com.pitchcraft.coach.ScreenshotsTest.render*'
+            }
+        }
+    }
+}
+dependencies {
+    // Revision reminders (audit item 2): WorkManager schedules the local due-lesson notification.
+    implementation 'androidx.work:work-runtime:2.12.0'
+    // On-device detector (RF-DETR Small INT8, see tools/tracker-prototype). ONNX Runtime Mobile, MIT licence.
+    // Audit C-06: detector is dormant (DetectorModelStore.MODEL_URL="",
+    // state never READY, DetectionRunner unreachable), so the ONNX
+    // runtime + native libs no longer ship in the APK. compileOnly keeps
+    // DetectionRunner compiling; restore `implementation` in the same
+    // change that configures a model URL/hash. Desktop test dep below
+    // stays for DetectorOnnxParityTest.
+    compileOnly 'com.microsoft.onnxruntime:onnxruntime-android:1.32.0'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.18.1'
+    // Desktop ONNX Runtime (MIT) for JVM parity tests of the detector.
+    testImplementation 'com.microsoft.onnxruntime:onnxruntime:1.32.0'
+    testImplementation 'androidx.test:core:1.7.0'
+}
+
+// Opt-in render tier. The task has no actions of its own: the filters above are resolved during configuration,
+// so `./gradlew shotsTest` is what flips testDebugUnitTest over to the shot classes. Clearing build/shots first
+// keeps the visual gate honest: it must see this run's images, not a stale one's.
+// C-20 single-source assets (solve-partials 2026-12-22): these six JSON
+// files used to exist byte-identically in content/ (authoring source) and
+// android/app/src/main/assets/ (shipped copy), kept in sync by hand. The
+// content/ copy is now the only source; this task copies it into the
+// generated assets dir under the shipped name. Edit content/, never a
+// generated copy. Robolectric/unit tests read the merged assets, so a
+// missing copy fails tests rather than shipping silently.
+def trequoGeneratedAssets = layout.buildDirectory.dir('generated/trequoAssets')
+android.sourceSets.main.assets.srcDir(trequoGeneratedAssets)
+tasks.register('copySingleSourceAssets', Copy) {
+    from(rootProject.file('../content/djugend')) {
+        include 'djugend-guide.json', 'djugend-drills-de.json', 'djugend-drill-library.json'
+        rename 'djugend-guide.json', 'djugend_guide.json'
+        rename 'djugend-drills-de.json', 'djugend_drills_de.json'
+        rename 'djugend-drill-library.json', 'djugend_drill_library.json'
+    }
+    from(rootProject.file('../content')) {
+        include 'masterclasses.json', 'misconceptions.json', 'study-resources.json'
+        // Single-sourced from content/ (W4 lane3+lane6 glossary/next-step/
+        // artefacts/migration/vocabulary + W1 licence/tactical pathways);
+        // committed asset duplicates removed (C-20 duplicate-group gate).
+        include 'glossary.json', 'lesson-next-step.json',
+                'graded-artefacts.json', 'licence-migration.json',
+                'vocabulary-inserts.json', 'licence-pathway.json',
+                'tactical-pathway.json', 'data_depth_pack.json', 'resource-catalogue.json',
+                'level-descriptors.json'
+        rename 'graded-artefacts.json', 'graded_artefacts.json'
+        rename 'licence-migration.json', 'licence_migration.json'
+        rename 'vocabulary-inserts.json', 'vocabulary_inserts.json'
+        rename 'licence-pathway.json', 'licence_pathway.json'
+        rename 'tactical-pathway.json', 'tactical_pathway.json'
+        rename 'resource-catalogue.json', 'resource_catalogue.json'
+        rename 'level-descriptors.json', 'level_descriptors.json'
+    }
+    into trequoGeneratedAssets
+}
+tasks.matching { it.name == 'preBuild' }.configureEach { dependsOn 'copySingleSourceAssets' }
+tasks.register('cleanShots', Delete) {
+    delete layout.buildDirectory.dir('shots')
+}
+tasks.register('shotsTest') {
+    group = 'verification'
+    description = 'Renders the reviewed-baseline + evidence Robolectric screenshots (add -PtrequoShotsAll for every shot class)'
+    dependsOn 'cleanShots'
+    dependsOn 'testDebugUnitTest'
+}
+// Sibling dependencies have no order, so say it out loud: the render must follow the clean. The AGP task does not
+// exist yet at this point, hence the live match rather than tasks.named.
+tasks.matching { it.name == 'testDebugUnitTest' }.configureEach { mustRunAfter 'cleanShots' }

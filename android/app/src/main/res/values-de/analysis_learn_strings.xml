@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Guided data-analysis learning path (Lane B), German. Mirrors
+     values/analysis_learn_strings.xml key-for-key. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="al_kicker">Zahlen lesen lernen</string>
+    <string name="al_title">Analyse lesen wie ein Trainer</string>
+    <string name="al_back">← LEITFADEN</string>
+    <string name="al_back_desc">Zurück zum Analyseleitfaden</string>
+    <string name="al_progress">Modul %1$d von %2$d · %3$d erledigt</string>
+    <string name="al_worked">RECHENBEISPIEL — KEINE SPIELDATEN</string>
+    <string name="al_commit_hint">Lege dich auf eine Antwort fest. Sie wird verriegelt, dann kommt das Feedback.</string>
+    <string name="al_correct">Richtig.</string>
+    <string name="al_wrong">Nicht ganz.</string>
+    <string name="al_your_answer">deine Antwort</string>
+    <string name="al_next">Nächstes Modul</string>
+    <string name="al_finish">Fertig</string>
+    <string name="al_all_modules">Alle Module</string>
+    <string name="al_recheck">Modul erneut prüfen</string>
+    <string name="al_reset">Pfad von vorne beginnen</string>
+    <string name="al_lesson_link">Vertiefen: %1$s</string>
+    <string name="al_done_title">Pfad abgeschlossen</string>
+    <string name="al_done_body">%1$d von %2$d ersten Antworten richtig. Die Zahlen in Analyse sollten sich jetzt anders lesen — jedes Modul lässt sich jederzeit erneut prüfen.</string>
+    <string name="al_state_done_correct">erledigt, erste Antwort richtig</string>
+    <string name="al_state_done_wrong">erledigt, erste Antwort falsch</string>
+    <string name="al_state_open">noch nicht erledigt</string>
+
+    <string name="al_m1_title">xG lesen</string>
+    <string name="al_m1_line">Großer Punkt, große Chance. xG sagt, wie oft solche Schüsse Tore werden.</string>
+    <string name="al_m1_q">Ein Schuss hat 0,30 xG. Was heißt das?</string>
+    <string name="al_m1_a">Etwa 30 von 100 solchen Schüssen werden Tore</string>
+    <string name="al_m1_b">Er wird in diesem Spiel 3-mal ein Tor</string>
+    <string name="al_m1_c" formatted="false">Der Schütze ist 30 % besser als der Durchschnitt</string>
+    <string name="al_m1_why">xG ist eine Wahrscheinlichkeit aus dem Schuss selbst — Ort, Winkel, Art. Zehn 0,30-Schüsse sind auf Dauer etwa 3 Tore wert, nie ein Versprechen für einen Schuss.</string>
+
+    <string name="al_m2_title">Chancen vs. Abschluss</string>
+    <string name="al_m2_line">Chancenqualität wiederholt sich. Abschluss schwankt. Prozess an xG messen, Tag an Toren.</string>
+    <string name="al_m2_q">Team A: 2,1 xG, 0 Tore. Team B: 0,8 xG, 2 Tore. Wer hatte die besseren Chancen?</string>
+    <string name="al_m2_a">Team B — Tore zählen</string>
+    <string name="al_m2_b">Team A — 2,1 xG an Chancen, keine genutzt</string>
+    <string name="al_m2_c">Gleichstand — je eine Statistik</string>
+    <string name="al_m2_why">B verwandelte zwei schwache Chancen; A erarbeitete weit mehr und nutzte keine. Über eine Saison setzt sich meist die xG-Seite durch — Chancen herausspielen trainieren, Abschluss getrennt prüfen.</string>
+
+    <string name="al_m3_title">Pressing und PPDA</string>
+    <string name="al_m3_line">PPDA zählt gegnerische Pässe pro Defensivaktion. Niedriger heißt: das Pressing greift früher.</string>
+    <string name="al_m3_q">Die PPDA eines Teams sinkt von 14 auf 8. Was hat sich geändert?</string>
+    <string name="al_m3_a">Sie spielen jetzt selbst mehr Pässe</string>
+    <string name="al_m3_b">Sie verteidigen tiefer und warten länger</string>
+    <string name="al_m3_c">Sie lassen weniger Pässe zu, bevor sie zugreifen — härteres Pressing</string>
+    <string name="al_m3_why">Bei 14 spielt der Gegner 14 Pässe vor Zweikampf, Abfangen oder Foul; bei 8 greift das Pressing fast doppelt so schnell. Immer mit dem Ort lesen — hohe PPDA tief in der eigenen Hälfte ist eine andere Geschichte.</string>
+
+    <string name="al_m4_title">Progression und Field Tilt</string>
+    <string name="al_m4_line">Field Tilt ist dein Anteil an Ballkontakten im letzten Drittel. Gebiet ist nicht gleich Gefahr.</string>
+    <string name="al_m4_q" formatted="false">Field Tilt 68 %, aber xG 0,6 dafür und 1,4 dagegen. Beste Lesart?</string>
+    <string name="al_m4_a">Dominant — die Tore kommen schon</string>
+    <string name="al_m4_b">Gebiet ohne Durchbruch — festgefahren vor dem Strafraum</string>
+    <string name="al_m4_c">Die Tilt-Zahl muss falsch sein</string>
+    <string name="al_m4_why">Sie leben im letzten Drittel, erzeugen aber wenig und lassen die besseren Chancen zu. Das Trainerproblem ist der letzte Pass und die Strafraumbesetzung, nicht der Weg nach vorne.</string>
+
+    <string name="al_m5_title">Stichprobe und Unsicherheit</string>
+    <string name="al_m5_line">Zuerst das n lesen. Kleine Stichproben schwanken stark; das Intervall zeigt, wie stark.</string>
+    <string name="al_m5_q" formatted="false">Pressing-Gewinne: 6 von 8 (75 %) in einem Spiel, 58 % über 800. Wem traust du?</string>
+    <string name="al_m5_a" formatted="false">Den 75 % — das ist die neueste Form</string>
+    <string name="al_m5_b">Beiden gleich — Prozent ist Prozent</string>
+    <string name="al_m5_c" formatted="false">Den 58 % — 6 von 8 kann leicht Glück sein</string>
+    <string name="al_m5_why">Bei n=8 kann der wahre Wert plausibel in einem breiten Band liegen; bei n=800 ist das Band schmal. Keine große Änderung wegen einer Handvoll Ereignisse trainieren.</string>
+
+    <string name="al_m6_title">Benchmark-Perzentile</string>
+    <string name="al_m6_line">Ein Perzentil ist ein Rang in einer benannten Vergleichsgruppe — nur so ehrlich wie diese Gruppe.</string>
+    <string name="al_m6_q">82. Perzentil bei xG pro 90 in einer Gruppe von 40 Teams. Das heißt…</string>
+    <string name="al_m6_a" formatted="false">Besser als etwa 82 % dieser 40 Teams</string>
+    <string name="al_m6_b" formatted="false">82 % ihrer Schüsse werden Tore</string>
+    <string name="al_m6_c">Das 82.-beste Team der Liga</string>
+    <string name="al_m6_why">Das Perzentil sagt, wo du unter diesen 40 stehst — andere Gruppe, andere Zahl. Kleine Gruppen springen stark, deshalb verweigert Trequo Rangfolgen unter n=8.</string>
+
+    <string name="al_read_properly">Richtig lesen</string>
+    <string name="al_show_less">Weniger zeigen</string>
+    <string name="al_your_question">Deine Frage</string>
+    <string name="al_not_readable_yet">noch nicht lesbar</string>
+    <string name="al_no_reading">Für diese Kennzahl gibt es noch keine Lesart.</string>
+    <string name="al_guide_metrics">Die Zahlen lesen</string>
+    <string name="al_guide_metrics_line">Je eine Schlagzeile. Öffne eine Karte für Bedeutung, was sie nicht beweist, ihre Stichprobe und deine nächste Prüfung.</string>
+    <string name="al_pick_match_next">Ein Spiel wählen, um diese Zahlen zu lesen</string>
+    <string name="al_learn_this_number">Diese Zahl lesen lernen</string>
+    <string name="al_open_benchmark">Benchmark öffnen</string>
+    <string name="al_metric_progression">Progression</string>
+    <string name="al_metric_percentile">Perzentil</string>
+    <string name="al_metric_tracking">Tracking-Geschwindigkeit</string>
+    <string name="al_next_step">Nächster Schritt</string>
+    <string name="al_question_look_for">Achte auf: %1$s. Dann frage: %2$s</string>
+    <string name="al_recommended_next">Empfohlen als Nächstes: %1$s</string>
+    <string name="al_recommended_recheck">Zuerst erneut prüfen: %1$s</string>
+    <string name="al_mastered_apply">Pfad gemeistert — in einem geführten Spiel anwenden</string>
+    <string name="al_apply_module">Dort anwenden, wo die Zahl lebt</string>
+
+    <string name="al_m7_title">Trackingdaten lesen</string>
+    <string name="al_m7_line">Positionen sind gemessen. Identität, Geschwindigkeit und Raum sind abgeleitet. Außerhalb des Bildes heißt fehlend, nicht langsam.</string>
+    <string name="al_m7_q" formatted="false">Ein Flügelspieler zeigt 8,1 m/s Spitzengeschwindigkeit, wurde aber nur in 40 % der Bilder beobachtet. Beste Lesart?</string>
+    <string name="al_m7_a">Er ist der schnellste Spieler — Belastung daraus trainieren</string>
+    <string name="al_m7_b">Ein abgeleiteter Spitzenwert bei teilweiser Abdeckung — zuerst Moment und Identität prüfen</string>
+    <string name="al_m7_c">Tracking-Geschwindigkeit ist gemessen, also kann sie nicht falsch sein</string>
+    <string name="al_m7_why" formatted="false">Geschwindigkeit ist die Verschiebung einer getrackten Identität von Bild zu Bild: Ein sprunghaftes Bildpaar oder ein Identitätswechsel kann einen Spitzenwert erfinden, und 60 % unbeobachtete Bilder machen die Distanz zur Untergrenze. Heat- und Voronoi-Bilder zeigen, wo Spieler waren, nie warum — und ein Spieler außerhalb des Bildes ist fehlende Datenlage, nicht fehlender Einsatz.</string>
+
+    <string name="al_m8_title">Aktionswert: xT und VAEP</string>
+    <string name="al_m8_line">xT bepreist die Zone, die ein Pass erreicht. VAEP bepreist Tor minus Gegentor. Keines bepreist die Entscheidung.</string>
+    <string name="al_m8_q">Ein Querpass in eine wertvolle Zone erhält +0,09 xT gegen einen gesetzten Block. Das beweist…</string>
+    <string name="al_m8_a">Der Pass hat den Block gebrochen</string>
+    <string name="al_m8_b">Der Empfänger steht jetzt vor einem gefährlichen Bild</string>
+    <string name="al_m8_c">Nur, dass der Ball einen wertvollen Ort erreichte — Druck und nächste Aktion entscheiden den Rest</string>
+    <!-- Typos: "die die Gasse" is correct German (relative pronoun + article), not a repeated word. -->
+    <string name="al_m8_why" tools:ignore="Typos">xT schreibt Ortsänderung gut; VAEP schreibt gut, wie die nächsten Aktionen die Tor-minus-Gegentor-Wahrscheinlichkeit verschoben, mit Koeffizienten, die sagen müssen, ob sie angepasst oder angenommen sind. Läufe ohne Ball, die die Gasse öffneten, erhalten in Ereignisdaten nichts. Wert neben xG und Video lesen, bevor jemand eingestuft wird.</string>
+
+    <string name="al_m9_title">Fallstricke der Vergleichsgruppe</string>
+    <string name="al_m9_line">Wer in die Vergleichsgruppe überlebt, entscheidet den Rang. Selektionsbias und Rollen-Mismatch verschieben Perzentile, ohne dass sich der Fußball ändert.</string>
+    <!-- Typos: "die die ganze Saison" is correct German (relative pronoun + article), not a repeated word. -->
+    <string name="al_m9_q" tools:ignore="Typos">Ein Außenverteidiger liegt im 90. Perzentil bei Flanken — in einer Gruppe von Flügelspielern, die die ganze Saison ihren Platz behielten. Problem?</string>
+    <string name="al_m9_a">Keins — 90. Perzentil ist 90. Perzentil</string>
+    <string name="al_m9_b">Die Gruppe ist rollenfremd und überlebenden-gefiltert, also schmeichelt der Rang und führt in die Irre</string>
+    <string name="al_m9_c">Perzentile brauchen eine größere Schrift</string>
+    <string name="al_m9_why">Einen Außenverteidiger mit überlebenden Flügelspielern zu vergleichen mischt Rollen und selektiert auf Erfolg: Spieler, die ihren Platz verloren, verschwinden aus dem Nenner. Fragen, wer ausgeschlossen wurde und warum, Rolle und Minuten angleichen und prüfen, ob der Rang eine stärkere, fairere Gruppe übersteht.</string>
+
+    <string name="al_m10_title">Gegner- und Ballbesitz-Anpassung</string>
+    <string name="al_m10_line">Rohe Zählungen belohnen Ballbesitz und schwache Gegner. Den Nenner anpassen, bevor der Spieler beurteilt wird.</string>
+    <string name="al_m10_q" formatted="false">Zwei Mittelfeldspieler: je 40 progressive Pässe. Einer mit 65 % Teamballbesitz gegen einen tiefen Block, der andere mit 35 % gegen ein Topteam. Gleich?</string>
+    <string name="al_m10_a">Gleich — gleiche Zählung, gleicher Wert</string>
+    <string name="al_m10_b">Nein — pro Ballbesitz und Gegner tat der zweite weit mehr mit weit weniger</string>
+    <string name="al_m10_c">Der erste, weil Ballbesitz auch eine Fähigkeit ist</string>
+    <string name="al_m10_why">Zählungen ohne Nenner bestrafen Spieler, deren Team selten den Ball hat, und belohnen das Schlemmen gegen schwache Gegner. Pro 90, pro Ballbesitzanteil und gegen Gegnerstärke lesen — und wenn es keine Gegner-Anpassung gibt, sagt das ehrliche Etikett das, statt so zu tun.</string>
+
+    <string name="al_m11_title">Wert von Standardsituationen</string>
+    <string name="al_m11_line">Die Routine an der kreierten Chancenqualität messen, nicht daran, ob ein Kopfball hineinging.</string>
+    <string name="al_m11_q">Deine Ecken: 30 Hereingaben, 1 Tor, aber 1,8 xG kreiert. Ein Rivale: 30 Hereingaben, 3 Tore, 0,7 xG. Wessen Routine ist besser?</string>
+    <string name="al_m11_a">Die des Rivalen — drei Tore schlagen eins</string>
+    <string name="al_m11_b">Gleichstand — Tore und xG heben sich auf</string>
+    <string name="al_m11_c">Deine — 1,8 xG wiederholbare Gefahr; ihre Tore ritten auf Abschlussvarianz</string>
+    <string name="al_m11_why">Standards sind kleine Stichproben: Tore schwanken, Qualität des ersten Kontakts und xG der zweiten Bälle wiederholen sich besser. Hereingabe-Zone, Blocker und Kantenbesetzung aus der Chancenqualität trainieren und die Verlängerungszone verteidigen, nicht nur den größten Angreifer.</string>
+
+    <string name="al_m12_title">Torwart und Post-Shot</string>
+    <string name="al_m12_line">Pre-Shot-xG bewertet die Chance. Post-Shot-xG bewertet die Platzierung, die der Torwart wirklich sah.</string>
+    <string name="al_m12_q">Zwei Schüsse, beide 0,30 xG. Einer ins Eck platziert (Post-Shot 0,71), einer direkt auf den Torwart (0,08). Der Torwart, vom ersten geschlagen…</string>
+    <string name="al_m12_a">Hat versagt — 0,30 xG muss gehalten werden</string>
+    <string name="al_m12_b">Sah eine 0,71-Platzierung — die Parade gegen den Post-Shot-Wert messen, über viele Schüsse</string>
+    <string name="al_m12_c">Beweist, dass die Abwehr ihren Job tat</string>
+    <string name="al_m12_why">Gleiche Chance, anderer Schuss: Die Platzierung nach dem Abschluss ist, was der Torwart schlagen muss. Tore minus Post-Shot-xG über eine große Stichprobe deutet auf Schussabwehr hin; eine Handvoll Schüsse, Abfälschungen und Sichtbehinderungen machen Urteile aus einem Spiel zu Rauschen.</string>
+    <string name="al_deep_models">Tiefe Modelle, ehrlich begrenzt</string>
+    <string name="al_export_bundle">Analyse-Bündel teilen (JSON)</string>
+    <!-- Ungeführte Checkliste + Rechenbeispiel; spiegelt die EN-Schlüssel. -->
+    <string name="al_unguided_kicker">Selbstständig</string>
+    <string name="al_unguided_title">Fünf Schritte, ohne Leitfaden</string>
+    <string name="al_unguided_line">Dieselbe Lesart, allein an jedem Spiel. Hake jeden Schritt selbst ab, wenn du ihn gemacht hast — der Haken ist dein Wort, keine Messung. Der goldene Schritt ist dein nächster.</string>
+    <string name="al_unguided_next">Als Nächstes</string>
+    <string name="al_unguided_done">erledigt</string>
+    <string name="al_unguided_mark">Als erledigt markieren</string>
+    <string name="al_unguided_unmark">Markierung entfernen</string>
+    <string name="al_unguided_step_desc">Schritt %1$d von 5: %2$s, %3$s</string>
+    <string name="al_unguided_progress">%1$d von 4 Schritten abgehakt</string>
+    <string name="al_unguided_reset">Checkliste von vorne beginnen</string>
+    <string name="al_unguided_1_title">Zuerst die Frage aufschreiben</string>
+    <string name="al_unguided_1_body">Ein Satz, bevor du irgendeine Zahl öffnest: Welche Entscheidung wird diese Analyse verändern? Eine Frage, die nach den Zahlen geschrieben wird, bestätigt sie nur noch.</string>
+    <string name="al_unguided_1_action">Spiel wählen</string>
+    <string name="al_unguided_2_title">Belege mit ihrem Etikett sammeln</string>
+    <string name="al_unguided_2_body">Notiere zu jeder Zahl, die du behältst, was sie ist (gemessen, erkannt, deine Markierungen, angenommen), das n dahinter und woher sie stammt. Kein Etikett, kein Befund.</string>
+    <string name="al_unguided_2_action">Ein Spiel öffnen</string>
+    <string name="al_unguided_3_title">Die Gegenerklärung vertreten</string>
+    <string name="al_unguided_3_body">Schreibe die stärkste andere Geschichte, die dieselben Belege stützen, einschließlich Spielzustand und Stichprobengröße. Wenn du das nicht kannst, hast du sie noch nicht verstanden.</string>
+    <string name="al_unguided_3_action">Einmal geführt durchlaufen</string>
+    <string name="al_unguided_4_title">Bedeutet, beweist nicht, nächste Prüfung</string>
+    <string name="al_unguided_4_body">Schließe jede Lesart mit allen drei Zeilen, wie im Rechenbeispiel. Die nächste Prüfung benennt, was deine Meinung ändern würde und wann du nachschaust.</string>
+    <string name="al_unguided_4_action">Die Lesart üben</string>
+    <string name="al_unguided_5_title">Entscheiden, speichern, prüfen</string>
+    <string name="al_unguided_5_body">Mache aus der überlebenden Lesart eine Trainingsmaßnahme, speichere die Analyse mit ihren Etiketten und setze den Prüfpunkt, an dem die nächste Prüfung stattfindet.</string>
+    <string name="al_unguided_5_action">Gespeicherte Analysen ansehen</string>
+    <string name="al_worked_1">Erfundene Zahlen zum Lernen. Team A schoss 12-mal mit insgesamt 1,80 xG und erzielte 1 Tor. Team B schoss 9-mal mit insgesamt 0,90 xG und erzielte 2 Tore.</string>
+    <string name="al_worked_2">Erst teilen, dann erzählen: 1,80 / 12 = 0,15 xG pro Schuss für A, 0,90 / 9 = 0,10 für B — die durchschnittliche Chance von A war in diesem erfundenen Spiel die bessere.</string>
+    <string name="al_worked_3">Bedeutet: Nach diesem Modell erzeugte A die hochwertigeren Chancen und B nahm die Punkte mit. Das beschreibt diese 21 Schüsse, nichts darüber hinaus.</string>
+    <string name="al_worked_4">Beweist nicht: dass A insgesamt besser spielte, dass B als Fähigkeit besser abschloss oder dass sich eine der Zahlen wiederholt. Ein Spiel ist eine kleine Stichprobe, xG ist eine Modellschätzung, und der Spielstand verändert danach, wie beide Teams spielen (Spielzustand).</string>
+    <string name="al_worked_5">Gegenerklärung: B führte früh, also jagte A dem Spiel hinterher und schoss mehr, während B die Führung schützte. Dieselben Summen beschreiben dann den Spielstand, nicht Überlegenheit.</string>
+    <string name="al_worked_6">Nächste Prüfung: Schau dir an, woher die Schüsse kamen und wann sie fielen, und wiederhole dieselbe Lesart über die nächsten fünf Spiele, bevor du daraus trainierst. Überlebt das Muster die größere Stichprobe und die Gegenerklärung, verdient es eine Trainingsmaßnahme.</string>
+    <string name="al_guide_kicker">Analyse-Leitfaden</string>
+    <string name="al_guide_title">Ein Replay in vier Schritten lesen</string>
+    <string name="al_guide_continue">Weiter</string>
+    <string name="al_guide_back_analyse">Zurück zur Analyse</string>
+    <string name="al_guide_step_desc">Schritt %1$d: %2$s</string>
+    <string name="al_guide_step_desc_open">Schritt %1$d: %2$s, geöffnet</string>
+    <string name="al_guide_1_title">Von der Mittellinie filmen</string>
+    <string name="al_guide_1_body">Stell dich hoch, halte das ganze Feld im Bild und das Handy ruhig. Ein weites Bild ist es, das Trequo erlaubt, Spieler zu verorten.</string>
+    <string name="al_guide_2_title">Die Feldecken markieren</string>
+    <string name="al_guide_2_body">Vier Berührungen, und Trequo weiß, wo jeder Punkt auf dem Rasen ist, in Metern. Lege die Linien auf den Rasen und passe sie an, bis sie sitzen.</string>
+    <string name="al_guide_2_action">Clip importieren</string>
+    <string name="al_guide_3_title">Die wichtigen Momente markieren</string>
+    <string name="al_guide_3_body">Gehe zu einem Ballgewinn, einem Pressing oder einer Chance, sage in eigenen Worten, was du siehst, und speichere es zur Zeit.</string>
+    <string name="al_guide_3_action">Ein Spiel öffnen</string>
+    <string name="al_guide_4_title">Belege prüfen, dann coachen</string>
+    <string name="al_guide_4_body">Jede Zahl ist etikettiert. Gemessen kommt aus getrackten Positionen. Erkannt ist die Entscheidung einer Regel — schau dir also den Clip an, bevor du daraus trainierst.</string>
+    <string name="al_guide_4_action">Gespeicherte Analysen ansehen</string>
+    <string name="al_guide_source">StatsBomb-Ereignisdaten · %1$s gegen %2$s</string>
+    <string name="al_guide_source_trimmed"> (gekürzte Stichprobe)</string>
+    <string name="al_metric_field_tilt">Feldneigung</string>
+    <string name="al_metric_counts">Zählwerte</string>
+    <string name="al_metric_network">Passnetz</string>
+    <string name="al_metric_sequences">Sequenzen</string>
+    <string name="al_metric_win_probability">Siegwahrscheinlichkeit</string>
+    <string name="al_metric_per_90">Pro 90</string>
+    <string name="al_metric_set_piece">Standard-Wert</string>
+    <string name="al_metric_load_ratio">Belastungsverhältnis</string>
+</resources>

@@ -1,0 +1,140 @@
+{
+ "_comment": "Windows from REFERENCE-MAP.md. Reference clips are owner-local (not in repo): place at scripts/capture-compare/references/<clip>.mp4 or pass paths. Reel + Inside Run MISSING: flagged, never substituted.",
+ "capture_pngs": {
+  "_comment": "Robolectric CaptureSetShotsTest output (fraction-stepped, NOT frame pacing)",
+  "dir": "android/app/build/shots",
+  "landing_diff": {
+   "luminance_threshold": 12,
+   "stride": 6,
+   "tolerance_pct": 0.5
+  },
+  "log_prefix": "CAPTURE",
+  "pattern": "capture-{home,learn,reader}-{fwd,rev}-t{000,100,200,300,385,500,700}.png"
+ },
+ "clips": {
+  "awwwards": {
+   "destination": "Reader scene -> tactical/analysis -> evidence, anchored figures, type stagger 400-600ms. NOTE: brief said ~23s, present file 12.05s - owner to confirm.",
+   "expected": {
+    "duration_s": 12.05,
+    "fps": 30,
+    "height": 720,
+    "width": 720
+   },
+   "file_glob": "scripts/capture-compare/references/awwwards.mp4",
+   "windows": {
+    "camera": {
+     "end_s": 8.0,
+     "note": "continuous camera push/orbit ~7s, title occluded, data layer staggers in",
+     "start_s": 2.0
+    },
+    "settle": {
+     "end_s": 12.0,
+     "note": "Discovery settle hold, ring arc, text columns",
+     "start_s": 7.0
+    }
+   }
+  },
+  "inside-run": {
+   "destination": "Uncut pilot: library -> Inside Run -> commit -> reveal -> drill -> edit/save/reopen -> Game Model -> Back restore",
+   "expected": {},
+   "file_glob": null,
+   "missing": true,
+   "windows": {}
+  },
+  "netflix": {
+   "destination": "Learn/Feed cover strip -> detail expand from exact bounds, Back restores (CoverStripView)",
+   "expected": {
+    "duration_s": 10.5,
+    "fps": 30,
+    "height": 540,
+    "width": 720
+   },
+   "file_glob": "scripts/capture-compare/references/netflix.mp4",
+   "windows": {
+    "expand": {
+     "end_s": 5.5,
+     "note": "focus shift, selected grows from exact bounds ~1s, gallery scatter ~5s",
+     "start_s": 1.5
+    },
+    "reverse": {
+     "end_s": 10.0,
+     "note": "reverse to strip ~1s, focus/scroll restored, no snap",
+     "start_s": 6.5
+    }
+   }
+  },
+  "planets": {
+   "destination": "Reader flat tactical board push-in (ScenePitchView), full-width rectangular pitch",
+   "expected": {
+    "duration_s": 10.7,
+    "fps": 30,
+    "height": 720,
+    "width": 720
+   },
+   "file_glob": "scripts/capture-compare/references/planets.mp4",
+   "windows": {
+    "approach": {
+     "end_s": 4.0,
+     "note": "hold ~2s, camera approach/pull-through ~1.5s",
+     "start_s": 1.5
+    },
+    "return": {
+     "end_s": 9.5,
+     "note": "return EARTH, settle identical to start framing",
+     "start_s": 6.5
+    },
+    "swap": {
+     "end_s": 6.5,
+     "note": "MERCURY swap, neighbours Sun/Venus",
+     "start_s": 3.5
+    }
+   }
+  },
+  "qatar": {
+   "destination": "Home/Learn/Analyse hero swap (MaskRevealView), dock/search pill anchored, rail peek",
+   "expected": {
+    "duration_s": 21.42,
+    "fps": 30,
+    "height": 720,
+    "width": 720
+   },
+   "file_glob": "scripts/capture-compare/references/qatar.mp4",
+   "windows": {
+    "arch-swap": {
+     "end_s": 10.5,
+     "note": "EXPLORE arch, cloud mask travels, headline occluded",
+     "start_s": 6.5
+    },
+    "detail": {
+     "end_s": 21.4,
+     "note": "card -> detail page",
+     "start_s": 16.5
+    },
+    "hero-swap": {
+     "end_s": 5.5,
+     "note": "hold ~3s, ~4s topic swap uncovered L->R, settle",
+     "start_s": 3.0
+    },
+    "reverse": {
+     "end_s": 13.5,
+     "note": "return to WELCOME hero, orbit re-settles",
+     "start_s": 10.5
+    },
+    "scroll-carry": {
+     "end_s": 16.5,
+     "note": "hero recedes, pill rises, cards uncovered beneath",
+     "start_s": 13.5
+    }
+   }
+  },
+  "reel": {
+   "destination": "Chapter/shape occlusion reveals, staggered arrival (reader)",
+   "expected": {
+    "duration_s": 6.3
+   },
+   "file_glob": null,
+   "missing": true,
+   "windows": {}
+  }
+ }
+}

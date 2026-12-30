@@ -1,0 +1,92 @@
+// Foundation track (Phase 2, UEFA C preparation) — 47 lessons in 8 blocks (f-38 removed 2026-12-17).
+// Authored in js/foundation/f-a.js … f-h.js; this file only declares the track entry
+// and the merge. Loaded together with the block files by tools/export-curriculum.js,
+// tools/check-content-quality.js and tests/test.js (see docs/redesign/06-phase2-format-spec.md §4).
+// Count assertions (2026-12-20): 12 tracks, 570 lessons; this track contributes 47 (f-01..f-48 minus removed f-38).
+// Updated 4 Dec 2026 (B lane); the Foundation counts themselves are unchanged.
+const FOUNDATION_TRACK = {
+  id: "t9",
+  num: 9,
+  stage: "Foundation",
+  name: "Foundation — UEFA C",
+  purpose: "Vom ersten Training bis zum ersten Portfolio: Wer die 47 Lektionen dieses Tracks durchgearbeitet hat, hält eine komplette Einheit nach einem Plan, liest Spiel und Spieler und trifft Entscheidungen im Moment, coacht altersgerecht und sicher — und belegt das mit echten Einheiten und Spielen statt mit Behauptungen.",
+  source: "UEFA Coaching Convention 2020; UEFA C Diploma; DFB Ausbildungsordnung 2022; IFAB Laws of the Game 2026/27",
+  outcomes: [
+    "Du hältst eine komplette Trainingseinheit nach einem Plan — mit Ziel, Hauptteil, Spielform und Auswertung.",
+    "Du liest das Spiel (Phasen, Momente, Spielstand) und triffst Entscheidungen im Moment statt nach Gefühl.",
+    "Du coacht altersgerecht (U8–U10 / U11–U13 / U14–U16 / U17+ Erwachsene) und sicher — einschließlich Safeguarding und Erster Hilfe.",
+    "Du belegst dein Können mit einem Portfolio aus echten Einheiten, Spielbeobachtungen und einem Trainingszyklus."
+  ],
+  competencies: [
+    "Einheiten entwerfen und halten (Problem, Gerüst, Spielformen, Eingriffe im Spiel)",
+    "Spielprinzipien anwenden (Angriff, Verteidigung, Umschalten) und ein erstes Spielmodell auf einer Seite beschreiben",
+    "Spielregeln und Spielleitung (Laws of the Game, Schiedsrichter, Seitenlinie)",
+    "Coaching-Methode (Stile, Feedback, Fragen, schwierige Gespräche, Mannschaftskultur)",
+    "Safeguarding, Welfare und Sicherheit (erkennen, dokumentieren, melden; Erste Hilfe)",
+    "Beobachten, protokollieren und reflektieren (Einheit, Spiel, Zyklus, Portfolio)"
+  ],
+  masteryCriteria: [
+    "Alle 47 Lektionen auf Mastery 2 (Proficient) und mindestens 12 auf Mastery 3 (Mastered).",
+    "Mindestens eine Lektion auf Mastery 3 in jedem der Blöcke C (Prinzipien), D (Einheiten) und E (Methode).",
+    "Mindestens eine echte, protokollierte Trainingseinheit mit einer Mannschaft (Block-H-Gate).",
+    "Portfolio (f-48) aus Spielbeobachtung, Trainingszyklus und beobachteter Einheit — nur echte Belege, keine erfundenen Zahlen."
+  ],
+  capstone: "Dein Foundation-Portfolio (f-48): Spielbeobachtung mit zehn protokollierten Ereignissen, ein Trainingszyklus (Spiel → Einheit → Rückblick) und eine beobachtete Einheit mit Nachgespräch und Entwicklungsplan.",
+  revision: "Nach Block H: Wiederhole die Entscheidungsprotokolle aus Block C und die Einheiten-Gerüste aus Block D an echten Einheiten, bevor du in den B-Track gehst. Die Zyklus-Lektionen f-43–f-45 sind die Wiederholungsgrundlage.",
+  evidenceBasis: "UEFA Coaching Convention 2020 (Art. 8, 11, 12); UEFA C Diploma (60 Stunden: 50 angeleitet + 10 Praxiserfahrung); DFB Ausbildungsordnung 2022; IFAB Laws of the Game 2026/27; FA Safeguarding Children Course; IOC Consensus Statement on Youth Athletic Development (BJSM 2015).",
+  prerequisites: [],
+  lessons: [
+    { id: "f-01", name: "Was ein Trainer wirklich tut" },
+    { id: "f-02", name: "Deine Trainerphilosophie auf einer Seite" },
+    { id: "f-03", name: "Wie Spieler lernen: sehen, ausprobieren, wiederholen" },
+    { id: "f-04", name: "Die erste Einheit mit einer neuen Mannschaft" },
+    { id: "f-05", name: "Deine Spieler kennen: Alter, Niveau und was sie als Nächstes brauchen" },
+    { id: "f-06", name: "Reflektieren wie ein Trainer: die 10-Minuten-Nachbesprechung" },
+    { id: "f-07", name: "Die Spielregeln in einfacher Sprache: Spiel, Ball und Spieler" },
+    { id: "f-08", name: "Abseits, so erklärt, dass Spieler es verstehen" },
+    { id: "f-09", name: "Fouls, Karten und Vorteil: Gesetz 12" },
+    { id: "f-10", name: "Spielfortsetzungen: Freistöße, Einwurf, Abstoß, Eckstoß" },
+    { id: "f-11", name: "Mit dem Schiedsrichter arbeiten: Widerspruch, Spielleitung und deine Seitenlinie" },
+    { id: "f-12", name: "Spieltag 1: dein erstes Spiel als verantwortlicher Trainer" },
+    { id: "f-13", name: "Angriffsprinzipien: Breite, Tiefe, Unterstützung und Durchbruch" },
+    { id: "f-14", name: "Verteidigungsprinzipien: Druck, Absicherung, Gleichgewicht und Kompaktheit" },
+    { id: "f-15", name: "Umschalten: die fünf Sekunden, die Spiele entscheiden" },
+    { id: "f-16", name: "Das Spiel lesen: Phasen, Momente und Spielstand" },
+    { id: "f-17", name: "Formationen sind kein Spielmodell" },
+    { id: "f-18", name: "Die ersten Prinzipien deiner Mannschaft: Angriff, Verteidigung, Umschalten auf einer Seite" },
+    { id: "f-19", name: "Vom Problem ausgehen, nicht von der Übung" },
+    { id: "f-20", name: "Das Gerüst einer Einheit: Aufwärmen, Hauptteil, Spiel, Auswertung" },
+    { id: "f-21", name: "Spiel zuerst oder Leiter? Den richtigen Weg wählen" },
+    { id: "f-22", name: "Kleinfeldspiele, die lehren: Spielerzahl, Raum und Regeln" },
+    { id: "f-23", name: "Im Spiel coachen: Einfrieren, fragen, laufen lassen" },
+    { id: "f-24", name: "Deine erste komplette Einheit entwerfen — und kritisieren lassen" },
+    { id: "f-25", name: "Trainerstile: Anweisen, fragen, entdecken lassen" },
+    { id: "f-26", name: "Weniger reden, mehr coachen: klar, kurz, rechtzeitig" },
+    { id: "f-27", name: "Feedback, das Verhalten verändert" },
+    { id: "f-28", name: "Fragen, die Spieler zum Denken bringen" },
+    { id: "f-29", name: "Das schwierige Gespräch: das Einzelgespräch mit einem Spieler" },
+    { id: "f-30", name: "Mannschaftskultur: Normen, die man sehen kann, keine Slogans an der Wand" },
+    { id: "f-31", name: "Safeguarding ist ein System — und du bist ein Teil davon" },
+    { id: "f-32", name: "Erkennen, dokumentieren, melden: wenn etwas nicht stimmt" },
+    { id: "f-33", name: "Sichere Einheiten: Umgebung, Betreuung, Fahrten und Nachrichten" },
+    { id: "f-34", name: "Erste Hilfe an der Seitenlinie: was ein Trainer können muss" },
+    { id: "f-35", name: "Belastung, Erholung und wachsende Körper" },
+    { id: "f-36", name: "Dein eigener Druck: das Wohlbefinden des Trainers" },
+    { id: "f-37", name: "Kinder sind keine kleinen Erwachsenen: wie das Alter das Coaching verändert" },
+    { id: "f-39", name: "U11–U13 coachen: Technik, Selbstvertrauen und faire Auswahl" },
+    { id: "f-40", name: "U14–U16 coachen: Taktik, Identität und Druck" },
+    { id: "f-41", name: "Erwachsene coachen (U17+): Motivation, Rollen und Ehrlichkeit" },
+    { id: "f-42", name: "Jeder Spieler entwickelt sich anders: Wachstum, Reifung und Fairness" },
+    { id: "f-43", name: "Eine fremde Trainingseinheit studieren: protokollieren, was der Trainer tut" },
+    { id: "f-44", name: "Ein Profispiel auf Video wie ein Trainer beobachten: zehn Ereignisse protokollieren, dann deuten" },
+    { id: "f-45", name: "Dein erster Lernzyklus: Spiel → Entwurf → Rückblick" },
+    { id: "f-46", name: "Eine Einheit halten und geprüft werden: die Probe — auch ohne eigene Mannschaft" },
+    { id: "f-47", name: "Das Nachgespräch mit dir selbst: Feedback auf deine Studienarbeit — und dein Entwicklungsplan" },
+    { id: "f-48", name: "Dein Foundation-Portfolio: beweise aus Studienarbeit, dass du coachen kannst" }
+  ]
+};
+const FOUNDATION_LESSONS = Object.assign({},
+  FOUNDATION_BLOCK_A.lessons, FOUNDATION_BLOCK_B.lessons,
+  FOUNDATION_BLOCK_C.lessons, FOUNDATION_BLOCK_D.lessons,
+  FOUNDATION_BLOCK_E.lessons, FOUNDATION_BLOCK_F.lessons,
+  FOUNDATION_BLOCK_G.lessons, FOUNDATION_BLOCK_H.lessons);

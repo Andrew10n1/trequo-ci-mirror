@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Analyse journey chrome (26 Dec 2026): every user-visible literal owned
+     by AnalyseJourney (step labels, the eight questions, next/unguided/
+     switch/card-cue/evidence/artefact/carry/continuity/learn copy) moved
+     from inline EN/DE pairs behind a german flag to resources. EN in
+     values/ and values-en/ mirrors the former literals exactly, templates
+     included; DE in values-de/ is the former inline German verbatim.
+     CHECKED_PERSONAL_USE: German checked by the lane author against the EN
+     source, du-form as in the former inline copy. Stored question ids,
+     routes, metric/phase ids and the store key are unchanged data, not
+     in this file. -->
+<resources>
+    <string name="aj_step_question">Frage</string>
+    <string name="aj_step_pick">Wählen</string>
+    <string name="aj_step_evidence">Belege</string>
+    <string name="aj_step_interpret">Deuten</string>
+    <string name="aj_step_next">Weiter</string>
+    <string name="aj_q_concede_label">Warum haben wir ein Tor kassiert?</string>
+    <string name="aj_q_concede_look_for">Raum im Rücken · Deckungsschatten</string>
+    <string name="aj_q_concede_interpret">Struktur oder ein verlorenes Duell?</string>
+    <string name="aj_q_concede_learn">Lernen: Replay lesen</string>
+    <string name="aj_q_space_label">Wo war der Raum?</string>
+    <string name="aj_q_space_look_for">Zwischen den Linien · schwache Seite</string>
+    <string name="aj_q_space_interpret">Wer konnte mit Blick nach vorne empfangen?</string>
+    <string name="aj_q_space_learn">Lernen: Zahlen lesen</string>
+    <string name="aj_q_press_label">Hat das Pressing funktioniert?</string>
+    <string name="aj_q_press_look_for">Erster Sprung · Anlaufen · zweiter Ball</string>
+    <string name="aj_q_press_interpret">Durch uns oder um uns herum?</string>
+    <string name="aj_q_press_learn">Lernen: Pressing-Zahlen</string>
+    <string name="aj_q_train_label">Was trainieren wir als Nächstes?</string>
+    <string name="aj_q_train_look_for">Ein Muster, nicht ein Moment</string>
+    <string name="aj_q_train_interpret">Ein Thema für diese Woche.</string>
+    <string name="aj_q_train_learn">Einheit planen</string>
+    <string name="aj_q_setpieces_label">Kosten uns Standards?</string>
+    <string name="aj_q_setpieces_look_for">Erster Kontakt · zweiter Ball · Zuordnung</string>
+    <string name="aj_q_setpieces_interpret">Schema, Hereingabe oder Duell?</string>
+    <string name="aj_q_setpieces_learn">Lernen: Standardwert</string>
+    <string name="aj_q_buildup_label">Kommen wir durchs Pressing?</string>
+    <string name="aj_q_buildup_look_for">Freier Mann · dritter Mann · Restverteidigung</string>
+    <string name="aj_q_buildup_interpret">Struktur oder erster Kontakt?</string>
+    <string name="aj_q_buildup_learn">Lernen: Progression und Tilt</string>
+    <string name="aj_q_player_label">Wird er besser?</string>
+    <string name="aj_q_player_look_for">Rolle · Minuten · gleiche Zählweise</string>
+    <string name="aj_q_player_interpret">Entwicklung oder leichtere Minuten?</string>
+    <string name="aj_q_player_learn">Lernen: Benchmarks ehrlich</string>
+    <string name="aj_q_opponent_label">Wie schaden sie Gegnern?</string>
+    <string name="aj_q_opponent_look_for">Stärken zuerst · wiederholtes Muster</string>
+    <string name="aj_q_opponent_interpret">Was müssen wir ihnen nehmen?</string>
+    <string name="aj_q_opponent_learn">Lernen: Gegneranpassung</string>
+    <string name="aj_open_demo">Demo öffnen</string>
+    <string name="aj_import_clip">Clip importieren</string>
+    <string name="aj_choose_question">Frage wählen</string>
+    <string name="aj_search_match">Spiel suchen</string>
+    <string name="aj_saved_analyses">Gespeicherte Analysen</string>
+    <string name="aj_write_artefact">Artefakt schreiben</string>
+    <string name="aj_browse_matches">Spiele durchsuchen</string>
+    <string name="aj_explore_unguided">Frei erkunden</string>
+    <string name="aj_commit_read">Lesart festlegen</string>
+    <string name="aj_learn_data">Datenanalyse lernen</string>
+    <string name="aj_next_offline_title">Offline. Starte auf dem Gerät.</string>
+    <string name="aj_next_offline_body">Demo, Gespeichertes und eigene Clips gehen weiter.</string>
+    <string name="aj_next_none_title">Hier ist noch nichts.</string>
+    <string name="aj_next_none_body">Ein Teamname genügt — oder bring einen Clip mit.</string>
+    <string name="aj_next_start_title">Beginne mit einer Frage.</string>
+    <string name="aj_next_start_body">Wähle, was du wissen willst. Der Rest folgt.</string>
+    <string name="aj_next_pick_title">Jetzt ein Spiel wählen.</string>
+    <string name="aj_next_pick_body">Öffne eins unten. Achte auf: %1$s.</string>
+    <string name="aj_next_reopen_title">Belege wieder öffnen.</string>
+    <plurals name="aj_next_reopen_body">
+        <item quantity="one">%1$d gespeichert. Dann frag: %2$s</item>
+        <item quantity="other">%1$d gespeichert. Dann frag: %2$s</item>
+    </plurals>
+    <string name="aj_next_pick_clip_title">Spiel oder Clip wählen.</string>
+    <string name="aj_next_pick_clip_body">Suche unten, oder die Demo. Achte auf: %1$s.</string>
+    <string name="aj_unguided_offline_title">Offline. Frei weiter stöbern.</string>
+    <string name="aj_unguided_artefact_title">Aus Stöbern wird ein Artefakt.</string>
+    <string name="aj_unguided_artefact_body">Halte eine Beobachtung, eine Deutung, einen nächsten Schritt fest.</string>
+    <string name="aj_unguided_open_title">Frei ein Spiel öffnen.</string>
+    <string name="aj_unguided_open_body">Kein Frage-Zwang: Szene wählen, dann deuten.</string>
+    <string name="aj_unguided_saved_title">Gespeichertes wieder öffnen.</string>
+    <plurals name="aj_unguided_saved_body">
+        <item quantity="one">%1$d gespeichert. Vergleiche mit heute.</item>
+        <item quantity="other">%1$d gespeichert. Vergleiche mit heute.</item>
+    </plurals>
+    <string name="aj_unguided_demo_title">Mit der Demo starten.</string>
+    <string name="aj_unguided_demo_body">Getrackte Demo öffnen, frei erkunden, dann eigenes Spiel.</string>
+    <string name="aj_switch_guided_title">Geführt weiter?</string>
+    <string name="aj_switch_guided_body">Eine Frage ordnet Belege, Deutung und Lernen.</string>
+    <string name="aj_switch_free_title">Frei erkunden?</string>
+    <string name="aj_switch_free_body">Ohne Frage stöbern; das Artefakt bleibt der Abschluss.</string>
+    <string name="aj_card_cue">Für \"%1$s\" achte auf: %2$s.</string>
+    <string name="aj_evidence_pick_title">Zuerst eine Frage wählen.</string>
+    <string name="aj_evidence_pick_body">Dann ordnen sich die Belege um sie herum.</string>
+    <string name="aj_evidence_answer_title">Beantworte zuerst deine Frage: %1$s</string>
+    <string name="aj_evidence_commit_body">Markierte Phasen-Lesart festlegen. Achte auf: %1$s.</string>
+    <string name="aj_evidence_video_body">Nur Video: Lesarten gespeichert, Prüfung bei Eventdaten. Achte auf: %1$s.</string>
+    <string name="aj_evidence_in_body">Belege sind da. Jetzt die Zahl dahinter lernen, dann coachen.</string>
+    <string name="aj_artefact_pick_body">Das Artefakt beantwortet sie mit Belegen.</string>
+    <string name="aj_artefact_commit_title">Erst die Lesart festlegen.</string>
+    <string name="aj_artefact_commit_body">Dann wird sie ein bewertetes Artefakt. Achte auf: %1$s.</string>
+    <string name="aj_artefact_write_body">Lesart steht. Als Artefakt gegen die Rubrik schreiben.</string>
+    <string name="aj_carry_line">Deine Frage: %1$s Achte auf: %2$s. Dann: %3$s</string>
+    <string name="aj_continuity_train_body">Belege gelesen. Muster in ein Einheitsthema verwandeln.</string>
+    <string name="aj_continuity_learn_body">Belege gelesen. Zahlen lesen lernen: Modul %1$s.</string>
+    <string name="aj_learn_title">Zahlen lesen lernen.</string>
+    <string name="aj_learn_body">Zwölf kurze Module, Diagramm zuerst.</string>
+    <string name="aj_learn_look_body">Achte auf: %1$s.</string>
+</resources>

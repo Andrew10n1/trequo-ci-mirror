@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MatchLab clips library + clip detail copy (27 Dec 2026): the
+     library card (count, search, minute bands, phase collection,
+     sort, per-clip rows, event markers, share) and the detail card
+     (evidence ledger, name/minute forms, saved view, logged-near
+     list, section titles, delete). The screen resolves the same
+     copy from MatchLabClipsCopy EN/DE tables via one german flag;
+     these resources are the resource form, asserted equal to the
+     tables per index by MatchLabClipsGermanStringsTest. EN in
+     values/ and values-en/ mirrors the former literals exactly;
+     DE in values-de/ differs for every key. CHECKED_PERSONAL_USE:
+     German checked by the lane author against the EN source,
+     du-form; stored values stay canonical, only display copy is
+     localised. -->
+<resources>
+
+
+    <string name="mlcl_removed">Clip entfernt</string>
+    <string name="mlcl_title">%1$s Clips zu diesem Spiel</string>
+    <plurals name="mlcl_count">
+        <item quantity="one">%1$d Clip zu diesem Spiel</item>
+        <item quantity="other">%1$d Clips zu diesem Spiel</item>
+    </plurals>
+    <string name="mlcl_search_hint">Clips nach Namen suchen…</string>
+    <string name="mlcl_all">Alle</string>
+    <string name="mlcl_no_minute">Ohne Minute</string>
+    <string name="mlcl_all_phases">Alle Phasen</string>
+    <string name="mlcl_phase_in">In Ballbesitz</string>
+    <string name="mlcl_phase_out">Ohne Ballbesitz</string>
+    <string name="mlcl_phase_att">Off. Umschalten</string>
+    <string name="mlcl_phase_def">Def. Umschalten</string>
+    <string name="mlcl_phase_set">Standard</string>
+    <string name="mlcl_untagged">Ohne Phase</string>
+    <string name="mlcl_sort_minute">Sortierung: nach Minute</string>
+    <string name="mlcl_sort_newest">Sortierung: neueste zuerst</string>
+    <string name="mlcl_share">Laborbericht teilen</string>
+    <string name="mlcl_share_fail">Auf diesem Gerät kann nichts Text teilen</string>
+    <string name="mlcl_share_note">Textbericht — das Web-Labor exportiert PDF; auf Android wird derselbe zusammengestellte Text geteilt.</string>
+    <string name="mlcl_empty_none">Noch keine Clips mit diesem Spiel verknüpft. Ein Clip öffnet dort, wo du ihn markiert hast, und bleibt nur mit diesem Protokoll verknüpft — ein neues Spiel beginnt ohne.</string>
+    <string name="mlcl_empty_search">Keine Clips passen zu dieser Suche. Lösche die Suche oder wähle ein anderes Zeitfenster.</string>
+    <string name="mlcl_open_cd">Diesen Clip öffnen</string>
+    <string name="mlcl_remove_cd">Diesen Clip entfernen</string>
+    <string name="mlcl_near_none">Keine Ereignisse nahe dieser Minute erfasst.</string>
+    <plurals name="mlcl_near">
+        <item quantity="one">%1$d Ereignis nahe dieser Minute erfasst.</item>
+        <item quantity="other">%1$d Ereignisse nahe dieser Minute erfasst.</item>
+    </plurals>
+    <string name="mlcl_details">Details ansehen</string>
+    <string name="mlcl_illustrates">Veranschaulicht: %1$s</string>
+    <string name="mlcl_jump">Spring zu einem erfassten Moment in diesem Clip:</string>
+    <plurals name="mlcl_more_moments">
+        <item quantity="one">+%1$d weiterer erfasster Moment</item>
+        <item quantity="other">+%1$d weitere erfasste Momente</item>
+    </plurals>
+    <string name="mlcl_back">%1$s Zurück zu den Clips</string>
+    <string name="mlcl_untitled">Clip ohne Titel</string>
+    <string name="mlcl_open_at">Öffnen bei %1$s</string>
+    <string name="mlcl_ledger_kicker">BELEGPROTOKOLL</string>
+    <string name="mlcl_ledger_obs">Beobachtung</string>
+    <string name="mlcl_ledger_hyp">Hypothese</string>
+    <string name="mlcl_ledger_dec">Entscheidung</string>
+    <string name="mlcl_ledger_test">Prüfung</string>
+    <string name="mlcl_obs_none">Keine Ereignisse nahe dieser Minute erfasst — der Clip steht für sich.</string>
+    <plurals name="mlcl_obs">
+        <item quantity="one">%1$d Ereignis nahe %2$s erfasst.</item>
+        <item quantity="other">%1$d Ereignisse nahe %2$s erfasst.</item>
+    </plurals>
+    <string name="mlcl_hyp_none">Noch keine Vorhersage geschrieben.</string>
+    <string name="mlcl_hyp_yours">Deine geführte Antwort: %1$s</string>
+    <string name="mlcl_dec_none">Noch keine Phase markiert.</string>
+    <string name="mlcl_dec_tagged">Markierte Phase: %1$s.</string>
+    <string name="mlcl_test_routine">Urteil zur Routine: %1$s — deine festgehaltene Entscheidung, kein Ergebnis.</string>
+    <string name="mlcl_test_principle">Aus der Übung wurde ein Prinzip ins Spielmodell geschrieben — gespeichert, nicht bewertet.</string>
+    <string name="mlcl_test_none">Noch nichts zum Prüfen festgehalten. Nutze die Übung unten, um Arbeit abzulegen.</string>
+    <string name="mlcl_name_label">Bezeichnung</string>
+    <string name="mlcl_name_hint">Was passiert in diesem Clip?</string>
+    <string name="mlcl_save_name">Namen speichern</string>
+    <string name="mlcl_name_saved">Name gespeichert</string>
+    <string name="mlcl_name_not_saved">Dieser Name wurde nicht gespeichert</string>
+    <string name="mlcl_minute_label">Spielminute</string>
+    <string name="mlcl_minute_hint">Spielminute, in der dieser Clip beginnt, z. B. 63</string>
+    <string name="mlcl_save_minute">Minute speichern</string>
+    <string name="mlcl_enter_minute">Gib eine Minute ein, z. B. 63</string>
+    <string name="mlcl_minute_saved">Minute gespeichert</string>
+    <string name="mlcl_minute_not_saved">Diese Minute wurde nicht gespeichert</string>
+    <string name="mlcl_saved_remove">%1$s Gespeicherte Ansicht — entfernen</string>
+    <string name="mlcl_save_view">%1$s Diese Ansicht speichern</string>
+    <string name="mlcl_saved_removed">Aus gespeicherten Ansichten entfernt</string>
+    <string name="mlcl_saved_device">Auf diesem Gerät gespeichert</string>
+    <string name="mlcl_logged_near">Nahe diesem Clip erfasst</string>
+    <string name="mlcl_tag_minute">Markiere oben eine Minute, um die Ereignisse rundherum zu sehen.</string>
+    <plurals name="mlcl_no_events_within">
+        <item quantity="one">Keine Ereignisse innerhalb von %1$d Minute um %2$d\' erfasst.</item>
+        <item quantity="other">Keine Ereignisse innerhalb von %1$d Minuten um %2$d\' erfasst.</item>
+    </plurals>
+    <string name="mlcl_event_fallback">Ereignis</string>
+    <string name="mlcl_logged_note">Das sind die Ereignisse, die du erfasst hast, keine Analyse. Clip und Protokoll bleiben nur mit diesem Spiel verknüpft.</string>
+    <string name="mlcl_section_tags">Markierungen</string>
+    <string name="mlcl_section_guided">Geführte Frage</string>
+    <string name="mlcl_section_setpiece">Standardroutine entwerfen</string>
+    <string name="mlcl_section_practice">Übung aus diesem Clip</string>
+    <string name="mlcl_delete">Diesen Clip löschen</string>
+    <string name="mlcl_delete_confirm">Nochmal tippen, um diesen Clip zu löschen</string>
+    <string name="mlcl_expanded">%1$s, ausgeklappt</string>
+    <string name="mlcl_collapsed">%1$s, eingeklappt</string>
+
+</resources>

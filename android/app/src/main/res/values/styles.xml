@@ -1,0 +1,39 @@
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:colorAccent">@color/trequo_accent_royal_gold</item>
+        <item name="android:windowBackground">@color/trequo_bg</item>
+        <item name="android:statusBarColor">@color/trequo_bg</item>
+        <item name="android:navigationBarColor">@color/trequo_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+
+    <!-- Runtime-selected system accents keep native Android controls aligned with Trequo's palette. -->
+    <style name="AppTheme.AcidLime" parent="AppTheme">
+        <item name="android:colorAccent">@color/trequo_accent_acid_lime</item>
+    </style>
+    <style name="AppTheme.PitchGreen" parent="AppTheme">
+        <item name="android:colorAccent">@color/trequo_accent_pitch_green</item>
+    </style>
+    <style name="AppTheme.IceBlue" parent="AppTheme">
+        <item name="android:colorAccent">@color/trequo_accent_ice_blue</item>
+    </style>
+    <style name="AppTheme.Amber" parent="AppTheme">
+        <item name="android:colorAccent">@color/trequo_accent_amber</item>
+    </style>
+    <style name="AppTheme.Violet" parent="AppTheme">
+        <item name="android:colorAccent">@color/trequo_accent_violet</item>
+    </style>
+    <style name="AppTheme.Teal" parent="AppTheme">
+        <item name="android:colorAccent">@color/trequo_accent_teal</item>
+    </style>
+    <style name="AppTheme.Rose" parent="AppTheme">
+        <item name="android:colorAccent">@color/trequo_accent_rose</item>
+    </style>
+    <!-- Bottom sheet: rises from its own edge, leaves the way it came. -->
+    <style name="TrequoSheetAnimation">
+        <item name="android:windowEnterAnimation">@anim/trequo_sheet_enter</item>
+        <item name="android:windowExitAnimation">@anim/trequo_sheet_exit</item>
+    </style>
+</resources>

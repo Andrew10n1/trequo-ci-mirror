@@ -1,0 +1,561 @@
+package com.pitchcraft.coach;
+
+import android.content.Context;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+/**
+ * Home whole-family exhibit grammar (2026-12-30, base a715ac80):
+ * everything under the framed hero speaks one language — square,
+ * hairline plaque rows on the room ground, cream serif words,
+ * muted mono numerals, no boxed cards, no pill/primary/secondary
+ * buttons, no gold slabs or circles. Gold stays the hero frame's
+ * once-per-viewport accent; below-fold actions take no gold.
+ * Home-owned on purpose: the Learn lane owns LearnHubBlocks and
+ * its plaque rows, so the two redesign lanes stay file-disjoint.
+ */
+final class HomeExhibit {
+    static final int PLAQUE_RADIUS_DP = 0;
+    static final int PLAQUE_MIN_DP = 56;
+    static final int INDEX_NUMERAL_COL_DP = 44;
+    static final int FOOTER_MIN_DP = 56;
+    // Footer captions one line at 320/XL (train37: D-Jugend
+    // wrapped at the hyphen): narrow cell padding + autosize
+    // floor, never a second line, never ellipsised.
+    static final int FOOTER_CELL_PAD_DP = 2;
+    // Redesign7: these describe the shipped closing-index
+    // caption (index-title size, autosize floor 14) -- the
+    // old 13/10 described a caption that no longer exists.
+    static final int FOOTER_CAPTION_MAX_SP = 22;
+    static final int FOOTER_CAPTION_MIN_SP = 14;
+    static final int CLOSING_PHOTO_H_DP = 190;
+    static final int COVER_PLAQUE_MIN_DP = 120;
+    // Redesign4: closing plate carries the same 10dp mat as the
+    // hero frame (was a 1dp grey border); footer is a 2x2 index
+    // grid so DE/XL captions (Einstellungen at XL) hold one
+    // line in a half-width cell instead of clipping in a
+    // quarter-width cell; cover title autosizes instead of
+    // clipping past 3 lines at 320/XL/DE.
+    static final int CLOSING_MAT_DP = 10;
+    static final int FOOTER_COLS = 2;
+    static final int COVER_TITLE_MAX_SP = 34;
+    static final int COVER_TITLE_MIN_SP = 24;
+    static final int SESSION_ROW_MIN_DP = 72;
+    // Redesign5 (whole family, numbered rooms): every Home
+    // section below the hero is a numbered exhibition room with
+    // ONE head grammar (hairline, muted serif numeral in the
+    // index column, cream serif room title, quiet meta line).
+    // The mixed sectionHead/kicker/label heads, footer glyph
+    // menu, evidence dots and credit drawer were four competing
+    // grammars under one framed hero. Room numbers are fixed
+    // gallery numbers: a conditional room (first-use route,
+    // mission) simply stays closed, numbers never renumber.
+    // Redesign6 (whole family, one wall): fifteen rooms in
+    // scroll order, each number used once. Redesign5 left
+    // three rooms numbered 09 (diagnostic, mission, focus)
+    // and three unnumbered blocks between rooms (evidence,
+    // calibration, editors note), so the gallery numbering
+    // lied about the walk. Conditional rooms stay closed
+    // with their number unused; numbers never renumber.
+    static final int ROOM_COUNT = 15;
+    static final int WALL_LABEL_SP = 15;
+    static final int STATEMENT_SP = 26;
+    static final int ROOM_TITLE_SP = 30;
+    static final int ROOM_META_SP = 15;
+    static final int INDEX_TITLE_SP = 22;
+    static final int CLUB_MAT_DP = 10;
+    // Redesign7 (whole family, one hang one scale): fifteen
+    // numbered rooms still hung at seven different intervals
+    // (top margins 36/28/14/10/40/8/20) and spoke at nine
+    // literal sizes (14/15/19/21/22 + TEXT_HEADING + sans
+    // body). A gallery hangs every work at one interval and
+    // labels it in one scale: room gap 40 everywhere, head
+    // pad 16, copy gap 8, numeral 22, plaque words 21 (hero
+    // plaque and below-fold actions finally one size), wall
+    // label/meta/detail 15, body 17 serif. No other literal
+    // size or room margin survives on Home.
+    static final int ROOM_GAP_DP = 40;
+    static final int HEAD_PAD_DP = 16;
+    static final int COPY_GAP_DP = 8;
+    static final int NUMERAL_SP = 22;
+    static final int PLAQUE_SP = 21;
+    static final int BODY_SP = 17;
+    // Redesign8 (whole family, one copy column one touch):
+    // room titles hung in the copy column (44dp numeral
+    // margin) while statements, body copy, plaque actions,
+    // follow rows, club captions and the masthead started
+    // flush at the wall edge -- two left edges in every
+    // room, so the walk read as app list under exhibit
+    // heads. Now every word below the hero hangs in the
+    // copy column under its room title; hairlines and
+    // framed plates stay full width, numerals stay in the
+    // margin. Hero headline/plaque (the framed work) and
+    // the closing 2x2 index grid keep their own columns.
+    // Touch grammar likewise one: every tappable Home
+    // surface takes the same press feedback + focus.
+    static final int COPY_COL_DP = INDEX_NUMERAL_COL_DP;
+    static final int PLAQUE_PAD_DP = 12;
+    // Redesign9 (whole family, one measure one leading one
+    // rhythm): redesign8 fixed the left edge, but every word
+    // still ran flush to the right wall, leading was the
+    // platform default at every size except body copy, and
+    // inside the rooms seven literal intervals (4/6/8/12/14/
+    // 18/20) still competed under the one room gap. A gallery
+    // label block has two edges, one leading rule and one
+    // internal rhythm: copy stops MEASURE_DP short of the
+    // wall (hairlines/plates stay full width), every text
+    // role takes leading extra = size/5 (body keeps its
+    // calmer 6dp), hyphenation stays off so DE compounds
+    // wrap whole, and internal intervals come only from
+    // COPY_GAP/PLAQUE_PAD/HEAD_PAD/BLOCK_GAP/ROOM_GAP.
+    // Hero headline/plaque, poster rail, load cells and the
+    // closing 2x2 grid keep their own columns (named
+    // exceptions, geometry pinned by earlier judges).
+    static final int MEASURE_DP = HEAD_PAD_DP;
+    static final int BLOCK_GAP_DP = 20;
+    static final int BODY_LEADING_DP = 6;
+    // Redesign10 (whole family, one ink one voice one
+    // hang): redesign9 fixed the label block's edges, but
+    // the words inside it still spoke in three voices
+    // (serif titles/body/plaques, default-sans labels/
+    // meta/detail/credit, italic statements + tagline),
+    // four unmapped inks (the same 15sp meta role was
+    // muted in one room, secondary in the next, alpha-
+    // lavender in room 01), and two hangs (room heads
+    // top-hung from their hairline while plaque/session/
+    // follow/footer rows centre-floated, so first lines
+    // sat at a different height in every adjacent row).
+    // A gallery label is one voice in one ink scale hung
+    // from one line: every word below the hero is the
+    // exhibit serif upright (the italic statement is the
+    // one spoken sentence, kept), ink is by role only
+    // (title/body/label/numeral, state-off = body ink),
+    // and every row hangs TOP from its hairline at
+    // PLAQUE_PAD. Hero headline/plaque and poster photo
+    // labels keep their framed-work voice (named
+    // exceptions, geometry pinned by earlier judges).
+    static final int INK_TITLE = PremiumUi.CREAM;
+    static final int INK_BODY = TrequoTheme.TEXT_SECONDARY;
+    static final int INK_LABEL = TrequoTheme.TEXT_MUTED;
+    static final int INK_NUMERAL =
+            PremiumUi.LABEL_MUTED_LAVENDER;
+    static final int INK_STATE_OFF = INK_BODY;
+    // Redesign11 (whole family, one caption under every
+    // plate): redesign10 unified voice/ink/hang, but the
+    // plates still stood alone -- hero headline floated over
+    // a void with no caption naming today's work, the
+    // closing plate's raw green pitch broke the duotone in
+    // the judged end frame, its inscription sat after the
+    // footer instead of under the work, and the D-Jugend
+    // footer caption wrapped at the hyphen. A gallery hangs
+    // every work with its caption directly under it: hero
+    // caption = today's real session title (EN+DE), club
+    // caption already under its plate, closing inscription
+    // under the closing plate. Every plate below the hero
+    // also takes the same violet wash over its duotone, so
+    // no raw hue survives even where a filter is ignored;
+    // gold stays the hero frame's once-only hairline.
+    static final float PLATE_WASH_ALPHA = 0.28f;
+    static final int CAPTION_MAX_LINES = 2;
+    // Redesign12 (whole family, one door no cut words):
+    // redesign11 hung a caption under every plate, but the
+    // doors still spoke three dialects -- hand-rolled plaque
+    // copies (daily-issue go, follow chips), a 26sp italic
+    // statement turned into the recent-work door, centred
+    // load cells overriding the plaque factory -- and every
+    // label role silently cut its words at a maxLines cap
+    // (wall 3, statement 6, body 8, heads/titles 2-3), so a
+    // long DE title at 320/XL lost its last lines with no
+    // ellipsis to confess it. A gallery door is one plaque
+    // and a wall label is whole: every tappable word on
+    // Home now comes from the plaque factories below
+    // (action / state / cell / decorative words), statements
+    // are spoken-only, and no label role caps its lines --
+    // the room grows and scrolls, the words stay whole at
+    // 411/320/XL/320-DE. Named exceptions keep their caps:
+    // hero plaque (2 whole lines, geometry pinned), cover
+    // title (autosize floor), footer caption (one sized
+    // line), plate caption (captionMaxLines by width).
+    static final int LOAD_COLS = 3;
+
+    /** Plate caption lines by width/text size: two where
+     *  they hold the whole session title, three at 320dp
+     *  or XL so a long DE title is never cut. Pure. */
+    static int captionMaxLines(int widthDp, float fontScale) {
+        return (widthDp > 0 && widthDp < 360)
+                || fontScale > 1.15f
+                ? CAPTION_MAX_LINES + 1 : CAPTION_MAX_LINES;
+    }
+
+    /** Load-cell width at a phone width: three equal cells
+     *  inside the 20dp page edge. Pure, pinned by test. */
+    static int loadCellWidthDp(int widthDp) {
+        return Math.max(0, (widthDp - 40) / LOAD_COLS);
+    }
+
+    /** Load-cell size that fits whole on one line where it
+     *  can: cell over the serif's ~0.5em average glyph,
+     *  fontScale carried, capped at the wall-label size,
+     *  floored readable (past the floor the cell wraps
+     *  whole to a second centred line, never cut). Pure.
+     *  Replaces the fixed 15sp that wrapped/clipped the
+     *  EN+DE load words in a third-width cell at 320. */
+    static int loadCellSp(int widthDp, float fontScale,
+                          int labelLength) {
+        int cell = loadCellWidthDp(widthDp);
+        float fs = fontScale <= 0f ? 1f : fontScale;
+        int len = Math.max(1, labelLength);
+        int fit = (int) Math.floor(cell / (0.5f * len * fs));
+        return Math.max(12, Math.min(WALL_LABEL_SP, fit));
+    }
+
+    /** Whole words: no line cap, no ellipsis, DE compounds
+     *  wrap whole. The one text-integrity rule (redesign12). */
+    static void wholeWords(TextView t) {
+        t.setMaxLines(Integer.MAX_VALUE);
+        t.setEllipsize(null);
+        t.setHyphenationFrequency(
+                android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+    }
+
+    /** Violet wash over a duotone plate. Pure colour. */
+    static int plateWash() {
+        return PremiumUi.withAlpha(ExhibitRoom.GROUND,
+                PLATE_WASH_ALPHA);
+    }
+
+    /** Footer caption size that fits whole on one line:
+     *  half-width cell (page edge accounted) over the
+     *  serif's ~0.5em average glyph, fontScale carried,
+     *  capped at the index size, floored readable. Pure.
+     *  Replaces autosize, whose SP floor let D-Jugend wrap
+     *  at the hyphen in the judged 320/XL frame. */
+    static int footerCaptionSp(int widthDp, float fontScale,
+                               int labelLength) {
+        int cell = footerCaptionWidthDp(widthDp);
+        float fs = fontScale <= 0f ? 1f : fontScale;
+        int len = Math.max(1, labelLength);
+        int fit = (int) Math.floor(cell / (0.5f * len * fs));
+        return Math.max(12, Math.min(FOOTER_CAPTION_MAX_SP,
+                fit));
+    }
+
+    /** The one label voice: exhibit serif, no tracking. */
+    static void voice(TextView t) {
+        t.setTypeface(TrequoType.headlineUpright(
+                t.getContext()));
+        t.setLetterSpacing(0f);
+    }
+
+    /** The one hang: first line under the hairline. Pure. */
+    static int hangGravity() {
+        return Gravity.TOP | Gravity.START;
+    }
+
+    /** Counter baseline pad beside a room title, dp. Pure. */
+    static int counterBaselinePadDp() {
+        return Math.max(0,
+                (ROOM_TITLE_SP - WALL_LABEL_SP) / 2);
+    }
+
+    /** Leading extra for a text role, dp: one rule at every
+     *  size. Pure, pinned by test. */
+    static int leadingExtraDp(int sp) {
+        return Math.max(2, sp / 5);
+    }
+
+    /** Apply the one leading + no-hyphenation rule. */
+    static void leading(TextView t, int sp) {
+        t.setLineSpacing(PremiumUi.dp(t.getContext(),
+                leadingExtraDp(sp)), 1f);
+        t.setHyphenationFrequency(
+                android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+    }
+
+    /** Copy measure at a phone width: page edge 20dp each
+     *  side, copy column left, measure right. Pure. */
+    static int copyMeasureDp(int widthDp) {
+        return Math.max(0, widthDp - 40 - COPY_COL_DP
+                - MEASURE_DP);
+    }
+
+    /** Club plate height by room width: a framed landscape
+     *  plate at every phone width, never the fixed 260dp band
+     *  that cropped portrait-tall at 320 and letterboxed at
+     *  411. Pure, pinned by test. */
+    static int clubPlateHeightDp(int widthDp) {
+        if (widthDp <= 0) return 220;
+        return Math.max(190, Math.min(280,
+                Math.round(widthDp * 0.62f)));
+    }
+
+    /** Gallery numeral for a room, 1-based. Pure. */
+    static String roomNumeral(int room) {
+        return String.format(java.util.Locale.ROOT, "%02d",
+                Math.max(1, Math.min(ROOM_COUNT, room)));
+    }
+
+    /** Closing plate height by room width: the closing work
+     *  hangs landscape like the club plate, never the fixed
+     *  190dp band that read tall at 320 and letterboxed at
+     *  411. Pure, pinned by test. */
+    static int closingPlateHeightDp(int widthDp) {
+        if (widthDp <= 0) return CLOSING_PHOTO_H_DP;
+        return Math.max(170, Math.min(260,
+                Math.round(widthDp * 0.55f)));
+    }
+
+    /** Wall label: the one quiet caption grammar on Home.
+     *  Replaces the mono EditorialUi.label (cockpit grammar,
+     *  ellipsised past two lines) on cover meta, issue line,
+     *  eyebrow and recent-work date. Whole at 320/XL/DE. */
+    static TextView wallLabel(Context c, String text) {
+        TextView t = new TextView(c);
+        t.setText(text);
+        t.setTextSize(WALL_LABEL_SP);
+        t.setTextColor(INK_LABEL);
+        voice(t);
+        wholeWords(t);
+        leading(t, WALL_LABEL_SP);
+        t.setPadding(PremiumUi.dp(c, COPY_COL_DP), 0,
+                PremiumUi.dp(c, MEASURE_DP), 0);
+        return t;
+    }
+
+    /** Room statement: one italic serif size for every room's
+     *  spoken sentence (editors, daily issue, focus, recent
+     *  work). Redesign5 ran four pull-quote sizes (28/26/22/
+     *  24) for the same job. Whole, never ellipsised. */
+    static TextView statement(Context c, String text) {
+        TextView t = EditorialUi.italic(c, text, STATEMENT_SP,
+                INK_TITLE);
+        wholeWords(t);
+        leading(t, STATEMENT_SP);
+        t.setPadding(PremiumUi.dp(c, COPY_COL_DP), 0,
+                PremiumUi.dp(c, MEASURE_DP), 0);
+        return t;
+    }
+
+    /** Room body copy: serif at one size, whole, calm
+     *  leading. Replaces EditorialUi.body (sans) in the
+     *  diagnostic/mission rooms and the a.text BODY_SP
+     *  lines in the problem door -- prose on Home is wall
+     *  text, not app body copy. */
+    static TextView bodyText(Context c, String text) {
+        TextView t = new TextView(c);
+        t.setText(text);
+        t.setTextSize(BODY_SP);
+        voice(t);
+        t.setTextColor(INK_BODY);
+        t.setLineSpacing(PremiumUi.dp(c, BODY_LEADING_DP), 1f);
+        wholeWords(t);
+        t.setPadding(PremiumUi.dp(c, COPY_COL_DP), 0,
+                PremiumUi.dp(c, MEASURE_DP), 0);
+        return t;
+    }
+
+    /** Follow-theme row words EN/DE (the picker was silent
+     *  English in the DE frame). Pure. */
+    static String followLabel(boolean german, int index,
+                              String theme, boolean followed) {
+        return String.format(java.util.Locale.ROOT, "%02d  ",
+                index + 1) + theme + " \u2014 " + (german
+                ? (followed ? "gefolgt" : "folgen")
+                : (followed ? "following" : "follow"));
+    }
+
+    /** Follow-theme spoken words EN/DE. Pure. */
+    static String followCd(boolean german, String theme,
+                           boolean followed) {
+        return german
+                ? (followed ? "Nicht mehr folgen: " : "Folgen: ")
+                        + theme
+                : (followed ? "Unfollow " : "Follow ") + theme;
+    }
+
+    /** Hero plaque label lines: one line only where it fits
+     *  whole; at 320dp or XL text it wraps to two whole lines
+     *  instead of autoshrinking below the type floor. Pure. */
+    static int plaqueLabelMaxLines(int widthDp, float fontScale) {
+        return (widthDp > 0 && widthDp < 360) || fontScale > 1.15f
+                ? 2 : 1;
+    }
+
+    /** Footer caption width at a phone width: two equal cells
+     *  minus cell padding. Pure, pinned by test. */
+    static int footerCaptionWidthDp(int widthDp) {
+        // Page edge 20dp each side inside the body, then the
+        // half-width cell minus its padding (redesign11:
+        // the old width/2 overstated the cell by the page
+        // edge, which is how the caption wrapped).
+        return Math.max(0, (widthDp - 40) / FOOTER_COLS
+                - 2 * FOOTER_CELL_PAD_DP);
+    }
+
+    private HomeExhibit() {
+    }
+
+    /** Numbered room head: hairline rule, muted serif numeral
+     *  in the shared index column, cream serif title (wraps
+     *  whole, never ellipsised), optional quiet meta line under
+     *  the title. Decorative numeral; title/meta stay readable
+     *  as plain text (the head itself is not a control). */
+    static LinearLayout roomHead(Context c, String numeral,
+                                 String title, String meta) {
+        LinearLayout head = new LinearLayout(c);
+        head.setOrientation(LinearLayout.VERTICAL);
+        head.setTag("home-room-head");
+        head.addView(rule(c));
+        LinearLayout row = new LinearLayout(c);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setPadding(0, PremiumUi.dp(c, HEAD_PAD_DP), 0, 0);
+        TextView num = new TextView(c);
+        num.setText(numeral);
+        num.setTextSize(NUMERAL_SP);
+        voice(num);
+        num.setTextColor(INK_NUMERAL);
+        num.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        row.addView(num, new LinearLayout.LayoutParams(
+                PremiumUi.dp(c, INDEX_NUMERAL_COL_DP), -2));
+        LinearLayout copy = new LinearLayout(c);
+        copy.setOrientation(LinearLayout.VERTICAL);
+        copy.setPadding(0, 0, PremiumUi.dp(c, MEASURE_DP), 0);
+        TextView t = new TextView(c);
+        t.setText(title);
+        t.setTextSize(ROOM_TITLE_SP);
+        voice(t);
+        t.setTextColor(INK_TITLE);
+        wholeWords(t);
+        leading(t, ROOM_TITLE_SP);
+        copy.addView(t);
+        if (meta != null && !meta.isEmpty()) {
+            TextView m = new TextView(c);
+            m.setText(meta);
+            m.setTextSize(ROOM_META_SP);
+            m.setTextColor(INK_LABEL);
+            voice(m);
+            wholeWords(m);
+            leading(m, ROOM_META_SP);
+            m.setPadding(0, PremiumUi.dp(c, COPY_GAP_DP), 0, 0);
+            copy.addView(m);
+        }
+        row.addView(copy, new LinearLayout.LayoutParams(0, -2, 1f));
+        head.addView(row);
+        return head;
+    }
+
+    /** Transparent ground with a single hairline rule on top. */
+    static LayerDrawable hairlineTop(Context c) {
+        GradientDrawable rule = new GradientDrawable();
+        rule.setColor(TrequoTheme.BORDER);
+        rule.setCornerRadius(PremiumUi.dp(c, PLAQUE_RADIUS_DP));
+        LayerDrawable layers = new LayerDrawable(
+                new android.graphics.drawable.Drawable[]{rule});
+        layers.setLayerGravity(0, Gravity.TOP);
+        layers.setLayerHeight(0, Math.max(1, PremiumUi.dp(c, 1)));
+        return layers;
+    }
+
+    /** Full-width hairline rule, decorative. */
+    static View rule(Context c) {
+        View rule = new View(c);
+        TrequoA11y.decorative(rule);
+        rule.setBackgroundColor(TrequoTheme.BORDER);
+        rule.setLayoutParams(new LinearLayout.LayoutParams(-1,
+                Math.max(1, PremiumUi.dp(c, 1))));
+        return rule;
+    }
+
+    /** Below-fold exhibit plaque action: hairline rule on top,
+     *  cream serif words on the room ground, 56dp target, no
+     *  box, no pill, no gold, no primary-action tag. Replaces
+     *  the boxed primary/secondary buttons and the gold start
+     *  circle the end-scroll frames still showed under the
+     *  exhibit hero at exact head a715ac80 (Decide your first
+     *  scenario, Start the mission, plan-from-a-problem).
+     *  Label, click and spoken words are the caller's. */
+    static TextView plaqueAction(Context c, String label, Runnable action) {
+        return plaque(c, label, INK_TITLE, action);
+    }
+
+    /** State plaque door (follow themes): same plaque, ink
+     *  by state (title when on, state-off when off; state is
+     *  also a word in the label, never ink-only), selected
+     *  flag for TalkBack. Replaces the hand-rolled chip
+     *  copy in room 12 (redesign12). */
+    static TextView plaqueStateAction(Context c, String label,
+                                      boolean selected,
+                                      Runnable action) {
+        TextView t = plaque(c, label,
+                selected ? INK_TITLE : INK_STATE_OFF, action);
+        t.setSelected(selected);
+        return t;
+    }
+
+    /** Decorative plaque words: the plaque voice/ink/hang
+     *  with no click of its own, for a door whose whole
+     *  room is the one TalkBack stop (daily issue). */
+    static TextView plaqueWords(Context c, String label) {
+        TextView t = plaque(c, label, INK_TITLE, null);
+        t.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        return t;
+    }
+
+    /** Load cell: the one centred plaque exception, three
+     *  across, sized by loadCellSp so EN+DE load words fit
+     *  whole at 411/320 and wrap whole (never cut) at XL.
+     *  Selected state stays a word in the label. */
+    static TextView plaqueCell(Context c, String label,
+                               boolean selected,
+                               Runnable action) {
+        TextView t = plaque(c, label,
+                selected ? INK_TITLE : INK_STATE_OFF, action);
+        int widthDp = Math.round(c.getResources()
+                .getDisplayMetrics().widthPixels
+                / c.getResources().getDisplayMetrics().density);
+        t.setTextSize(loadCellSp(widthDp,
+                c.getResources().getConfiguration().fontScale,
+                label == null ? 0 : label.length()));
+        t.setPadding(0, PremiumUi.dp(c, PLAQUE_PAD_DP), 0,
+                PremiumUi.dp(c, PLAQUE_PAD_DP));
+        t.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.TOP);
+        t.setSelected(selected);
+        return t;
+    }
+
+    /** The one plaque door every Home action hangs from. */
+    private static TextView plaque(Context c, String label,
+                                   int ink, Runnable action) {
+        TextView t = new TextView(c);
+        t.setTag("home-plaque-action");
+        t.setText(label);
+        t.setTextSize(PLAQUE_SP);
+        voice(t);
+        t.setTextColor(ink);
+        t.setGravity(hangGravity());
+        t.setMinHeight(PremiumUi.dp(c, PLAQUE_MIN_DP));
+        t.setMinimumHeight(PremiumUi.dp(c, PLAQUE_MIN_DP));
+        wholeWords(t);
+        leading(t, PLAQUE_SP);
+        t.setPadding(PremiumUi.dp(c, COPY_COL_DP),
+                PremiumUi.dp(c, PLAQUE_PAD_DP),
+                PremiumUi.dp(c, MEASURE_DP),
+                PremiumUi.dp(c, PLAQUE_PAD_DP));
+        t.setBackground(hairlineTop(c));
+        if (action != null) {
+            t.setClickable(true);
+            TrequoA11y.buttonRole(t);
+            t.setFocusable(true);
+            t.setContentDescription(label);
+            t.setOnClickListener(v -> action.run());
+            TrequoTheme.pressFeedback(t);
+        }
+        return t;
+    }
+}

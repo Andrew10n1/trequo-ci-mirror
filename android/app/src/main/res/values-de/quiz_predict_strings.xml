@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Phase 4 predict-commit-reveal chrome (lane D staging draft, 2026-12-20).
+     Mirrors QuizPredictStrings.java key-for-key; at landing this becomes the
+     single source via R.string and the Java table is deleted. Prompt and
+     modelAnswer content stays German-primary as authored, labelled in UI. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="quiz_predict_heading">Erst vorhersagen</string>
+    <string name="quiz_predict_content_language">Frage und Musterantwort sind auf Deutsch.</string>
+    <string name="quiz_predict_commit_label">Deine Entscheidung und deine Begründung</string>
+    <string name="quiz_predict_commit_hint">Festlegen, bevor du die Musterantwort siehst</string>
+    <string name="quiz_predict_commit_button">Meine Antwort festlegen</string>
+    <string name="quiz_predict_commit_empty">Schreib zuerst deine Entscheidung und Begründung.</string>
+    <string name="quiz_predict_committed_heading">Deine festgelegte Antwort</string>
+    <string name="quiz_predict_committed_note">Vor dem Aufdecken festgelegt. Danach kannst du eine Änderung ergänzen; dieses Original bleibt unverändert.</string>
+    <string name="quiz_predict_reveal_button">Musterantwort aufdecken</string>
+    <string name="quiz_predict_reveal_heading">Musterantwort</string>
+    <string name="quiz_predict_check_needed">Quellenprüfung ausstehend — diese Antwort gilt noch nicht als geprüft.</string>
+    <string name="quiz_predict_blocker">Freigabe ausstehend — diese Aufgabe zählt noch nicht zum Abschluss.</string>
+    <string name="quiz_predict_synthesis_label">Trequo-Synthese (gekennzeichnet, keine externe Seite)</string>
+    <string name="quiz_predict_quote_label">Wortlaut der Quelle</string>
+    <string name="quiz_predict_source_button">Quelle öffnen</string>
+    <string name="quiz_predict_edit_label">Änderung nach dem Aufdecken (dein Original bleibt unverändert)</string>
+    <string name="quiz_predict_edit_button">Änderung speichern</string>
+    <string name="quiz_predict_edit_saved">Änderung gespeichert. Deine ursprüngliche Festlegung bleibt unverändert.</string>
+    <string name="quiz_predict_self_heading">Wie nah warst du dran?</string>
+    <string name="quiz_predict_self_note">Deine eigene Einschätzung, als Selbstauskunft gespeichert — keine Bewertung.</string>
+    <string name="quiz_predict_self_matched">Getroffen</string>
+    <string name="quiz_predict_self_partly">Teilweise getroffen</string>
+    <string name="quiz_predict_self_missed">Verfehlt</string>
+    <string name="quiz_predict_self_selected">Ausgewählt: %1$s</string>
+    <string name="quiz_predict_unavailable">Die Musterantwort ist in dieser Version nicht verfügbar.</string>
+    <string name="quiz_predict_reveal_announce">Musterantwort aufgedeckt.</string>
+    <string name="quiz_predict_commit_announce">Antwort festgelegt. Du kannst jetzt die Musterantwort aufdecken.</string>
+    <string name="quiz_predict_next_choose">Nächster Schritt: Schätze oben ein, wie nah du dran warst, und folge dann dem angegebenen Schritt.</string>
+    <string name="quiz_predict_next_matched">Nächster Schritt: Diese Aufgabe ist als Selbstauskunft für den Abschluss anrechenbar (keine Bewertung). Geh zurück zur Lektion und weiter zum nächsten Teil.</string>
+    <string name="quiz_predict_next_matched_blocker">Nächster Schritt: Die Freigabe steht noch aus, deshalb zählt dies noch nicht zum Abschluss. Nimm die Erkenntnis mit, geh zurück zur Lektion und sieh dir die Aufgabe nach der Freigabe erneut an.</string>
+    <!-- Typos: "die die Luecke schliesst" is correct German (relative pronoun + article), not a repeated word. -->
+    <string name="quiz_predict_next_partly" tools:ignore="Typos">Nächster Schritt: Lies den Wortlaut der Quelle oben erneut, speichere eine Änderung, die die Lücke schließt, und geh dann zurück zur Lektion.</string>
+    <string name="quiz_predict_next_missed">Nächster Schritt: Lies die Musterantwort und ihre Quelle erneut, speichere eine Änderung in deinen eigenen Worten und wiederhole diese Lektion, bevor du weitergehst.</string>
+</resources>

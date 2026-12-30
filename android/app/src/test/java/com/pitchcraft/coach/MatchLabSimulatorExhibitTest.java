@@ -1,0 +1,700 @@
+package com.pitchcraft.coach;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
+import android.content.Context;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+
+/**
+ * MatchLab simulator whole-family redesign (2026-12-30, base
+ * 5c81116c, MatchLab internal 9/20): score, team talk,
+ * decision index, guided forecast, stretch, half-time and
+ * feed speak one plaque grammar -- data as plaque, no boxed
+ * cards, no score bug/momentum bar, no gold pill/glyph,
+ * gold only as the selected row hairline. Render assertions
+ * for the judge subset at 411/320/XL/320-DE; behaviour,
+ * tags, labels and handlers pinned by MatchSimulatorScreenTest
+ * / MatchSimulatorHalfTimeViewTest beside this.
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34, qualifiers = "w411dp-h891dp")
+public class MatchLabSimulatorExhibitTest {
+
+    private static List<View> all(View root) {
+        List<View> out = new ArrayList<>();
+        collect(root, out);
+        return out;
+    }
+
+    private static void collect(View v, List<View> out) {
+        out.add(v);
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                collect(g.getChildAt(i), out);
+            }
+        }
+    }
+
+    private static void assertPlaqueGrammar(View root, String where) {
+        int plaques = 0;
+        for (View v : all(root)) {
+            assertFalse(where + ": no boxed card fill on " + v.getTag(),
+                    v.getBackground() instanceof GradientDrawable);
+            if ("matchlab-plaque".equals(v.getTag())
+                    || "matchlab-score-plaque".equals(v.getTag())
+                    || "matchlab-data-row".equals(v.getTag())
+                    || "matchlab-uncertainty-plaque".equals(v.getTag())
+                    || "matchlab-index-row".equals(v.getTag())
+                    || "matchlab-empty-plaque".equals(v.getTag())
+                    || "matchlab-plaque-line".equals(v.getTag())) {
+                plaques++;
+                assertTrue(where + ": plaque hairline " + v.getTag(),
+                        v.getBackground() instanceof LayerDrawable);
+            }
+            if (v instanceof TextView) {
+                assertNotEquals(where + ": no gold text "
+                                + ((TextView) v).getText(),
+                        PremiumUi.MARK_GOLD,
+                        ((TextView) v).getCurrentTextColor());
+                assertNotEquals(where + ": no gold text "
+                                + ((TextView) v).getText(),
+                        EditorialUi.GOLD,
+                        ((TextView) v).getCurrentTextColor());
+            }
+        }
+        assertTrue(where + ": plaques present", plaques > 0);
+    }
+
+    @Test public void plaqueGeometryPins() {
+        assertEquals(0, MatchLabExhibit.PLAQUE_RADIUS_DP);
+        assertTrue(MatchLabExhibit.PLAQUE_MIN_DP >= 48);
+        assertEquals(44, MatchLabExhibit.INDEX_NUMERAL_COL_DP);
+    }
+
+    @Test public void scoreIsPlaqueNotBug() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout score = MatchLabExhibit.scorePlaque(c, "You",
+                "2 – 1", "Opponent", "67' · 4-3-3 · Subs 2/5",
+                "You 2 – 1 Opponent, 67'");
+        assertEquals("matchlab-score-plaque", score.getTag());
+        assertNotNull(score.getContentDescription());
+        assertPlaqueGrammar(score, "score");
+    }
+
+    @Test public void halfTimeIsPlaqueFamily() {
+        GameLabEngine.Model model = new GameLabEngine.Model();
+        model.add("buildUp", "goalKick", "playThrough");
+        model.add("defend", "backPass", "press");
+        model.add("transDef", "ballLoss", "counterPress");
+        MatchSimulatorEngine engine = new MatchSimulatorEngine();
+        MatchSetup setup = new MatchSetup(model, "highPress",
+                "training match", MatchSetup.GAME_STATE_LEVEL,
+                20261203L, 3);
+        MatchState state = engine.initial(setup);
+        SimMoment halfTime = null;
+        for (SimMoment m : engine.moments(setup)) {
+            if (SimMoment.KIND_HALF_TIME.equals(m.kind)) halfTime = m;
+        }
+        assertNotNull(halfTime);
+        SimStretch first = engine.resolve(state, new SimDecision(
+                MatchSimulatorEngine.MOMENT_KICK_OFF,
+                MatchSimulatorEngine.OPTION_PRESS_HIGH, ""));
+        MatchSimulatorHalfTimeView view = new MatchSimulatorHalfTimeView(
+                RuntimeEnvironment.getApplication(), first.nextState,
+                halfTime, List.of(first),
+                List.of("Pressing with no declared cover"), d -> { });
+        assertPlaqueGrammar(view, "halftime");
+        int min = Math.round(56 * view.getResources()
+                .getDisplayMetrics().density);
+        assertFalse(view.optionCards().isEmpty());
+        for (LinearLayout option : view.optionCards()) {
+            assertTrue("option plaque target",
+                    option.getMinimumHeight() >= min);
+            assertTrue("option hairline",
+                    option.getBackground() instanceof LayerDrawable);
+        }
+        // Selecting moves the one gold hairline, nothing else.
+        view.optionCards().get(0).performClick();
+        assertTrue(view.optionCards().get(0).getBackground()
+                instanceof LayerDrawable);
+        assertPlaqueGrammar(view, "halftime-selected");
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp", fontScale = 2.0f)
+    public void optionRowSurvives320Xl() {
+        Context c = RuntimeEnvironment.getApplication();
+        SimOption option = new SimOption(
+                MatchSimulatorEngine.OPTION_PRESS_HIGH,
+                "Press high together", "Lock the far side");
+        LinearLayout row = MatchSimulatorOptionCard.optionCard(
+                c, option, false, false);
+        row.measure(View.MeasureSpec.makeMeasureSpec(
+                        Math.round(320 * c.getResources()
+                                .getDisplayMetrics().density),
+                        View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0,
+                        View.MeasureSpec.UNSPECIFIED));
+        assertTrue("320XL row has height", row.getMeasuredHeight() > 0);
+        assertPlaqueGrammar(row, "option-320xl");
+    }
+
+    @Test public void uncertaintyPlaqueHonestEnDe() {
+        Context c = RuntimeEnvironment.getApplication();
+        assertTrue(MatchLabExhibit.uncertaintyHead(false)
+                .contains("not a prediction"));
+        assertTrue(MatchLabExhibit.uncertaintyBody(false)
+                .contains("withheld rather than invented"));
+        assertTrue(MatchLabExhibit.uncertaintyHead(true)
+                .contains("keine Prognose"));
+        assertTrue(MatchLabExhibit.uncertaintyBody(true)
+                .contains("zurückgehalten statt erfunden"));
+        LinearLayout en = MatchLabExhibit.uncertaintyPlaque(c, false,
+                "Chance rates calibrated on 54 StatsBomb matches");
+        assertEquals("matchlab-uncertainty-plaque", en.getTag());
+        assertNotNull(en.getContentDescription());
+        assertTrue(en.getContentDescription().toString()
+                .contains("Uncertainty"));
+        assertPlaqueGrammar(en, "uncertainty-en");
+        LinearLayout de = MatchLabExhibit.uncertaintyPlaque(c, true, "");
+        assertTrue(de.getContentDescription().toString()
+                .contains("Unsicherheit"));
+        assertPlaqueGrammar(de, "uncertainty-de");
+    }
+
+    @Test public void indexRowNumeralNoGlyph() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout row = MatchLabExhibit.indexRow(c, "01",
+                "Press high together", "Lock the far side", true);
+        assertEquals("matchlab-index-row", row.getTag());
+        assertTrue(row.getBackground() instanceof LayerDrawable);
+        for (View v : all(row)) {
+            if (v instanceof TextView) {
+                String t = String.valueOf(((TextView) v).getText());
+                assertFalse(t.contains("●"));
+                assertFalse(t.contains("○"));
+                assertFalse(t.contains("◆"));
+            }
+        }
+        assertPlaqueGrammar(row, "index-row");
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp", fontScale = 2.0f)
+    public void uncertaintyPlaqueSurvives320XlDe() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout plaque = MatchLabExhibit.uncertaintyPlaque(c, true,
+                "Chancenraten kalibriert an 54 StatsBomb-Spielen "
+                        + "(1274 Schüsse); keine Prognose.");
+        plaque.measure(View.MeasureSpec.makeMeasureSpec(
+                        Math.round(320 * c.getResources()
+                                .getDisplayMetrics().density),
+                        View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0,
+                        View.MeasureSpec.UNSPECIFIED));
+        assertTrue("320XL DE uncertainty plaque has height",
+                plaque.getMeasuredHeight() > 0);
+        assertPlaqueGrammar(plaque, "uncertainty-320xl-de");
+    }
+
+    @Test public void deskGrammarWordsNotGlyphs() {
+        assertEquals("Shots", MatchLabExhibit.stripGlyphEdges("\u25ce Shots"));
+        assertEquals("Decide", MatchLabExhibit.stripGlyphEdges("Decide \u2192"));
+        assertEquals("Back", MatchLabExhibit.stripGlyphEdges("\u2190 Back"));
+        assertEquals("\u2715", MatchLabExhibit.stripGlyphEdges("\u2715"));
+        assertEquals("0\u201315", MatchLabExhibit.stripGlyphEdges("0\u201315"));
+        assertFalse(MatchLabExhibit.legendWords(false).contains("\u25cf"));
+        assertFalse(MatchLabExhibit.legendWords(true).contains("\u25cb"));
+        assertTrue(MatchLabExhibit.legendWords(true).contains("Markierung"));
+        assertEquals("Held", MatchLabExhibit.statusWord("held", false));
+        assertEquals("Offengelegt", MatchLabExhibit.statusWord("exposed", true));
+        assertEquals("Nicht getestet", MatchLabExhibit.statusWord("x", true));
+        assertEquals(MatchLabExhibit.legendWords(true),
+                MatchSimulatorChrome.legend(true));
+    }
+
+    @Test public void deskIndexAndChoiceTabPlaque() {
+        Context c = RuntimeEnvironment.getApplication();
+        final boolean[] hit = {false};
+        LinearLayout row = MatchLabExhibit.indexAction(c, "01",
+                "Video study", "Open video study", () -> hit[0] = true);
+        assertEquals("matchlab-index-row", row.getTag());
+        assertTrue(row.isClickable());
+        assertEquals("Open video study",
+                String.valueOf(row.getContentDescription()));
+        row.performClick();
+        assertTrue(hit[0]);
+        assertPlaqueGrammar(row, "desk-index");
+        TextView chosen = MatchLabExhibit.choiceTab(c,
+                "\u25ce Sch\u00fcsse", true, true, () -> { });
+        assertEquals("Sch\u00fcsse", String.valueOf(chosen.getText()));
+        assertTrue(String.valueOf(chosen.getContentDescription())
+                .contains("ausgew\u00e4hlt"));
+        assertTrue(chosen.getBackground() instanceof LayerDrawable);
+        assertTrue(chosen.getMinimumHeight() >= Math.round(56
+                * c.getResources().getDisplayMetrics().density));
+        LinearLayout empty = MatchLabExhibit.emptyPlaque(c,
+                "No match events yet", "Log events first.");
+        assertEquals("matchlab-empty-plaque", empty.getTag());
+        assertPlaqueGrammar(empty, "desk-empty");
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp", fontScale = 2.0f)
+    public void deskIndexSurvives320XlDe() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout row = MatchLabExhibit.indexAction(c, "11",
+                "Spiel-Simulator", "Spiel-Simulator \u00f6ffnen", () -> { });
+        row.measure(View.MeasureSpec.makeMeasureSpec(
+                        Math.round(320 * c.getResources()
+                                .getDisplayMetrics().density),
+                        View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0,
+                        View.MeasureSpec.UNSPECIFIED));
+        assertTrue("320XL DE desk index has height",
+                row.getMeasuredHeight() > 0);
+        assertPlaqueGrammar(row, "desk-index-320xl-de");
+    }
+
+    @Test public void markerAndKindWordsNotColourOrGlyph() {
+        assertEquals("Goal, us", MatchLabExhibit.markerWord("goal", true, false));
+        assertEquals("Tor, Gegner", MatchLabExhibit.markerWord("goal", false, true));
+        assertEquals("Karte", MatchLabExhibit.markerWord("card", false, true));
+        assertEquals("Offenlegung, wir",
+                MatchLabExhibit.markerWord("exposure", true, true));
+        assertTrue(MatchLabExhibit.legendWords(false).contains("Cream: us"));
+        assertTrue(MatchLabExhibit.legendWords(true).contains("Creme: wir"));
+        SimOption press = new SimOption(
+                MatchSimulatorEngine.OPTION_PRESS_HIGH, "Press", "");
+        assertEquals("Forward", MatchSimulatorOptionCard.kindWord(press, false));
+        assertEquals("Vorw\u00e4rts", MatchSimulatorOptionCard.kindWord(press, true));
+        assertFalse(MatchSimulatorOptionCard.iconFor(press).contains("\u25b2"));
+    }
+
+    @Test public void artworkFrameAndNumberedOption() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout frame = MatchLabExhibit.artworkFrame(c,
+                MatchLabExhibit.legendWords(true));
+        assertEquals("matchlab-artwork-frame", frame.getTag());
+        assertTrue(frame.getBackground() instanceof LayerDrawable);
+        SimOption option = new SimOption(
+                MatchSimulatorEngine.OPTION_SUB_FRESH_LEGS,
+                "Fresh legs", "Wide players");
+        LinearLayout row = MatchSimulatorOptionCard.optionCard(
+                c, option, true, false, "03");
+        String desc = String.valueOf(row.getContentDescription());
+        assertTrue(desc.startsWith("03. "));
+        assertTrue(desc.contains("Fresh legs"));
+        boolean numeralShown = false;
+        for (View v : all(row)) {
+            if (v instanceof TextView
+                    && "03".equals(String.valueOf(((TextView) v).getText()))) {
+                numeralShown = true;
+            }
+        }
+        assertTrue("numeral column shown", numeralShown);
+        assertPlaqueGrammar(row, "numbered-option");
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp", fontScale = 2.0f)
+    public void artworkFrameSurvives320XlDe() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout frame = MatchLabExhibit.artworkFrame(c,
+                MatchLabExhibit.legendWords(true));
+        frame.measure(View.MeasureSpec.makeMeasureSpec(
+                        Math.round(320 * c.getResources()
+                                .getDisplayMetrics().density),
+                        View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0,
+                        View.MeasureSpec.UNSPECIFIED));
+        assertTrue("320XL DE artwork frame has height",
+                frame.getMeasuredHeight() > 0);
+    }
+
+    @Test public void debriefCaptionAndActionWordsEnDe() {
+        assertTrue(MatchLabExhibit.debriefCaption(false)
+                .contains("Cream: our events"));
+        assertTrue(MatchLabExhibit.debriefCaption(true)
+                .contains("Creme: unsere Ereignisse"));
+        assertFalse(MatchLabExhibit.debriefCaption(false).contains("Gold"));
+        assertFalse(MatchLabExhibit.debriefCaption(true).contains("Gold"));
+        assertEquals("Mark as the decisive moment",
+                MatchLabExhibit.actionWord("markDecisive", false));
+        assertEquals("Als entscheidenden Moment markieren",
+                MatchLabExhibit.actionWord("markDecisive", true));
+        assertEquals("Clip speichern",
+                MatchLabExhibit.actionWord("saveClip", true));
+        assertEquals("Abbrechen", MatchLabExhibit.actionWord("cancel", true));
+    }
+
+    @Test public void debriefArtworkFrameCaptionWhole() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout frame = MatchLabExhibit.artworkFrame(c,
+                MatchLabExhibit.debriefCaption(true));
+        assertEquals("matchlab-artwork-frame", frame.getTag());
+        boolean caption = false;
+        for (View v : all(frame)) {
+            if ("matchlab-artwork-caption".equals(v.getTag())) {
+                caption = String.valueOf(((TextView) v).getText())
+                        .contains("Rote Kreuze");
+            }
+        }
+        assertTrue("DE debrief caption in frame", caption);
+        assertPlaqueGrammar(frame, "debrief-artwork");
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp", fontScale = 2.0f)
+    public void debriefArtworkSurvives320XlDe() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout frame = MatchLabExhibit.artworkFrame(c,
+                MatchLabExhibit.debriefCaption(true));
+        frame.measure(View.MeasureSpec.makeMeasureSpec(
+                        Math.round(320 * c.getResources()
+                                .getDisplayMetrics().density),
+                        View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0,
+                        View.MeasureSpec.UNSPECIFIED));
+        assertTrue("320XL DE debrief artwork has height",
+                frame.getMeasuredHeight() > 0);
+    }
+
+    @Test public void studyRoomWordsEnDe() {
+        assertEquals("Reveal the freeze frame",
+                MatchLabExhibit.roomWord("ffReveal", false));
+        assertEquals("Standbild zeigen",
+                MatchLabExhibit.roomWord("ffReveal", true));
+        assertTrue(MatchLabExhibit.roomWord("selfMarkBody", true)
+                .contains("keine Expertennote"));
+        assertTrue(MatchLabExhibit.roomWord("youtubeLine", true)
+                .contains("nichts heruntergeladen"));
+        assertEquals("Schwung", MatchSimulatorChrome.momentumWord(true));
+        assertEquals("Momentum", MatchSimulatorChrome.momentumWord(false));
+    }
+
+    @Test public void figuresSpokenNamesBothTeamsEnDe() {
+        assertEquals("Shots: France 14, Croatia 15",
+                MatchLabExhibit.figuresSpoken("Shots", "14", "15", false));
+        assertEquals("Schüsse: Frankreich 14, Kroatien 15",
+                MatchLabExhibit.figuresSpoken("Schüsse", "14", "15", true));
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp", fontScale = 2.0f)
+    public void studyRoomPlaqueSurvives320XlDe() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout room = MatchLabExhibit.plaque(c);
+        room.addView(MatchLabExhibit.head(c,
+                MatchLabExhibit.roomWord("studyClipsHead", true)));
+        room.addView(MatchLabExhibit.plaqueLine(c, null,
+                MatchLabExhibit.roomWord("studyClipsBody", true)));
+        room.addView(MatchLabExhibit.indexRow(c, "01",
+                MatchLabExhibit.roomWord("ffStep1", true), null, false));
+        room.measure(View.MeasureSpec.makeMeasureSpec(
+                        Math.round(320 * c.getResources()
+                                .getDisplayMetrics().density),
+                        View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0,
+                        View.MeasureSpec.UNSPECIFIED));
+        assertTrue("320XL DE study room has height",
+                room.getMeasuredHeight() > 0);
+        assertPlaqueGrammar(room, "study-room-320xl-de");
+    }
+
+    @Test public void clipRoomWordsEnDe() {
+        assertEquals("Save in / out",
+                MatchLabExhibit.clipWord("saveInOut", false));
+        assertEquals("Ein / Aus speichern",
+                MatchLabExhibit.clipWord("saveInOut", true));
+        assertTrue(MatchLabExhibit.clipWord("tickSaw", true)
+                .contains("keine Note"));
+        assertTrue(MatchLabExhibit.clipWord("noOutcomeYet", true)
+                .contains("entworfen, nicht getestet"));
+        assertEquals("Studien-Clip",
+                MatchLabExhibit.clipWord("studyClip", true));
+        assertEquals("Stage 3 \u2014 Feedback",
+                MatchLabExhibit.clipWord("ffStage3", false));
+    }
+
+    @Test public void clipRoomHonestyKeptEnDe() {
+        assertTrue(MatchLabExhibit.clipWord("designRoutine", false)
+                .contains("can't be rehearsed here"));
+        assertTrue(MatchLabExhibit.clipWord("ffNotRecorded", true)
+                .contains("unveraendert".replace("ae", "\u00e4")));
+        assertTrue(MatchLabExhibit.clipWord("practiceIntro", true)
+                .contains("Portfolio"));
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp", fontScale = 2.0f)
+    public void clipRoomPlaqueSurvives320XlDe() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout room = MatchLabExhibit.plaque(c);
+        room.addView(MatchLabExhibit.head(c,
+                MatchLabExhibit.clipWord("whatHappened", true)));
+        room.addView(MatchLabExhibit.plaqueLine(c, null,
+                MatchLabExhibit.clipWord("designRoutine", true)));
+        room.addView(MatchLabExhibit.indexRow(c, "03",
+                MatchLabExhibit.clipWord("ffStage3", true), null, false));
+        room.addView(MatchLabExhibit.emptyPlaque(c,
+                MatchLabExhibit.clipWord("noMomentsHead", true),
+                MatchLabExhibit.clipWord("noMomentsBody", true)));
+        room.measure(View.MeasureSpec.makeMeasureSpec(
+                        Math.round(320 * c.getResources()
+                                .getDisplayMetrics().density),
+                        View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0,
+                        View.MeasureSpec.UNSPECIFIED));
+        assertTrue("320XL DE clip room has height",
+                room.getMeasuredHeight() > 0);
+        assertPlaqueGrammar(room, "clip-room-320xl-de");
+    }
+
+    @Test public void fullTimeWordsEnDe() {
+        assertTrue(MatchLabExhibit.fullTimeWord("reportState", false)
+                .contains("not a"));
+        assertTrue(MatchLabExhibit.fullTimeWord("reportState", false)
+                .contains("withheld rather than invented"));
+        assertTrue(MatchLabExhibit.fullTimeWord("reportState", true)
+                .contains("keine Prognose"));
+        assertTrue(MatchLabExhibit.fullTimeWord("reportState", true)
+                .contains("zur\u00fcckgehalten statt erfunden"));
+        assertTrue(MatchLabExhibit.fullTimeWord("oppCaption", false)
+                .contains("Cream dots"));
+        assertTrue(MatchLabExhibit.fullTimeWord("oppCaption", true)
+                .contains("Cremefarbene Punkte"));
+        assertEquals("How they adapted",
+                MatchLabExhibit.fullTimeWord("oppTimeline", false));
+        assertEquals("So haben sie sich angepasst",
+                MatchLabExhibit.fullTimeWord("oppTimeline", true));
+        assertTrue(MatchLabExhibit.fullTimeWord("declaredRule", true)
+                .contains("keine versteckten"));
+    }
+
+    @Test public void fullTimeRoomsPlaqueGrammar() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout timeline = OpponentBriefView.timelineCard(c, null);
+        assertEquals("sim.opponent.timeline", timeline.getTag());
+        assertPlaqueGrammar(timeline, "opp-timeline-empty");
+        LinearLayout figure = MatchdayReportView.statCell(c,
+                "Illustrative xG", "1.20\u20130.80");
+        assertPlaqueGrammar(figure, "report-figure");
+        LinearLayout room = MatchLabExhibit.plaque(c);
+        room.addView(MatchLabExhibit.uncertaintyPlaque(c, false,
+                MatchLabExhibit.fullTimeWord("reportState", false)));
+        room.addView(MatchLabExhibit.artworkFrame(c,
+                MatchLabExhibit.fullTimeWord("oppCaption", false)));
+        assertPlaqueGrammar(room, "fulltime-room");
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp", fontScale = 2.0f)
+    public void fullTimePlaqueSurvives320XlDe() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout room = MatchLabExhibit.plaque(c);
+        room.addView(MatchLabExhibit.head(c,
+                MatchLabExhibit.fullTimeWord("oppTimeline", true)));
+        room.addView(MatchLabExhibit.uncertaintyPlaque(c, true,
+                MatchLabExhibit.fullTimeWord("reportState", true)));
+        room.addView(MatchLabExhibit.dataRow(c,
+                MatchLabExhibit.fullTimeWord("adaptationResponse", true),
+                "50%"));
+        room.addView(MatchLabExhibit.indexRow(c, "01",
+                MatchLabExhibit.fullTimeWord("oppNever", true),
+                MatchLabExhibit.fullTimeWord("declaredRule", true),
+                false));
+        room.measure(View.MeasureSpec.makeMeasureSpec(
+                        Math.round(320 * c.getResources()
+                                .getDisplayMetrics().density),
+                        View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0,
+                        View.MeasureSpec.UNSPECIFIED));
+        assertTrue("320XL DE full-time room has height",
+                room.getMeasuredHeight() > 0);
+        assertPlaqueGrammar(room, "fulltime-320xl-de");
+    }
+
+    @Test public void liveWordsEnDe() {
+        assertEquals("Counted by hand",
+                MatchLabExhibit.liveWord("countedLabel", false));
+        assertTrue(MatchLabExhibit.liveWord("countedLabel", true)
+                .contains("Von Hand"));
+        assertTrue(MatchLabExhibit.liveWord("countedBody", false)
+                .contains("not measured tracking"));
+        assertTrue(MatchLabExhibit.liveWord("countedBody", false)
+                .contains("withheld rather than invented"));
+        assertTrue(MatchLabExhibit.liveWord("countedBody", true)
+                .contains("kein gemessenes"));
+        assertTrue(MatchLabExhibit.liveWord("countedBody", true)
+                .contains("statt erfunden"));
+        assertTrue(MatchLabExhibit.liveWord("zoneNone", true)
+                .contains("Keine Zone"));
+        assertEquals("selected",
+                MatchLabExhibit.liveWord("selected", false));
+    }
+
+    @Test public void liveRoomPlaqueGrammar() {
+        Context c = RuntimeEnvironment.getApplication();
+        java.util.Map<String, String> values =
+                new java.util.HashMap<>();
+        KeyValueStore kv = new KeyValueStore() {
+            @Override public String get(String key, String fallback) {
+                String v = values.get(key);
+                return v == null ? fallback : v;
+            }
+            @Override public void put(String key, String value) {
+                values.put(key, value);
+            }
+        };
+        LinearLayout room = LiveMatchdayView.create(c, kv,
+                () -> { }, () -> { });
+        assertPlaqueGrammar(room, "live-room");
+        boolean counted = false;
+        for (View v : all(room)) {
+            CharSequence d = v.getContentDescription();
+            if (d != null && d.toString().contains(
+                    "withheld rather than invented")) counted = true;
+            if (v instanceof TextView) {
+                assertNotEquals("live: no gold clock/next text",
+                        PremiumUi.GOLD,
+                        ((TextView) v).getCurrentTextColor());
+            }
+        }
+        assertTrue("live: uncertainty above figures", counted);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp", fontScale = 2.0f)
+    public void livePlaqueSurvives320XlDe() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout room = MatchLabExhibit.plaque(c);
+        room.addView(MatchLabExhibit.label(c,
+                MatchLabExhibit.liveWord("countedLabel", true)));
+        room.addView(MatchLabExhibit.plaqueLine(c, null,
+                MatchLabExhibit.liveWord("countedBody", true)));
+        room.addView(MatchLabExhibit.scorePlaque(c, "Wir", "1 \u2013 0",
+                "Gegner", "Spielstand",
+                MatchLabExhibit.liveWord("figuresSpoken", true)));
+        room.addView(MatchLabExhibit.plaqueLine(c,
+                MatchLabExhibit.liveWord("nextStep", true),
+                MatchLabExhibit.liveWord("zoneNone", true)));
+        room.measure(View.MeasureSpec.makeMeasureSpec(
+                        Math.round(320 * c.getResources()
+                                .getDisplayMetrics().density),
+                        View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0,
+                        View.MeasureSpec.UNSPECIFIED));
+        assertTrue("320XL DE live room has height",
+                room.getMeasuredHeight() > 0);
+        assertPlaqueGrammar(room, "live-room-320xl-de");
+    }
+
+    @Test public void halfWordsEnDe() {
+        assertEquals("The interval read",
+                MatchLabExhibit.halfWord("readLabel", false));
+        assertTrue(MatchLabExhibit.halfWord("readBody", false)
+                .contains("withheld rather than invented"));
+        assertTrue(MatchLabExhibit.halfWord("readBody", true)
+                .contains("statt erfunden"));
+        assertEquals("selected",
+                MatchLabExhibit.halfWord("selected", false));
+        assertTrue(MatchLabExhibit.halfWord("blockedWord", true)
+                .contains("Noch nicht"));
+        assertTrue(MatchLabExhibit.halfWord("figuresSpoken", true)
+                .contains("Halbzeit"));
+    }
+
+    @Test public void intervalRoomUncertaintyAboveFigures() {
+        GameLabEngine.Model model = new GameLabEngine.Model();
+        model.add("buildUp", "goalKick", "playThrough");
+        model.add("defend", "backPass", "press");
+        model.add("transDef", "ballLoss", "counterPress");
+        MatchSimulatorEngine engine = new MatchSimulatorEngine();
+        MatchSetup setup = new MatchSetup(model, "highPress",
+                "training match", MatchSetup.GAME_STATE_LEVEL,
+                20261203L, 3);
+        MatchState state = engine.initial(setup);
+        SimMoment halfTime = null;
+        for (SimMoment m : engine.moments(setup)) {
+            if (SimMoment.KIND_HALF_TIME.equals(m.kind)) halfTime = m;
+        }
+        assertNotNull(halfTime);
+        SimStretch first = engine.resolve(state, new SimDecision(
+                MatchSimulatorEngine.MOMENT_KICK_OFF,
+                MatchSimulatorEngine.OPTION_PRESS_HIGH, ""));
+        MatchSimulatorHalfTimeView view = new MatchSimulatorHalfTimeView(
+                RuntimeEnvironment.getApplication(), first.nextState,
+                halfTime, List.of(first), List.of(), d -> { });
+        assertPlaqueGrammar(view, "interval-room");
+        int uncertaintyAt = -1, scoreAt = -1, at = 0;
+        boolean emptyPlaque = false;
+        for (View v : all(view)) {
+            if ("matchlab-uncertainty-plaque".equals(v.getTag())
+                    && uncertaintyAt < 0) uncertaintyAt = at;
+            if ("matchlab-score-plaque".equals(v.getTag())
+                    && scoreAt < 0) scoreAt = at;
+            if ("matchlab-empty-plaque".equals(v.getTag())) {
+                emptyPlaque = true;
+            }
+            at++;
+        }
+        assertTrue("uncertainty present", uncertaintyAt >= 0);
+        assertTrue("score plaque present", scoreAt >= 0);
+        assertTrue("uncertainty above figures",
+                uncertaintyAt < scoreAt);
+        assertTrue("failing empty is plaque", emptyPlaque);
+        view.optionCards().get(0).performClick();
+        boolean chosenWord = false;
+        for (View v : all(view.optionCards().get(0))) {
+            if ("sim.halftime.selectedWord".equals(v.getTag())
+                    && v.getVisibility() == View.VISIBLE) {
+                chosenWord = true;
+            }
+        }
+        assertTrue("selected word visible, not gold only", chosenWord);
+        assertPlaqueGrammar(view, "interval-room-selected");
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp", fontScale = 2.0f)
+    public void intervalPlaqueSurvives320XlDe() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout room = MatchLabExhibit.plaque(c);
+        room.addView(MatchLabExhibit.displayHead(c, "Halbzeit"));
+        room.addView(MatchLabExhibit.uncertaintyPlaque(c, true,
+                MatchLabExhibit.halfWord("readBody", true)));
+        room.addView(MatchLabExhibit.scorePlaque(c, "Du", "1 \u2013 0",
+                "Gegner", "45'",
+                MatchLabExhibit.halfWord("figuresSpoken", true)));
+        room.addView(MatchLabExhibit.plaqueLine(c,
+                MatchLabExhibit.halfWord("blockedWord", true),
+                MatchLabExhibit.halfWord("defendLabel", true)));
+        room.measure(View.MeasureSpec.makeMeasureSpec(
+                        Math.round(320 * c.getResources()
+                                .getDisplayMetrics().density),
+                        View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0,
+                        View.MeasureSpec.UNSPECIFIED));
+        assertTrue("320XL DE interval room has height",
+                room.getMeasuredHeight() > 0);
+        assertPlaqueGrammar(room, "interval-room-320xl-de");
+    }
+}

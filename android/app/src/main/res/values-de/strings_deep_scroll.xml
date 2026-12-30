@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DE deep-scroll silent-English fix (29 Dec 2026, proof-judge-1131 residual
+     #1): German for the hub chrome in values/strings_deep_scroll.xml.
+     Lesson titles are curriculum content and are not in this file. -->
+<resources>
+    <string name="deep_create_drill">Übung erstellen</string>
+    <string name="deep_create_drill_sub">Deine eigene Übung, in der Bibliothek</string>
+    <string name="deep_learn_more">Mehr in Lernen</string>
+    <string name="deep_profile_settings_backup">Einstellungen &amp; Sicherung</string>
+    <string name="deep_profile_settings_backup_sub">Sicherung, Einstellungen und Cloud Sync</string>
+    <string name="deep_profile_continue_evidence">Sammle weiter Belege</string>
+    <string name="deep_home_plan_from_problem">Von einem Problem aus planen</string>
+    <string name="deep_home_route">Die Route</string>
+    <string name="deep_create_drill_library">Übungsbibliothek</string>
+    <plurals name="deep_create_drill_library_sub"><item quantity="one">%1$d Übung mit Diagrammen</item><item quantity="other">%1$d Übungen mit Diagrammen</item></plurals>
+    <string name="deep_create_notebook">Notizbuch</string>
+    <string name="deep_create_notebook_sub">Beobachtungen, Lektionsantworten und Ideen durchsuchen</string>
+    <string name="deep_create_constraint">Constraint-Designer</string>
+    <string name="deep_create_constraint_sub">Raum, Zahlen, Regeln — vorhersagen, testen, vergleichen</string>
+    <string name="deep_profile_more">Mehr</string>
+    <string name="deep_profile_notebook">Fußball-Notizbuch</string>
+    <string name="deep_profile_notebook_sub">Notizen und Lektionslösungen</string>
+    <string name="deep_profile_players">Spieler &amp; Wohlbefinden</string>
+    <string name="deep_profile_players_sub">Pläne und Wohlbefinden-Checks</string>
+    <string name="deep_profile_portfolio">Praxis-Portfolio</string>
+    <string name="deep_profile_portfolio_sub">Qualifikationen und deine Belege</string>
+</resources>

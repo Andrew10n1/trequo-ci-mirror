@@ -1,0 +1,1002 @@
+package com.pitchcraft.coach;
+
+/**
+ * Profile deep-section exhibit grammar (profile3 whole-family
+ * redesign, 2026-12-30). Pure, no Android deps, so the targeted
+ * test runs standalone before enqueue.
+ *
+ * The first room is Exhibit 02 (MockProfile, profile2); every
+ * room below it -- Your file, SkillGate, licence & studios,
+ * mission map, More, and the folded evidence tail -- is a
+ * numbered exhibit plate in the same grammar: hairline, muted
+ * numeral, headline title, plaque rows. No boxed cards, no
+ * card-buttons, no section-title chrome, and no gold below the
+ * first room: gold stays once, on the Exhibit 02 next-step
+ * plaque arrow. Data sits on the plaque, never in a cockpit
+ * card.
+ *
+ * Profile5 (2026-12-30): the deep rooms speak both languages.
+ * Every plate title, fold door and Mission-map label below
+ * Exhibit 02 was hard-coded English, so a German room read
+ * "Mission map / Six domains / Evidence, review & growth"
+ * under a German Exhibit 02 -- and the two fold doors were
+ * unnumbered 24sp toggles with an English spoken label, the
+ * last old-menu grammar in the family. Plate labels now come
+ * from this pure EN/DE table (tested: every key has a real
+ * German label, never the English one), fold doors are plaque
+ * rows with a visible state word. No strings.xml: Profile
+ * copy stays in Profile files, disjoint from the german lane.
+ *
+ * Profile6 (2026-12-30): the record speaks German all the way
+ * down. Profile5 translated the plate titles; the body under
+ * them -- evidence lines, goals CRUD, cycle history, mission
+ * reveal, source status, proof kind/date -- was still English
+ * (proof kinds were German even in the English room). Count,
+ * plural and spoken-label lines live here as pure helpers so
+ * EN copy stays byte-identical and DE is tested standalone.
+ * Goal rows join the numbered plaque grammar; gold stays
+ * once, in Exhibit 02, zero below.
+ *
+ * Profile7 (2026-12-30): the model lines join the room.
+ * Weekly/pattern/attribute/cycle/track/session/history and
+ * SkillGate ladder lines were built English-only by their
+ * models and shown raw under German plates; the last plain
+ * rooms (week plan, attributes, ladder) were unnumbered text
+ * in a plaque body, and the Players sub-room still opened
+ * with the old button + title chrome. Pure helpers below
+ * rebuild each model line from its stored counts/fields --
+ * EN byte-identical to the model line, DE a real German
+ * line -- so no model file is touched (disjoint) and no
+ * number changes. Unknown model phrases pass through
+ * unchanged, never blanked.
+ *
+ * Profile8 (2026-12-30): the last model lines join the room.
+ * Competency overview, mastery names, domain names in the
+ * Skills index and the axis reveal (uncertainty, gap,
+ * mission) were still English under German plates; the axis
+ * reveal was plain unnumbered text. Pure helpers below
+ * rebuild each line from its stored counts/fields -- EN
+ * byte-identical to the model line, DE a real German line --
+ * and the reveal joins the numbered plaque grammar. The
+ * six-domains drawer body and curriculum track/stage names
+ * keep their own language source, not claimed done.
+ *
+ * Profile9 (2026-12-30): the Notebook room joins the exhibit.
+ * It was the last Profile sub-room in old grammar -- boxed
+ * back/save/export buttons, a plain title, caps entry labels
+ * ("COACHING NOTE", "LESSON RESPONSE") and hard-coded English
+ * doors ("Open note", "Show N more") under both languages.
+ * Plate keys + entry/door words below give it numbered plates,
+ * plaque doors and sentence-case entry labels in EN+DE; user
+ * tags and note text pass through untouched.
+ *
+ * Profile10 (2026-12-30): the Cloud Sync room joins the
+ * exhibit. It was the last Profile sub-room in old grammar --
+ * boxed back/save/push/restore buttons, a plain title and
+ * hard-coded English doors, sheets and toasts in both
+ * languages. Plate keys + door captions + undo/cancel words
+ * below give it numbered plates and plaque doors in EN+DE;
+ * stored attempt history and BackupHealth lines keep their
+ * own wording, not claimed done.
+ *
+ * Profile11 (2026-12-30): the track chart joins the index.
+ * ProfileHubArt.Progress was the last cockpit surface in the
+ * family -- an unlabelled canvas of per-track bars with a
+ * gold bar per track (gold many times below Exhibit 02) and
+ * an English-only legend/caption/empty line in both
+ * languages. It is now a numbered plaque index under its own
+ * plate: serif track name, italic evidence line from
+ * trackLine above, hairline, no bars, no legend, gold zero.
+ *
+ * Profile12 (2026-12-30): the evidence chips join the index.
+ * Under the mission-map radar sat three boxed glass chips --
+ * gold caps label, gold rule and gold coverage bar per chip
+ * (gold nine times below Exhibit 02), captions clipped to a
+ * third of the room at 320/XL, English spoken label in both
+ * languages, and a coverage fraction derived from which
+ * fields were non-empty, not from a stored count. They are
+ * now a numbered plaque index under its own plate: serif
+ * domain name, italic stored-evidence line whole (wraps,
+ * never clipped), hairline, one door per row into the
+ * six-domains drawer. No boxes, no bars, no gold.
+ */
+final class ProfileDeepExhibit {
+    private ProfileDeepExhibit() {
+    }
+
+    /** First deep plate: Exhibit 02 is the portrait room above. */
+    static final int FIRST_PLATE = 3;
+    /** Plate headline size; autosize floor lives in ExhibitRoom. */
+    static final int PLATE_TITLE_SP = 30;
+    /** Sub-plate inside a folded room (goals, growth parts). */
+    static final int SUB_PLATE_TITLE_SP = 24;
+    /** Plaque action / index row floor, same as the room index. */
+    static final int PLAQUE_ROW_DP = 72;
+    /** Evidence line row floor: readable, touch-safe if tapped. */
+    static final int EVIDENCE_ROW_DP = 56;
+    /** Numeral column: "03" plus air, titles start aligned. */
+    static final int NUMERAL_WIDTH_DP = 44;
+    /** Gold budget below Exhibit 02: zero, by construction. */
+    static final int GOLD_BELOW_FIRST_ROOM = 0;
+
+    /** Two-digit plate numeral, never truncated or re-used. */
+    static String plateNumeral(int plate) {
+        int n = Math.max(FIRST_PLATE, plate);
+        return n < 10 ? "0" + n : Integer.toString(n);
+    }
+
+    /** Plaque rows grow with font scale, never below the floor. */
+    static int plaqueRowDp(float fontScale) {
+        float scale = Math.max(1f, fontScale);
+        return Math.round(PLAQUE_ROW_DP * Math.min(scale, 1.3f));
+    }
+
+    /** Evidence rows grow with font scale, never below the floor. */
+    static int evidenceRowDp(float fontScale) {
+        float scale = Math.max(1f, fontScale);
+        return Math.round(EVIDENCE_ROW_DP * Math.min(scale, 1.3f));
+    }
+
+    /**
+     * Plate title cap by room width: a 320dp room gets a smaller
+     * cap so a two-word plate title stays whole above the fold
+     * instead of wrapping into the plaque rows below it.
+     */
+    static int plateTitleSp(int widthDp, boolean subPlate) {
+        int cap = subPlate ? SUB_PLATE_TITLE_SP : PLATE_TITLE_SP;
+        if (widthDp > 0 && widthDp < 360) cap -= 4;
+        // ExhibitRoom autosize floor is 24sp; cap never below it.
+        return Math.max(24, cap);
+    }
+
+    /** EN/DE pair picker for Profile-owned copy. Pure. */
+    static String label(String en, String de, boolean german) {
+        return german ? de : en;
+    }
+
+    /** Plate keys in render order; every key must resolve in
+     *  both languages (pinned by ProfileDeepExhibitTest). */
+    static final String[] PLATE_KEYS = {
+            "your-file", "skillgate", "licence-pathway",
+            "licence-studios", "mission-map", "evidence-index",
+            "six-domains",
+            "why-step", "evidence-tail", "week-plan",
+            "attributes", "sources", "evidence-so-far",
+            "evidence-track", "goals", "growth", "mastery",
+            "recommended", "lesson-evidence",
+            "practice-history", "coaching-cycles",
+            "coaching-cycle", "my-team", "notebook",
+            "notebook-entries", "cloud-sync",
+            "sync-connection", "sync-move", "track-index"};
+
+    /** Deep-room plate title in the room's language. Unknown
+     *  keys fall back to the key itself, never blank. Pure. */
+    static String plateLabel(String key, boolean german) {
+        switch (key) {
+            case "your-file": return label("Your file", "Deine Akte", german);
+            case "skillgate": return label("SkillGate ladder", "SkillGate-Leiter", german);
+            case "licence-pathway": return label("Licence pathway", "Lizenzweg", german);
+            case "licence-studios": return label("Licence & studios", "Lizenz & Studios", german);
+            case "mission-map": return label("Mission map", "Missionskarte", german);
+            case "evidence-index": return label("The evidence, up close", "Die Nachweise im Blick", german);
+            case "six-domains": return label("Six domains", "Sechs Bereiche", german);
+            case "why-step": return label("Why this step \u00B7 Coach K", "Warum dieser Schritt \u00B7 Coach K", german);
+            case "evidence-tail": return label("Evidence, review & growth", "Nachweise, R\u00FCckblick & Wachstum", german);
+            case "week-plan": return label("This week's plan", "Plan dieser Woche", german);
+            case "attributes": return label("Coaching attributes (out of 20)", "Trainerattribute (von 20)", german);
+            case "sources": return label("Trusted sources", "Vertrauensw\u00FCrdige Quellen", german);
+            case "evidence-so-far": return label("Evidence so far", "Nachweise bisher", german);
+            case "evidence-track": return label("Evidence by track", "Nachweise je Weg", german);
+            case "goals": return label("Your current goals", "Deine aktuellen Ziele", german);
+            case "growth": return label("Growth & progress", "Wachstum & Fortschritt", german);
+            case "mastery": return label("Mastery landscape", "Meisterschafts-Landschaft", german);
+            case "recommended": return label("Recommended next", "Empfohlen als N\u00E4chstes", german);
+            case "lesson-evidence": return label("Lesson evidence", "Lektions-Nachweise", german);
+            case "practice-history": return label("Practice assessment history", "Verlauf der Praxis-Bewertungen", german);
+            case "coaching-cycles": return label("Coaching cycles", "Coaching-Zyklen", german);
+            case "coaching-cycle": return label("Coaching cycle", "Coaching-Zyklus", german);
+            case "my-team": return label("My team", "Meine Mannschaft", german);
+            case "notebook": return label("Football Notebook", "Fu\u00DFball-Notizbuch", german);
+            case "notebook-entries": return label("Entries", "Eintr\u00E4ge", german);
+            case "cloud-sync": return label("Cloud Sync", "Cloud-Sync", german);
+            case "sync-connection": return label("Your connection", "Deine Verbindung", german);
+            case "sync-move": return label("Move your data", "Deine Daten bewegen", german);
+            case "track-index": return label("The record by track", "Die Akte je Weg", german);
+            default: return key;
+        }
+    }
+
+    /** Visible state word on a fold door: the door says what a
+     *  tap does, in the room's language, never a bare chevron
+     *  on an English toggle. Pure. */
+    static String foldStateWord(boolean open, boolean german) {
+        return open ? label("Hide", "Ausblenden", german)
+                : label("Show", "Anzeigen", german);
+    }
+
+    /** Fold-door spoken label: state word + room name, one
+     *  TalkBack stop. Pure. */
+    static String foldSpoken(String roomLabel, boolean open,
+            boolean german) {
+        return foldStateWord(open, german) + ": " + roomLabel;
+    }
+
+    /** Fold-door glyph: down when open, right when closed.
+     *  Quiet label ink, never gold. Pure. */
+    static String foldGlyph(boolean open) {
+        return open ? "\u2304" : "\u203A";
+    }
+
+    /** Notebook evidence line; EN byte-identical to the old
+     *  hard-coded line (HubSmokeProfileTest pins it). Pure. */
+    static String notebookLine(int count, boolean german) {
+        return german
+                ? "Notizbuch: " + count + " gespeicherte Eintr\u00E4ge."
+                : "Notebook: " + count + " saved entries.";
+    }
+
+    /** Empty-goals invitation, both languages. Pure. */
+    static String goalsEmptyLine(int maxOpen, boolean german) {
+        return german
+                ? "Noch keine Ziele. F\u00FCge bis zu " + maxOpen
+                        + " Dinge hinzu, in denen du als Trainer besser werden willst."
+                : "No goals yet. Add up to " + maxOpen
+                        + " things you want to get better at as a coach.";
+    }
+
+    /** Full-goals line, both languages. Pure. */
+    static String goalsFullLine(int maxOpen, boolean german) {
+        return german
+                ? "Du hast " + maxOpen + " offene Ziele. Schlie\u00DFe eines ab "
+                        + "oder entferne es, um ein weiteres hinzuzuf\u00FCgen."
+                : "You have " + maxOpen + " open goals. Finish or remove one to add another.";
+    }
+
+    /** Visible state caption under a goal. Pure. */
+    static String goalStateWord(boolean done, boolean german) {
+        return done ? label("Done", "Erledigt", german)
+                : label("Open", "Offen", german);
+    }
+
+    /** Visible goal action word: the tap, not the state. Pure. */
+    static String goalActionWord(boolean done, boolean german) {
+        return done ? label("Reopen", "Wieder \u00F6ffnen", german)
+                : label("Done", "Erledigt", german);
+    }
+
+    /** Goal action spoken label, one TalkBack stop. Pure. */
+    static String goalSpoken(boolean done, String text, boolean german) {
+        return (done ? label("Reopen goal: ", "Ziel wieder \u00F6ffnen: ", german)
+                : label("Mark goal done: ", "Ziel als erledigt markieren: ", german)) + text;
+    }
+
+    /** Goal remove spoken label (the glyph itself is quiet). Pure. */
+    static String goalRemoveSpoken(String text, boolean german) {
+        return label("Remove goal: ", "Ziel entfernen: ", german) + text;
+    }
+
+    /** Disclosure door for the folded remainder of a record
+     *  list: lessons or attempts, counted, both languages. Pure. */
+    static String showMoreLine(int count, boolean lessons, boolean german) {
+        if (german) {
+            return count + (lessons ? " weitere Lektionen anzeigen"
+                    : " weitere Versuche anzeigen");
+        }
+        return "Show " + count + (lessons ? " more lessons" : " more attempts");
+    }
+
+    /** Proof kind kicker in the room's language. Was German
+     *  in both rooms; EN now reads English, DE unchanged. Pure. */
+    static String proofKindLabel(String kind, boolean german) {
+        switch (kind == null ? "" : kind) {
+            case "practice": return label("Assessed practice", "Bewertete Praxis", german);
+            case "cycle": return label("Coaching cycle", "Coaching-Zyklus", german);
+            case "plan": return label("Session plan", "Einheiten-Plan", german);
+            case "review": return label("Match analysis", "Spielanalyse", german);
+            case "clip": return label("Video clip", "Video-Clip", german);
+            default: return label("Evidence", "Beleg", german);
+        }
+    }
+
+    /** Weekly verdict display word; stored value never shown
+     *  raw in the other language. Unknown values pass through. Pure. */
+    static String verdictWord(String raw, boolean german) {
+        if (raw == null) return "";
+        switch (raw.trim().toLowerCase(java.util.Locale.ROOT)) {
+            case "agree": return label("Agree", "Zustimmen", german);
+            case "disagree": return label("Disagree", "Widersprechen", german);
+            case "modify": return label("Modify", "Anpassen", german);
+            default: return raw;
+        }
+    }
+
+    /** Weekly summary from stored counts; EN byte-identical to
+     *  WeeklyReview.summaryLine. Pure. */
+    static String weeklyLine(int completedDays, int windowDays,
+            int minutesDone, boolean german) {
+        if (windowDays <= 0) return "";
+        if (german) {
+            if (completedDays <= 0) return "Keine abgeschlossenen Einheiten in den letzten "
+                    + windowDays + " Tagen.";
+            return completedDays + " der letzten " + windowDays
+                    + " Tage abgeschlossen, etwa " + minutesDone
+                    + " Minuten Arbeit.";
+        }
+        if (completedDays <= 0) return "No completed sessions in the last "
+                + windowDays + " days.";
+        return "Completed " + completedDays + " of the last " + windowDays
+                + " days, about " + minutesDone + " minutes of work.";
+    }
+
+    /** Recurring-focus line; EN byte-identical to
+     *  MistakePatterns.summaryLine. Pure. */
+    static String recurringLine(String lessonLabel, int days,
+            int windowDays, boolean recent, boolean german) {
+        String label = lessonLabel == null ? "" : lessonLabel;
+        if (german) {
+            return "Wiederkehrend: " + label
+                    + " war an " + days + " der letzten " + windowDays
+                    + " Tage dein R\u00FCckblick-Fokus"
+                    + (recent ? ", kommt weiterhin vor." : ".");
+        }
+        return "Recurring: " + label + " was your debrief focus on "
+                + days + " of the last " + windowDays + " days"
+                + (recent ? ", still coming up." : ".");
+    }
+
+    /** Attribute name in the room's language; unknown names
+     *  pass through. Pure. */
+    static String attributeName(String name, boolean german) {
+        if (!german || name == null) return name == null ? "" : name;
+        switch (name) {
+            case "Attacking": return "Angriff";
+            case "Defending": return "Verteidigung";
+            case "Tactical": return "Taktik";
+            case "Technical": return "Technik";
+            case "Youth development": return "Jugendentwicklung";
+            case "People management": return "Menschenf\u00FChrung";
+            default: return name;
+        }
+    }
+
+    /** Attribute evidence source in the room's language;
+     *  unknown sources pass through. Pure. */
+    static String attributeSource(String source, boolean german) {
+        if (!german || source == null) return source == null ? "" : source;
+        switch (source) {
+            case "Decision Trainer, in-possession principles":
+                return "Entscheidungs-Trainer, Prinzipien in Ballbesitz";
+            case "Decision Trainer, out-of-possession principles":
+                return "Entscheidungs-Trainer, Prinzipien gegen den Ball";
+            case "Decision Trainer, all attempts":
+                return "Entscheidungs-Trainer, alle Versuche";
+            case "D-Jugend technical observations (coach-judged)":
+                return "Technische Beobachtungen D-Jugend (vom Trainer beurteilt)";
+            case "D-Jugend goals marked done":
+                return "Als erledigt markierte D-Jugend-Ziele";
+            case "D-Jugend check-in coverage":
+                return "Check-in-Abdeckung D-Jugend";
+            default: return source;
+        }
+    }
+
+    /** Rating word (SkillRating bands) in the room's language.
+     *  Pure. */
+    static String ratingWord(int rating, boolean german) {
+        if (rating < 1) return label("Unrated", "Ohne Wertung", german);
+        if (rating <= 6) return label("Developing", "In Entwicklung", german);
+        if (rating <= 13) return label("Competent", "Kompetent", german);
+        return label("Strong", "Stark", german);
+    }
+
+    /** Attribute line rebuilt from stored fields; EN
+     *  byte-identical to FmAttributes.Attribute.line
+     *  (describe(level, n, 0) with caller-supplied band).
+     *  Unrated stays unrated, never 0. Pure. */
+    static String attributeLine(String name, int rating, int bandHalf,
+            int n, String source, boolean german) {
+        String describe;
+        if (n <= 0 || rating < 1) {
+            describe = ratingWord(-1, german);
+        } else {
+            int low = Math.max(1, rating - bandHalf);
+            int high = Math.min(20, rating + bandHalf);
+            String bandText = (low == rating - bandHalf
+                    && high == rating + bandHalf)
+                    ? " \u00B1 " + bandHalf
+                    : " \u00B7 " + label("range ", "Bereich ", german)
+                            + low + "\u2013" + high;
+            describe = ratingWord(rating, german) + " " + rating + "/20"
+                    + bandText
+                    + (n < 2 ? " \u00B7 " + label("provisional",
+                            "vorl\u00E4ufig", german) : "")
+                    + " \u00B7 n=" + n;
+        }
+        return attributeName(name, german) + " \u00B7 " + describe
+                + " \u00B7 " + label("from ", "aus ", german)
+                + attributeSource(source, german);
+    }
+
+    /** Coaching-cycle count line; EN byte-identical to
+     *  ProfileEvidence.cyclesLine. Pure. */
+    static String cyclesLine(int cycles, int assessedCycles,
+            boolean german) {
+        if (german) {
+            if (cycles == 0) return "Noch keine Coaching-Zyklen abgeschlossen.";
+            return cycles + (cycles == 1 ? " Coaching-Zyklus" : " Coaching-Zyklen")
+                    + " abgeschlossen \u00B7 " + assessedCycles
+                    + " mit KI-Sch\u00E4tzung";
+        }
+        if (cycles == 0) return "No coaching cycles completed yet.";
+        return cycles + " coaching cycle" + (cycles == 1 ? "" : "s")
+                + " completed \u00B7 " + assessedCycles
+                + " with an AI assessment estimate";
+    }
+
+    /** Track evidence line; EN byte-identical to
+     *  ProfileEvidence.trackLine. Pure. */
+    static String trackLine(int quizzed, int lessons, int applied,
+            int proficient, boolean german) {
+        if (german) {
+            if (quizzed == 0 && applied == 0) {
+                return "Noch keine Nachweise \u00B7 " + lessons + " Lektionen";
+            }
+            return quizzed + " von " + lessons + " mit Quiz \u00B7 "
+                    + applied + " mit bewerteter Praxis \u00B7 "
+                    + proficient + " kompetent oder h\u00F6her";
+        }
+        if (quizzed == 0 && applied == 0) {
+            return "No evidence yet \u00B7 " + lessons + " lessons";
+        }
+        return quizzed + " of " + lessons + " quizzed \u00B7 " + applied
+                + " with assessed practice \u00B7 " + proficient
+                + " proficient or higher";
+    }
+
+    /** Track-index row name: stored track name verbatim, or a
+     *  numbered fallback in the room's language. Pure. */
+    static String trackRowName(String name, int index,
+            boolean german) {
+        String n = name == null ? "" : name.trim();
+        if (!n.isEmpty()) return n;
+        return label("Track ", "Weg ", german) + (index + 1);
+    }
+
+    /** Track-index empty line: next step named, never a bare
+     *  legend. Pure. */
+    static String trackIndexEmpty(boolean german) {
+        return label(
+                "No tracks loaded yet \u2014 open Learn to start.",
+                "Noch keine Wege geladen \u2014 \u00F6ffne Lernen, um zu starten.",
+                german);
+    }
+
+    /** Evidence-index row name: the chip caps label
+     *  (DECIDE/ANALYSE/...) as a serif plaque name in the
+     *  room's language. Unknown labels pass through trimmed,
+     *  never blank. Pure. */
+    static String evidenceIndexName(String chipLabel,
+            boolean german) {
+        String n = chipLabel == null ? "" : chipLabel.trim();
+        switch (n) {
+            case "DECIDE": return label("Decide", "Entscheiden", german);
+            case "ANALYSE": return label("Analyse", "Analysieren", german);
+            case "TACTICS": return label("Tactics", "Taktik", german);
+            case "TRAIN": return label("Train", "Training", german);
+            case "PLAYERS": return label("Players", "Spieler", german);
+            case "MODEL": return label("Model", "Modell", german);
+            default: return n.isEmpty()
+                    ? label("Evidence", "Nachweise", german) : n;
+        }
+    }
+
+    /** Evidence-index row line: the stored observation whole.
+     *  The empty line speaks the room's language; a real
+     *  stored clause keeps its own wording (model source, not
+     *  claimed translated). Pure. */
+    static String evidenceIndexLine(String evidence,
+            boolean german) {
+        String e = evidence == null ? "" : evidence.trim();
+        if (e.isEmpty() || e.equals("No evidence recorded")) {
+            return label("No evidence recorded yet",
+                    "Noch kein Nachweis gespeichert", german);
+        }
+        return e;
+    }
+
+    /** Evidence-index spoken label: name, line and the door
+     *  the row opens, one TalkBack stop, room's language.
+     *  Pure. */
+    static String evidenceIndexSpoken(String name, String line,
+            boolean german) {
+        return name + ": " + line + ". " + label(
+                "Open all six domains.",
+                "Alle sechs Bereiche \u00F6ffnen.", german);
+    }
+
+    /** Session-plan count line; EN byte-identical to
+     *  SessionEvidence.line. Planned is not delivered, in
+     *  both languages. Pure. */
+    static String sessionLine(int plansWithId, int legacyEntries,
+            int reviews, String latestDate, boolean german) {
+        if (german) {
+            if (plansWithId == 0 && legacyEntries == 0 && reviews == 0) {
+                return "Einheiten-Designer: noch keine gespeicherten Einheitenpl\u00E4ne.";
+            }
+            StringBuilder out = new StringBuilder("Einheiten-Designer: ")
+                    .append(plansWithId)
+                    .append(plansWithId == 1 ? " gespeicherter Plan"
+                            : " gespeicherte Pl\u00E4ne");
+            if (legacyEntries > 0) {
+                out.append(" \u00B7 ").append(legacyEntries)
+                        .append(legacyEntries == 1 ? " \u00E4lterer Eintrag"
+                                : " \u00E4ltere Eintr\u00E4ge")
+                        .append(" ohne ID (kann eine Einheit wiederholen)");
+            }
+            if (reviews > 0) {
+                out.append(" \u00B7 ").append(reviews)
+                        .append(reviews == 1 ? " Analyse" : " Analysen")
+                        .append(" eingetragen");
+            }
+            if (latestDate != null && !latestDate.isEmpty()) {
+                out.append(" \u00B7 letzter Plan gespeichert ")
+                        .append(latestDate);
+            }
+            out.append(". Geplant ist nicht durchgef\u00FChrt.");
+            return out.toString();
+        }
+        if (plansWithId == 0 && legacyEntries == 0 && reviews == 0) {
+            return "Session Designer: no saved session plans yet.";
+        }
+        StringBuilder out = new StringBuilder("Session Designer: ")
+                .append(plansWithId)
+                .append(plansWithId == 1 ? " saved plan" : " saved plans");
+        if (legacyEntries > 0) {
+            out.append(" \u00B7 ").append(legacyEntries).append(" older ")
+                    .append(legacyEntries == 1 ? "entry" : "entries")
+                    .append(" without an id (may repeat one session)");
+        }
+        if (reviews > 0) {
+            out.append(" \u00B7 ").append(reviews)
+                    .append(reviews == 1 ? " review" : " reviews")
+                    .append(" logged");
+        }
+        if (latestDate != null && !latestDate.isEmpty()) {
+            out.append(" \u00B7 last plan saved ").append(latestDate);
+        }
+        out.append(". Plans are planned, not delivered.");
+        return out.toString();
+    }
+
+    private static String historyScore(double value) {
+        return value == Math.rint(value)
+                ? String.valueOf((int) value)
+                : String.format(java.util.Locale.ROOT, "%.1f", value);
+    }
+
+    /** Practice-history line rebuilt from stored fields; EN
+     *  byte-identical to AssessmentHistory.line. Every score
+     *  stays labelled an AI estimate. Pure. */
+    static String historyLine(String title, String module,
+            String dateText, boolean passed, boolean hasScores,
+            double application, double specificity, double evidence,
+            double reflection, boolean german) {
+        StringBuilder out = new StringBuilder(title == null ? "" : title);
+        if (module != null && !module.isEmpty()) {
+            out.append(" \u00B7 ").append(module);
+        }
+        out.append(" \u00B7 ").append(dateText == null || dateText.isEmpty()
+                ? label("date not recorded", "Datum nicht eingetragen", german)
+                : dateText);
+        out.append(" \u00B7 ").append(passed
+                ? label("passed", "bestanden", german)
+                : label("keep refining", "weiter verfeinern", german))
+                .append(label(" (AI estimate)", " (KI-Sch\u00E4tzung)", german));
+        if (hasScores) {
+            out.append(" \u00B7 ").append(label("application ", "Anwendung ", german))
+                    .append(historyScore(application)).append("/10, ")
+                    .append(label("specificity ", "Genauigkeit ", german))
+                    .append(historyScore(specificity)).append("/10, ")
+                    .append(label("evidence ", "Nachweise ", german))
+                    .append(historyScore(evidence)).append("/10, ")
+                    .append(label("reflection ", "Reflexion ", german))
+                    .append(historyScore(reflection)).append("/10");
+        }
+        return out.toString();
+    }
+
+    /** SkillGate rung title in the room's language; unknown
+     *  titles pass through. Pure. */
+    static String ladderTitle(String title, boolean german) {
+        if (!german || title == null) return title == null ? "" : title;
+        switch (title) {
+            case "Developing": return "In Entwicklung";
+            case "Proficient": return "Kompetent";
+            case "Master": return "Meister";
+            default: return title;
+        }
+    }
+
+    /** One SkillGate missing-signal phrase in the room's
+     *  language; the finite model set is tabled, unknown
+     *  phrases pass through unchanged. Pure. */
+    static String ladderMissing(String phrase, boolean german) {
+        if (!german || phrase == null) return phrase == null ? "" : phrase;
+        switch (phrase) {
+            case "quiz at 60% or more (recognition check)":
+                return "Quiz mit 60 % oder mehr (Erkennungspr\u00FCfung)";
+            case "quiz at 80% or more":
+                return "Quiz mit 80 % oder mehr";
+            case "one correct recall check on this lesson":
+                return "eine richtige Wiederholungspr\u00FCfung zu dieser Lektion";
+            case "a saved written answer":
+                return "eine gespeicherte schriftliche Antwort";
+            case "two skill axes at weighted level 2+ with a current transfer pass":
+                return "zwei F\u00E4higkeitsachsen auf gewichtetem Niveau 2+ mit aktuellem Transfer";
+            case "Level 2 first":
+                return "zuerst Niveau 2";
+            default:
+                if (phrase.startsWith("a practice artefact")) {
+                    return "ein Praxis-Artefakt (Vollst\u00E4ndigkeitsgrenze: "
+                            + phrase.substring("a practice artefact (completeness floor: ".length())
+                            .replace("+ char explanation, ", "+ Zeichen Erkl\u00E4rung, ")
+                            .replace("+ char artefact \u2014 completeness, not quality)",
+                                    "+ Zeichen Artefakt \u2014 Vollst\u00E4ndigkeit, keine Qualit\u00E4t)");
+                }
+                if (phrase.startsWith("Coach K rubric")) {
+                    return "Coach-K-Rubrik + Transfer mit 7+ zum aktuellen Text "
+                            + "oder eine richtige Wiederholung nach dem F\u00E4lligkeitsdatum "
+                            + "(Wiederholungsnachweis \u2014 eine Frage, schmales Signal)";
+                }
+                return phrase;
+        }
+    }
+
+    /** SkillGate rung line; EN byte-identical to
+     *  SkillGate.LadderRow.line for the same missing list
+     *  (caller joins EN, translates each phrase for DE).
+     *  Pure. */
+    static String ladderLine(int level, String title, boolean done,
+            String missingJoined, boolean german) {
+        if (german) {
+            return "Niveau " + level + " \u00B7 " + ladderTitle(title, true)
+                    + " \u00B7 " + (done ? "erledigt"
+                            : "fehlt: " + missingJoined);
+        }
+        return "Level " + level + " \u00B7 " + title + " \u00B7 "
+                + (done ? "done" : "missing: " + missingJoined);
+    }
+
+    /** SkillGate next-task phrase in the room's language;
+     *  finite model set tabled, unknown passes through. Pure. */
+    static String ladderNextTask(String task, boolean german) {
+        if (!german || task == null) return task == null ? "" : task;
+        switch (task) {
+            case "Finish the lesson quiz \u2014 60% is recognition, not application.":
+                return "Schlie\u00DFe das Lektionsquiz ab \u2014 60 % ist Erkennen, nicht Anwenden.";
+            case "Answer a recall check for this lesson.":
+                return "Beantworte eine Wiederholungspr\u00FCfung zu dieser Lektion.";
+            case "Save a practice artefact for this lesson.":
+                return "Speichere ein Praxis-Artefakt zu dieser Lektion.";
+            case "Re-check the missing signal above.":
+                return "Pr\u00FCfe das fehlende Signal oben erneut.";
+            case "Wait for the due date, then pass the recall check; or ask Coach K to assess the current text.":
+                return "Warte auf das F\u00E4lligkeitsdatum und bestehe dann die Wiederholungspr\u00FCfung; oder bitte Coach K, den aktuellen Text zu bewerten.";
+            default: return task;
+        }
+    }
+
+    /** Stored quiz state word for display; the stored value
+     *  itself never changes. Pure. */
+    static String quizStateWord(String raw, boolean german) {
+        if (raw == null) return "";
+        if (german && "not assessed".equals(raw)) return "nicht bewertet";
+        return raw;
+    }
+
+    /** Competency domain names in render order; every name
+     *  must resolve in both languages (pinned by test). */
+    static final String[] DOMAINS = {
+            "Decision-making", "Game analysis",
+            "Tactical understanding", "Training methodology",
+            "Player development", "Game model construction",
+            "Skill gain"};
+
+    /** Domain name in the room's language; unknown names
+     *  pass through unchanged, never blanked. Pure. */
+    static String domainName(String domain, boolean german) {
+        if (domain == null) return "";
+        if (!german) return domain;
+        switch (domain) {
+            case "Decision-making": return "Entscheidungsfindung";
+            case "Game analysis": return "Spielanalyse";
+            case "Tactical understanding":
+                return "Taktisches Verst\u00E4ndnis";
+            case "Training methodology":
+                return "Trainingsmethodik";
+            case "Player development":
+                return "Spielerentwicklung";
+            case "Game model construction":
+                return "Spielmodell-Aufbau";
+            case "Skill gain": return "F\u00E4higkeitszuwachs";
+            default: return domain;
+        }
+    }
+
+    /** Competency overview line rebuilt from the model
+     *  counts; EN is the model line byte-identical, DE a
+     *  real German line with the same counts and the same
+     *  counts-not-a-score boundary. Pure. */
+    static String overviewLine(String rawOverview, int tried,
+            int due, int applied, int cycles, boolean german) {
+        String raw = rawOverview == null ? "" : rawOverview;
+        if (!german) return raw;
+        if (raw.startsWith("Nothing recorded yet")) {
+            return "Noch nichts eingetragen. Ein fertiges Quiz, "
+                    + "ein Entscheidungsversuch, eine bewertete "
+                    + "Praxisaufgabe oder ein eingetragenes Spiel "
+                    + "schafft Nachweise.";
+        }
+        return tried + " Entscheidungsszenarien versucht \u00B7 "
+                + due + " zur Wiederholung f\u00E4llig \u00B7 "
+                + applied + " bestandene Praxis-Bewertungen \u00B7 "
+                + cycles + " abgeschlossene Coaching-Zyklen. "
+                + "Nachweis-Z\u00E4hlwerte, keine Note und keine "
+                + "Abschluss-Prozentzahl.";
+    }
+
+    /** Mastery level name; EN byte-identical to
+     *  MainActivity.masteryName, DE in the room's language
+     *  (Proficient = Kompetent, as on the SkillGate ladder).
+     *  Pure. */
+    static String masteryWord(int level, boolean german) {
+        switch (level) {
+            case 1: return label("Developing",
+                    "In Entwicklung", german);
+            case 2: return label("Proficient",
+                    "Kompetent", german);
+            case 3: return label("Master", "Meister", german);
+            default: return label("Novice",
+                    "Einsteiger", german);
+        }
+    }
+
+    /** Axis uncertainty as facts, never a fake percentage:
+     *  n, spread, last date, stale. EN byte-identical to
+     *  ProfileMissionModel.uncertaintyLine for the same
+     *  fields and UK-formatted date; DE same facts, German
+     *  date passed in, decimal comma. Pure. */
+    static String uncertaintyLine(boolean hasJudged,
+            int coverageFields, double judgedLevel, int n,
+            int spread, String lastDate, boolean stale,
+            boolean german) {
+        if (!hasJudged) {
+            return german
+                    ? "Noch keine beurteilten Nachweise \u00B7 "
+                            + "Abdeckung " + coverageFields
+                            + " von 4 gespeicherten Feldern \u00B7 "
+                            + "Radius bleibt in der Mitte"
+                    : "No judged evidence yet \u00B7 coverage "
+                            + coverageFields
+                            + " of 4 stored fields \u00B7 radius "
+                            + "stays at the centre";
+        }
+        String level = String.format(java.util.Locale.ROOT,
+                "%.1f", judgedLevel);
+        if (german) {
+            return "Beurteiltes Niveau " + level.replace('.', ',')
+                    + " von 3 (aktuell gewichtet, Stichwort-Rubrik "
+                    + "\u2014 keine gepr\u00FCfte Note) \u00B7 n=" + n
+                    + " \u00B7 Streuung " + spread + " \u00B7 zuletzt "
+                    + lastDate
+                    + (stale ? " \u00B7 veraltet \u2014 erneut "
+                            + "pr\u00FCfen" : "");
+        }
+        return "Judged level " + level
+                + " of 3 (recency-weighted, keyword rubric "
+                + "\u2014 not a validated grade) \u00B7 n=" + n
+                + " \u00B7 spread " + spread + " \u00B7 last "
+                + lastDate + (stale ? " \u00B7 stale \u2014 re-check" : "");
+    }
+
+    /** Self-rate gap against judged evidence; EN
+     *  byte-identical to ProfileMissionModel.gapLine for
+     *  the same fields, DE same gap, decimal comma. Pure. */
+    static String gapLine(int selfRate, boolean hasJudged,
+            double judgedLevel, boolean german) {
+        if (!hasJudged) {
+            return german
+                    ? "Du hast Niveau " + selfRate
+                            + " vorhergesagt; es gibt noch keine "
+                            + "beurteilten Nachweise zum Vergleich "
+                            + "\u2014 die Mission unten schafft den "
+                            + "ersten Eintrag."
+                    : "You predicted level " + selfRate
+                            + "; there is no judged evidence to "
+                            + "compare yet \u2014 the mission below "
+                            + "creates the first record.";
+        }
+        double gap = selfRate - judgedLevel;
+        if (Math.abs(gap) < 0.5) {
+            return german
+                    ? "Deine Vorhersage trifft die beurteilten "
+                            + "Nachweise (Abstand unter einem "
+                            + "halben Niveau)."
+                    : "Your prediction matches the judged "
+                            + "evidence (gap under half a level).";
+        }
+        String amount = String.format(java.util.Locale.ROOT,
+                "%.1f", Math.abs(gap));
+        if (german) {
+            return "Du hast " + amount.replace('.', ',')
+                    + " Niveaus " + (gap > 0 ? "\u00FCber" : "unter")
+                    + " den beurteilten Nachweisen vorhergesagt "
+                    + "\u2014 " + (gap > 0
+                            ? "pr\u00FCfe, was die Eintr\u00E4ge "
+                                    + "wirklich zeigen."
+                            : "die Eintr\u00E4ge sind st\u00E4rker "
+                                    + "als deine Einsch\u00E4tzung.");
+        }
+        return "You predicted " + amount + " levels "
+                + (gap > 0 ? "above" : "below")
+                + " the judged evidence \u2014 " + (gap > 0
+                        ? "check what the records actually show."
+                        : "the records are stronger than your read.");
+    }
+
+    /** One 10-minute domain mission task; EN byte-identical
+     *  to ProfileMissionModel.missionFor for the same domain
+     *  and stored next priority, DE a real German task with
+     *  the same stored priority label (the priority phrase
+     *  itself keeps its own language source). Pure. */
+    static String missionTask(String domain, String next,
+            boolean german) {
+        String d = domain == null ? ""
+                : domain.toLowerCase(java.util.Locale.ROOT);
+        String task;
+        if (d.contains("decision")) {
+            task = label("One Decision Trainer scenario, first "
+                    + "attempt unaided: name the cue, the cost and "
+                    + "the opponent response before you pick.",
+                    "Ein Szenario im Entscheidungs-Trainer, erster "
+                    + "Versuch ohne Hilfe: nenne das Signal, den "
+                    + "Preis und die gegnerische Antwort, bevor du "
+                    + "w\u00E4hlst.", german);
+        } else if (d.contains("analysis")) {
+            task = label("Log one match moment and write one "
+                    + "observation: what happened, where, and what "
+                    + "it changed.",
+                    "Trage einen Spielmoment ein und schreibe eine "
+                    + "Beobachtung: was geschah, wo, und was es "
+                    + "ver\u00E4nderte.", german);
+        } else if (d.contains("training")) {
+            task = label("In the session planner, write one "
+                    + "objective and one block that serves it; check "
+                    + "the block really trains the objective.",
+                    "Schreibe im Einheiten-Designer ein Ziel und "
+                    + "einen Block, der ihm dient; pr\u00FCfe, ob "
+                    + "der Block das Ziel wirklich trainiert.",
+                    german);
+        } else if (d.contains("player")) {
+            task = label("Open one player plan and write the next "
+                    + "observable step and how you would know it "
+                    + "worked.",
+                    "\u00D6ffne einen Spielerplan und schreibe den "
+                    + "n\u00E4chsten beobachtbaren Schritt und "
+                    + "woran du erkennst, dass er gewirkt hat.",
+                    german);
+        } else if (d.contains("model")) {
+            task = label("Write or repair one Game Model principle "
+                    + "for one phase and link it to a drill, "
+                    + "scenario or lesson.",
+                    "Schreibe oder repariere ein Spielmodell-Prinzip "
+                    + "f\u00FCr eine Phase und verkn\u00FCpfe es mit "
+                    + "einer \u00DCbung, einem Szenario oder einer "
+                    + "Lektion.", german);
+        } else if (d.contains("tactical")
+                || d.contains("skill gain")) {
+            task = label("Answer the due recall checks first, then "
+                    + "one lesson quiz; note the one idea you could "
+                    + "not retrieve.",
+                    "Beantworte zuerst die f\u00E4lligen "
+                    + "Wiederholungspr\u00FCfungen, dann ein "
+                    + "Lektionsquiz; notiere die eine Idee, die du "
+                    + "nicht abrufen konntest.", german);
+        } else {
+            task = label("Do the next stored-evidence step for "
+                    + "this domain and save the artefact.",
+                    "Mache den n\u00E4chsten gespeicherten "
+                    + "Nachweis-Schritt f\u00FCr diesen Bereich "
+                    + "und speichere das Artefakt.", german);
+        }
+        String stored = next == null ? "" : next.trim();
+        if (!stored.isEmpty()) {
+            task = task + label(" Stored next priority: ",
+                    " Gespeicherte n\u00E4chste Priorit\u00E4t: ",
+                    german) + stored;
+        }
+        return task;
+    }
+
+    /** Notebook entry kicker: sentence case, user tags kept
+     *  verbatim (never shouted in caps), date appended. Pure. */
+    static String notebookEntryLabel(String tags, String date,
+            boolean german) {
+        String head = tags == null || tags.trim().isEmpty()
+                ? label("Coaching note", "Trainernotiz", german)
+                : tags.trim();
+        String d = date == null ? "" : date.trim();
+        return d.isEmpty() ? head : head + " \u00B7 " + d;
+    }
+
+    /** Lesson-answer entry kicker in the room's language. */
+    static String notebookLessonLabel(boolean german) {
+        return label("Lesson response", "Lektionsantwort", german);
+    }
+
+    /** Entry disclosure door word, note vs lesson answer. */
+    static String notebookOpenWord(boolean lesson, boolean german) {
+        return lesson
+                ? label("Read response", "Antwort lesen", german)
+                : label("Open note", "Notiz \u00F6ffnen", german);
+    }
+
+    /** New-note fold caption under the door title. Pure. */
+    static String notebookNewCaption(boolean german) {
+        return label("Tags and a short observation",
+                "Schlagw\u00F6rter und eine kurze Beobachtung",
+                german);
+    }
+
+    /** Show-more plaque door with the hidden count. Pure. */
+    static String notebookShowMore(int hidden, boolean german) {
+        return german ? hidden + " weitere anzeigen"
+                : "Show " + hidden + " more";
+    }
+
+    /** Save-failure toast in the room's language. Pure. */
+    static String notebookSaveError(boolean german) {
+        return label("Could not save the note.",
+                "Die Notiz konnte nicht gespeichert werden.",
+                german);
+    }
+
+    /** Sync plaque-door caption by door key. Pure. */
+    static String syncDoorCaption(String key, boolean german) {
+        switch (key) {
+            case "requirements": return label(
+                    "What your sync service must accept",
+                    "Was dein Sync-Dienst annehmen muss", german);
+            case "save": return label(
+                    "Endpoint and token, encrypted on this device",
+                    "Endpunkt und Token, auf diesem Ger\u00E4t "
+                            + "verschl\u00FCsselt", german);
+            case "push": return label(
+                    "Replaces the cloud copy after a conflict check",
+                    "Ersetzt die Cloud-Kopie nach Konfliktpr\u00FCfung",
+                    german);
+            case "restore": return label(
+                    "Download, preview, then confirm \u2014 nothing "
+                            + "changes first",
+                    "Herunterladen, Vorschau, dann best\u00E4tigen "
+                            + "\u2014 vorher \u00E4ndert sich nichts",
+                    german);
+            default: return "";
+        }
+    }
+
+    /** Undo plaque title; stored source word kept verbatim. Pure. */
+    static String syncUndoLabel(String source, boolean german) {
+        String s = source == null ? "" : source.trim();
+        if (s.isEmpty()) return label("Undo last change",
+                "Letzte \u00C4nderung r\u00FCckg\u00E4ngig machen",
+                german);
+        return german ? "R\u00FCckg\u00E4ngig: " + s
+                : "Undo last " + s;
+    }
+
+    /** Confirm-sheet cancel word in the room's language. Pure. */
+    static String syncCancel(boolean german) {
+        return label("Cancel", "Abbrechen", german);
+    }
+}

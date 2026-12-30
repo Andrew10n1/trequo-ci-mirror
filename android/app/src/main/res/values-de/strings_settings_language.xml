@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings index + language page copy (27 Dec 2026): the whole
+     index surface and the new Language section, resolved from
+     SettingsCopy EN/DE tables via AppLanguage (Settings choice,
+     English default); these resources are the resource form,
+     asserted equal to the tables per index by
+     SettingsLanguageGermanStringsTest. EN in values/ and values-en/
+     mirrors the former index literals exactly; DE in values-de/
+     differs for every key except the Coach K name.
+     CHECKED_PERSONAL_USE: German checked by the lane author
+     against the EN source, du-form. -->
+<resources>
+    <string name="stl_back_profile">← Profil</string>
+    <string name="stl_back_settings">← Einstellungen</string>
+    <string name="stl_overline">Profil · verwalten</string>
+    <string name="stl_title">Einstellungen</string>
+    <string name="stl_section_appearance_name">Erscheinungsbild</string>
+    <string name="stl_section_appearance_sub">Akzent, Textgröße, Bewegung</string>
+    <string name="stl_section_language_name">Sprache</string>
+    <string name="stl_section_language_sub">Englisch Standard, Deutsch wählbar</string>
+    <string name="stl_section_notifications_name">Benachrichtigungen</string>
+    <string name="stl_section_notifications_sub">Erinnerungen, Tagesbriefing</string>
+    <string name="stl_section_learning_name">Lerngefühl</string>
+    <string name="stl_section_learning_sub">Haptik und Ruhemodus</string>
+    <string name="stl_section_coach_name">Coach K</string>
+    <string name="stl_section_coach_sub">Teilen und Verbindung</string>
+    <string name="stl_section_data_name">Deine Daten</string>
+    <string name="stl_section_data_sub">Sicherung, Wiederherstellung, Cloud Sync, Löschen</string>
+    <string name="stl_section_about_name">Info und Datenschutz</string>
+    <string name="stl_section_about_sub">Version, Nachweise, was das Gerät verlässt</string>
+    <string name="stl_language_kicker">APP-SPRACHE</string>
+    <string name="stl_language_intro">Trequo startet auf Englisch. Wählst du Deutsch, folgt die ganze App — Menüs, Analyse und Einstellungen — unabhängig von der Sprache deines Handys.</string>
+    <string name="stl_english_name">Englisch</string>
+    <string name="stl_english_sub">Standard</string>
+    <string name="stl_german_name">Deutsch</string>
+    <string name="stl_german_sub">Die ganze App auf Deutsch</string>
+    <string name="stl_selected">Ausgewählt</string>
+    <string name="stl_language_note">Lektionen behalten ihre eigene Sprache, wo es noch keine Übersetzung gibt; alles um sie herum folgt dieser Wahl.</string>
+</resources>

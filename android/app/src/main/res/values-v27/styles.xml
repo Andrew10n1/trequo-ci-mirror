@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- API 27+: windowLightNavigationBar exists from API 27 (minSdk 26);
+     keeping it in values/ was a NewApi lint error and a no-op on API 26. -->
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:colorAccent">@color/trequo_accent_royal_gold</item>
+        <item name="android:windowBackground">@color/trequo_bg</item>
+        <item name="android:statusBarColor">@color/trequo_bg</item>
+        <item name="android:navigationBarColor">@color/trequo_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>

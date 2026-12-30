@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GameLab screen chrome copy (27 Dec 2026): header, section tabs,
+     shape/principles/test/sparring/simulate chrome, result
+     footnotes, toasts and the GameLabView text alternative. The
+     screen resolves the same copy from GameLabScreenCopy EN/DE
+     tables via the german flag; these resources are the resource
+     form, asserted equal to the tables per index by
+     GameLabScreenGermanStringsTest. EN in values/ and values-en/
+     mirrors the former literals exactly. CHECKED_PERSONAL_USE:
+     German checked by the lane author against the EN source,
+     du-form; stored ids, formations, statuses, counts, portfolio
+     titles and Coach K prompts stay canonical, only display copy
+     is localised. Strings with leading/trailing/double spaces or
+     apostrophes are quoted so Android does not strip or collapse
+     them. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <string name="gls_back_create">← Erstellen</string>
+    <string name="gls_about_less">Weniger</string>
+    <string name="gls_about_more">Info</string>
+    <string name="gls_kicker">ERSTELLEN · SPIELMODELL</string>
+    <string name="gls_title">Spielmodell</string>
+    <string name="gls_intro_open">Baue dein Spielmodell auf dem Platz und teste es dann gegen konkrete Gegnersituationen. Der Status kommt aus einfachen Faustregeln des App-Autors, nicht aus Büchern und nicht von einer KI.</string>
+    <string name="gls_intro_closed">Baue ein Modell und teste es dann. Faustregel-Prüfungen, keine Vorhersagen.</string>
+    <string name="gls_tab_shape">Grundordnung</string>
+    <string name="gls_tab_principles">Prinzipien</string>
+    <string name="gls_tab_principles_count">Prinzipien (%1$d)</string>
+    <string name="gls_tab_test">Stresstest</string>
+    <string name="gls_tab_sparring">Sparringspartner</string>
+    <string name="gls_tab_sparring_count">Sparringspartner (%1$d)</string>
+    <string name="gls_tab_simulate">Simulation</string>
+    <string name="gls_tab_selected">%1$s, ausgewählt</string>
+    <string name="gls_shape_heading">Deine Grundordnung</string>
+    <string name="gls_shape_drag_hint">Ziehe einen Spieler, um seine Startposition zu ändern. Tippe zum Auswählen.</string>
+    <string name="gls_shape_opponent">Gegnerische Grundordnung (nur Anzeige)</string>
+    <string name="gls_shape_reset">Positionen zurücksetzen</string>
+    <string name="gls_player_role">Rolle von Spieler %1$d in %2$s</string>
+    <string name="gls_role_none">Keine besondere Rolle</string>
+    <string name="gls_player_done">Fertig mit Spieler %1$d</string>
+    <string name="gls_player_tap_hint">Tippe auf einen Spieler auf dem Platz, um ihm eine Rolle zu geben.</string>
+    <string name="gls_principles_heading">Prinzipien · %1$s</string>
+    <string name="gls_principles_empty_title">Noch keine Prinzipien</string>
+    <string name="gls_principles_empty_body">Füge einen Auslöser und eine Aktion hinzu.</string>
+    <string name="gls_remove_title">Dieses Prinzip entfernen?</string>
+    <string name="gls_remove_body">„%1$s“ wird aus deinem Spielmodell entfernt. Das lässt sich nicht rückgängig machen.</string>
+    <string name="gls_remove_confirm">Entfernen</string>
+    <string name="gls_remove_keep">Prinzip behalten</string>
+    <string name="gls_remove_cd">Prinzip %1$d entfernen</string>
+    <string name="gls_trigger_belongs">Dieser Auslöser gehört in %1$s — in %2$s kann er nicht vorkommen.</string>
+    <string name="gls_add_principle">+ Prinzip hinzufügen</string>
+    <string name="gls_test_heading">Stresstest</string>
+    <string name="gls_test_intro">Die roten Spieler sind der Gegner. Wähle eine Situation und sieh Schritt für Schritt, ob deine Prinzipien darauf antworten. Keine Punkte: Das prüft dein Denken, nicht die Zukunft.</string>
+    <plurals name="gls_test_groups">
+        <item quantity="one">%1$d Situation — Standards %2$d · Rote Karte %3$d · Spielstand %4$d · Umschalten %5$d · Spielaufbau %6$d · Ohne Gruppe %7$d.</item>
+        <item quantity="other">%1$d Situationen — Standards %2$d · Rote Karte %3$d · Spielstand %4$d · Umschalten %5$d · Spielaufbau %6$d · Ohne Gruppe %7$d.</item>
+    </plurals>
+    <string name="gls_run_one">▶ Stresstest ausführen</string>
+    <string name="gls_test_stored">Auf diesem Gerät gespeichert: %1$d von %2$d Szenarien abgedeckt · %3$d teilweise beantwortet · %4$d offen · abgedeckte Phasen %5$d von %6$d.</string>
+    <string name="gls_run_all">▶ Alle Stresstests ausführen</string>
+    <string name="gls_record_assessed">Als bewertete Übung eintragen</string>
+    <plurals name="gls_recorded_times">
+        <item quantity="one">Für diese Situation %1$d Mal eingetragen — der vollständige Eintrag steht in Profil → Portfolio.</item>
+        <item quantity="other">Für diese Situation %1$d Mal eingetragen — der vollständige Eintrag steht in Profil → Portfolio.</item>
+    </plurals>
+    <string name="gls_sparring_heading">Sparringspartner (regelbasiert, offline)</string>
+    <string name="gls_sparring_caption">Faustregel-Hinweise, keine KI und nicht quellengeprüft.</string>
+    <!-- Typos false positive: "Seit dem letzten Mal" is correct German
+         (lint suggests the adverb "seitdem"); string is pinned verbatim
+         in GameLabScreenCopy, so ignore per-string, never reword. -->
+    <string name="gls_cleared" tools:ignore="Typos">Seit dem letzten Mal erledigt: %1$s</string>
+    <string name="gls_reasoning_not_checked">Begründung: nicht geprüft.</string>
+    <string name="gls_reasoning_line">Begründung: %1$s (%2$d von 4 Prüfungen)</string>
+    <string name="gls_reasoning_missing">" — es fehlt: %1$s"</string>
+    <string name="gls_reasoning_strong">stark</string>
+    <string name="gls_reasoning_partial">teilweise</string>
+    <string name="gls_reasoning_thin">dünn</string>
+    <string name="gls_reasoning_check_cue">nenne ein Signal aus der Situation</string>
+    <string name="gls_reasoning_check_cost">nenne den Preis, wenn das scheitert</string>
+    <string name="gls_reasoning_check_change">nenne, was deine Entscheidung ändern würde</string>
+    <string name="gls_reasoning_check_opponent">nenne die Reaktion des Gegners</string>
+    <string name="gls_coach_thinking">Coach K denkt nach…</string>
+    <string name="gls_coach_challenge">Coach K um eine Herausforderung bitten</string>
+    <string name="gls_coach_byline">COACH K · SPIELMODELL</string>
+    <string name="gls_ai_label">KI-generiert und ungeprüft. Keine medizinische Beratung und keine Beratung zum Kinderschutz.</string>
+    <string name="gls_followup_weakest">Nachhaken: den schwächsten Punkt angreifen (%1$s)</string>
+    <string name="gls_followup_set_piece">Nachhaken: den fehlenden Standardplan herausfordern</string>
+    <string name="gls_followup_phase">Nachhaken: die schwächste Phase angreifen (%1$s)</string>
+    <string name="gls_coach_error_title">Coach K konnte nicht antworten</string>
+    <string name="gls_try_again">Erneut versuchen</string>
+    <string name="gls_no_problems_title">Keine strukturellen Probleme gefunden</string>
+    <string name="gls_no_problems_body">Das heißt nicht, dass das Modell funktioniert. Teste es gegen jede Situation und ändere immer nur eine Sache.</string>
+    <string name="gls_try_line">Versuche: %1$s</string>
+    <string name="gls_next_level">Nächste Stufe</string>
+    <string name="gls_coach_challenge_online">Coach K diese Herausforderung stellen (online)</string>
+    <string name="gls_coach_busy_banner">Coach K antwortet bereits — warte auf die Antwort und frage dann erneut.</string>
+    <string name="gls_coach_unavailable">Coach K nicht verfügbar: %1$s</string>
+    <string name="gls_simulate_heading">Simulation</string>
+    <string name="gls_simulate_intro">Ist dieses Modell bereit für den Spielsimulator — und was stimmt noch nicht damit? Der Simulator liest genau dieses Modell, hier ist also nichts ein separater Export.</string>
+    <string name="gls_ready">Bereit für den Spielsimulator</string>
+    <string name="gls_not_ready">Noch nicht bereit</string>
+    <plurals name="gls_blocking_issues">
+        <item quantity="one">" · %1$d blockierendes Problem"</item>
+        <item quantity="other">" · %1$d blockierende Probleme"</item>
+    </plurals>
+    <string name="gls_principles_per_phase">Prinzipien pro Phase: %1$s</string>
+    <plurals name="gls_phase_report">
+        <item quantity="one">%1$s: %2$d Prinzip · %3$d/%4$d Prüfungen in seinen Situationen beantwortet</item>
+        <item quantity="other">%1$s: %2$d Prinzipien · %3$d/%4$d Prüfungen in seinen Situationen beantwortet</item>
+    </plurals>
+    <string name="gls_not_tested">Nicht gegen dein Modell getestet:</string>
+    <string name="gls_record_full_run">Vollständigen bewerteten Durchlauf eintragen</string>
+    <plurals name="gls_lab_evidence">
+        <item quantity="one">Labor-Nachweis: %1$d bewerteter Durchlauf eingetragen, %2$d bestanden. Der vollständige Eintrag steht in Profil → Portfolio.</item>
+        <item quantity="other">Labor-Nachweis: %1$d bewertete Durchläufe eingetragen, %2$d bestanden. Der vollständige Eintrag steht in Profil → Portfolio.</item>
+    </plurals>
+    <string name="gls_open_trainer">Entscheidungstrainer öffnen →</string>
+    <string name="gls_simulator_note">Der Spielsimulator startet in Entscheiden und liest dieses Modell direkt (gamelab.model); ein fertiges Modell ist also schon seine Eingabe — es gibt nichts zu exportieren. Öffne Entscheiden, um ihn zu starten.</string>
+    <string name="gls_assumptions">Annahmen: %1$s</string>
+    <string name="gls_authored_note">Ausgedachte Situation, nicht aus einem echten Spiel — die Prüfungen sind Faustregeln, kein echtes Ergebnis.</string>
+    <string name="gls_study_next">Als Nächstes lernen:</string>
+    <string name="gls_locked_lesson">Gesperrt: %1$s</string>
+    <string name="gls_qualitative_note">Qualitative Prüfung deiner aufgeschriebenen Prinzipien und Startaufstellung. Sie weiß nicht, wo Ball oder Spieler im Spiel sind, und sagt nicht, wie wahrscheinlich ein Sieg ist. Echte Ergebnisse hängen von Spielerqualität, Fitness, Spielstand und Ausführung ab.</string>
+    <string name="gls_toast_recorded">In deinem Portfolio eingetragen</string>
+    <string name="gls_toast_not_saved">Auf diesem Gerät nicht gespeichert</string>
+    <string name="gls_choose">Auswählen</string>
+    <string name="gls_board_no_phase">Spielmodell-Tafel. Noch keine Phase geladen.</string>
+    <string name="gls_board_phase">Spielmodell-Tafel, Phase %1$s</string>
+    <string name="gls_board_shape">, unsere Grundordnung %1$s</string>
+    <string name="gls_board_against">, gegen %1$s</string>
+    <string name="gls_board_no_principles">" In dieser Phase sind noch keine Prinzipien eingezeichnet."</string>
+    <string name="gls_board_principles">" Prinzipien: %1$s"</string>
+    <string name="gls_board_player_selected">" Spieler %1$d ausgewählt"</string>
+    <string name="gls_board_tap">" Tippe auf einen Spieler, um ihn auszuwählen."</string>
+</resources>

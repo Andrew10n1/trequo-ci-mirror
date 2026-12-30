@@ -1,0 +1,21 @@
+{
+  "name": "pitchcraft-football-coach",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node api/tutor.js",
+    "test": "node scripts/run_js_tests.js",
+    "check": "node tools/lint-js.js api/tutor.js api/token.js api/install-token.js api/rate-limit-store.js api/golden.js scripts/coachk-golden-run.js js/app.js js/workflow.js js/board.js js/tracks.js js/tutor.js js/match.js js/session.js js/session-design.js js/drill-links.js js/model.js js/gm-sim.js js/gm-scenarios.js js/gm-studio.js js/player-development-data.js js/player-development.js js/decision-engine.js js/decision-trainer.js js/match-review-engine.js js/match-review.js js/growth.js js/notebook.js js/match-history.js js/analysis-calibration.js js/analysis-report.js js/statsbomb.js tools/statsbomb-import.js js/match-search.js api/match-search-proxy.js tools/impect-import.js js/tracks-foundation.js js/tracks-b.js js/tracks-a.js js/tracks-p.js js/b/b-gk.js js/b/b-set.js js/a/a-data.js js/a/a-science.js js/a/a-psych.js js/a/a-analysis.js js/a/a-comm.js js/p/p-lead.js js/p/p-club.js js/p/p-model.js js/p/p-perf.js js/p/p-data.js js/p/p-psych.js js/p/p-comm.js js/p/p-depth.js js/foundation/f-a.js js/foundation/f-b.js js/foundation/f-c.js js/foundation/f-d.js js/foundation/f-e.js js/foundation/f-f.js js/foundation/f-g.js js/foundation/f-h.js tools/content-credibility-report.js tools/translation-review-qa.js tools/djugend-approval-qa.js tools/release-prep-qa.js js/expected-assists.js js/vaep-model.js",
+    "content:quiz-predict": "node tools/export-quiz-predict.js",
+    "content:report": "node tools/check-content-quality.js --report",
+    "build": "node tools/export-curriculum.js && node -e \"const c=require('./android/app/src/main/assets/curriculum.json');const n=Object.keys(c.lessons||{}).length;if(n<300||(c.tracks||[]).length<8){console.error('curriculum asset incomplete: '+n+' lessons, '+(c.tracks||[]).length+' tracks');process.exit(1);}console.log('built curriculum asset: '+n+' lessons, '+(c.tracks||[]).length+' tracks');\"",
+    "content:gate": "node tools/check-content-quality.js && node tools/check-honesty-coverage.js && npm run content:credibility",
+    "lint": "node tools/lint-js.js",
+    "test:api": "node --test api/tutor.test.js api/tutor.context.test.js api/tutor.stream.test.js api/tutor.expiry.test.js api/token.test.js api/install-token.test.js api/rate-limit-store.test.js api/golden.test.js",
+    "coachk:golden": "node scripts/coachk-golden-run.js",
+    "content:credibility": "node tools/content-credibility-report.js",
+    "content:credibility:write": "node tools/content-credibility-report.js --write",
+    "content:credibility:test": "node --test tests/content-rights-gate.test.js tests/content-credibility-report.test.js",
+    "content:premium-pathways": "node tools/export-premium-pathways.js"
+  }
+}

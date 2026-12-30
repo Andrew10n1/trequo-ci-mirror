@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MatchAnalysisAreas copy (27 Dec 2026): the three honest states,
+     seventeen area labels/hints, mapping lines, counted-line labels
+     and templates, and the five spec-10 questions feeding the
+     AnalyseHub match-analysis sections. EN in values/ and values-en/
+     mirrors the former literals exactly; area/question ids, the
+     canonical EN state constants and stored event team/type/zone
+     values stay unlocalised (display state is Area.stateLabel).
+     CHECKED_PERSONAL_USE: German checked by the lane author
+     pair-by-pair against the EN source, du-form. -->
+<resources>
+
+    <string name="maa_state_logged">Protokollierte Belege</string>
+    <string name="maa_state_not_recorded">Nicht erfasst</string>
+    <string name="maa_state_judgement">Nur dein Urteil</string>
+    <string name="maa_context_label">Spielkontext</string>
+    <string name="maa_context_hint">Gegner, Spielstand, Bedingungen, Spielphase</string>
+    <string name="maa_structures_label">Teamstrukturen</string>
+    <string name="maa_structures_hint">Die Formation, die du gesehen hast, mit und ohne Ball</string>
+    <string name="maa_inpossession_label">Verhalten in Ballbesitz</string>
+    <string name="maa_inpossession_hint">Was dein Team mit dem Ball gemacht hat</string>
+    <string name="maa_buildup_label">Spielaufbau</string>
+    <string name="maa_buildup_hint">Wie ihr von hinten herausgekommen seid</string>
+    <string name="maa_progression_label">Raumgewinn</string>
+    <string name="maa_progression_hint">Wie der Ball nach vorne gekommen ist</string>
+    <string name="maa_chances_label">Chancenerarbeitung</string>
+    <string name="maa_chances_hint">Wie die Chancen entstanden sind</string>
+    <string name="maa_finalthird_label">Verhalten im Angriffsdrittel</string>
+    <string name="maa_finalthird_hint">Laufwege, Flanken, Abschlüsse und Entscheidungen vor dem Tor</string>
+    <string name="maa_outofpossession_label">Strukturen ohne Ball</string>
+    <string name="maa_outofpossession_hint">Eure Formation ohne Ball</string>
+    <string name="maa_pressing_label">Pressingverhalten</string>
+    <string name="maa_pressing_hint">Auslöser, wo es begann, wer herausgerückt ist</string>
+    <string name="maa_block_label">Defensivblock</string>
+    <string name="maa_block_hint">Tiefe, Kompaktheit, wer ungeschützt war</string>
+    <string name="maa_transitions_label">Umschaltmomente</string>
+    <string name="maa_transitions_hint">Die Momente nach Ballgewinn und Ballverlust</string>
+    <string name="maa_setpieces_label">Standardsituationen</string>
+    <string name="maa_setpieces_hint">Ecken, Freistöße, Einwürfe, für und gegen euch</string>
+    <string name="maa_individual_label">Einzelleistungen</string>
+    <string name="maa_individual_hint">Was einzelne Spieler gemacht haben, in deinen eigenen Worten</string>
+    <string name="maa_patterns_label">Muster</string>
+    <string name="maa_patterns_hint">Was sich wiederholt hat, und wann</string>
+    <string name="maa_weaknesses_label">Schwachstellen</string>
+    <string name="maa_weaknesses_hint">Was der Gegner bei euch offengelegt hat</string>
+    <string name="maa_opportunities_label">Chancen für euch</string>
+    <string name="maa_opportunities_hint">Was du beim nächsten Mal ausnutzen könntest</string>
+    <string name="maa_recommendations_label">Empfehlungen</string>
+    <string name="maa_recommendations_hint">Was als Nächstes zu tun ist, in deinen eigenen Worten</string>
+    <string name="maa_context_mapping">Die App erfasst weder Gegner noch Spielstand, Bedingungen oder Spielphase. Schreib das selbst auf.</string>
+    <plurals name="maa_context_events">
+        <item quantity="one">%1$d Ereignis protokolliert, Minute %2$d bis %3$d.</item>
+        <item quantity="other">%1$d Ereignisse protokolliert, Minute %2$d bis %3$d.</item>
+    </plurals>
+    <string name="maa_context_split">Wir %1$d, Gegner %2$d. 1. Halbzeit %3$d, 2. Halbzeit %4$d.</string>
+    <string name="maa_no_events">Noch keine Ereignisse protokolliert.</string>
+    <string name="maa_structures_not">Das Protokoll hat keine Eingabe für Formation oder Grundordnung.</string>
+    <string name="maa_outofpossession_not">Das Protokoll hat keine Eingabe für eure Formation ohne Ball.</string>
+    <string name="maa_setpieces_not">Das Protokoll hat keine Ereignistypen für Ecken, Freistöße oder Einwürfe.</string>
+    <string name="maa_not_recorded_line">Nicht erfasst. Schreib unten auf, was du gesehen hast.</string>
+    <string name="maa_inpossession_mapping">Unsere protokollierten Schlüsselpässe, Linienbrüche und Flanken. Es gibt keine Passfolgen oder Ballbesitzdaten, das ist also nur ein Hinweis.</string>
+    <string name="maa_key_passes">Schlüsselpässe</string>
+    <string name="maa_line_breaks">Linienbrüche</string>
+    <string name="maa_crosses">Flanken</string>
+    <string name="maa_buildup_mapping">Unsere protokollierten Linienbrüche und Ballverluste nach Spielfelddrittel. Es gibt keine Passfolgen, das ist also keine Spielaufbau-Analyse.</string>
+    <string name="maa_line_breaks_defensive">Linienbrüche, defensives Drittel</string>
+    <string name="maa_line_breaks_middle">Linienbrüche, mittleres Drittel</string>
+    <string name="maa_turnovers_defensive">Ballverluste, defensives Drittel</string>
+    <string name="maa_progression_mapping">Unsere protokollierten Linienbrüche und Schlüsselpässe nach Spielfelddrittel.</string>
+    <string name="maa_progression_line_breaks">Linienbrüche nach Drittel (defensiv, Mitte, Angriff): %1$d, %2$d, %3$d.</string>
+    <string name="maa_progression_key_passes">Schlüsselpässe nach Drittel: %1$d, %2$d, %3$d.</string>
+    <string name="maa_zero_means">Eine Zahl von null heißt: nichts protokolliert, nicht: nichts passiert.</string>
+    <string name="maa_chances_mapping">Unsere protokollierten Abschlüsse, Chancen, Tore und Schlüsselpässe. Die Abschlussqualität wird nicht erfasst, gleiche Zahlen heißen also kein ausgeglichenes Spiel.</string>
+    <string name="maa_shots">Abschlüsse</string>
+    <string name="maa_chances_count">Chancen</string>
+    <string name="maa_goals">Tore</string>
+    <string name="maa_chances_extra">Schlüsselpässe: %1$d. Abschlüsse, Chancen und Tore des Gegners: %2$d.</string>
+    <string name="maa_finalthird_mapping">Unsere protokollierten Ereignisse im Angriffsdrittel, nach Typ.</string>
+    <string name="maa_finalthird_none">Keine Ereignisse von uns im Angriffsdrittel protokolliert.</string>
+    <string name="maa_finalthird_line">Im Angriffsdrittel: %1$s</string>
+    <string name="maa_pressing_mapping">Unsere protokollierten Pressing-Ballgewinne nach Spielfelddrittel. Auslöser und Pressingformation werden nicht erfasst.</string>
+    <string name="maa_pressing_line">Pressing-Ballgewinne nach Drittel (defensiv, Mitte, Angriff): %1$d, %2$d, %3$d.</string>
+    <string name="maa_block_mapping">Unsere protokollierten Zweikämpfe und Balleroberungen sowie die protokollierten Abschlüsse, Chancen, Tore und Flanken des Gegners. Tiefe und Kompaktheit werden nicht erfasst.</string>
+    <string name="maa_our_tackles">Unsere Zweikämpfe</string>
+    <string name="maa_our_recoveries">Unsere Balleroberungen</string>
+    <string name="maa_opponent_crosses">Flanken des Gegners</string>
+    <string name="maa_block_extra">Abschlüsse, Chancen und Tore des Gegners: %1$d.</string>
+    <string name="maa_transitions_mapping">Unsere protokollierten Ballverluste und Balleroberungen sowie Abschlüsse, Chancen oder Tore des Gegners in derselben oder der nächsten Minute nach einem Ballverlust von uns. Nur Minuten, keine Sekunden: ein Hinweis, den du im Video prüfen solltest.</string>
+    <string name="maa_transitions_counts">Unsere Ballverluste %1$d, unsere Balleroberungen %2$d.</string>
+    <string name="maa_transitions_followed">Auf %1$d von %2$d Ballverlusten von uns folgte in derselben oder der nächsten Minute ein Abschluss, eine Chance oder ein Tor des Gegners.</string>
+    <string name="maa_individual_mapping">Protokollierte Ereignisse nach der Spielernummer, die du eingegeben hast. Das ist eine Zählung deiner Einträge, keine Leistungsbewertung.</string>
+    <string name="maa_individual_no_numbers">Bei den protokollierten Ereignissen wurden keine Spielernummern eingetragen.</string>
+    <plurals name="maa_player_events">
+        <item quantity="one">#%1$s: %2$d protokolliertes Ereignis von uns</item>
+        <item quantity="other">#%1$s: %2$d protokollierte Ereignisse von uns</item>
+    </plurals>
+    <plurals name="maa_more_numbers">
+        <item quantity="one">%1$d weitere Nummer wird nicht gezeigt.</item>
+        <item quantity="other">%1$d weitere Nummern werden nicht gezeigt.</item>
+    </plurals>
+    <string name="maa_patterns_mapping">Die Hinweise unten kommen aus dem Protokoll und sind Hypothesen, die du im Video prüfen solltest. Was sich wiederholt hat, entscheidest du.</string>
+    <string name="maa_weaknesses_line">Nur du kannst sagen, was der Gegner offengelegt hat. Das Protokoll kann das nicht zeigen.</string>
+    <string name="maa_opportunities_line">Nur du kannst sagen, was du beim nächsten Mal ausnutzen kannst.</string>
+    <string name="maa_recommendations_line">Trainingsmaßnahmen kommen aus der Spielnachbesprechung. Diese Notiz ist deine eigene.</string>
+    <string name="maa_nothing_maps">Nichts im Protokoll passt zu diesem Bereich.</string>
+    <string name="maa_q_happened_label">Was passiert ist</string>
+    <string name="maa_q_happened_hint">In deinen Worten: Was in diesem Spiel passiert ist</string>
+    <string name="maa_q_why_label">Warum es passiert ist</string>
+    <string name="maa_q_why_hint">Deine Erklärung, und eine Gegenerklärung</string>
+    <string name="maa_q_pattern_label">Welches Muster es gibt</string>
+    <string name="maa_q_pattern_hint">Was sich wiederholt hat, und wann</string>
+    <string name="maa_q_tactical_label">Was es taktisch bedeutet</string>
+    <string name="maa_q_tactical_hint">Was das über deinen Plan oder den des Gegners sagt</string>
+    <string name="maa_q_next_label">Was du als Nächstes untersuchen solltest</string>
+    <string name="maa_q_next_hint">Was du dir noch einmal ansehen oder als Nächstes testen wirst</string>
+    <string name="maa_q_happened_mapping">Zählungen deiner Einträge, nicht das ganze Spiel.</string>
+    <plurals name="maa_q_events">
+        <item quantity="one">%1$d Ereignis protokolliert. Wir %2$d, Gegner %3$d.</item>
+        <item quantity="other">%1$d Ereignisse protokolliert. Wir %2$d, Gegner %3$d.</item>
+    </plurals>
+    <string name="maa_q_most_logged">Am häufigsten protokolliert: %1$s.</string>
+    <string name="maa_q_why_mapping">Das Protokoll kann das Warum nicht zeigen. Eine Ursache ist deine Hypothese: Schreib sie auf und prüfe sie dann in der Spielnachbesprechung gegen eine Gegenerklärung.</string>
+    <string name="maa_q_pattern_mapping">Das sind Hinweise aus dem Protokoll, die du im Video prüfen solltest, keine Befunde.</string>
+    <string name="maa_q_tactical_mapping">Was es taktisch bedeutet, ist dein Urteil. Die App leitet das nicht ab.</string>
+    <string name="maa_q_next_missing">In der App nicht erfasst, nur deine Notizen können das abdecken: %1$s.</string>
+    <string name="maa_q_next_mapping">Nimm die Frage mit in die Spielnachbesprechung und mach daraus eine Trainingsmaßnahme mit Gegenerklärung und einer Möglichkeit, falsch zu liegen.</string>
+</resources>

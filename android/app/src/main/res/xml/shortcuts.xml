@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher quick-launch shortcut (audit item 7, 10 Dec 2026): one long-press shortcut that
+     opens today's practice session through the same "openPage" extra the widget uses. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="today-practice"
+        android:enabled="true"
+        android:icon="@drawable/ic_stat_trequo"
+        android:shortcutShortLabel="@string/shortcut_today_short"
+        android:shortcutLongLabel="@string/shortcut_today_long">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetPackage="com.pitchcraft.coach"
+            android:targetClass="com.pitchcraft.coach.MainActivity">
+            <extra android:name="openPage" android:value="session" />
+        </intent>
+    </shortcut>
+</shortcuts>

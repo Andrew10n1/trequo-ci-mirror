@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AnalysisConfidence copy (26 Dec 2026): caveats, proportion/xG/
+     shrinkage/reliability/calibration readings, grade labels, guided
+     interpretation and the methods/provenance block owned by
+     AnalysisConfidence. The pure-logic model resolves the same copy
+     from its EN/DE tables via german-flag overloads; these resources
+     are the resource form, asserted equal to the tables per index by
+     AnalysisConfidenceGermanStringsTest. EN in values/ and values-en/
+     mirrors the former literals exactly; DE in values-de/ differs for
+     every key. CHECKED_PERSONAL_USE: German checked by the lane author
+     against the EN source, du-form and Lesart/Eventdaten/Stichprobe/
+     Abdeckung as in existing DE strings. -->
+<resources>
+
+    <string name="ac_event_caveat">Event data records on-ball events and their locations; it is not tracking data, so it cannot show off-ball positions, pitch control or team shape between events.</string>
+    <string name="ac_one_match_caveat">One match describes that match. It does not prove a pattern, a cause or what happens next.</string>
+    <string name="ac_share_label">Share</string>
+    <string name="ac_proportion_none">%1$s: no cases recorded (n=0), so there is no share to read.</string>
+    <string name="ac_proportion">%1$s: %2$d of %3$d (%4$s; approx. 95%% Wilson interval %5$s-%6$s, n=%3$d).</string>
+    <string name="ac_percent_unknown">unknown</string>
+    <string name="ac_xg_none">%1$s: no shots with provider xG, so there is no xG total or range to read.</string>
+    <string name="ac_xg_reading">%1$s: %2$s xG from %3$d %4$s with provider xG. Approx. 95%% goal-count range %5$s-%6$s goals (normal approx., sd %7$s, shots treated as independent). That range is finishing variance around the provider\'s numbers, not uncertainty in the provider xG model itself.</string>
+    <string name="ac_shot_one">shot</string>
+    <string name="ac_shot_many">shots</string>
+    <string name="ac_rate_label">Rate</string>
+    <string name="ac_prior_default">the stated prior</string>
+    <string name="ac_shrinkage_none">%1$s: no cases and no prior, so there is no rate to read.</string>
+    <string name="ac_shrinkage_raw">%1$d of %2$d (%3$s raw)</string>
+    <string name="ac_shrinkage_no_cases">no cases yet</string>
+    <string name="ac_shrinkage">%1$s: %2$s; shrunk toward %3$s (%4$s, prior strength %5$s cases) it reads %6$s. The prior is an assumption, named here so it can be argued with.</string>
+    <string name="ac_grade_insufficient">insufficient</string>
+    <string name="ac_grade_very_low">very low</string>
+    <string name="ac_grade_low">low</string>
+    <string name="ac_grade_moderate">moderate</string>
+    <string name="ac_grade_high">high</string>
+    <string name="ac_this_reading">This reading</string>
+    <string name="ac_coverage_label">coverage</string>
+    <string name="ac_coverage_unknown">%1$s unknown</string>
+    <string name="ac_reliability">Reliability of %1$s: %2$s (n=%3$d, %4$s). The grade describes sample size and coverage for describing this data only; it does not make the number causal or predictive.</string>
+    <string name="ac_calibration_label">Calibration</string>
+    <string name="ac_calibration_none">%1$s: no scored cases, so there is no calibration to read.</string>
+    <string name="ac_brier_skill">Brier skill vs the base rate %1$s.</string>
+    <plurals name="ac_calibration">
+        <item quantity="one">%1$s: Brier %2$s, expected calibration error %3$s (%4$d bin, n=%5$d, outcome rate %6$s).%7$s Lower is better for both; ECE moves with the binning and both are unstable at small n, so compare them only on the same cases.</item>
+        <item quantity="other">%1$s: Brier %2$s, expected calibration error %3$s (%4$d bins, n=%5$d, outcome rate %6$s).%7$s Lower is better for both; ECE moves with the binning and both are unstable at small n, so compare them only on the same cases.</item>
+    </plurals>
+    <string name="ac_means_prefix">Means:</string>
+    <string name="ac_not_prove_prefix">Does not prove:</string>
+    <string name="ac_next_check_prefix">Next check:</string>
+    <string name="ac_this_share">This share</string>
+    <string name="ac_prop_interp_none_means">%1$s has no recorded cases, so there is nothing to read yet.</string>
+    <string name="ac_prop_interp_none_not">that the thing never happens; absence in the data is not absence in the match.</string>
+    <string name="ac_prop_interp_none_next">record or import cases before reading a share.</string>
+    <string name="ac_prop_interp_means">%1$s was %2$s in this data, with an approx. 95%% Wilson interval of %3$s-%4$s (n=%5$d); values inside that range fit the data about as well as the headline share.</string>
+    <string name="ac_prop_interp_not">why it happened, that it will repeat, or that the true share is the headline figure rather than somewhere in the interval.</string>
+    <string name="ac_prop_interp_next">watch the moments behind the count and compare the same share over more matches.</string>
+    <string name="ac_this_team">This team</string>
+    <string name="ac_xg_interp_none_means">%1$s has no shots with provider xG in this data.</string>
+    <string name="ac_xg_interp_none_not">that no chances were created; shots without provider xG are invisible to this total.</string>
+    <string name="ac_xg_interp_none_next">check the shot list itself before reading chance quality.</string>
+    <plurals name="ac_xg_interp_means">
+        <item quantity="one">%1$s created chances worth %2$s xG (n=%3$d shot) and scored %4$d; the approx. 95%% goal-count range is %5$s-%6$s, so the goals scored sit %7$s the range ordinary finishing variance explains.</item>
+        <item quantity="other">%1$s created chances worth %2$s xG (n=%3$d shots) and scored %4$d; the approx. 95%% goal-count range is %5$s-%6$s, so the goals scored sit %7$s the range ordinary finishing variance explains.</item>
+    </plurals>
+    <string name="ac_inside">inside</string>
+    <string name="ac_outside">outside</string>
+    <string name="ac_xg_interp_not">that finishing was good or bad in any lasting sense, or that the provider xG model is right about these shots; one match cannot separate luck, goalkeeping and skill.</string>
+    <string name="ac_xg_interp_next">look at the biggest chances on video and compare xG against goals over more matches before judging finishing.</string>
+    <string name="ac_methods_header">Methods, provenance and caveats</string>
+    <string name="ac_methods_source">- Source: %1$s.\n</string>
+    <string name="ac_methods_source_missing">not recorded with this report</string>
+    <plurals name="ac_methods_sample">
+        <item quantity="one">- Sample: n=%1$d event in this report; %2$s</item>
+        <item quantity="other">- Sample: n=%1$d events in this report; %2$s</item>
+    </plurals>
+    <string name="ac_methods_coverage_unknown">coverage of the full match unknown</string>
+    <string name="ac_methods_coverage">coverage %1$s</string>
+    <string name="ac_methods_grade">. Reliability grade %1$s (sample size and coverage only; not a causal or predictive claim).\n</string>
+    <string name="ac_methods_shares">- Shares carry approx. 95%% Wilson intervals with their n; a share without an interval in this report is a raw count, not a finding.\n</string>
+    <string name="ac_methods_xg">- xG is the provider\'s value summed over shots that carry one; hand-logged shots never get an invented xG. The xG range is an approx. goal-count range (normal approximation, shots treated as independent) and excludes uncertainty in the provider\'s xG model.\n</string>
+    <string name="ac_methods_metrics">- Metrics labelled Trequo-computed are defined where they appear so they can be checked; provider counts are summed, never re-modelled. Shrunk rates name their prior; calibration scores name their bin count and n.\n</string>
+    <string name="ac_methods_compare">Compare the same metric, defined the same way, over more matches before coaching from it.\n</string>
+</resources>

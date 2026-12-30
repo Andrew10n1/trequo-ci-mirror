@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Coach K self-rating cycle (incl. back to unrated) and collapsed
+         duplicate thread display. Values = English; values-en mirrors it,
+         values-de is the German translation. Keep all three in parity. -->
+    <string name="coachk_self_rating_unrated">Self-rating: unrated — tap to set 1–5 (your rating, not a grade)</string>
+    <plurals name="coachk_self_rating_value">
+        <item quantity="one">Self-rating: %1$d point of 5 — tap to change; after 5 it clears back to unrated (your rating, not a grade)</item>
+        <item quantity="other">Self-rating: %1$d points of 5 — tap to change; after 5 it clears back to unrated (your rating, not a grade)</item>
+    </plurals>
+    <plurals name="coachk_thread_saved_messages">
+        <item quantity="one">Thread so far (%1$d saved message on this device)</item>
+        <item quantity="other">Thread so far (%1$d saved messages on this device)</item>
+    </plurals>
+    <plurals name="coachk_thread_latest_entries">
+        <item quantity="one">Showing the latest %1$d of %2$d entry.</item>
+        <item quantity="other">Showing the latest %1$d of %2$d entries.</item>
+    </plurals>
+    <string name="coachk_thread_duplicates_note">Identical consecutive copies are shown once; the saved copies are kept unchanged.</string>
+    <plurals name="coachk_thread_duplicate_copies">
+        <item quantity="one">shown once (%1$d saved copy)</item>
+        <item quantity="other">shown once (%1$d identical saved copies)</item>
+    </plurals>
+    <string name="coachk_thread_role_coach">Coach K</string>
+    <string name="coachk_thread_role_you">You</string>
+    <string name="coachk_thread_row">%1$s · %2$s: %3$s</string>
+    <string name="coachk_thread_row_repeated">%1$s (%2$s)</string>
+</resources>

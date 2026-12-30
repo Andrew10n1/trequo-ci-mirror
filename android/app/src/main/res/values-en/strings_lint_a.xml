@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lint313 lane A (files A-M): SetTextI18n literals moved to resources.
+     EN in values/ and values-en/ (byte-identical), DE in values-de/. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="lint_a_analyse_catalogue_sources_open">Catalogue &amp; sources  ‹</string>
+    <string name="lint_a_analyse_catalogue_sources_closed">Catalogue &amp; sources  ›</string>
+    <string name="lint_a_analyse_more_ways_open">More ways in  ‹</string>
+    <string name="lint_a_analyse_more_ways_closed">More ways in  ›</string>
+    <string name="lint_a_analyse_catalogue_already_loading">Already loading an event catalogue — wait for it to finish.</string>
+    <string name="lint_a_analyse_loading_wyscout">Loading Wyscout index (1,941 matches, CC BY 4.0)…</string>
+    <string name="lint_a_analyse_wyscout_start_failed">Could not start the Wyscout lookup. Try again.</string>
+    <!-- TypographyDashes: YYYY-MM-DD is a literal date format, not a range. -->
+    <string name="lint_a_analyse_dates_format" tools:ignore="TypographyDashes">Dates must be YYYY-MM-DD (for example 2018-07-15), or left empty. Nothing was searched.</string>
+    <string name="lint_a_analyse_from_after_to">From date is after To date — swap them, then search.</string>
+    <string name="lint_a_analyse_refreshing_catalogues">Refreshing catalogues…</string>
+    <string name="lint_a_analyse_loading_season_archive">Loading that season from the archive…</string>
+    <string name="lint_a_analyse_no_match_yet">No match here yet. Add a year to load that season from the archive (for example \"Arsenal 2015\"), or try one team name. Fresh Egypt/CAF/Zamalek is in the Koora personal catalogue; API-Football archive is in Match Search:</string>
+    <string name="lint_a_analyse_type_competition_team">Type a competition or team first, for example \"World Cup\".</string>
+    <string name="lint_a_analyse_statsbomb_already_looking">Already looking in the StatsBomb open catalogue — wait for that lookup to finish.</string>
+    <string name="lint_a_analyse_looking_statsbomb">Looking in the StatsBomb open catalogue…</string>
+    <string name="lint_a_analyse_catalogue_lookup_failed">Could not start the catalogue lookup. Try again.</string>
+    <string name="lint_a_analyse_show_fewer_matches">Show fewer matches  ‹</string>
+    <plurals name="lint_a_analyse_show_all_matches">
+        <item quantity="one">"Show all %1$d match  ›"</item>
+        <item quantity="other">"Show all %1$d matches  ›"</item>
+    </plurals>
+    <string name="lint_a_remove">Remove</string>
+    <string name="lint_a_article_no_browser">No browser is available.</string>
+    <string name="lint_a_article_showing_host">%1$sshowing %2$s</string>
+    <string name="lint_a_article_load_failed">Could not load the page (%1$s). Use Open in browser.</string>
+    <string name="lint_a_article_embed_blocked">If the player shows an error, the publisher blocks embedding: use Open in browser.</string>
+    <string name="lint_a_clip_corners_order">These corners do not make a pitch yet. Keep the order: top-left, top-right, bottom-right, bottom-left.</string>
+    <string name="lint_a_clip_pitch_accepted">Pitch accepted.</string>
+    <string name="lint_a_club_photo_head">FOOTBALL WORLD · REAL PHOTOGRAPHY</string>
+    <string name="lint_a_club_photo_note">Each place keeps its club or person: only the photograph changes. Tap the photo for the next one. Photos are credited on screen: only licence-verified bundled photos are shown, and any online photos come from Wikimedia Commons under free licences. Not affiliated with the clubs or people shown.</string>
+    <string name="lint_a_coachk_asking">Asking Coach K…</string>
+    <string name="lint_a_coachk_sees_open">▾ What Coach K sees and what it does not</string>
+    <string name="lint_a_coachk_sees_closed">▸ What Coach K sees and what it does not</string>
+    <string name="lint_a_create_why_door_open">Why this door  ‹</string>
+    <string name="lint_a_create_why_door_closed">Why this door  ›</string>
+    <string name="lint_a_djugend_timer">Timer: %1$s</string>
+    <string name="lint_a_dashboard_hide_skills">Hide skills</string>
+    <plurals name="lint_a_dashboard_show_skills">
+        <item quantity="one">Show all %1$d skill</item>
+        <item quantity="other">Show all %1$d skills</item>
+    </plurals>
+    <string name="lint_a_write_note_first">Write a note first.</string>
+    <plurals name="lint_a_saved_evidence_lines">
+        <item quantity="one">Saved with %1$d evidence line. It is on your Profile.</item>
+        <item quantity="other">Saved with %1$d evidence lines. It is on your Profile.</item>
+    </plurals>
+    <string name="lint_a_importing">Importing…</string>
+    <string name="lint_a_downloading">Downloading…</string>
+    <string name="lint_a_pause">Pause</string>
+    <string name="lint_a_play_events">Play events</string>
+    <string name="lint_a_moment_of">Moment %1$d of %2$d</string>
+    <plurals name="lint_a_eventboard_moments">
+        <item quantity="one">%1$d moment in this match. Step with Next.</item>
+        <item quantity="other">%1$d moments in this match. Step with Next.</item>
+    </plurals>
+    <string name="lint_a_game_flags_open">▾ How flags work</string>
+    <string name="lint_a_game_flags_closed">▸ How flags work</string>
+    <string name="lint_a_time">Time</string>
+    <string name="lint_a_halftime_clock">00:00 · time</string>
+    <string name="lint_a_halftime_newer_copy">A newer StatsBomb copy was downloaded. This attempt keeps the facts shown above.</string>
+    <string name="lint_a_halftime_stored_copy">Could not refresh; this exercise is using the stored copy.</string>
+    <string name="lint_a_home_start_session">Start · %1$d min</string>
+    <string name="lint_a_check_order">Check order</string>
+    <string name="lint_a_completed">Completed</string>
+    <string name="lint_a_sequence_right_place">%1$d of %2$d in the right place. %3$s</string>
+    <string name="lint_a_learn_hide_track_library">Hide the full track library  ‹</string>
+    <plurals name="lint_a_learn_browse_tracks">
+        <item quantity="one">"Browse all %1$d track  ›"</item>
+        <item quantity="other">"Browse all %1$d tracks  ›"</item>
+    </plurals>
+    <string name="lint_a_learn_train_review_open">Train, review &amp; collections  ‹</string>
+    <string name="lint_a_learn_train_review_closed">Train, review &amp; collections  ›</string>
+    <string name="lint_a_learn_hide_section">Hide the full section  ‹</string>
+    <string name="lint_a_learn_see_section">See the full section  ›</string>
+    <string name="lint_a_learn_fewer_stories">▾ Show fewer stories</string>
+    <plurals name="lint_a_learn_more_stories">
+        <item quantity="one">▸ Show %1$d more story</item>
+        <item quantity="other">▸ Show %1$d more stories</item>
+    </plurals>
+    <string name="lint_a_learn_articles_saved">Couldn\'t refresh — showing saved articles%1$s.</string>
+    <string name="lint_a_learn_articles_from">" from %1$s"</string>
+    <string name="lint_a_learn_task_inactive">This lesson task is no longer active. Reopen it from the lesson to submit.</string>
+    <string name="lint_a_learn_read_saved_failed">Could not read the saved work: %1$s</string>
+    <string name="lint_a_learn_no_saved_changes">No saved changes since this lesson task was opened. Make and save work first.</string>
+    <string name="lint_a_learn_add_session_block">Add a new session block for this lesson before submitting.</string>
+    <string name="lint_a_learn_verify_session_failed">Could not verify the session changes: %1$s</string>
+    <string name="lint_a_learn_log_match_event">Log a new match event for this lesson before submitting.</string>
+    <string name="lint_a_learn_verify_match_failed">Could not verify the match changes: %1$s</string>
+    <string name="lint_a_learn_coachk_assessing">Coach K is assessing the saved work…</string>
+    <string name="lint_a_learn_practice_passed">Practice passed (AI estimate) · Application %1$d/10 · Evidence %2$d/10. %3$s</string>
+    <string name="lint_a_learn_practice_refining">Keep refining (AI estimate) · Application %1$d/10 · Evidence %2$d/10. %3$s</string>
+    <string name="lint_a_learn_no_score_saved">No practice score saved: %1$s</string>
+    <string name="lint_a_learn_assessment_failed">Practice assessment failed; no score saved: %1$s</string>
+    <string name="lint_a_learn_assessment_cancelled">Lesson-linked assessment cancelled. Your saved module work is unchanged.</string>
+    <string name="lint_a_learn_pick_lesson">Pick a lesson</string>
+    <string name="lint_a_learn_open_lesson">Open lesson</string>
+    <string name="lint_a_learn_next_step">Next step</string>
+    <string name="lint_a_lesson_not_translated">%1$s not yet translated. Showing the original.</string>
+    <string name="lint_a_brand">TREQUO</string>
+    <plurals name="lint_a_matchreview_chapters_added">
+        <item quantity="one">%1$d chapter added to your session page.</item>
+        <item quantity="other">%1$d chapters added to your session page.</item>
+    </plurals>
+    <string name="lint_a_matchreview_add_failed">Could not add to the session page.</string>
+    <string name="lint_a_saved">Saved.</string>
+    <string name="lint_a_keys_proxy_not_saved">Proxy URL not saved: it must be an https:// address with no login, query or fragment. Keys were saved.</string>
+    <string name="lint_a_keys_deleted">%1$s: deleted from this device.</string>
+    <string name="lint_a_keys_delete_failed">%1$s: deletion failed in secure storage; try again.</string>
+    <string name="lint_a_simulator_flagged">%1$s — %2$s %3$s (Flagged on paper before the match, then exposed in the log.)</string>
+    <string name="lint_a_saved_profile">Saved. It is on your Profile.</string>
+    <string name="lint_a_video_stop_drawing">Stop drawing</string>
+    <string name="lint_a_video_draw_arrow">Draw arrow</string>
+    <string name="lint_a_video_drag_arrow">Drag on the pitch to draw an arrow.</string>
+    <string name="lint_a_video_outside_tracking">outside the tracking</string>
+    <string name="lint_a_video_no_press">No press or turnover found in this clip. Scrub to any frame.</string>
+    <plurals name="lint_a_video_moments">
+        <item quantity="one">%1$d moment in this clip. Step with Next.</item>
+        <item quantity="other">%1$d moments in this clip. Step with Next.</item>
+    </plurals>
+    <string name="lint_a_video_board_sync">Board sync: %1$s%2$.2f s</string>
+    <string name="lint_a_play">Play</string>
+    <string name="lint_a_mock_no_question">No question yet</string>
+    <plurals name="lint_a_mock_question_of_today">
+        <item quantity="one">%1$d of %2$d today</item>
+        <item quantity="other">%1$d of %2$d today</item>
+    </plurals>
+    <plurals name="lint_a_mock_question_of_today_more">
+        <item quantity="one">%1$d of %2$d today ›</item>
+        <item quantity="other">%1$d of %2$d today ›</item>
+    </plurals>
+    <string name="lint_a_mock_why_cost">%1$s %2$s%3$s</string>
+    <string name="lint_a_mock_cost">\nCost: %1$s</string>
+    <string name="lint_a_on">On</string>
+    <string name="lint_a_off">Off</string>
+    <string name="lint_a_linked">LINKED</string>
+    <string name="lint_a_not_linked">NOT LINKED</string>
+    <string name="lint_a_coachk_filed_next">%1$s Next: remember this conclusion below, or keep revising and file the new version.</string>
+    <string name="lint_a_mock_question_cd">Question %1$d of %2$d. Next question</string>
+    <string name="lint_a_mock_answer_cd">Answer %1$s: %2$s</string>
+</resources>

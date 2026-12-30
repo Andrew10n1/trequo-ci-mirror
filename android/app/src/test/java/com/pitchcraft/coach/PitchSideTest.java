@@ -1,0 +1,171 @@
+package com.pitchcraft.coach;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
+import android.content.Context;
+import android.util.TypedValue;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+
+/**
+ * Pitch-side hurry views (audit 14 Dec 2026 section 3): the card shows
+ * exactly diagram/setup/cue/minutes/Next at rest, cue extraction mirrors the
+ * reader's teachingPoints rule, and quick-log completes in two taps.
+ * Android-touching, so Robolectric runner + sdk 34 (AGENTS.md trap).
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34, qualifiers = "w411dp-h891dp")
+public class PitchSideTest {
+
+    private static View findByTag(View root, String tag) {
+        if (tag.equals(root.getTag())) return root;
+        if (root instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) root;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                View found = findByTag(group.getChildAt(i), tag);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
+    private static List<String> visibleTexts(View root) {
+        List<String> out = new ArrayList<>();
+        if (root.getVisibility() != View.VISIBLE) return out;
+        if (root instanceof TextView) out.add(((TextView) root).getText().toString());
+        if (root instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) root;
+            for (int i = 0; i < group.getChildCount(); i++) out.addAll(visibleTexts(group.getChildAt(i)));
+        }
+        return out;
+    }
+
+    @Test
+    public void hurryCardShowsExactlySetupCueMinutesNext() {
+        Context ctx = RuntimeEnvironment.getApplication();
+        AtomicInteger nexts = new AtomicInteger();
+        LinearLayout card = PitchSideCard.create(ctx,
+                new PitchSideCard.Step("16 players · 30×20 m", "First touch away from pressure",
+                        12, "Desk detail that must stay behind the tap."),
+                null, "Next", nexts::incrementAndGet);
+
+        assertNotNull(findByTag(card, PitchSideCard.TAG_DIAGRAM));
+        assertEquals("16 players · 30×20 m",
+                ((TextView) findByTag(card, PitchSideCard.TAG_SETUP)).getText().toString());
+        TextView cue = (TextView) findByTag(card, PitchSideCard.TAG_CUE);
+        assertEquals("First touch away from pressure", cue.getText().toString());
+        float twentySpPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 20f,
+                ctx.getResources().getDisplayMetrics());
+        assertTrue("cue must be >=20sp", cue.getTextSize() >= twentySpPx);
+        assertEquals("12", ((TextView) findByTag(card, PitchSideCard.TAG_MINUTES)).getText().toString());
+
+        // At rest: exactly setup, cue, minutes, min, Next, Details toggle.
+        // The desk detail text is NOT visible until tapped.
+        assertEquals(Arrays.asList("16 players · 30×20 m", "First touch away from pressure",
+                "12", " min", "Next", "Details"), visibleTexts(card));
+        assertEquals(View.GONE, findByTag(card, PitchSideCard.TAG_DETAILS).getVisibility());
+
+        findByTag(card, PitchSideCard.TAG_DETAILS_TOGGLE).performClick();
+        assertEquals(View.VISIBLE, findByTag(card, PitchSideCard.TAG_DETAILS).getVisibility());
+
+        findByTag(card, PitchSideCard.TAG_NEXT).performClick();
+        assertEquals(1, nexts.get());
+    }
+
+    @Test
+    public void cueExtractionMirrorsReaderRule() {
+        // Point 0 is the pull quote; 1..n are cues (EditorialReaderActivity).
+        assertEquals(Arrays.asList("Scan before it arrives", "Open your hips"),
+                ReaderCueCards.extractCues(Arrays.asList(
+                        "Pull quote", "Scan before it arrives", "  Open your hips  ")));
+        assertTrue(ReaderCueCards.extractCues(Arrays.asList("Only a pull quote")).isEmpty());
+        assertTrue(ReaderCueCards.extractCues(null).isEmpty());
+        // Blank and literal-"null" (Android optString trap) never become cues.
+        assertEquals(Arrays.asList("Real cue"),
+                ReaderCueCards.extractCues(Arrays.asList("Pull", "", "null", "Real cue")));
+    }
+
+    @Test
+    public void cueDeckWalksCuesThenFinishes() {
+        Context ctx = RuntimeEnvironment.getApplication();
+        AtomicInteger finishes = new AtomicInteger();
+        ReaderCueCards.CueDeckView deck = new ReaderCueCards.CueDeckView(ctx,
+                "U14 · pressure", Arrays.asList("Pull", "Cue one", "Cue two"), 10,
+                finishes::incrementAndGet);
+        assertEquals(2, deck.cueCount());
+        assertEquals("Cue one", ((TextView) findByTag(deck, PitchSideCard.TAG_CUE)).getText().toString());
+        findByTag(deck, PitchSideCard.TAG_NEXT).performClick();
+        assertEquals("Cue two", ((TextView) findByTag(deck, PitchSideCard.TAG_CUE)).getText().toString());
+        findByTag(deck, PitchSideCard.TAG_NEXT).performClick();
+        assertEquals(1, finishes.get());
+    }
+
+    @Test
+    public void quickLogCompletesInTwoTapsEitherOrder() {
+        List<String> logged = new ArrayList<>();
+        PitchSideStrips.QuickLog log = new PitchSideStrips.QuickLog(
+                (minute, tag) -> logged.add(minute + ":" + tag));
+
+        log.tapMinute(23);
+        assertTrue(log.awaitingTag());
+        assertTrue(logged.isEmpty());
+        log.tapTag("Press");
+        assertEquals(Arrays.asList("23:Press"), logged);
+        assertEquals(2, log.taps());
+        assertEquals(-1, log.selectedMinute());
+
+        // Tag first works too, and state resets for the next event.
+        log.tapTag("Goal");
+        assertTrue(log.awaitingMinute());
+        log.tapMinute(67);
+        assertEquals(Arrays.asList("23:Press", "67:Goal"), logged);
+
+        // Out-of-range minutes never log (AnalyseHub bound 1..120).
+        log.tapMinute(0);
+        log.tapMinute(121);
+        log.tapTag("Press");
+        assertEquals(2, logged.size());
+    }
+
+    @Test
+    public void createMoreDrawerCollapsedAtRest() {
+        Context ctx = RuntimeEnvironment.getApplication();
+        LinearLayout drawer = PitchSideStrips.createMoreDrawer(ctx,
+                "Route text", "Consistency text", "Critique text");
+        assertEquals(View.GONE, findByTag(drawer, PitchSideStrips.TAG_MORE_BODY).getVisibility());
+        assertEquals(Arrays.asList("More"), visibleTexts(drawer));
+        findByTag(drawer, PitchSideStrips.TAG_MORE_TOGGLE).performClick();
+        assertEquals(View.VISIBLE, findByTag(drawer, PitchSideStrips.TAG_MORE_BODY).getVisibility());
+    }
+
+    @Test
+    public void sessionHurryAdvancesOneChapterAtATime() {
+        Context ctx = RuntimeEnvironment.getApplication();
+        AtomicInteger finishes = new AtomicInteger();
+        PitchSideStrips.SessionHurryView hurry = new PitchSideStrips.SessionHurryView(ctx,
+                Arrays.asList(
+                        new PitchSideCard.Step("16 · 30×20", "Cue A", 12, ""),
+                        new PitchSideCard.Step("16 · half pitch", "Cue B", 18, "")),
+                null, finishes::incrementAndGet);
+        assertEquals(0, hurry.currentIndex());
+        assertEquals("Next", ((TextView) findByTag(hurry, PitchSideCard.TAG_NEXT)).getText().toString());
+        findByTag(hurry, PitchSideCard.TAG_NEXT).performClick();
+        assertEquals(1, hurry.currentIndex());
+        assertEquals("Finish", ((TextView) findByTag(hurry, PitchSideCard.TAG_NEXT)).getText().toString());
+        findByTag(hurry, PitchSideCard.TAG_NEXT).performClick();
+        assertEquals(1, finishes.get());
+    }
+}

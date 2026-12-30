@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Phase 4 predict-commit-reveal chrome (lane D staging draft, 2026-12-20).
+     Mirrors QuizPredictStrings.java key-for-key; at landing this becomes the
+     single source via R.string and the Java table is deleted. Prompt and
+     modelAnswer content stays German-primary as authored, labelled in UI. -->
+<resources>
+    <string name="quiz_predict_heading">Predict first</string>
+    <string name="quiz_predict_content_language">Question and model answer are in German.</string>
+    <string name="quiz_predict_commit_label">Your decision and your reason</string>
+    <string name="quiz_predict_commit_hint">Commit before you see the model answer</string>
+    <string name="quiz_predict_commit_button">Commit my answer</string>
+    <string name="quiz_predict_commit_empty">Write your decision and reason first.</string>
+    <string name="quiz_predict_committed_heading">Your committed answer</string>
+    <string name="quiz_predict_committed_note">Locked in before the reveal. You can add an edit afterwards; this original stays as written.</string>
+    <string name="quiz_predict_reveal_button">Reveal the model answer</string>
+    <string name="quiz_predict_reveal_heading">Model answer</string>
+    <string name="quiz_predict_check_needed">Source check pending — treat this answer as not yet verified.</string>
+    <string name="quiz_predict_blocker">Pending approval — this item does not count toward completion yet.</string>
+    <string name="quiz_predict_synthesis_label">Trequo synthesis (labelled, no external page)</string>
+    <string name="quiz_predict_quote_label">Source wording</string>
+    <string name="quiz_predict_source_button">Open source</string>
+    <string name="quiz_predict_edit_label">Edit after the reveal (your original stays unchanged)</string>
+    <string name="quiz_predict_edit_button">Save edit</string>
+    <string name="quiz_predict_edit_saved">Edit saved. Your original commit is unchanged.</string>
+    <string name="quiz_predict_self_heading">How close were you?</string>
+    <string name="quiz_predict_self_note">Your own judgement, stored as self-report — not a score.</string>
+    <string name="quiz_predict_self_matched">Matched</string>
+    <string name="quiz_predict_self_partly">Partly matched</string>
+    <string name="quiz_predict_self_missed">Missed</string>
+    <string name="quiz_predict_self_selected">Selected: %1$s</string>
+    <string name="quiz_predict_unavailable">The model answer is not available in this build.</string>
+    <string name="quiz_predict_reveal_announce">Model answer revealed.</string>
+    <string name="quiz_predict_commit_announce">Answer committed. You can reveal the model answer now.</string>
+    <string name="quiz_predict_next_choose">Next step: rate how close you were above, then follow the step it gives you.</string>
+    <string name="quiz_predict_next_matched">Next step: this item is eligible for completion credit as self-report (not a score). Go back to the lesson and continue with the next part.</string>
+    <string name="quiz_predict_next_matched_blocker">Next step: approval is still pending, so this does not count toward completion yet. Keep the insight, go back to the lesson, and revisit this item once it is approved.</string>
+    <string name="quiz_predict_next_partly">Next step: re-read the source wording above, save an edit that closes the gap, then go back to the lesson.</string>
+    <string name="quiz_predict_next_missed">Next step: re-read the model answer and its source, save an edit in your own words, then revisit this lesson before moving on.</string>
+</resources>

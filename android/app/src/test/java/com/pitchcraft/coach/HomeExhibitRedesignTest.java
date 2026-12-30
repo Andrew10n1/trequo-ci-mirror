@@ -1,0 +1,258 @@
+package com.pitchcraft.coach;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.Test;
+
+/**
+ * Home whole-family exhibit redesign (2026-12-30, base
+ * a715ac80): one grammar under the framed hero — square,
+ * hairline plaque rows, cream serif words, muted numerals,
+ * no boxed cards/buttons, no gold circle/slab. Pure pins
+ * only; the look is judged on exact-head frames same train,
+ * never here.
+ */
+public class HomeExhibitRedesignTest {
+    @Test public void squareEverywhereNoPillsOrCards() {
+        assertEquals(0, HomeExhibit.PLAQUE_RADIUS_DP);
+    }
+
+    @Test public void plaqueTargetsStayAboveTouchFloor() {
+        assertTrue(HomeExhibit.PLAQUE_MIN_DP >= 48);
+        assertTrue(HomeExhibit.FOOTER_MIN_DP >= 48);
+    }
+
+    @Test public void numeralColumnMatchesExhibitIndex() {
+        assertEquals(44, HomeExhibit.INDEX_NUMERAL_COL_DP);
+    }
+
+    @Test public void footerCaptionOneLineAt320() {
+        // D-Jugend wrapped at the hyphen (train37 judge): the
+        // caption cell must stay wide and the autosize floor
+        // low enough for one line, never ellipsised.
+        assertTrue(HomeExhibit.footerCaptionWidthDp(320) >= 72);
+        assertTrue(HomeExhibit.footerCaptionWidthDp(411) >= 96);
+        assertEquals(14, HomeExhibit.FOOTER_CAPTION_MIN_SP);
+        assertEquals(22, HomeExhibit.FOOTER_CAPTION_MAX_SP);
+        assertTrue(HomeExhibit.FOOTER_CELL_PAD_DP <= 2);
+    }
+
+    @Test public void closingAndCoverPlaquePins() {
+        assertEquals(190, HomeExhibit.CLOSING_PHOTO_H_DP);
+        assertTrue(HomeExhibit.COVER_PLAQUE_MIN_DP >= 96);
+        // Redesign4: closing plate mat matches hero mat;
+        // cover title autosize floor stays readable.
+        assertEquals(10, HomeExhibit.CLOSING_MAT_DP);
+        assertTrue(HomeExhibit.COVER_TITLE_MIN_SP >= 22);
+        assertTrue(HomeExhibit.COVER_TITLE_MAX_SP
+                > HomeExhibit.COVER_TITLE_MIN_SP);
+    }
+
+    @Test public void redesign5NumberedRoomPins() {
+        // One room-head grammar, fixed gallery numbers.
+        assertEquals(30, HomeExhibit.ROOM_TITLE_SP);
+        assertTrue(HomeExhibit.INDEX_TITLE_SP >= 20);
+        assertEquals(10, HomeExhibit.CLUB_MAT_DP);
+        // Club plate is a landscape frame at every phone
+        // width, never the fixed 260dp band.
+        assertEquals(198, HomeExhibit.clubPlateHeightDp(320));
+        assertEquals(255, HomeExhibit.clubPlateHeightDp(411));
+        assertTrue(HomeExhibit.clubPlateHeightDp(320)
+                < HomeExhibit.clubPlateHeightDp(411));
+        assertEquals(220, HomeExhibit.clubPlateHeightDp(0));
+        // Follow rows EN+DE, numbered, state as a word.
+        assertEquals("01  Pressing \u2014 follow",
+                HomeExhibit.followLabel(false, 0, "Pressing", false));
+        assertEquals("02  Pressing \u2014 gefolgt",
+                HomeExhibit.followLabel(true, 1, "Pressing", true));
+        assertEquals("Folgen: Pressing",
+                HomeExhibit.followCd(true, "Pressing", false));
+        assertEquals("Unfollow Pressing",
+                HomeExhibit.followCd(false, "Pressing", true));
+    }
+
+    @Test public void redesign6OneWallPins() {
+        // Fifteen rooms, each number once, scroll order.
+        assertEquals(15, HomeExhibit.ROOM_COUNT);
+        assertEquals("01", HomeExhibit.roomNumeral(1));
+        assertEquals("09", HomeExhibit.roomNumeral(9));
+        assertEquals("15", HomeExhibit.roomNumeral(15));
+        assertEquals("15", HomeExhibit.roomNumeral(99));
+        // One wall-label size, one statement size.
+        assertEquals(15, HomeExhibit.WALL_LABEL_SP);
+        assertEquals(26, HomeExhibit.STATEMENT_SP);
+        // Closing plate landscape by width, like the club plate.
+        assertEquals(176, HomeExhibit.closingPlateHeightDp(320));
+        assertEquals(226, HomeExhibit.closingPlateHeightDp(411));
+        assertTrue(HomeExhibit.closingPlateHeightDp(320)
+                < HomeExhibit.closingPlateHeightDp(411));
+        assertEquals(190, HomeExhibit.closingPlateHeightDp(0));
+    }
+
+    @Test public void redesign7OneHangOneScalePins() {
+        // One hang interval, one head pad, one copy gap.
+        assertEquals(40, HomeExhibit.ROOM_GAP_DP);
+        assertEquals(16, HomeExhibit.HEAD_PAD_DP);
+        assertEquals(8, HomeExhibit.COPY_GAP_DP);
+        // One scale: numeral, plaque words, wall label/meta,
+        // body -- hero plaque and below-fold actions agree.
+        assertEquals(22, HomeExhibit.NUMERAL_SP);
+        assertEquals(21, HomeExhibit.PLAQUE_SP);
+        assertEquals(HomeExhibit.WALL_LABEL_SP,
+                HomeExhibit.ROOM_META_SP);
+        assertEquals(17, HomeExhibit.BODY_SP);
+        assertTrue(HomeExhibit.PLAQUE_SP
+                < HomeExhibit.INDEX_TITLE_SP);
+        assertTrue(HomeExhibit.BODY_SP
+                > HomeExhibit.WALL_LABEL_SP);
+    }
+
+    @Test public void redesign8OneCopyColumnPins() {
+        // Every word below the hero hangs under its room
+        // title: copy column == numeral column, plaque pad
+        // one value, copy column leaves a readable measure
+        // at 320dp inside the 20dp page edge.
+        assertEquals(HomeExhibit.INDEX_NUMERAL_COL_DP,
+                HomeExhibit.COPY_COL_DP);
+        assertEquals(44, HomeExhibit.COPY_COL_DP);
+        assertEquals(12, HomeExhibit.PLAQUE_PAD_DP);
+        assertTrue(320 - 40 - HomeExhibit.COPY_COL_DP >= 220);
+        assertTrue(HomeExhibit.COPY_COL_DP
+                > HomeExhibit.HEAD_PAD_DP);
+    }
+
+    @Test public void redesign9OneMeasureOneLeadingPins() {
+        // Copy stops short of the right wall at the same
+        // interval the room head breathes; measure at 320
+        // stays readable inside page edge + copy column.
+        assertEquals(HomeExhibit.HEAD_PAD_DP,
+                HomeExhibit.MEASURE_DP);
+        assertEquals(220, HomeExhibit.copyMeasureDp(320));
+        assertEquals(311, HomeExhibit.copyMeasureDp(411));
+        assertTrue(HomeExhibit.copyMeasureDp(320) >= 210);
+        // One leading rule at every role size, body calmer.
+        assertEquals(3, HomeExhibit.leadingExtraDp(
+                HomeExhibit.WALL_LABEL_SP));
+        assertEquals(4, HomeExhibit.leadingExtraDp(
+                HomeExhibit.PLAQUE_SP));
+        assertEquals(5, HomeExhibit.leadingExtraDp(
+                HomeExhibit.STATEMENT_SP));
+        assertEquals(6, HomeExhibit.leadingExtraDp(
+                HomeExhibit.ROOM_TITLE_SP));
+        assertTrue(HomeExhibit.BODY_LEADING_DP
+                > HomeExhibit.leadingExtraDp(
+                        HomeExhibit.BODY_SP));
+        // Internal rhythm scale only: copy < plaque < head
+        // < block < room, no literal intervals between.
+        assertTrue(HomeExhibit.COPY_GAP_DP
+                < HomeExhibit.PLAQUE_PAD_DP);
+        assertTrue(HomeExhibit.PLAQUE_PAD_DP
+                < HomeExhibit.HEAD_PAD_DP);
+        assertTrue(HomeExhibit.HEAD_PAD_DP
+                < HomeExhibit.BLOCK_GAP_DP);
+        assertTrue(HomeExhibit.BLOCK_GAP_DP
+                < HomeExhibit.ROOM_GAP_DP);
+        assertEquals(20, HomeExhibit.BLOCK_GAP_DP);
+    }
+
+    @Test public void redesign10OneInkOneVoiceOneHangPins() {
+        // Ink by role only: four roles, state-off is body
+        // ink (state also spoken as a word, never ink-only).
+        assertEquals(HomeExhibit.INK_BODY,
+                HomeExhibit.INK_STATE_OFF);
+        assertTrue(HomeExhibit.INK_TITLE
+                != HomeExhibit.INK_BODY);
+        assertTrue(HomeExhibit.INK_BODY
+                != HomeExhibit.INK_LABEL);
+        assertTrue(HomeExhibit.INK_LABEL
+                != HomeExhibit.INK_NUMERAL);
+        // One hang: first line top-hung under the hairline,
+        // never centre-floated in the row minimum.
+        assertEquals(android.view.Gravity.TOP,
+                HomeExhibit.hangGravity()
+                        & android.view.Gravity
+                                .VERTICAL_GRAVITY_MASK);
+        assertEquals(android.view.Gravity.START,
+                HomeExhibit.hangGravity()
+                        & android.view.Gravity.START);
+        // Counter baseline sits beside the room title.
+        assertEquals(7, HomeExhibit.counterBaselinePadDp());
+        assertTrue(HomeExhibit.counterBaselinePadDp()
+                < HomeExhibit.HEAD_PAD_DP);
+    }
+
+    @Test public void footerGridAndPlaqueWrapPins() {
+        // 2x2 closing index: half-width cells hold DE/XL
+        // captions on one line at 320.
+        assertEquals(2, HomeExhibit.FOOTER_COLS);
+        // Redesign11: real cell width accounts the page
+        // edge -- 136dp at 320, still one whole caption.
+        assertEquals(136, HomeExhibit.footerCaptionWidthDp(320));
+        assertEquals(181, HomeExhibit.footerCaptionWidthDp(411));
+        assertTrue(HomeExhibit.SESSION_ROW_MIN_DP >= 64);
+        // Hero plaque label wraps whole at 320/XL, one line
+        // only where it fits whole.
+        assertEquals(2, HomeExhibit.plaqueLabelMaxLines(320, 1f));
+        assertEquals(2, HomeExhibit.plaqueLabelMaxLines(411, 1.3f));
+        assertEquals(1, HomeExhibit.plaqueLabelMaxLines(411, 1f));
+    }
+
+    @Test public void redesign11OneCaptionUnderEveryPlatePins() {
+        // Plate wash: violet, present, never opaque/gold.
+        assertTrue(HomeExhibit.PLATE_WASH_ALPHA > 0.15f);
+        assertTrue(HomeExhibit.PLATE_WASH_ALPHA < 0.45f);
+        assertEquals(2, HomeExhibit.CAPTION_MAX_LINES);
+        // Footer caption one whole line at every judged
+        // size: D-Jugend (8) and Einstellungen (13) at
+        // 411/320, XL (1.3) and 320-DE -- sized, not wrapped.
+        assertEquals(22, HomeExhibit.footerCaptionSp(411, 1f, 8));
+        assertEquals(22, HomeExhibit.footerCaptionSp(320, 1f, 8));
+        assertEquals(22, HomeExhibit.footerCaptionSp(320, 1.3f, 8));
+        assertTrue(HomeExhibit.footerCaptionSp(320, 1f, 13) >= 18);
+        assertTrue(HomeExhibit.footerCaptionSp(320, 1.3f, 13) >= 14);
+        assertTrue(HomeExhibit.footerCaptionSp(320, 1.3f, 13)
+                < HomeExhibit.footerCaptionSp(320, 1f, 13));
+        // Estimated caption width never exceeds the cell.
+        for (int w : new int[]{320, 411}) {
+            for (float fs : new float[]{1f, 1.3f}) {
+                for (int len : new int[]{8, 13}) {
+                    float est = 0.5f * len * fs
+                            * HomeExhibit.footerCaptionSp(w, fs, len);
+                    assertTrue(est <= HomeExhibit
+                            .footerCaptionWidthDp(w) + 1f);
+                }
+            }
+        }
+    }
+
+    @Test public void redesign12OneDoorNoCutWordsPins() {
+        // Load cells: three across inside the page edge,
+        // sized whole EN+DE at 411/320, floored at XL.
+        assertEquals(3, HomeExhibit.LOAD_COLS);
+        assertEquals(93, HomeExhibit.loadCellWidthDp(320));
+        assertEquals(123, HomeExhibit.loadCellWidthDp(411));
+        // "25 min \u2014 today" (14) / "25 Min. \u2014 heute" (15)
+        assertEquals(15, HomeExhibit.loadCellSp(411, 1f, 14));
+        assertEquals(13, HomeExhibit.loadCellSp(320, 1f, 14));
+        assertEquals(12, HomeExhibit.loadCellSp(320, 1f, 15));
+        assertTrue(HomeExhibit.loadCellSp(320, 1.3f, 15) >= 12);
+        for (int w : new int[]{320, 411}) {
+            for (int len : new int[]{14, 15}) {
+                float est = 0.5f * len
+                        * HomeExhibit.loadCellSp(w, 1f, len);
+                assertTrue(est <= HomeExhibit
+                        .loadCellWidthDp(w) + 1f);
+            }
+        }
+        // Plate caption: two lines where whole, three at
+        // 320/XL so a long DE session title is never cut.
+        assertEquals(2, HomeExhibit.captionMaxLines(411, 1f));
+        assertEquals(3, HomeExhibit.captionMaxLines(320, 1f));
+        assertEquals(3, HomeExhibit.captionMaxLines(411, 1.3f));
+        assertEquals(3, HomeExhibit.captionMaxLines(320, 1.3f));
+        // Doors keep the touch floor; load cells are plaque
+        // doors, never smaller targets than the plaque.
+        assertTrue(HomeExhibit.PLAQUE_MIN_DP >= 48);
+    }
+}

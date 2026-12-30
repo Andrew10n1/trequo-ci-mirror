@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bugscan lane E (24 Dec 2026): DE for strings_bugscan_lanee.xml. -->
+<resources>
+    <string name="ui_disclosure_label">"%1$s  %2$s"</string>
+    <string name="ui_label_colon_value">%1$s: %2$s</string>
+    <string name="ui_two_parts_dot">%1$s · %2$s</string>
+    <string name="ui_two_parts_slash">%1$s / %2$s</string>
+    <string name="ui_two_parts_dash">%1$s — %2$s</string>
+    <string name="ui_two_parts">%1$s%2$s</string>
+    <string name="ui_three_parts">%1$s%2$s%3$s</string>
+    <string name="ui_two_lines">%1$s\n%2$s</string>
+    <string name="ui_confirm_question">%1$s?</string>
+    <string name="ui_prefix_count">%1$s%2$d</string>
+    <string name="ui_seconds_short">%1$ds</string>
+    <string name="ui_option_label">"  %1$s   %2$s"</string>
+    <string name="ui_event_minute">%1$d\' — %2$s</string>
+    <string name="ui_leading_space">" %1$s"</string>
+    <string name="ui_article_video">Video</string>
+    <string name="ui_choose">Auswählen</string>
+    <string name="ui_choose_cd">%1$s: %2$s. Tippen zum Ändern.</string>
+    <string name="ui_expanded_cd">%1$s, ausgeklappt</string>
+    <string name="ui_collapsed_cd">%1$s, eingeklappt</string>
+    <string name="ui_tap_expand_cd">%1$s. Tippen zum Ausklappen.</string>
+    <string name="ui_expanded_tap_collapse_cd">%1$s. Ausgeklappt. Tippen zum Einklappen.</string>
+    <string name="ui_collapsed_tap_expand_cd">%1$s. Eingeklappt. Tippen zum Ausklappen.</string>
+    <string name="ui_details_tap_expand_cd">Details. Tippen zum Ausklappen.</string>
+    <string name="ui_details_expanded_tap_collapse_cd">Details. Ausgeklappt. Tippen zum Einklappen.</string>
+    <string name="coachk_filed_self_rating">" Selbsteinschätzung (deine, keine Note): %1$d/5."</string>
+    <string name="coachk_filed_no_rating">" Keine Selbsteinschätzung angegeben."</string>
+    <plurals name="coachk_filed_evidence"><item quantity="one">" Als Kompetenznachweis abgelegt (%1$d abgelegt). Die Bewertung durch einen Prüfer ist noch nicht angebunden — es wird keine KI-Punktzahl gespeichert."</item><item quantity="other">" Als Kompetenznachweis abgelegt (%1$d abgelegt). Die Bewertung durch einen Prüfer ist noch nicht angebunden — es wird keine KI-Punktzahl gespeichert."</item></plurals>
+    <string name="tracking_period_status">Periode %1$d. %2$s</string>
+</resources>

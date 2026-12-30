@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MatchDataReport copy (26 Dec 2026): the caution, the structured
+     reads and their caller labels into AnalysisConfidence, the
+     vs-last-match delta, the export text and the third names. The
+     pure-logic report resolves the same copy from its EN/DE tables
+     via german-flag overloads; these resources are the resource
+     form, asserted equal to the tables per index by
+     MatchDataReportGermanStringsTest. EN in values/ and values-en/
+     mirrors the former literals exactly; DE in values-de/ differs
+     for every key. CHECKED_PERSONAL_USE: German checked by the lane
+     author against the EN source, du-form; stored read keys, event
+     types, teams and zones stay canonical, only display copy is
+     localised. Strings with a leading space or embedded quotes are
+     quoted so Android does not strip or collapse them. -->
+<resources>
+    <string name="mdr_this_report">this report</string>
+    <string name="mdr_coverage_label">minute and zone recorded for</string>
+    <plurals name="mdr_caution">
+        <item quantity="one">Only %1$d event is logged. About %2$d would give a steadier picture, so treat every line below as a question to check.</item>
+        <item quantity="other">Only %1$d events are logged. About %2$d would give a steadier picture, so treat every line below as a question to check.</item>
+    </plurals>
+    <string name="mdr_empty">No events are logged yet, so there is nothing to read.</string>
+    <plurals name="mdr_band_swing">
+        <item quantity="one">Your log is busiest in the %1$s band (%2$d event) and quietest in the %3$s band (%4$d). What happened in that quiet spell that you did not log?</item>
+        <item quantity="other">Your log is busiest in the %1$s band (%2$d events) and quietest in the %3$s band (%4$d). What happened in that quiet spell that you did not log?</item>
+    </plurals>
+    <plurals name="mdr_no_minute">
+        <item quantity="one">%1$d event has no minute recorded, so it sits outside the band spread. Adding minutes makes the spread readable.</item>
+        <item quantity="other">%1$d events have no minute recorded, so it sits outside the band spread. Adding minutes makes the spread readable.</item>
+    </plurals>
+    <string name="mdr_type_asymmetry">"Most of your events are “%1$s” (%2$d), most of theirs are “%3$s” (%4$d). Are you logging both sides the same way?"</string>
+    <string name="mdr_xg_split">Expected goals (StatsBomb provider xG, not a model): you %1$s, them %2$s — first half you %3$s / them %4$s, second half you %5$s / them %6$s. Does the clip agree with the figure?</string>
+    <string name="mdr_your_xg">Your xG</string>
+    <string name="mdr_their_xg">Their xG</string>
+    <string name="mdr_xg_calibration_label">Provider xG calibration on these shots</string>
+    <plurals name="mdr_shots_no_xg">
+        <item quantity="one">" %1$d shot carries no provider xG and is outside both totals and ranges."</item>
+        <item quantity="other">" %1$d shots carry no provider xG and are outside both totals and ranges."</item>
+    </plurals>
+    <string name="mdr_zone_def_yours">your defensive third</string>
+    <string name="mdr_zone_mid">the middle third</string>
+    <string name="mdr_zone_att">the attacking third</string>
+    <string name="mdr_zone_cluster">Your events cluster in %1$s (%2$d of %3$d). %4$s %5$s Is that where the game was played, or where you tend to watch?</string>
+    <string name="mdr_zone_share_label">Share of your zoned events in %1$s</string>
+    <string name="mdr_zone_share_short">Share in %1$s</string>
+    <string name="mdr_equal_thirds_prior">an equal-thirds prior</string>
+    <string name="mdr_confidence_share_label">Your share of events in this report</string>
+    <string name="mdr_interp_means">the reads above describe the events in this report, with intervals showing how far each share could move on this sample size alone.</string>
+    <string name="mdr_interp_not">why anything happened, opponent intent or shape, or what unrecorded events would show. %1$s</string>
+    <string name="mdr_interp_next">watch the moments behind the biggest count, then compare the same metric, defined the same way, over more matches.</string>
+    <string name="mdr_prev_match">vs last match (vs %1$s, %2$s): shots you %3$d → %4$d (%5$s); xG you %6$s → %7$s (%8$s); goals you %9$d → %10$d (%11$s). Same metric, different day — what changed in the game, not just the numbers? Two single matches: a difference this size can be ordinary match-to-match variance, so the next check is the same metric over more matches, not a verdict on either day.</string>
+    <string name="mdr_unnamed">unnamed</string>
+    <string name="mdr_undated">undated</string>
+    <string name="mdr_export_title">Match data report</string>
+    <plurals name="mdr_export_counts">
+        <item quantity="one">%1$d event · %2$d ours · %3$d theirs.</item>
+        <item quantity="other">%1$d events · %2$d ours · %3$d theirs.</item>
+    </plurals>
+    <string name="mdr_export_source_missing">events supplied to this report (hand log or imported event data; the report object does not record which)</string>
+    <string name="mdr_export_sample_note">Counts describe the events supplied to this report. If the source was a hand log or a trimmed sample, they are log/sample counts, not full-match totals.</string>
+    <string name="mdr_band_line">%1$s min · %2$d · %3$d</string>
+    <string name="mdr_third_def">Defensive third</string>
+    <string name="mdr_third_mid">Middle third</string>
+    <string name="mdr_third_att">Attacking third</string>
+</resources>

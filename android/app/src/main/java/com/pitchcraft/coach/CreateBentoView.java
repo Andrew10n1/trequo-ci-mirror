@@ -1,0 +1,481 @@
+package com.pitchcraft.coach;
+
+import android.view.Gravity;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+
+/**
+ * Create hub as one exhibit room (whole-family redesign 2026-12-30,
+ * owner: redesign phase, no polish): framed board artwork fills the first
+ * viewport, then the tools continue below the fold as a numbered plaque
+ * index in the same room -- no bento grid, no photo/flat tiles, no second
+ * genre under the exhibit shell.
+ * Dark system (VIDEO-CHECK 2026-12-21, gap 7): every tile sits on graphite; a tool's colour
+ * survives only as ink, art tint, hairline and the arrow badge — never as a full bright fill
+ * (the D-Jugend tile was solid orange, Game Model solid purple, the one screen breaking the
+ * dark premium system). Every tile is one tap to its tool and carries a spoken label. Counts
+ * shown are the coach's own saved data, never placeholders.
+ *
+ * Premium restraint (26 Dec 2026, after Home/Analyse/Learn/Coach K/
+ * dock): the board is the one hero and gold the one accent (home
+ * discs, run arrows, primary pill); labels are quiet mono
+ * sentence-case muted, the peek is a hairline row not a second card,
+ * photo tiles keep their saturation (light desat, no violet wash)
+ * and flat tiles wear a hairline rim. Geometry, routes, copy and
+ * spoken labels unchanged.
+ */
+final class CreateBentoView {
+    interface Go { void to(String page); }
+
+    private final MainActivity a;
+    private final Go go;
+
+    // First-frame fit (run-867 rd-new-create, 411x891dp): nominal tile
+    // rows 176+190+190+140 put the New drill / Coach K subtitles at
+    // ~828dp and the primary "Start a session" top at ~858dp, both
+    // behind the floating dock (clear top 891-92=799dp) -- the one
+    // primary action was invisible in the first frame. Tile rows now
+    // shrink proportionally so head + rows + gaps + primary + caption
+    // end above the dock; tall viewports keep the nominal rows, very
+    // short ones stop at MIN_SCALE and scroll (copy never crushed).
+    // Heights are pre-font-scale dp: scaledPx still grows them at
+    // large font scales, where the page scrolls as before.
+    // Below-hero density slice (2026-12-25): grid rows were 190/190/140
+    // of mostly empty graphite under sparse copy; 168/168/124 keeps
+    // kicker+title+sub (~80dp) with air and brings Coach K/New drill
+    // into the second viewport. First viewport geometry untouched.
+    static final int[] TILE_NOMINAL_DP = {176, 168, 168, 124};
+    /** Plaque index below the fold: one numbered hairline row per tool. */
+    static final int PLAQUE_COUNT = 6;
+    static final int PLAQUE_ROW_DP = 72;
+    /** Pure: plaque rows never shrink under the 48dp touch floor. */
+    static int plaqueRowDp(float fontScale) {
+        return Math.max(48, Math.round(PLAQUE_ROW_DP * Math.max(1f, fontScale)));
+    }
+    static final int HEAD_RESERVE_DP = 124;      // measured: board top
+    static final int ROW_GAPS_DP = 8 + 8 + 12 + 8;
+    static final int PRIMARY_RESERVE_DP = 94;    // button + caption + margins
+    static final float MIN_TILE_SCALE = 0.70f;
+
+    /** Pure: tile row heights (dp) that fit the first frame above the dock. */
+    static int[] tileHeightsDp(int viewportDp, int topInsetDp) {
+        int nominal = 0;
+        for (int h : TILE_NOMINAL_DP) nominal += h;
+        int available = viewportDp - HeroState.dockClearDp()
+                - HEAD_RESERVE_DP - Math.max(0, topInsetDp)
+                - ROW_GAPS_DP - PRIMARY_RESERVE_DP;
+        float scale = Math.min(1f, Math.max(MIN_TILE_SCALE,
+                available / (float) nominal));
+        int[] out = new int[TILE_NOMINAL_DP.length];
+        for (int i = 0; i < out.length; i++) {
+            out[i] = (int) (TILE_NOMINAL_DP[i] * scale); // floor: rounding up overflows the fit by 1dp at 891
+        }
+        return out;
+    }
+
+    /** First-viewport composition (layout fix 5, Create 5/10): head +
+     *  board hero + one pill + labelled peek end whole above the dock;
+     *  the tool grid lives below the fold. Hero takes what remains,
+     *  clamped so short viewports scroll instead of crushing copy. Pure. */
+    static final int PRIMARY_PILL_DP = 56;
+    static int heroHeightDp(int viewportDp, int topInsetDp) {
+        return heroHeightDp(viewportDp, topInsetDp, 1f);
+    }
+
+    /**
+     * Pure: hero height at a font scale, from the actual layout
+     * below it (proof matrix 2026-12-29, create 411/XL): hero
+     * margin 16 + primary 56 (fixed height at every font scale)
+     * + margin 16 + peek (PEEK_DP scaled) + section margin 40.
+     * The old reserve modelled a font-grown pill, a grown head
+     * and the retired floating-dock reserve, so the hero shrank
+     * to its floor at XL and the photo-thumb row peeked sliced
+     * under the dock (93dp of thumb at XL, 15dp at 411). Now
+     * the hero takes exactly what remains so the thumb row
+     * starts below the dock band top (24dp air absorbs
+     *  the hero margin being raw px, not dp, in build()) -- whole on scroll,
+     * never sliced -- and the peek label ends whole above it.
+     * Short viewports stop at the floor and scroll.
+     */
+    /** Index head ("6 tools") as a serif plaque head, not a 92dp
+     *  scaled peek void: the old peek left a bold-sans label over
+     *  empty room and sliced plaque row 01 under the dock. Pure. */
+    static final int INDEX_HEAD_DP = 56;
+    static int indexHeadDp(float fontScale) {
+        float fs = Math.min(1.5f, Math.max(1f, fontScale));
+        return Math.round(INDEX_HEAD_DP * fs);
+    }
+
+    /** First plaque row peeks whole above the dock (Learn Build.
+     *  grammar); reserve caps at 1.3x so XL keeps a hero and the
+     *  row grows by scrolling instead of crushing the artwork. */
+    static int indexPeekDp(float fontScale) {
+        return plaqueRowDp(Math.min(1.3f, fontScale));
+    }
+
+    /** Pure: headline never clips at 320dp / XL / DE ("Erstellen."
+     *  at 64sp overflows a 320dp room); the framed board, not the
+     *  type size, is the hero. */
+    static int headlineSp(int screenWidthDp, float fontScale) {
+        if (screenWidthDp > 0 && screenWidthDp < 360) return 44;
+        if (fontScale > 1.3f) return 48;
+        return 64;
+    }
+
+    static int belowHeroDp(float fontScale) {
+        return TrequoTokens.SPACE_ROW_DP + PRIMARY_PILL_DP
+                + TrequoTokens.SPACE_ROW_DP
+                + indexHeadDp(fontScale)
+                + TrequoTokens.SPACE_SECTION_DP
+                + indexPeekDp(fontScale);
+    }
+
+    static int heroHeightDp(int viewportDp, int topInsetDp, float fontScale) {
+        int heroDp = viewportDp - TrequoTokens.NAV_PILL_DP + 24
+                - belowHeroDp(fontScale);
+        return Math.max(220, Math.min(560, heroDp - HEAD_RESERVE_DP));
+    }
+
+    /** Pure: first-viewport total = where the thumb row starts. */
+    static int firstViewportTotalDp(int viewportDp, int topInsetDp, float fontScale) {
+        return heroHeightDp(viewportDp, topInsetDp, fontScale)
+                + HEAD_RESERVE_DP + belowHeroDp(fontScale);
+    }
+
+    // Board-tile art/copy separation (run-867 rd-new-create): the
+    // copy block (label + 30sp title + sub + 16dp bottom padding)
+    // measures ~95dp from the tile bottom, but BoardArt drew its
+    // formation as fractions of the full tile height, so the white
+    // player dots at 0.55/0.62h sat behind "PRO TOOL" and the
+    // "Tactical" capitals -- and the first-frame fit above (board
+    // row 176 -> 137dp at 891dp) pushes the copy top higher into
+    // the formation. Art is now confined to the band above the
+    // copy reserve, dot radii scaled to the band, so no dot, run
+    // or pitch line can enter the copy block at any tile height.
+    static final int BOARD_COPY_RESERVE_DP = 96;
+    static final float BOARD_ART_MIN_DP = 24f;
+    /** Lowest formation point, as a fraction of the art band. */
+    static final float BOARD_LOWEST_DOT_FRACTION = 0.62f;
+
+    /** Photo-tile grade: saturation kept, no violet wash (the
+     *  protective scrim under the type is unchanged). Pure. */
+    static final float PHOTO_DESAT = 0.10f;
+    static final float PHOTO_WASH_ALPHA = 0f;
+
+    /** Away discs on the board hero: lavender white, so gold is
+     *  the hero's one accent (home discs + run arrows + primary).
+     *  The team pair still reads gold-vs-white. Pure. */
+    static int boardAwayInk() {
+        return TrequoWorld.CREATE.fg;
+    }
+
+    /** Quiet label ink on every Create surface. Pure. */
+    static int labelInk() {
+        return PremiumUi.LABEL_MUTED_LAVENDER;
+    }
+
+    /**
+     * Pure: art band height (dp) above the board copy reserve.
+     * Tile height and copy both grow with font scale (scaledPx),
+     * so the reserve scales the same way (never below 1.0).
+     */
+    static float boardArtHeightDp(float tileDp, float fontScale) {
+        // Reserve scale caps at 1.5: measured copy (label + title +
+        // sub + pad) is ~136dp at 2.0x, not the 192dp a linear
+        // reserve claimed -- the over-reserve is what starved the
+        // art band to a strip on the XL render.
+        float reserve = BOARD_COPY_RESERVE_DP
+                * Math.min(1.5f, Math.max(1f, fontScale));
+        return Math.max(BOARD_ART_MIN_DP, tileDp - reserve);
+    }
+
+    /** Pure: player-dot radius (dp), nominal size scaled to the band. */
+    static float boardDotRadiusDp(float artDp, float nominalDp) {
+        return Math.min(nominalDp, Math.max(2.6f, artDp * 0.095f));
+    }
+
+    CreateBentoView(MainActivity activity, Go go) {
+        this.a = activity;
+        this.go = go;
+    }
+
+    // All copy from strings_create_bento.xml (EN/DE): this surface
+    // was hardcoded English, so the DE render kept "Create." /
+    // "Tactical board" / "Start a session" / "6 tools" verbatim.
+    private String s(int id) { return a.getString(id); }
+    private String s(int id, Object... args) { return a.getString(id, args); }
+    private String q(int id, int n, Object... args) {
+        return a.getResources().getQuantityString(id, n, args);
+    }
+
+    View build(int scenarios, int blocks, int minutes, int ownDrills) {
+        ProToolUi.use(TrequoWorld.CREATE);
+        LinearLayout root = ProToolUi.column(a);
+        int topInsetDp = Math.round(ShellInsets.lastTopPx
+                / a.getResources().getDisplayMetrics().density);
+        // Exhibit upgrade (owner reference 2026-12-29, level not
+        // copy): dark spatial gallery instead of the flat crowd
+        // photo + gold slab. Framed aerial-pitch artwork centre-
+        // left with columns, ceiling light, shadow, floor
+        // reflection and rope barrier; huge serif low-left; tiny
+        // side copy in the right wall; scroll cue low-right.
+        // Hero tap still opens the board; height, CTA anatomy,
+        // peek and tools grid below the fold unchanged.
+        FrameLayout hero = new FrameLayout(a);
+        hero.setTag("create-hero");
+        int frameTopPx = ShellInsets.lastTopPx + PremiumUi.dp(a, 64);
+        // Landscape artwork like the reference painting; frame
+        // shrinks on short/XL viewports so reflection, rope and
+        // headline never collide (hero total known up front).
+        int heroTotalDp = heroHeightDp(HeroState.viewportDp(a), topInsetDp,
+                a.getResources().getConfiguration().fontScale)
+                + HEAD_RESERVE_DP;
+        int frameHeightDp = Math.max(140, Math.min(240,
+                heroTotalDp - topInsetDp - 268));
+        // Floor reflection: the same artwork flipped under the
+        // frame, fading into the ground (scrim flips with it).
+        MockUi.Photo reflection = MockUi.photo(a, "aerial", TrequoWorld.CREATE)
+                .focus(0.5f, 0.5f).grade(0.92f, 0).lift(1.02f)
+                .scrim(new int[]{MockUi.alpha(TrequoWorld.CREATE.bg, 0.97f),
+                        MockUi.alpha(TrequoWorld.CREATE.bg, 0.30f)},
+                        new float[]{0f, 1f});
+        MockUi.Photo img = MockUi.photo(a, "aerial", TrequoWorld.CREATE)
+                .focus(0.5f, 0.5f)
+                .grade(0.92f, PremiumUi.withAlpha(TrequoWorld.CREATE.bg, 0.10f)).lift(1.02f)
+                .scrim(new int[]{
+                        MockUi.alpha(TrequoWorld.CREATE.bg, 0.16f),
+                        MockUi.alpha(TrequoWorld.CREATE.bg, 0f),
+                        MockUi.alpha(TrequoWorld.CREATE.bg, 0.26f)},
+                        new float[]{0f, 0.4f, 1f});
+        ExhibitPainter.mountExhibitBand(hero, a, TrequoWorld.CREATE.bg,
+                TrequoWorld.CREATE.fg, frameTopPx, frameHeightDp, img, reflection);
+        TextView kicker = quietLabel(s(R.string.create_bento_workshop));
+        kicker.setTextColor(TrequoWorld.CREATE.fg);
+        // Hero is one TalkBack stop (its board description); the
+        // kicker/headline/side copy are the same words visually.
+        kicker.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        FrameLayout.LayoutParams kLp = MockUi.fl(-1, -2, Gravity.TOP);
+        kLp.setMargins(PremiumUi.dp(a, 24),
+                ShellInsets.lastTopPx + PremiumUi.dp(a, 16),
+                PremiumUi.dp(a, 24), 0);
+        hero.addView(kicker, kLp);
+        // Headline before side copy in traversal order (focal ->
+        // headline -> CTA); positioned low-left over the floor.
+        LinearLayout copy = ProToolUi.column(a);
+        copy.setPadding(PremiumUi.dp(a, 24), 0, PremiumUi.dp(a, 24),
+                PremiumUi.dp(a, 18));
+        int headlineSp = headlineSp(
+                a.getResources().getConfiguration().screenWidthDp,
+                a.getResources().getConfiguration().fontScale);
+        TextView createTitle = MockUi.disp(a, s(R.string.create_bento_title), headlineSp, TrequoWorld.CREATE.fg);
+        ExhibitRoom.exhibitHeadline(createTitle, headlineSp);
+        createTitle.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        createTitle.setIncludeFontPadding(false);
+        createTitle.setLineSpacing(0f, 0.95f);
+        copy.addView(createTitle);
+        hero.addView(copy, MockUi.fl(-1, -2, Gravity.BOTTOM | Gravity.START));
+        // Tiny side copy in the right wall, beside the frame.
+        LinearLayout side = ProToolUi.column(a);
+        TextView boardLine = MockUi.disp(a,
+                s(R.string.create_bento_tactical_board),
+                20, MockUi.alpha(TrequoWorld.CREATE.fg, 0.92f));
+        boardLine.setEllipsize(null);
+        boardLine.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        side.addView(boardLine);
+        TextView boardSub = ProToolUi.text(a,
+                scenarios == 0 ? s(R.string.create_bento_map_situation)
+                        : q(R.plurals.create_bento_saved_scenarios, scenarios, scenarios),
+                14, MockUi.alpha(TrequoWorld.CREATE.fg, 0.82f), false);
+        boardSub.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
+        boardSub.setEllipsize(null);
+        boardSub.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        side.addView(boardSub);
+        side.setPadding(0, PremiumUi.dp(a, 8), 0, 0);
+        copy.addView(side);
+        // No floating scroll cue: it clipped at the right edge in
+        // exact-head frames and duplicated the index head below.
+        open(hero, scenarios == 0 ? s(R.string.create_bento_board_cd_empty)
+                : q(R.plurals.create_bento_board_cd_saved, scenarios, scenarios), "boardpro");
+        int heroDp = heroTotalDp;
+        LinearLayout.LayoutParams heroLp = new LinearLayout.LayoutParams(
+                -1, PremiumUi.dp(a, heroDp));
+        heroLp.setMargins(-a.body.getPaddingLeft(), -a.body.getPaddingTop(),
+                -a.body.getPaddingRight(), TrequoTokens.SPACE_ROW_DP);
+        root.addView(hero, heroLp);
+
+        // The one primary action, gold: the session is what Create
+        // is mostly used for.
+        // One gold CTA. It must stay a real Button (HubSmoke
+        // hero-action contract), but it rendered grey-brown in
+        // every capture: the state-list background settled on
+        // its disabled plate. Force enabled + the gold primary
+        // background/label explicitly, and clear the primary
+        // tag so UiGrammar cannot demote it behind the shell.
+        android.widget.Button primary = a.button(
+                s(blocks == 0 ? R.string.create_bento_start_session
+                        : R.string.create_bento_continue_plan),
+                () -> go.to("session"), true);
+        primary.setTag(TrequoUi.TAG_PRIMARY_ACTION, null);
+        primary.setEnabled(true);
+        primary.setAlpha(1f);
+        // Exhibit CTA: quiet hairline row, no gold slab (owner
+        // reference 2026-12-29). Gold exactly once, on the arrow;
+        // 56dp floor + trailing arrow anatomy kept for HubSmoke.
+        ExhibitRoom.exhibitCta(primary, TrequoWorld.CREATE.fg,
+                TrequoWorld.CREATE.hairline(), true);
+        primary.setBackgroundTintList(null);
+        primary.refreshDrawableState();
+        primary.setTag("create-bento-primary");
+        primary.setContentDescription(s(blocks == 0 ? R.string.create_bento_primary_cd_start : R.string.create_bento_primary_cd_continue));
+        root.addView(primary, ProToolUi.lp(-1, -2, a, 0, 0, 0, TrequoTokens.SPACE_ROW_DP));
+
+        // Index head: hairline + serif count, plan data on the same
+        // line. Plaque row 01 follows whole above the dock, so the
+        // first viewport ends on a tool, not on empty room.
+        LinearLayout peek = ProToolUi.column(a);
+        peek.setTag("create-peek");
+        peek.setPadding(0, PremiumUi.dp(a, TrequoTokens.SPACE_ROW_DP),
+                0, PremiumUi.dp(a, TrequoTokens.SPACE_ROW_DP));
+        View peekRule = new View(a);
+        peekRule.setBackgroundColor(TrequoWorld.CREATE.hairline());
+        peekRule.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        peek.addView(peekRule, new LinearLayout.LayoutParams(-1,
+                Math.max(1, PremiumUi.dp(a, 1))));
+        // Index head stacks (iteration 8): plan data under the
+        // serif count, never squeezed beside it at 320dp/DE.
+        LinearLayout peekLine = ProToolUi.column(a);
+        peekLine.setGravity(Gravity.START);
+        peekLine.setPadding(0, PremiumUi.dp(a, TrequoTokens.SPACE_ROW_DP), 0, 0);
+        TextView peekTitle = MockUi.disp(a, s(R.string.create_bento_tools_count),
+                28, TrequoWorld.CREATE.fg);
+        peekTitle.setEllipsize(null);
+        peekLine.addView(peekTitle, new LinearLayout.LayoutParams(-1, -2));
+        // Index head complete in both states (iteration 10):
+        // with no plan it said only "6 tools" over empty room;
+        // the next step now stands under the count, EN+DE.
+        TextView peekPlan = ProToolUi.text(a,
+                blocks > 0
+                        ? q(R.plurals.create_bento_peek_plan, blocks, blocks, minutes)
+                        : s(R.string.create_index_no_plan),
+                14, ProToolUi.muted(), false);
+        peekPlan.setEllipsize(null);
+        peekPlan.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
+        peekLine.addView(peekPlan);
+        peek.addView(peekLine);
+        peek.setContentDescription(blocks > 0
+                ? q(R.plurals.create_bento_peek_cd_plan, blocks, blocks, minutes)
+                : s(R.string.create_bento_peek_cd));
+        // One reachable TalkBack stop for the index head; its
+        // visible children would otherwise repeat the same line.
+        peek.setFocusable(true);
+        peekLine.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        root.addView(peek, ProToolUi.lp(-1, -2,
+                a, 0, 0, 0, TrequoTokens.SPACE_SECTION_DP));
+
+        // Plaque index, below the fold: the next room of the same
+        // exhibit. Six numbered hairline rows, serif title, quiet
+        // live sub, one arrow -- the bento/photo/flat tile grid was
+        // a second genre (Data/Loud) spent under the exhibit shell.
+        root.addView(plaqueRow("01", s(R.string.create_bento_session_builder),
+                blocks == 0 ? s(R.string.create_bento_start_session)
+                        : q(R.plurals.create_bento_plan_sub, blocks, blocks, minutes),
+                "session"));
+        root.addView(plaqueRow("02", s(R.string.create_bento_analyse_clip),
+                s(R.string.create_bento_matches_footage), "clipimport"));
+        root.addView(plaqueRow("03", s(R.string.create_bento_djugend),
+                s(R.string.create_bento_djugend_sub), "djugend"));
+        root.addView(plaqueRow("04", s(R.string.create_bento_game_model),
+                s(R.string.create_bento_game_model_sub), "modelstudio"));
+        root.addView(plaqueRow("05", s(R.string.create_bento_new_drill),
+                ownDrills == 0 ? s(R.string.create_bento_new_drill_sub)
+                        : q(R.plurals.create_bento_own_drills, ownDrills, ownDrills),
+                "drillnew"));
+        root.addView(plaqueRow("06", s(R.string.create_bento_coach_k),
+                s(R.string.create_bento_coach_k_sub), "coach"));
+        return root;
+    }
+
+    /** One plaque-index row: hairline, mono number, serif title,
+     *  quiet sub, arrow. Whole row is the >=48dp target; spoken
+     *  label carries title + sub (routes/copy unchanged). */
+    private View plaqueRow(String number, String title, String sub, String page) {
+        LinearLayout row = ProToolUi.column(a);
+        row.setTag("create-plaque-" + page);
+        View rule = new View(a);
+        rule.setBackgroundColor(TrequoWorld.CREATE.hairline());
+        rule.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        row.addView(rule, new LinearLayout.LayoutParams(-1,
+                Math.max(1, PremiumUi.dp(a, 1))));
+        LinearLayout line = ProToolUi.row(a);
+        line.setGravity(Gravity.CENTER_VERTICAL);
+        line.setPadding(0, PremiumUi.dp(a, TrequoTokens.SPACE_ROW_DP), 0,
+                PremiumUi.dp(a, TrequoTokens.SPACE_ROW_DP));
+        TextView n = MockUi.mono(a, number, 13, labelInk());
+        n.setLetterSpacing(0f);
+        line.addView(n, new LinearLayout.LayoutParams(PremiumUi.dp(a, 52), -2));
+        LinearLayout copyCol = ProToolUi.column(a);
+        TextView titleView = MockUi.disp(a, title, 24, TrequoWorld.CREATE.fg);
+        titleView.setEllipsize(null);
+        copyCol.addView(titleView);
+        TextView subView = ProToolUi.text(a, sub, 14, ProToolUi.muted(), false);
+        subView.setEllipsize(null);
+        // No line cap: a long German sub at 320dp/XL wraps whole
+        // in the plaque instead of truncating mid-thought.
+        // Sub stays visible: a 72dp row holding only a title was
+        // the empty lower room judged at 349eeb4e. One quiet line
+        // under the serif title is the plaque caption, not density.
+        copyCol.addView(subView);
+        line.addView(copyCol, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView arrow = ProToolUi.text(a, "\u2192", 20,
+                TrequoWorld.CREATE.fg, false);
+        arrow.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        line.addView(arrow);
+        row.addView(line);
+        row.setMinimumHeight(PremiumUi.dp(a, plaqueRowDp(
+                a.getResources().getConfiguration().fontScale)));
+        // One TalkBack stop per plaque row (number, title, sub
+        // and arrow are the words the row speaks).
+        line.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        open(row, title + ". " + sub, page);
+        return row;
+    }
+
+    /** Legacy pure pins kept for palette tests; no tile renders. */
+    static int tileFill(String page) { return TrequoWorld.BENTO_GRAPHITE; }
+    static int tileInk(String page) { return TrequoWorld.CREATE.fg; }
+
+    // Dead bento tile builders (board/photo/flat tiles + their art)
+    // deleted whole-family 2026-12-30: the plaque index is the only
+    // tool grammar; keeping tile code invited a second genre back.
+
+    /**
+     * Quiet mono sentence-case label, exactly as authored: no
+     * uppercase transform, no tracked letterspacing, muted ink.
+     * Wraps whole (no line cap, no ellipsize) so 320dp / XL / DE
+     * never truncates it. The hero and the gold primary are the
+     * loud moments on Create; labels stay quiet.
+     */
+    private TextView quietLabel(String text) {
+        TextView t = MockUi.mono(a, text, PremiumUi.LABEL_SP, labelInk());
+        t.setLetterSpacing(0f);
+        t.setSingleLine(false);
+        t.setEllipsize(null);
+        t.setHyphenationFrequency(
+                android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+        return t;
+    }
+
+    private void open(View tile, String description, String page) {
+        tile.setClickable(true);
+        TrequoA11y.buttonRole(tile);
+        tile.setFocusable(true);
+        tile.setContentDescription(description);
+        tile.setOnClickListener(v -> go.to(page));
+        TrequoTheme.pressFeedback(tile);
+    }
+}

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Partial #3 (23 Dec 2026): SkillCorner Open Data import pick flow.
+     Kept out of strings.xml per lane ownership; same keys in values-en/de. -->
+<resources>
+    <string name="partial9_skillcorner_pick_match">SkillCorner Open Data (MIT licence, credit SkillCorner): pick the match file &lt;id&gt;_match.json from your downloaded match folder. Trequo bundles and fetches nothing.</string>
+    <string name="partial9_skillcorner_pick_tracking">Pick the tracking file &lt;id&gt;_tracking_extrapolated.jsonl from the same match folder (about 90 MB; it is streamed, not loaded whole).</string>
+    <string name="partial9_skillcorner_pick_dynamic">Pick the dynamic-events file &lt;id&gt;_dynamic_events.csv, or cancel to skip it (tracking only).</string>
+    <string name="partial9_skillcorner_pick_phases">Pick the phases file &lt;id&gt;_phases_of_play.csv, or cancel to skip it and import now.</string>
+    <string name="partial9_skillcorner_importing">Importing your SkillCorner files…</string>
+    <string name="partial9_skillcorner_cancelled">SkillCorner import cancelled. Next: tap the SkillCorner route again and pick the match JSON and tracking JSONL from one match folder, or use a catalogue/video-only route.</string>
+    <string name="partial9_skillcorner_no_picker">No file picker available. Next: import event data from a catalogue or analyse video-only.</string>
+    <string name="partial9_skillcorner_unreadable">That %1$s file could not be read (missing or empty). Pick it again, or cancel to stop.</string>
+    <string name="partial9_skillcorner_unreadable_cap">That %1$s file could not be read (missing, or over %2$d MB). Pick it again, or cancel to stop.</string>
+    <string name="partial9_skillcorner_save_failed">Imported, but the clip could not be saved on this device. Next: free space and tap the SkillCorner route to import again.</string>
+    <string name="partial9_skillcorner_retry">Tap the SkillCorner route again to retry.</string>
+</resources>

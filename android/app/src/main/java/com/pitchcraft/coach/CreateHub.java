@@ -1,0 +1,1470 @@
+package com.pitchcraft.coach;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import com.pitchcraft.coach.upgrade.PeriodisationWeekBuilder;
+import com.pitchcraft.coach.upgrade.SetPieceRoutines;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.LinkedHashMap;
+
+/**
+ * Create hub, extracted unchanged in behaviour from MainActivity (Trequo lane B, Instinct, 2026-11-26).
+ * Implemented, not verified: nothing was compiled or run. State fields and shared UI helpers stay on MainActivity (reached via {@code a}).
+ */
+final class CreateHub {
+    private final MainActivity a;
+
+    // Session feature state (Lane C): which chapter is open on the page, whether
+    // its edit form / the add-chapter form is showing. Survives re-renders of
+    // this page; resets if the activity is recreated (rotation) — acceptable,
+    // the selection is a reading position, not saved data.
+    private int selectedBlock = -1;
+    private boolean editBlockOpen;
+    private boolean addChapterOpen;
+    private boolean entrancePlayed; // chapters animate in once, never on every re-render
+    private final Set<String> openDrawers = new HashSet<>(); // R6 prose drawers; reading position only
+
+    CreateHub(MainActivity activity) {
+        this.a = activity;
+    }
+
+
+    GameLabScreen.Host gameLabHost() {
+        return new GameLabScreen.Host() {
+            @Override public void askCoach(String question, java.util.function.Consumer<String> onReply, java.util.function.Consumer<String> onError) {
+                a.profile.callCoach(question, "game-model", onReply::accept,
+                        error -> onError.accept(a.getString(R.string.create_hub_coachk_unavailable, error.getMessage())));
+            }
+            @Override public String lessonTitle(String id) {
+                JSONObject lesson = a.learn.findLesson(id, null);
+                return lesson == null ? null : lesson.optString("name");
+            }
+            @Override public boolean lessonUnlocked(String id) {
+                int[] index = new int[1];
+                if (a.learn.findLesson(id, index) == null) return false;
+                // K7: an empty previous id means no previous lesson (first lesson, or a
+                // malformed previous element) — the lesson is unlocked, as in the
+                // sibling lessonUnlocked sites (LearnHub addTrackLessonRow, J8).
+                String prev = a.learn.previousLessonId(id);
+                return index[0] == 0 || prev.isEmpty() || a.store.getInt("mastery." + prev, 0) >= 2;
+            }
+            @Override public void openLesson(String id) { a.learn.openLesson(id); }
+            @Override public void showTracks() { a.showPage("learn"); }
+            @Override public void openDecisionTrainer() { a.showPage("decision"); }
+            // Route audit (b) slice 10: a late Game Model reply may only
+            // repaint while the coach is still on that route.
+            @Override public boolean stillCurrent() {
+                return SubmitGuard.stillOnRoute("gamelab", a.page, a.isFinishing(), a.isDestroyed());
+            }
+        };
+    }
+
+    void renderCreate() {
+        int scenarios = GameModelStore.open(a.store).snapshots().length();
+        JSONArray planBlocks = a.store.getArray("session.blocks");
+        int blocks = planBlocks.length();
+        int total = sessionDuration(planBlocks);
+
+        // Bento of tools (mockup, 16 Dec 2026): one tap to the board, the session, a clip, a new drill,
+        // Coach K, D-Jugend and the Game Model studio.
+        a.body.setClipToPadding(false);
+        a.body.addView(new CreateBentoView(a, a::showPage).build(scenarios, blocks, total,
+                CustomDrillStore.load(new StoreKeyValue(a.store)).size()));
+
+        // One plan plaque, always standing (iteration 10): the
+        // hub listed the same plan twice (route rows without
+        // names, then lead rows with names) -- bento residue
+        // filling the lower room with a duplicate. The lead
+        // plaque is the one index: every block named, numbered,
+        // minutes + start + proportion track; with no plan its
+        // empty state + next step stands instead of a void.
+        // The route index lives on the session page, where
+        // chapters are actually opened.
+        a.body.addView(new CreateHubArt.Focal(a, planBlocks, () -> a.showPage("session")), tileParams(0, 16, 0, 16));
+
+        a.body.addView(PremiumUi.sectionHead(a, "07", a.getString(R.string.create_hub_work_on_game)));
+        // The same one door as Heute (audit 14 Dec 2026): problem first,
+        // brief prefilled from last use. Session Builder stays in session
+        // context; this is its door, not a second builder.
+        LinearLayout door = CreateStudiosUi.plate(a, false); // gold once: hero primary above
+        door.setTag("create-problem-door");
+        TextView doorTitle = a.text(a.getString(R.string.deep_home_plan_from_problem), PremiumUi.TITLE_SP,
+                MainActivity.NAVY, true);
+        doorTitle.setTypeface(EditorialUi.display(a));
+        doorTitle.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        door.addView(doorTitle);
+        String brief = SignatureLoop.briefLine(
+                SignatureChips.rememberedBand(a),
+                SignatureChips.rememberedSquad(a),
+                SignatureChips.rememberedMinutes(a));
+        TextView doorReady = CreateStudiosUi.caption(a,
+                a.getString(R.string.create_hub_door_ready, brief));
+        doorReady.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        door.addView(doorReady);
+        // Lane D de-text: the door is headline, one brief line, one pill.
+        // The distinction paragraph folds behind one quiet 48dp row instead
+        // of sitting as a text block between the brief and the action.
+        final TextView doorDistinction = a.text(a.getString(R.string.session_door_distinction),
+                PremiumUi.BODY_SP, TrequoTheme.TEXT_SECONDARY, false);
+        doorDistinction.setTag("create-problem-door-distinction");
+        doorDistinction.setVisibility(View.GONE);
+        final TextView doorWhy = a.text(a.getString(R.string.lint_a_create_why_door_closed), PremiumUi.BODY_SP,
+                TrequoTheme.TEXT_SECONDARY, true);
+        doorWhy.setTag("create-problem-door-why");
+        doorWhy.setClickable(true);
+        TrequoA11y.expandableRole(doorWhy,
+                () -> doorDistinction.getVisibility() == View.VISIBLE);
+        doorWhy.setFocusable(true);
+        doorWhy.setContentDescription(doorWhy.getContext().getString(R.string.cd_show_why_this_door));
+        doorWhy.setMinHeight(PremiumUi.dp(a, 48));
+        doorWhy.setGravity(Gravity.CENTER_VERTICAL);
+        doorWhy.setOnClickListener(v -> {
+            boolean show = doorDistinction.getVisibility() != View.VISIBLE;
+            doorDistinction.setVisibility(show ? View.VISIBLE : View.GONE);
+            doorWhy.setText(show ? R.string.lint_a_create_why_door_open : R.string.lint_a_create_why_door_closed);
+            doorWhy.setContentDescription(show ? doorWhy.getContext().getString(R.string.cd_hide_why_this_door) : doorWhy.getContext().getString(R.string.cd_show_why_this_door));
+        });
+        door.addView(doorWhy);
+        door.addView(doorDistinction);
+        android.widget.Button doorGo = a.button(a.getString(R.string.deep_home_plan_from_problem),
+                () -> SessionBuilderEntry.open(a, "session"), true);
+        doorGo.setTag("create-problem-door-primary");
+        // Exhibit grammar: hairline plaque action, no slab button.
+        ExhibitRoom.exhibitCta(doorGo, TrequoWorld.CREATE.fg,
+                TrequoWorld.CREATE.hairline(), false);
+        doorGo.setBackgroundTintList(null);
+        doorGo.setMinHeight(PremiumUi.dp(a, 56));
+        doorGo.setContentDescription(a.getString(R.string.session_door_cd, brief));
+        door.addView(doorGo);
+        a.body.addView(door);
+
+        // Session Designer no longer lives here: it is a secondary entry at the
+        // foot of the session screen (SessionBuilderEntry.HOME = SESSION, owner
+        // decision 3 Dec 2026 — not inside Coach). One door to the Builder.
+        // No duplicate board tile: the exhibit hero above is the
+        // framed board artwork and its tap target. A second photo
+        // tile of the same board was template repetition, not a room.
+
+        a.body.addView(PremiumUi.sectionHead(a, "08", a.getString(R.string.create_hub_reference)));
+        a.body.addView(referencePlate("1", a.getString(R.string.deep_create_drill_library), a.getResources().getQuantityString(R.plurals.deep_create_drill_library_sub, DrillLibraryData.all().size(), DrillLibraryData.all().size()),
+                SessionIcons.Kind.DRILL,
+                () -> TrequoTheme.startScreen(a, new android.content.Intent(a, DrillLibraryActivity.class))));
+        a.body.addView(referencePlate("2", a.getString(R.string.deep_create_notebook), a.getString(R.string.deep_create_notebook_sub),
+                SessionIcons.Kind.NOTE, () -> a.showPage("notebook")));
+        // No second D-Jugend / drill-creator rows: plaque index
+        // 03/05 above are their one door each (duplicate rows were
+        // the below-fold index repeating itself).
+        a.body.addView(referencePlate("3", a.getString(R.string.deep_create_constraint), a.getString(R.string.deep_create_constraint_sub),
+                SessionIcons.Kind.DRILL, () -> a.showPage("constraint")));
+
+        // The Plan surface carries the teaching week and its set-piece shelf: the planning
+        // content the upgrade lane adds belongs on the page the nav calls Plan.
+        a.body.addView(exhibitWeek());
+    }
+
+    /** One TalkBack stop per plaque: children repeat the words
+     *  the plaque's own description already speaks. */
+    private static void hideChildren(LinearLayout plaque) {
+        for (int i = 0; i < plaque.getChildCount(); i++) {
+            plaque.getChildAt(i).setImportantForAccessibility(
+                    View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        }
+    }
+
+    /**
+     * Teaching week + set-piece shelf as exhibit plaques
+     * (whole-family redesign 2026-12-30). Replaces the shared
+     * UpgradePanels data-tile/stat-row/caption stack at the foot
+     * of Create: same builder data, same honesty labels
+     * (UNREVIEWED model, authored routines, never medical
+     * advice), one hairline grammar. Create-owned so Analyse /
+     * Profile / Coach K panels stay disjoint.
+     */
+    private View exhibitWeek() {
+        LinearLayout p = a.column(a);
+        double previous = 240;
+        try {
+            previous = Double.parseDouble(
+                    a.store.get("upgrade.plan.previous", "240"));
+        } catch (Exception ignored) {
+            previous = 240;
+        }
+        PeriodisationWeekBuilder.WeekPlan w =
+                PeriodisationWeekBuilder.build((int) previous, 20, false);
+        p.addView(PremiumUi.sectionHead(a, "09", a.getString(R.string.create_hub_teaching_week)));
+        LinearLayout load = CreateStudiosUi.plate(a, false);
+        load.setTag("create-week-load");
+        TextView loadLine = a.text(a.getString(R.string.create_hub_load_line,
+                        w.totalLoad(),
+                        String.format(Locale.US, "%+.0f%%", w.changePercent()),
+                        String.format(Locale.US, "%.2f", w.monotony())),
+                PremiumUi.TITLE_SP, MainActivity.NAVY, true);
+        loadLine.setTypeface(EditorialUi.display(a));
+        loadLine.setSingleLine(false);
+        loadLine.setHyphenationFrequency(
+                android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+        load.addView(loadLine);
+        load.setContentDescription(loadLine.getText());
+        hideChildren(load);
+        load.setFocusable(true);
+        p.addView(load);
+        int dayIndex = 0;
+        for (PeriodisationWeekBuilder.DayPlan d : w.days()) {
+            String code = d.day().name().replace("MD_MINUS_", "MD-")
+                    .replace("MD_PLUS_", "MD+")
+                    .replace("MATCH", a.getString(R.string.create_hub_match_day));
+            // Complete plaque (iteration 10): focus, cue, commit
+            // question and intensity cap were computed by the
+            // builder and thrown away, leaving code + English
+            // enum + "12u" over empty room. Every field now
+            // stands on the plaque, EN+DE, load in words.
+            p.addView(plaqueLine(dayIndex, code, weekFocus(d.focus()),
+                    a.getString(R.string.create_week_load_units,
+                            d.loadUnits(), d.intensityCapPercent()),
+                    a.getString(WEEK_CUE[dayIndex]),
+                    a.getString(WEEK_COMMIT[dayIndex])));
+            dayIndex++;
+        }
+        for (String warning : w.warnings()) {
+            p.addView(CreateStudiosUi.caption(a, weekWarning(warning)));
+        }
+        LinearLayout model = CreateStudiosUi.plate(a, false);
+        model.setTag("create-week-model");
+        model.addView(CreateStudiosUi.label(a, a.getString(R.string.create_hub_model),
+                TrequoTheme.TEXT_MUTED));
+        TextView status = a.text(a.getString(R.string.create_week_evidence),
+                PremiumUi.TITLE_SP, MainActivity.NAVY, true);
+        status.setTypeface(EditorialUi.display(a));
+        status.setSingleLine(false);
+        model.addView(status);
+        model.addView(CreateStudiosUi.caption(a,
+                a.getString(R.string.create_week_model_label)));
+        model.setContentDescription(a.getString(R.string.create_hub_model)
+                + ". " + a.getString(R.string.create_week_evidence)
+                + ". " + a.getString(R.string.create_week_model_label));
+        hideChildren(model);
+        model.setFocusable(true);
+        p.addView(model);
+        p.addView(CreateStudiosUi.caption(a,
+                a.getString(R.string.create_hub_teaching_tradeoff)));
+
+        p.addView(PremiumUi.sectionHead(a, "10", a.getString(R.string.create_hub_set_piece_shelf)));
+        int i = 0;
+        for (SetPieceRoutines.Routine r : SetPieceRoutines.library()) {
+            LinearLayout routine = CreateStudiosUi.plate(a, false);
+            routine.setTag("create-routine-" + (++i));
+            LinearLayout head = CreateStudiosUi.row(a);
+            TextView n = CreateStudiosUi.label(a,
+                    CreateStudiosUi.numeral(i - 1), TrequoTheme.TEXT_MUTED);
+            head.addView(n, new LinearLayout.LayoutParams(
+                    PremiumUi.dp(a, 52), -2));
+            TextView name = a.text(routineText(r, 0), PremiumUi.TITLE_SP,
+                    MainActivity.NAVY, true);
+            name.setTypeface(EditorialUi.display(a));
+            name.setSingleLine(false);
+            name.setHyphenationFrequency(
+                    android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+            head.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
+            routine.addView(head);
+            // Coaching cue stands on the plaque whole
+            // (iteration 9): it was spoken-only, so sighted
+            // coaches never saw how to coach the routine.
+            routine.addView(CreateStudiosUi.caption(a, routineText(r, 1)));
+            routine.addView(CreateStudiosUi.caption(a, routineText(r, 2)));
+            // Trigger, counter and basis stood in the data and
+            // nowhere on the plaque (iteration 10): a routine
+            // without when-to-use-it is a poster, not a tool.
+            routine.addView(CreateStudiosUi.caption(a,
+                    a.getString(R.string.create_routine_trigger, routineText(r, 3))));
+            routine.addView(CreateStudiosUi.caption(a,
+                    a.getString(R.string.create_routine_counter, routineText(r, 4))));
+            routine.addView(CreateStudiosUi.label(a,
+                    a.getString(R.string.create_routine_basis),
+                    TrequoTheme.TEXT_MUTED));
+            routine.setContentDescription(a.getString(R.string.create_hub_routine_cd,
+                    routineText(r, 0), routineText(r, 1), routineText(r, 2))
+                    + " " + a.getString(R.string.create_routine_trigger, routineText(r, 3))
+                    + " " + a.getString(R.string.create_routine_counter, routineText(r, 4))
+                    + " " + a.getString(R.string.create_routine_basis));
+            hideChildren(routine);
+            routine.setFocusable(true);
+            p.addView(routine);
+        }
+        p.addView(CreateStudiosUi.caption(a,
+                a.getString(R.string.create_hub_routines_honesty)));
+        // Closing plaque (iteration 10): the room ended on a
+        // honesty caption over empty lower room, no next step.
+        // One quiet door back to the session closes the index;
+        // gold was spent once, on the hero primary.
+        p.addView(CreateStudiosUi.door(a,
+                a.getString(R.string.create_closing_title),
+                a.getString(R.string.create_closing_caption),
+                false, () -> a.showPage("session")));
+        return p;
+    }
+
+    /** One hairline day plaque: code, serif focus and load
+     *  stacked whole (iteration 9) -- the sideways code/focus/
+     *  load row squeezed the focus at 320dp/XL and shrank the
+     *  code column exactly where text was largest. */
+    private static final int[] WEEK_CUE = {
+            R.string.create_week_cue_0, R.string.create_week_cue_1,
+            R.string.create_week_cue_2, R.string.create_week_cue_3,
+            R.string.create_week_cue_4, R.string.create_week_cue_5};
+    private static final int[] WEEK_COMMIT = {
+            R.string.create_week_commit_0, R.string.create_week_commit_1,
+            R.string.create_week_commit_2, R.string.create_week_commit_3,
+            R.string.create_week_commit_4, R.string.create_week_commit_5};
+
+    private String weekFocus(PeriodisationWeekBuilder.Focus focus) {
+        switch (focus) {
+            case STRENGTH_DUEL: return a.getString(R.string.create_week_focus_strength);
+            case ENDURANCE_GAME: return a.getString(R.string.create_week_focus_endurance);
+            case SPEED_TACTICAL: return a.getString(R.string.create_week_focus_speed);
+            case ACTIVATION: return a.getString(R.string.create_week_focus_activation);
+            case MATCH: return a.getString(R.string.create_week_focus_match);
+            case RECOVERY_REVIEW: return a.getString(R.string.create_week_focus_recovery_review);
+            default: return a.getString(R.string.create_week_focus_recovery);
+        }
+    }
+
+    private String weekWarning(String warning) {
+        if (warning.startsWith("Rise capped"))
+            return a.getString(R.string.create_week_warning_rise);
+        if (warning.startsWith("High monotony"))
+            return a.getString(R.string.create_week_warning_monotony);
+        if (warning.startsWith("MD-1 load"))
+            return a.getString(R.string.create_week_warning_taper);
+        if (warning.startsWith("Deload"))
+            return a.getString(R.string.create_week_warning_deload);
+        return warning;
+    }
+
+    /** Routine copy EN+DE by id: 0 name, 1 one-line, 2 cue,
+     *  3 trigger, 4 counter. Authored EN in the builder class
+     *  stays the fallback for an unknown id. */
+    private String routineText(SetPieceRoutines.Routine r, int part) {
+        int[][] ids = {
+                {R.string.create_routine_near_name, R.string.create_routine_near_line,
+                        R.string.create_routine_near_cue, R.string.create_routine_near_trigger,
+                        R.string.create_routine_near_counter},
+                {R.string.create_routine_edge_name, R.string.create_routine_edge_line,
+                        R.string.create_routine_edge_cue, R.string.create_routine_edge_trigger,
+                        R.string.create_routine_edge_counter},
+                {R.string.create_routine_hybrid_name, R.string.create_routine_hybrid_line,
+                        R.string.create_routine_hybrid_cue, R.string.create_routine_hybrid_trigger,
+                        R.string.create_routine_hybrid_counter}};
+        int at = r.id() == SetPieceRoutines.RoutineId.NEAR_POST_FLICK ? 0
+                : r.id() == SetPieceRoutines.RoutineId.EDGE_SECOND_BALL ? 1 : 2;
+        return a.getString(ids[at][part]);
+    }
+
+    private View plaqueLine(int index, String code, String focus, String load,
+                            String cue, String commit) {
+        LinearLayout row = a.column(a);
+        row.setTag("create-plaque-surface");
+        row.setPadding(0, PremiumUi.dp(a, TrequoTokens.SPACE_ROW_DP),
+                0, PremiumUi.dp(a, TrequoTokens.SPACE_ROW_DP));
+        row.setMinimumHeight(PremiumUi.dp(a, 56));
+        row.addView(CreateStudiosUi.label(a,
+                CreateStudiosUi.numeral(index) + " · " + code,
+                TrequoTheme.TEXT_MUTED));
+        TextView f = a.text(focus, PremiumUi.TITLE_SP,
+                MainActivity.NAVY, true);
+        f.setTypeface(EditorialUi.display(a));
+        f.setSingleLine(false);
+        f.setEllipsize(null);
+        row.addView(f);
+        row.addView(CreateStudiosUi.caption(a, load));
+        row.addView(CreateStudiosUi.caption(a, cue));
+        row.addView(CreateStudiosUi.caption(a, commit));
+        row.setContentDescription(code + ". " + focus + ". " + load
+                + ". " + cue + " " + commit);
+        hideChildren(row);
+        row.setFocusable(true);
+        LinearLayout wrap = a.column(a);
+        View rule = new View(a);
+        rule.setBackgroundColor(PremiumUi.HAIRLINE);
+        rule.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        wrap.addView(rule, new LinearLayout.LayoutParams(-1,
+                Math.max(1, PremiumUi.dp(a, 1))));
+        wrap.addView(row);
+        return wrap;
+    }
+
+    /**
+     * Numbered reference row: hairline over quiet mono number, icon, title,
+     * one line. Five stacked gradient plates each shouting a giant accent
+     * numeral read as five equal cards under the bento hero; the reference
+     * level is one hero, then hairline rows on the page ground (the Learn
+     * track-row pattern). Same routes, copy, TalkBack text and 48dp+
+     * target; only the plate material and numeral voice change.
+     */
+    private View referencePlate(String number, String title, String subtitle,
+                                SessionIcons.Kind kind, Runnable action) {
+        LinearLayout plate = new LinearLayout(a);
+        plate.setOrientation(LinearLayout.VERTICAL);
+        View hairline = new View(a);
+        hairline.setBackgroundColor(PremiumUi.HAIRLINE);
+        hairline.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        plate.addView(hairline, new LinearLayout.LayoutParams(-1, Math.max(1, PremiumUi.dp(a, 1) / 2)));
+        LinearLayout row = CreateStudiosUi.row(a);
+        row.setPadding(0, PremiumUi.dp(a, TrequoTokens.SPACE_ROW_DP), 0,
+                PremiumUi.dp(a, TrequoTokens.SPACE_ROW_DP));
+        // Numeral always stands (iteration 9), stacked over
+        // the title: dropping it at 320dp/XL hid the index
+        // order exactly where the room is hardest to scan,
+        // and the 52dp column squeezed the copy sideways.
+        LinearLayout copy = a.column(a);
+        // Numeral + quiet icon head (iteration 10): the icon
+        // kind was passed in and silently never rendered, so
+        // reference rows read as bare text under the index.
+        LinearLayout head = CreateStudiosUi.row(a);
+        TextView headNum = CreateStudiosUi.label(a, "0" + number,
+                TrequoTheme.TEXT_MUTED);
+        head.addView(headNum, new LinearLayout.LayoutParams(0, -2, 1));
+        SessionIcons.IconView icon = new SessionIcons.IconView(a, kind, title);
+        icon.setClickable(false);
+        icon.setFocusable(false);
+        icon.setColour(TrequoTheme.TEXT_MUTED);
+        icon.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        head.addView(icon, new LinearLayout.LayoutParams(
+                PremiumUi.dp(a, 40), PremiumUi.dp(a, 40)));
+        copy.addView(head);
+        TextView t = a.text(title, PremiumUi.TITLE_SP, MainActivity.NAVY, true);
+        t.setTypeface(EditorialUi.display(a));
+        t.setSingleLine(false);
+        t.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+        copy.addView(t);
+        TextView cap = CreateStudiosUi.caption(a, subtitle);
+        cap.setSingleLine(false);
+        cap.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+        copy.addView(cap);
+        row.addView(copy, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView arrow = a.text("\u2192", PremiumUi.TITLE_SP,
+                TrequoTheme.TEXT_MUTED, false);
+        arrow.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        row.addView(arrow);
+        plate.addView(row);
+        plate.setMinimumHeight(PremiumUi.dp(a, 56));
+        plate.setContentDescription(title + ". " + subtitle);
+        hideChildren(plate);
+        plate.setClickable(true);
+        TrequoA11y.buttonRole(plate);
+        plate.setFocusable(true);
+        plate.setOnClickListener(v -> action.run());
+        TrequoTheme.pressFeedback(plate);
+        return plate;
+    }
+
+    private LinearLayout.LayoutParams tileParams(int l, int t, int r, int b) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.setMargins(PremiumUi.dp(a, l), PremiumUi.dp(a, t), PremiumUi.dp(a, r), PremiumUi.dp(a, b));
+        return lp;
+    }
+
+    // Dead photo-tile builder deleted whole-family 2026-12-30:
+    // no destination tiles in the exhibit room.
+
+    void renderSession() {
+        a.body.addView(CreateStudiosUi.door(a, a.getString(R.string.create_door_back), a.getString(R.string.create_door_back_cap), false, "\u2190", () -> a.showPage("create")));
+        // F-06 solved: session.blocks is the one canonical session.
+        // Empty session adopts the latest Designer plan; tagged-chapter
+        // edits reconcile back into that plan. Corrupt blocks untouched.
+        JSONArray loadedBlocks = a.store.getArray("session.blocks");
+        try {
+            SessionDesignStore designer = new SessionDesignStore(a);
+            JSONObject latest = designer.latestPlan();
+            JSONArray migrated = SessionCanonical.migrateLatestIfEmpty(loadedBlocks, latest);
+            if (migrated != loadedBlocks && migrated.length() > 0) {
+                loadedBlocks = migrated;
+                a.store.put("session.blocks", loadedBlocks.toString());
+            } else if (latest != null) {
+                JSONObject reconciled = SessionCanonical.reconcilePlan(
+                        new JSONObject(latest.toString()), loadedBlocks);
+                if (reconciled != null) designer.replacePlanJson(reconciled);
+            }
+        } catch (Exception ignored) {
+            // Canonical session still renders; Designer sync retries next open.
+        }
+        final JSONArray blocks = loadedBlocks;
+        String title = a.store.get("session.title", a.getString(R.string.create_hub_training_session));
+        String objective = a.store.get("session.objective", "");
+        String setup = a.store.get("session.setup", "");
+        int total = sessionDuration(blocks);
+        int[] starts = CreateHubArt.starts(blocks);
+        int[] minutes = new int[blocks.length()];
+        for (int i = 0; i < blocks.length(); i++) {
+            JSONObject b = blocks.optJSONObject(i);
+            minutes[i] = b == null ? 0 : b.optInt("minutes");
+        }
+
+        // R6 COVER: full-bleed aerial pitch (real APK photo; the rejected
+        // action photo stays rejected), 44sp session title, giant numerals.
+        a.body.setClipToPadding(false);
+        android.widget.FrameLayout hero = PhotoPanel.create(a, R.drawable.photo_pitch_aerial, .42f, .96f, true);
+        // Full-bleed cinematic grade/glow/pitch line-work/grain over
+        // the duotoned aerial photo, under the hero type (Learn
+        // pattern): inserted above photo+scrim, below gold tick and
+        // content, so no glyph sits under grain. Decorative only.
+        CinematicBleed cinematic = new CinematicBleed(a, TrequoWorld.SESSION, true);
+        cinematic.setTag("session-hero-cinematic-bleed");
+        hero.addView(cinematic, 2, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        LinearLayout heroContent = a.column(a);
+        heroContent.setPadding(PremiumUi.dp(a, 20), PremiumUi.dp(a, blocks.length() == 0 ? 72 : 56), PremiumUi.dp(a, 20), PremiumUi.dp(a, 22));
+        heroContent.addView(PremiumUi.kicker(a, a.getString(R.string.create_hub_training_feature)));
+        TextView headline = a.text(title, PremiumUi.DISPLAY_SP, MainActivity.NAVY, true);
+        headline.setTypeface(EditorialUi.display(a));
+        headline.setLineSpacing(0, .95f);
+        headline.setPadding(0, PremiumUi.dp(a, 8), 0, PremiumUi.dp(a, 4));
+        heroContent.addView(headline);
+        // Standfirst only when it says something the plaque data
+        // line below does not (it repeated chapters/minutes).
+        if (!objective.trim().isEmpty()) {
+            // Objective stands whole on the plaque (iteration
+            // 8): oneLine(88) cut the coach's own words with an
+            // ellipsis and hid the rest in a drawer below.
+            heroContent.addView(CreateStudiosUi.caption(a,
+                    objective.trim()));
+        } else if (blocks.length() == 0) {
+            heroContent.addView(CreateStudiosUi.caption(a,
+                    a.getString(R.string.create_hub_session_empty)));
+        }
+        // Data as a framed plaque line, never a cockpit stat row.
+        View heroRule = new View(a);
+        heroRule.setBackgroundColor(PremiumUi.HAIRLINE);
+        heroRule.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams heroRuleLp =
+                new LinearLayout.LayoutParams(-1, Math.max(1, PremiumUi.dp(a, 1)));
+        heroRuleLp.topMargin = PremiumUi.dp(a, TrequoTokens.SPACE_ROW_DP);
+        heroRuleLp.bottomMargin = PremiumUi.dp(a, TrequoTokens.SPACE_TIGHT_DP);
+        heroContent.addView(heroRule, heroRuleLp);
+        TextView heroData = a.text(a.getResources().getQuantityString(
+                        R.plurals.create_hub_chapters_minutes,
+                        blocks.length(), blocks.length(), total)
+                + (blocks.length() == 0 ? ""
+                        : a.getString(R.string.create_hub_ends_at,
+                                starts[blocks.length() - 1]
+                                        + minutes[blocks.length() - 1])),
+                PremiumUi.TITLE_SP, MainActivity.NAVY, true);
+        heroData.setTypeface(EditorialUi.display(a));
+        heroData.setSingleLine(false);
+        heroData.setHyphenationFrequency(
+                android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+        heroContent.addView(heroData);
+        hero.addView(heroContent, new android.widget.FrameLayout.LayoutParams(-1, -2));
+        // Framed in the room like the Create hero board: hairline
+        // frame on the ground, never full-bleed to the glass.
+        android.graphics.drawable.GradientDrawable frame =
+                new android.graphics.drawable.GradientDrawable();
+        frame.setColor(android.graphics.Color.TRANSPARENT);
+        frame.setStroke(Math.max(1, PremiumUi.dp(a, 1)), PremiumUi.HAIRLINE);
+        hero.setForeground(frame);
+        LinearLayout.LayoutParams heroParams = new LinearLayout.LayoutParams(-1, -2);
+        heroParams.setMargins(0, 0, 0, PremiumUi.dp(a, 12));
+        hero.setMinimumHeight(PremiumUi.dp(a, blocks.length() == 0 ? 320 : 220));
+        a.body.addView(hero, heroParams);
+
+        // TODAY'S ISSUE + JOURNEY ROUTE: lesson -> match -> decision -> debrief.
+        String sessionDate = a.store.get("session.date", "");
+        if (sessionDate.isEmpty()) {
+            sessionDate = SessionDesignEngine.today();
+            a.store.put("session.date", sessionDate);
+        }
+        // A session design for a date, not the daily issue (that one is on Home): renamed so the two cannot be confused.
+        a.body.addView(PremiumUi.sectionHead(a, "01", a.getString(R.string.create_hub_session_design)));
+        a.body.addView(CreateStudiosUi.label(a,
+                SessionDesignEngine.displayDate(sessionDate), TrequoTheme.TEXT_MUTED));
+        a.body.addView(new CreateJourneyMap(a).journeyMap());
+
+        // THE SESSION ROUTE: proportional segments, then the drag sequence
+        // rail in its pitch mount (tap to open, drag to reorder — unchanged).
+        a.body.addView(PremiumUi.sectionHead(a, "02", a.getString(R.string.create_hub_the_session)));
+        // One complete index (iteration 11): named route rows
+        // with focus; chapter plates below are the open
+        // chapter's detail only, never a second listing of
+        // every closed chapter under the first.
+        String[] chapterNames = new String[blocks.length()];
+        String[] chapterFocus = new String[blocks.length()];
+        for (int i = 0; i < blocks.length(); i++) {
+            JSONObject b = blocks.optJSONObject(i);
+            chapterNames[i] = b == null ? "" : b.optString("name");
+            chapterFocus[i] = b == null ? "" : b.optString("focus");
+        }
+        a.body.addView(CreateStudiosUi.routeBar(a, minutes, selectedBlock, 0, at -> {
+            selectedBlock = (selectedBlock == at) ? -1 : at;
+            editBlockOpen = false;
+            renderSessionRefresh();
+        }, chapterNames, chapterFocus));
+        if (blocks.length() == 0) {
+            // Empty room ends in a next step, not a void between
+            // the route label and the ladder below.
+            LinearLayout emptyPlaque = CreateStudiosUi.plate(a, false);
+            emptyPlaque.setTag("create-session-empty");
+            emptyPlaque.addView(CreateStudiosUi.caption(a,
+                    a.getString(R.string.create_session_empty_next)));
+            emptyPlaque.setFocusable(true);
+            emptyPlaque.setContentDescription(
+                    a.getString(R.string.create_session_empty_next));
+            hideChildren(emptyPlaque);
+            a.body.addView(emptyPlaque);
+        }
+        SessionSequenceView sequence = new SessionSequenceView(a, blocks, selectedBlock,
+                new SessionSequenceView.Listener() {
+                    @Override public void onSelect(int index) {
+                        selectedBlock = (selectedBlock == index) ? -1 : index;
+                        editBlockOpen = false;
+                        renderSessionRefresh();
+                    }
+                    @Override public void onReorder(int from, int to) {
+                        a.store.put("session.blocks", SessionSequenceView.moveTo(blocks, from, to).toString());
+                        selectedBlock = to;
+                        renderSessionRefresh();
+                    }
+                });
+        LinearLayout.LayoutParams seqLp = new LinearLayout.LayoutParams(-1, -2);
+        seqLp.topMargin = PremiumUi.dp(a, PremiumUi.BLOCK_GAP_DP);
+        a.body.addView(PremiumUi.pitchMount(a, sequence, a.getString(R.string.create_hub_tap_chapter)), seqLp);
+
+        // CHAPTER PLATES: giant numeral, giant minutes, name, one focus line.
+        // Full focus, drill board and actions live in the open chapter.
+        java.util.List<View> chapterViews = new java.util.ArrayList<>();
+        for (int i = 0; i < blocks.length(); i++) {
+            JSONObject block = blocks.optJSONObject(i);
+            if (block == null) continue;
+            final int at = i;
+            boolean open = i == selectedBlock;
+            if (!open) continue; // closed chapter stands whole in the route index above
+            final String linkedId = block.optString("drillId");
+            final DrillLibraryData.Drill linked = linkedId.isEmpty() ? null : DrillLibraryData.get(linkedId);
+            LinearLayout chapter = CreateStudiosUi.plate(a, open);
+            LinearLayout head = CreateStudiosUi.row(a);
+            head.setGravity(Gravity.TOP);
+            TextView numeral = a.text(CreateStudiosUi.numeral(i), PremiumUi.NUMERAL_SP,
+                    open ? MainActivity.NAVY : TrequoTheme.TEXT_MUTED, true);
+            numeral.setTypeface(EditorialUi.display(a));
+            numeral.setIncludeFontPadding(false);
+            head.addView(numeral, new LinearLayout.LayoutParams(PremiumUi.dp(a, 64), -2));
+            LinearLayout copy = a.column(a);
+            copy.setPadding(PremiumUi.dp(a, 6), 0, 0, 0);
+            copy.addView(CreateStudiosUi.label(a, linked != null
+                    ? a.getString(R.string.create_hub_from_cat, starts[i], linked.cat)
+                    : a.getString(R.string.create_hub_from_chapter, starts[i]),
+                    TrequoTheme.TEXT_MUTED));
+            TextView nameView = a.text(block.optString("name"), PremiumUi.TITLE_SP, MainActivity.NAVY, true);
+            nameView.setTypeface(EditorialUi.display(a));
+            nameView.setSingleLine(false);
+            nameView.setEllipsize(null);
+            copy.addView(nameView);
+            // Minutes + open state in words under the name
+            // (iteration 9): the giant right-hand numeral was
+            // dropped at 320dp/XL, hiding the chapter length,
+            // and open was said by gold hairline + ink alone.
+            copy.addView(CreateStudiosUi.caption(a,
+                    a.getString(R.string.create_hub_chapter_minutes,
+                            block.optInt("minutes"))));
+            copy.addView(CreateStudiosUi.label(a, a.getString(open
+                    ? R.string.create_state_open
+                    : R.string.create_state_closed),
+                    TrequoTheme.TEXT_MUTED));
+            String focusLine = block.optString("focus");
+            if (!focusLine.trim().isEmpty()) {
+                copy.addView(CreateStudiosUi.caption(a, focusLine.trim()));
+            }
+            head.addView(copy, new LinearLayout.LayoutParams(0, -2, 1));
+            if (linked != null) {
+                // No 48dp type icon in the head row (iteration
+                // 8): numeral + copy + icon + giant minutes
+                // squeezed the chapter name at 320dp; the drill
+                // name caption below carries the same words.
+                copy.addView(CreateStudiosUi.caption(a, a.getString(R.string.create_hub_drill_name, linked.name)));
+            }
+            chapter.addView(head);
+            head.setImportantForAccessibility(
+                    View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            chapter.setContentDescription(a.getString(R.string.create_hub_chapter_cd,
+                            i + 1, block.optString("name"), block.optInt("minutes"), starts[i])
+                    + (open ? a.getString(R.string.create_hub_chapter_open) : ""));
+            chapter.setClickable(true);
+            TrequoA11y.buttonRole(chapter);
+            chapter.setFocusable(true);
+            chapter.setOnClickListener(v -> {
+                selectedBlock = open ? -1 : at;
+                editBlockOpen = false;
+                renderSessionRefresh();
+            });
+            TrequoTheme.pressFeedback(chapter);
+            a.body.addView(chapter);
+            chapterViews.add(chapter);
+            LinearLayout detail = a.column(a);
+            final String blockName = block.optString("name");
+            if (!focusLine.trim().isEmpty() && focusLine.trim().length() > 84) {
+                detail.addView(CreateStudiosUi.proseDrawer(a, openDrawers, "chapter-focus-" + i,
+                        a.getString(R.string.create_hub_focus_full), focusLine.trim(), false,
+                        java.util.Collections.singletonList(focusLine.trim())));
+            }
+            if (linked != null) {
+                detail.addView(CreateStudiosUi.label(a, a.getString(R.string.create_hub_drill_dot, linked.name),
+                        TrequoTheme.TEXT_MUTED));
+                DrillDiagramView diagram = new DrillDiagramView(a);
+                diagram.setChalk(true);
+                diagram.setDrill(linked);
+                diagram.setContentDescription(a.getString(R.string.create_hub_diagram_cd, linked.name));
+                diagram.setClickable(true);
+                TrequoA11y.buttonRole(diagram);
+                diagram.setFocusable(true);
+                final boolean[] playing = {false};
+                diagram.setOnClickListener(v -> {
+                    playing[0] = !playing[0];
+                    diagram.setPlaying(playing[0]);
+                    diagram.setContentDescription(a.getString(playing[0]
+                            ? R.string.create_hub_diagram_playing
+                            : R.string.create_hub_diagram_paused, linked.name));
+                });
+                LinearLayout board = new LinearLayout(a);
+                board.setBackground(ChalkInstrumentKit.boardBackground(a, 16));
+                board.setPadding(PremiumUi.dp(a, 12), PremiumUi.dp(a, 12), PremiumUi.dp(a, 12), PremiumUi.dp(a, 12));
+                board.addView(diagram, new LinearLayout.LayoutParams(-1, -2));
+                LinearLayout.LayoutParams boardParams = new LinearLayout.LayoutParams(-1, -2);
+                boardParams.setMargins(0, PremiumUi.dp(a, 8), 0, PremiumUi.dp(a, 4));
+                detail.addView(PremiumUi.pitchMount(a, board,
+                        a.getString(R.string.create_hub_coach_board)), boardParams);
+            }
+            final int chapterMinutes = block.optInt("minutes", -1);
+            LinearLayout findRow = a.column(a); // plaque rows stack, never tile sideways
+            findRow.addView(CreateStudiosUi.iconAction(a, SessionIcons.Kind.SEARCH, a.getString(R.string.create_act_find), a.getString(R.string.create_act_find_cd), () -> TrequoTheme.startScreen(a,
+                    new android.content.Intent(a, DrillLibraryActivity.class).putExtra(DrillLibraryActivity.EXTRA_SEARCH, blockName))));
+            if (linked != null) {
+                findRow.addView(CreateStudiosUi.iconAction(a, SessionIcons.Kind.RUN, a.getString(R.string.create_act_run), a.getString(R.string.create_act_run_cd), () -> TrequoTheme.startScreen(a,
+                        new android.content.Intent(a, DrillLibraryActivity.class).putExtra(DrillLibraryActivity.EXTRA_SEARCH, linked.name))));
+                findRow.addView(CreateStudiosUi.iconAction(a, SessionIcons.Kind.CLOSE, a.getString(R.string.create_act_unlink), a.getString(R.string.create_act_unlink_cd), () -> { a.store.put("session.blocks", CreateHubArt.setDrill(blocks, at, null).toString()); renderSessionRefresh(); }));
+            } else {
+                findRow.addView(CreateStudiosUi.iconAction(a, SessionIcons.Kind.LINK, a.getString(R.string.create_act_link), a.getString(R.string.create_act_link_cd), () -> {
+                    final java.util.List<DrillLibraryData.Drill> all = DrillLibraryData.all();
+                    String[] names = new String[all.size()];
+                    for (int d = 0; d < names.length; d++) names[d] = all.get(d).name;
+                    ActivityStage.choiceSheet(a, a.getString(R.string.create_hub_link_sheet),
+                            java.util.Arrays.asList(names), null,
+                            which -> { a.store.put("session.blocks", CreateHubArt.setDrill(blocks, at, all.get(which).id).toString()); renderSessionRefresh(); },
+                            null, null);
+                }));
+            }
+            detail.addView(findRow);
+            LinearLayout actions = a.column(a); // plaque rows stack, never tile sideways
+            if (i > 0) actions.addView(CreateStudiosUi.iconAction(a, SessionIcons.Kind.UP, a.getString(R.string.create_act_up), a.getString(R.string.create_act_up_cd), () -> { a.store.put("session.blocks", CreateHubArt.move(blocks, at, -1).toString()); selectedBlock = at - 1; renderSessionRefresh(); }));
+            if (i < blocks.length() - 1) actions.addView(CreateStudiosUi.iconAction(a, SessionIcons.Kind.DOWN, a.getString(R.string.create_act_down), a.getString(R.string.create_act_down_cd), () -> { a.store.put("session.blocks", CreateHubArt.move(blocks, at, 1).toString()); selectedBlock = at + 1; renderSessionRefresh(); }));
+            actions.addView(CreateStudiosUi.iconAction(a, SessionIcons.Kind.CLOSE, a.getString(R.string.create_act_remove), a.getString(R.string.create_act_remove_cd), () ->
+                // Destructive, no undo (route audit (b) slice 7): confirm
+                // first, naming the chapter (and its text) that goes.
+                ActivityStage.confirmSheetDestructive(a, a.getString(R.string.create_hub_remove_title),
+                        a.getString(R.string.create_hub_remove_body, blockName),
+                        a.getString(R.string.create_act_remove), a.getString(R.string.create_hub_keep_chapter), () -> {
+                            selectedBlock = -1;
+                            a.store.put("session.blocks", CreateHubArt.remove(blocks, at).toString());
+                            renderSessionRefresh();
+                        })));
+            actions.addView(CreateStudiosUi.iconAction(a, SessionIcons.Kind.EDIT, a.getString(R.string.create_act_edit), editBlockOpen ? a.getString(R.string.create_act_close_editor) : a.getString(R.string.create_act_edit_cd), () -> { editBlockOpen = !editBlockOpen; renderSessionRefresh(); }));
+            detail.addView(actions);
+            if (editBlockOpen) {
+                EditText name = a.edit(a.getString(R.string.create_field_chapter_name));
+                name.setText(block.optString("name"));
+                EditText duration = a.edit(a.getString(R.string.create_field_minutes));
+                duration.setInputType(2);
+                duration.setText(String.valueOf(block.optInt("minutes")));
+                EditText focus = a.edit(a.getString(R.string.create_field_focus));
+                focus.setText(block.optString("focus"));
+                detail.addView(CreateStudiosUi.fieldPlate(a, 0, a.getString(R.string.create_field_chapter_name), name));
+                detail.addView(CreateStudiosUi.fieldPlate(a, 1, a.getString(R.string.create_field_minutes), duration));
+                detail.addView(CreateStudiosUi.fieldPlate(a, 2, a.getString(R.string.create_field_focus), focus));
+                LinearLayout.LayoutParams saveLp = new LinearLayout.LayoutParams(-1, -2);
+                saveLp.topMargin = PremiumUi.dp(a, 12);
+                detail.addView(CreateStudiosUi.door(a, a.getString(R.string.create_door_save_chapter), a.getString(R.string.create_door_save_chapter_cap), true, () -> {
+                    int mins;
+                    try { mins = Integer.parseInt(duration.getText().toString()); }
+                    catch (NumberFormatException e) { a.toast(a.getString(R.string.create_hub_toast_duration)); return; }
+                    if (mins < 1 || mins > 120 || name.getText().toString().trim().isEmpty()) {
+                        a.toast(a.getString(R.string.create_hub_toast_name_duration));
+                        return;
+                    }
+                    try {
+                        JSONObject updated = new JSONObject(block.toString());
+                        updated.put("name", name.getText().toString().trim());
+                        updated.put("minutes", mins);
+                        updated.put("focus", focus.getText().toString().trim());
+                        JSONArray next = new JSONArray();
+                        for (int k = 0; k < blocks.length(); k++) next.put(k == at ? updated : blocks.opt(k));
+                        a.store.put("session.blocks", next.toString());
+                    } catch (JSONException e) {
+                        a.toastError(a.getString(R.string.create_hub_toast_save_failed));
+                        return;
+                    }
+                    editBlockOpen = false;
+                    renderSessionRefresh();
+                }), saveLp);
+            }
+            a.body.addView(detail);
+        }
+
+        // MOTION: chapters rise in once, staggered; never under reduced motion.
+        if (!entrancePlayed) {
+            entrancePlayed = true;
+            CreateStudiosUi.reveal(a, chapterViews);
+        }
+
+        // CHAPTER LADDER (programme item 6): guided -> constrained -> free.
+        CreateLadderView.render(a, this::renderSessionRefresh);
+
+        // ADD A CHAPTER — labelled just-create escape hatch, icon-first.
+        a.body.addView(PremiumUi.sectionHead(a, "04", a.getString(R.string.create_hub_just_create)));
+        LinearLayout addRow = a.column(a);
+        addRow.addView(CreateStudiosUi.iconAction(a,
+                addChapterOpen ? SessionIcons.Kind.CLOSE : SessionIcons.Kind.PLUS,
+                addChapterOpen ? a.getString(R.string.create_act_close) : a.getString(R.string.create_act_add),
+                addChapterOpen ? a.getString(R.string.create_hub_close_form_cd) : a.getString(R.string.create_hub_just_create_cd),
+                () -> { addChapterOpen = !addChapterOpen; renderSessionRefresh(); }));
+        addRow.addView(CreateStudiosUi.caption(a, a.getString(R.string.create_hub_skip_ladder)));
+        a.body.addView(addRow);
+        if (addChapterOpen) {
+            EditText name = a.edit(a.getString(R.string.create_field_chapter_name));
+            EditText duration = a.edit(a.getString(R.string.create_field_minutes));
+            duration.setInputType(2);
+            EditText focus = a.edit(a.getString(R.string.create_field_focus));
+            a.body.addView(CreateStudiosUi.fieldPlate(a, 0, a.getString(R.string.create_field_chapter_name), name));
+            a.body.addView(CreateStudiosUi.fieldPlate(a, 1, a.getString(R.string.create_field_minutes), duration));
+            a.body.addView(CreateStudiosUi.fieldPlate(a, 2, a.getString(R.string.create_field_focus), focus));
+            LinearLayout.LayoutParams addLp = new LinearLayout.LayoutParams(-1, -2);
+            addLp.topMargin = PremiumUi.dp(a, 12);
+            a.body.addView(CreateStudiosUi.door(a, a.getString(R.string.create_door_add_chapter), a.getString(R.string.create_door_add_chapter_cap), true, () -> {
+                int mins;
+                try { mins = Integer.parseInt(duration.getText().toString()); }
+                catch (NumberFormatException e) { a.toast(a.getString(R.string.create_hub_toast_duration)); return; }
+                if (mins < 1 || mins > 120 || name.getText().toString().trim().isEmpty()) {
+                    a.toast(a.getString(R.string.create_hub_toast_name_duration));
+                    return;
+                }
+                JSONObject block = new JSONObject();
+                try {
+                    block.put("name", name.getText().toString().trim());
+                    block.put("minutes", mins);
+                    block.put("focus", focus.getText().toString().trim());
+                    blocks.put(block);
+                } catch (JSONException e) {
+                    a.toastError(a.getString(R.string.create_hub_toast_add_failed));
+                    return;
+                }
+                a.store.put("session.blocks", blocks.toString());
+                addChapterOpen = false;
+                selectedBlock = blocks.length() - 1;
+                renderSessionRefresh();
+            }), addLp);
+        }
+
+        // COACHING CYCLE above the footer, never inside it.
+        renderSessionWorkflow(blocks);
+
+        // SESSION DETAILS behind a drawer; folded when filled.
+        EditText titleField = a.edit(a.getString(R.string.create_field_session_title));
+        titleField.setText(title);
+        titleField.addTextChangedListener(new MainActivity.SimpleTextWatcher(value -> a.store.put("session.title", value)));
+        EditText objectiveField = a.edit(a.getString(R.string.create_field_objective));
+        objectiveField.setText(objective);
+        objectiveField.addTextChangedListener(new MainActivity.SimpleTextWatcher(value -> a.store.put("session.objective", value)));
+        EditText setupField = a.edit(a.getString(R.string.create_field_setup));
+        setupField.setText(setup);
+        setupField.addTextChangedListener(new MainActivity.SimpleTextWatcher(value -> a.store.put("session.setup", value)));
+        LinearLayout detailsBody = a.column(a);
+        detailsBody.addView(CreateStudiosUi.fieldPlate(a, 0, a.getString(R.string.create_field_session_title), titleField));
+        detailsBody.addView(CreateStudiosUi.fieldPlate(a, 1, a.getString(R.string.create_field_objective), objectiveField));
+        detailsBody.addView(CreateStudiosUi.fieldPlate(a, 2, a.getString(R.string.create_field_setup), setupField));
+        a.body.addView(CreateStudiosUi.drawer(a, openDrawers, "session-details", a.getString(R.string.create_hub_session_details),
+                (!objective.trim().isEmpty() && !setup.trim().isEmpty())
+                        ? title
+                        : a.getString(R.string.create_hub_details_summary),
+                objective.trim().isEmpty() || setup.trim().isEmpty(), detailsBody));
+
+        // THE ISSUE ENDS IN DOING: icon plates out of the app.
+        a.body.addView(PremiumUi.sectionHead(a, "07", a.getString(R.string.create_hub_to_pitch)));
+        LinearLayout waysOut = a.column(a); // plaque rows stack, never tile sideways
+        waysOut.addView(CreateStudiosUi.iconAction(a, SessionIcons.Kind.SHARE, "PDF",
+                a.getString(R.string.create_act_pdf_cd),
+                () -> printDocument(a.store.get("session.title", a.getString(R.string.create_hub_training_session)), sessionReport(blocks))));
+        waysOut.addView(CreateStudiosUi.iconAction(a, SessionIcons.Kind.RUN, a.getString(R.string.create_act_drill), a.getString(R.string.create_act_drill_cd), () -> {
+            for (int i = 0; i < blocks.length(); i++) {
+                JSONObject b = blocks.optJSONObject(i);
+                if (b == null) continue;
+                String did = b.optString("drillId");
+                DrillLibraryData.Drill d = did.isEmpty() ? null : DrillLibraryData.get(did);
+                if (d != null) {
+                    TrequoTheme.startScreen(a, new android.content.Intent(a, DrillLibraryActivity.class)
+                            .putExtra(DrillLibraryActivity.EXTRA_SEARCH, d.name));
+                    return;
+                }
+            }
+            JSONObject first = blocks.length() > 0 ? blocks.optJSONObject(0) : null;
+            if (first != null) {
+                TrequoTheme.startScreen(a, new android.content.Intent(a, DrillLibraryActivity.class)
+                        .putExtra(DrillLibraryActivity.EXTRA_SEARCH, first.optString("name")));
+            } else {
+                a.toast(a.getString(R.string.create_hub_toast_add_first));
+            }
+        }));
+        a.body.addView(waysOut);
+        a.learn.addPracticeAssessment("session", a.learn::sessionPracticeArtifact);
+        if (a.learn.hasLessonPractice("session")) {
+            LinearLayout backRow = a.column(a);
+            backRow.addView(CreateStudiosUi.iconAction(a, SessionIcons.Kind.BACK, a.getString(R.string.create_act_lesson),
+                    a.getString(R.string.create_act_lesson_cd),
+                    () -> { a.lessonStep = 2; a.showPage("lesson"); }));
+            backRow.addView(CreateStudiosUi.caption(a, a.getString(R.string.create_hub_back_lesson)));
+            a.body.addView(backRow);
+        }
+        // F-06 solved: Designer and session page are one session. This
+        // re-syncs the latest Designer plan's chapters in place (tagged);
+        // untagged chapters are never touched, nothing duplicates.
+        org.json.JSONObject latestPlan = new SessionDesignStore(a).latestPlan();
+        if (latestPlan != null) {
+            a.body.addView(CreateStudiosUi.door(a, a.getString(R.string.coaching_session_designer_sync), "", false, () -> {
+                org.json.JSONObject plan = new SessionDesignStore(a).latestPlan();
+                if (plan == null
+                        || SessionCanonical.chaptersFromPlan(plan).length() == 0) {
+                    a.toast(a.getString(R.string.coaching_session_designer_empty));
+                    return;
+                }
+                JSONArray before = a.store.getArray("session.blocks");
+                JSONArray after = SessionCanonical.mirrorPlan(before, plan);
+                a.store.put("session.blocks", after.toString());
+                int chapters = SessionCanonical.chaptersFromPlan(plan).length();
+                a.toast(before.toString().equals(after.toString())
+                        ? a.getString(R.string.coaching_already_in_session)
+                        : a.getResources().getQuantityString(
+                                R.plurals.coaching_session_designer_synced, chapters, chapters));
+                renderSessionRefresh();
+            }));
+        }
+        // F-06 solved: D-Jugend delivered minutes are written into the
+        // current MatchWeek day matching the eval date (MD offset from
+        // matchDate). Minutes only — no invented RPE, so no fake load.
+        try {
+            String lastEval = a.store.get("djugend.lastEval.v1", "");
+            if (!lastEval.isEmpty()) {
+                org.json.JSONObject ev = new org.json.JSONObject(lastEval);
+                int delivered = ev.optInt("delivered", 0);
+                String evalDate = ev.optString("date", "");
+                if (delivered > 0 && !evalDate.isEmpty()) {
+                    a.body.addView(CreateStudiosUi.door(a, a.getString(R.string.coaching_session_djugend_log,
+                            delivered, evalDate), "", false, () -> {
+                        MatchWeek weeks = new MatchWeek(new StoreKeyValue(a.store));
+                        java.util.List<MatchWeek.Week> all = weeks.all();
+                        MatchWeek.Week current = all.isEmpty() ? null
+                                : all.get(all.size() - 1);
+                        String code = current == null ? null
+                                : CoachingHandoffs.mdCodeForDate(
+                                        current.matchDate, evalDate);
+                        MatchWeek.Day day = code == null ? null : current.day(code);
+                        if (day == null) {
+                            a.toast(a.getString(
+                                    R.string.coaching_session_djugend_no_week));
+                            a.showPage("matchweek");
+                            return;
+                        }
+                        day.minutes = delivered;
+                        day.done = true;
+                        if (weeks.save(current) == null) {
+                            a.toast(a.getString(
+                                    R.string.coaching_session_djugend_no_week));
+                            return;
+                        }
+                        a.toast(a.getResources().getQuantityString(
+                                R.plurals.coaching_session_djugend_logged, delivered, delivered, code));
+                        a.showPage("matchweek");
+                    }));
+                }
+            }
+        } catch (Exception ignored) {
+            // Delivered-minutes door is optional; hub must still render.
+        }
+        // The Builder's one door (owner decision 3 Dec 2026).
+        if (SessionBuilderEntry.showInSession()) SessionBuilderEntry.renderSecondaryRow(a, a.body, "session");
+        // The teaching week lives once, on the page the nav calls Plan (renderCreate).
+        a.body.addView(CoachKSurfaceEntry.card(a, () -> CoachKSurfaceEntry.sessionContext(a.store.getArray("session.blocks"))));
+    }
+
+    private View rule() {
+        View rule = new View(a);
+        rule.setBackgroundColor(TrequoTheme.BORDER);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, Math.max(1, Math.round(a.getResources().getDisplayMetrics().density / 2)));
+        params.setMargins(0, PremiumUi.dp(a, 2), 0, PremiumUi.dp(a, 2));
+        rule.setLayoutParams(params);
+        return rule;
+    }
+
+
+
+
+    private void renderSessionRefresh() {
+        a.showPage("session");
+    }
+
+    void renderSessionWorkflow(JSONArray blocks) {
+        JSONObject cycle = a.analyse.activeWorkflow();
+        if (cycle == null) return;
+        a.body.addView(PremiumUi.sectionHead(a, "05", a.getString(R.string.create_hub_coaching_cycle)));
+        a.body.addView(CreateStudiosUi.label(a, a.getString(R.string.create_hub_session_plan), TrequoTheme.TEXT_MUTED));
+        // Signature: the problem stands as a serif pull-quote — the words the
+        // plan is answering, not a caption under the section title.
+        TextView cycleProblem = a.text(cycle.optString("problem"), PremiumUi.TITLE_SP, TrequoTheme.TEXT, true);
+        cycleProblem.setTypeface(EditorialUi.display(a));
+        cycleProblem.setPadding(0, PremiumUi.dp(a, 4), 0, PremiumUi.dp(a, 8));
+        a.body.addView(cycleProblem);
+        a.analyse.renderCycleEvidence(cycle, 2);
+        a.body.addView(CreateStudiosUi.caption(a, a.getString(R.string.create_hub_plan_caption)));
+        EditText rationale = a.edit(a.getString(R.string.create_field_rationale));
+        rationale.setMinLines(3);
+        a.body.addView(CreateStudiosUi.fieldPlate(a, 0,
+                a.getString(R.string.create_field_rationale), rationale));
+        addRelatedDrills(cycle, blocks);
+        a.body.addView(CreateStudiosUi.door(a, a.getString(R.string.create_door_save_plan), a.getString(R.string.create_door_save_plan_cap), true, () -> {
+            String explanation = rationale.getText().toString().trim();
+            if (explanation.length() < 20) {
+                a.toast(a.getString(R.string.create_hub_toast_explain_link));
+                return;
+            }
+            JSONObject baselines = cycle.optJSONObject("baselines");
+            JSONObject baselineSession = baselines == null ? null : baselines.optJSONObject("session");
+            JSONArray baselineBlocks = baselineSession == null ? null : baselineSession.optJSONArray("blocks");
+            boolean changed = baselineBlocks == null
+                    ? blocks.length() > 0
+                    : !blocks.toString().equals(baselineBlocks.toString());
+            boolean hasSpecificBlock = false;
+            for (int i = 0; i < blocks.length(); i++) {
+                JSONObject block = blocks.optJSONObject(i);
+                if (block != null && block.optString("name").trim().length() >= 4
+                        && block.optString("focus").trim().length() >= 20) {
+                    hasSpecificBlock = true;
+                    break;
+                }
+            }
+            if (!changed || !hasSpecificBlock) {
+                a.toast(a.getString(R.string.create_hub_toast_specific_block));
+                return;
+            }
+            try {
+                JSONObject artifact = a.learn.sessionPracticeArtifact().put("rationale", explanation);
+                a.analyse.confirmAndSaveWorkflowStage("session", artifact, () -> a.showPage("model"));
+            } catch (JSONException e) {
+                a.toastError(a.getString(R.string.create_hub_toast_save_plan_failed, e.getMessage()));
+            }
+        }));
+    }
+
+    /** Drill Library drills for a coaching idea the coach picks from a fixed list. Nothing is guessed from typed text. */
+    void addRelatedDrills(JSONObject cycle, JSONArray blocks) {
+        a.body.addView(PremiumUi.sectionHead(a, "06", a.getString(R.string.create_hub_drills_for_plan)));
+        a.body.addView(CreateStudiosUi.proseDrawer(a, openDrawers, "related-drills-how",
+                a.getString(R.string.create_hub_related_how), a.getString(R.string.create_hub_related_summary),
+                false, java.util.Collections.singletonList(a.getString(R.string.create_hub_related_body))));
+        java.util.List<String> names = DrillLibraryData.conceptNames();
+        String[] items = new String[names.size() + 1];
+        items[0] = a.getString(R.string.create_hub_choose_idea);
+        for (int i = 0; i < names.size(); i++) items[i + 1] = names.get(i);
+        final ActivityStage.ChoiceField focus = a.spinner(a.getString(R.string.create_hub_coaching_idea), items);
+        a.body.addView(focus);
+        final LinearLayout list = a.column(a);
+        a.body.addView(list);
+        final Runnable refresh = () -> {
+            list.removeAllViews();
+            String chosen = focus.getSelectedItemPosition() > 0 ? focus.getSelectedItem().toString() : "";
+            a.store.put("cycle.drillFocus", chosen);
+            if (chosen.isEmpty()) return;
+            java.util.List<DrillLibraryData.Match> found = DrillLibraryData.forConcept(chosen);
+            if (found.isEmpty()) {
+                list.addView(CreateStudiosUi.caption(a, a.getString(R.string.create_hub_no_drill_idea)));
+                return;
+            }
+            for (int i = 0; i < found.size(); i++) {
+                DrillLibraryData.Match m = found.get(i);
+                DrillLibraryData.Drill d = m.drill;
+                // Typographic poster card (gradient/rule/numeral), not the
+                // flat purple plate the cd renders measured; meta and why
+                // are the drill's own data, so cards for one idea differ.
+                LinearLayout row = CreateStudiosUi.drillCard(a, i, d.cat, d.name,
+                        a.getString(R.string.create_hub_drill_meta,
+                                DrillLibraryData.levelLabel(d.level), d.dur, d.players),
+                        a.getString(R.string.create_hub_drill_reason, m.reason), d.why);
+                row.setTag("related-drill:" + d.id);
+                list.addView(row);
+            }
+        };
+        int saved = names.indexOf(a.store.get("cycle.drillFocus", ""));
+        if (saved >= 0) focus.setSelection(saved + 1);
+        focus.setOnPick(position -> refresh.run());
+        refresh.run();
+        a.body.addView(CreateStudiosUi.door(a, a.getString(R.string.create_door_open_library), a.getString(R.string.create_door_open_library_cap), false, () -> TrequoTheme.startScreen(a, new android.content.Intent(a, DrillLibraryActivity.class))));
+    }
+
+    String sessionReport(JSONArray blocks) {
+        StringBuilder report = new StringBuilder();
+        String unspecified = a.getString(R.string.create_report_not_specified);
+        report.append(a.getString(R.string.create_report_objective,
+                a.store.get("session.objective", unspecified))).append("\n");
+        report.append(a.getString(R.string.create_report_setup,
+                a.store.get("session.setup", unspecified))).append("\n");
+        report.append(a.getString(R.string.create_report_total,
+                sessionDuration(blocks))).append("\n\n");
+        for (int i = 0; i < blocks.length(); i++) {
+            JSONObject item = blocks.optJSONObject(i);
+            if (item != null) report.append(item.optInt("minutes")).append(" min · ")
+                    .append(item.optString("name")).append("\n")
+                    .append(a.getString(R.string.create_report_focus,
+                            item.optString("focus"))).append("\n");
+            if (item != null) {
+                String did = item.optString("drillId");
+                DrillLibraryData.Drill linked = did.isEmpty() ? null : DrillLibraryData.get(did);
+                if (linked != null) report.append(a.getString(R.string.create_hub_drill_name, linked.name)).append("\n");
+                report.append("\n");
+            }
+        }
+        return report.toString();
+    }
+
+    String matchReport(JSONArray events) {
+        StringBuilder report = new StringBuilder(a.getString(R.string.create_report_observed) + "\n");
+        for (int i = 0; i < events.length(); i++) {
+            JSONObject event = events.optJSONObject(i);
+            if (event != null) report.append(event.optInt("minute")).append("' · ")
+                    .append(event.optString("team")).append(" · ").append(a.getString(event.optInt("period") == 1 ? R.string.create_report_half1 : R.string.create_report_half2))
+                    .append(" · ").append(event.optString("type")).append(" · ").append(event.optString("zone"))
+                    .append(" · ").append(a.getString(R.string.create_report_player,
+                            event.optString("player",
+                                    a.getString(R.string.create_report_not_recorded)))).append("\n");
+        }
+        report.append("\n").append(a.getString(R.string.create_report_note));
+        return report.toString();
+    }
+
+    int sessionDuration(JSONArray blocks) {
+        int total = 0;
+        for (int i = 0; i < blocks.length(); i++) total += blocks.optJSONObject(i) == null ? 0 : blocks.optJSONObject(i).optInt("minutes");
+        return total;
+    }
+
+    void renderGameModel() {
+        final LinearLayout modelScreenBox = column(a);
+        a.body.addView(modelScreenBox);
+        new GameModelScreen(a, a.store, modelScreenBox, () -> a.showPage("create"), gameModelHost()).render();
+        a.body.addView(CreateStudiosUi.door(a, a.getString(R.string.create_door_model_studio), a.getString(R.string.create_door_model_studio_cap), false, () -> a.showPage("modelstudio")));
+        renderGameModelWorkflow();
+        a.body.addView(CreateStudiosUi.proseDrawer(a, openDrawers, "model-send-disclosure",
+                a.getString(R.string.create_hub_before_sent), CoachSafeguards.GAME_MODEL_SEND_DISCLOSURE,
+                false, java.util.Collections.singletonList(CoachSafeguards.GAME_MODEL_SEND_DISCLOSURE)));
+        a.body.addView(CreateStudiosUi.door(a, a.getString(R.string.create_door_check), a.getString(R.string.create_door_check_cap), false, this::showModelConsistency));
+        a.body.addView(CreateStudiosUi.door(a, a.getString(R.string.create_door_ask_coachk), a.getString(R.string.create_door_ask_coachk_cap), false, this::requestModelCritique));
+        modelCritiqueBox = column(a);
+        a.body.addView(modelCritiqueBox);
+        a.body.addView(CreateStudiosUi.door(a, a.getString(R.string.create_door_export_model), a.getString(R.string.create_door_export_model_cap), false, () -> printDocument(a.getString(R.string.create_hub_my_model), modelReport())));
+        // F-16 solved: one canonical game-model document (legacy stores
+        // migrated into it on open); this exports exactly that document.
+        a.body.addView(CreateStudiosUi.door(a, a.getString(R.string.create_door_unified),
+                a.getString(R.string.create_door_unified_cap), false, () ->
+                printDocument(a.getString(R.string.create_hub_my_model), GameModelStore.open(a.store).unified(
+                        "de".equals(java.util.Locale.getDefault().getLanguage())))));
+        JSONArray snapshots = GameModelStore.open(a.store).snapshots();
+        a.body.addView(PremiumUi.sectionHead(a, "08", a.getString(R.string.create_hub_saved_scenarios)));
+        // Every scenario stands as its own numbered plaque
+        // (iteration 11): only the last three were plaques and
+        // the rest hid in a disclosure text blob, while zero
+        // scenarios left a count over an empty room with no
+        // next step. One index, complete in both states.
+        if (snapshots.length() == 0) {
+            LinearLayout emptyPlaque = CreateStudiosUi.plate(a, false);
+            emptyPlaque.setTag("create-scenarios-empty");
+            TextView emptyHead = a.text(
+                    a.getString(R.string.create_scenarios_empty),
+                    PremiumUi.TITLE_SP, MainActivity.NAVY, true);
+            emptyHead.setTypeface(EditorialUi.display(a));
+            emptyHead.setSingleLine(false);
+            emptyHead.setEllipsize(null);
+            emptyPlaque.addView(emptyHead);
+            emptyPlaque.addView(CreateStudiosUi.caption(a,
+                    a.getString(R.string.create_scenarios_empty_next)));
+            emptyPlaque.setFocusable(true);
+            emptyPlaque.setContentDescription(
+                    a.getString(R.string.create_scenarios_empty) + ". "
+                            + a.getString(R.string.create_scenarios_empty_next));
+            hideChildren(emptyPlaque);
+            a.body.addView(emptyPlaque);
+        } else {
+            TextView scenarioCount = a.text(a.getResources().getQuantityString(
+                            R.plurals.create_hub_scenarios_count,
+                            snapshots.length(), snapshots.length()),
+                    PremiumUi.TITLE_SP, MainActivity.NAVY, true);
+            scenarioCount.setTypeface(EditorialUi.display(a));
+            scenarioCount.setSingleLine(false);
+            scenarioCount.setEllipsize(null);
+            a.body.addView(scenarioCount);
+            for (int i = 0; i < snapshots.length(); i++) {
+                JSONObject snapshot = snapshots.optJSONObject(i);
+                if (snapshot == null) continue;
+                LinearLayout row = CreateStudiosUi.plate(a, false);
+                row.setTag("create-scenario-" + i);
+                row.addView(CreateStudiosUi.label(a,
+                        CreateStudiosUi.numeral(i) + " \u00b7 "
+                                + snapshot.optString("phase"),
+                        TrequoTheme.TEXT_MUTED));
+                TextView snapName = a.text(snapshot.optString("name"),
+                        PremiumUi.TITLE_SP, MainActivity.NAVY, true);
+                snapName.setTypeface(EditorialUi.display(a));
+                snapName.setSingleLine(false);
+                snapName.setEllipsize(null);
+                row.addView(snapName);
+                row.setContentDescription(a.getString(
+                        R.string.create_scenario_spoken, i + 1,
+                        snapshot.optString("phase"),
+                        snapshot.optString("name")));
+                row.setFocusable(true);
+                hideChildren(row);
+                a.body.addView(row);
+            }
+        }
+        if (a.lessonId != null) a.body.addView(CreateStudiosUi.door(a, a.getString(R.string.create_door_done_lesson), a.getString(R.string.create_door_done_lesson_cap), false, () -> { a.lessonStep = 2; a.showPage("lesson"); }));
+    }
+
+    private static LinearLayout column(MainActivity a) {
+        LinearLayout c = new LinearLayout(a);
+        c.setOrientation(LinearLayout.VERTICAL);
+        return c;
+    }
+
+    private int idCounter;
+
+    /**
+     * Gives every saved scenario a unique additive "uid" field (legacy fields untouched). Old snapshots had only a
+     * timestamp that can be missing or repeated, so it is never used as identity. Scenarios that fail to save a uid stay unlinkable.
+     */
+    JSONArray ensureScenarioUids() {
+        GameModelStore model = GameModelStore.open(a.store);
+        JSONArray snaps = model.snapshots();
+        boolean changed = false;
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (int i = 0; i < snaps.length(); i++) {
+            JSONObject snap = snaps.optJSONObject(i);
+            if (snap == null) continue;
+            String uid = snap.optString("uid");
+            if (uid.isEmpty() || !seen.add(uid)) {
+                try {
+                    snap.put("uid", "sc" + Long.toString(System.currentTimeMillis(), 36) + "x" + i);
+                    seen.add(snap.optString("uid"));
+                    changed = true;
+                } catch (JSONException e) {
+                    // leave without uid: unlinkable rather than guessed
+                }
+            }
+        }
+        if (changed) model.putSnapshots(snaps);
+        return snaps;
+    }
+
+    private LinearLayout modelCritiqueBox;
+
+    /** Host for the Game Model map screen: lesson titles, lock state, navigation and toasts come from the app. */
+    private GameModelScreen.Host gameModelHost() {
+        return new GameModelScreen.Host() {
+            @Override public String lessonTitle(String id) {
+                JSONObject l = a.curriculum.lesson(id);
+                if (l == null) return null;
+                String t = l.optString("title", "");
+                return t.isEmpty() ? null : t;
+            }
+            @Override public List<String[]> lessons() {
+                List<String[]> out = new ArrayList<>();
+                JSONArray tracks = a.curriculum.tracks();
+                for (int i = 0; i < tracks.length(); i++) {
+                    JSONObject track = tracks.optJSONObject(i);
+                    JSONArray items = track == null ? null : track.optJSONArray("lessons");
+                    if (items == null) continue;
+                    for (int j = 0; j < items.length(); j++) {
+                        JSONObject item = items.optJSONObject(j);
+                        if (item == null) continue;
+                        String id = item.optString("id");
+                        String t = lessonTitle(id);
+                        if (!id.isEmpty() && t != null) out.add(new String[]{id, t});
+                    }
+                }
+                return out;
+            }
+            @Override public boolean lessonUnlocked(String id) {
+                JSONObject track = a.curriculum.findTrackForLesson(id);
+                JSONArray items = track == null ? null : track.optJSONArray("lessons");
+                if (items == null) return false;
+                for (int j = 0; j < items.length(); j++) {
+                    JSONObject item = items.optJSONObject(j);
+                    if (item == null || !id.equals(item.optString("id"))) continue;
+                    // J8: a missing previous lesson counts as unlocked.
+                    if (j == 0) return true;
+                    JSONObject prev = items.optJSONObject(j - 1);
+                    return prev == null || a.store.getInt("mastery." + prev.optString("id"), 0) >= 2;
+                }
+                return false;
+            }
+            @Override public void openLesson(String id) { a.openLesson(id); }
+            @Override public void toast(String message) { a.toast(message); }
+        };
+    }
+
+    Map<String, String> modelTexts() {
+        Map<String, String> texts = new LinkedHashMap<>();
+        GameModelStore model = GameModelStore.open(a.store);
+        for (GameModelRules.Area area : GameModelRules.AREAS) texts.put(area.id, model.areaText(area.id));
+        return texts;
+    }
+
+    /** Tap-only. Never runs on page open. Shows why it cannot run, and shows failures in place. */
+    void requestModelCritique() {
+        final Map<String, String> texts = modelTexts();
+        boolean any = false;
+        for (String v : texts.values()) if (!v.trim().isEmpty()) any = true;
+        if (!any) {
+            showCritique("empty", a.getString(R.string.create_hub_critique_empty_title), a.getString(R.string.create_hub_critique_empty_body), null);
+            return;
+        }
+        if (a.store.get("coach.endpoint", "").trim().isEmpty()) {
+            showCritique("error", a.getString(R.string.create_hub_critique_setup_title),
+                    a.getString(R.string.create_hub_critique_setup_body), null);
+            return;
+        }
+        showCritique("loading", a.getString(R.string.create_hub_critique_loading_title), a.getString(R.string.create_hub_critique_loading_body), null);
+        final String prompt = GameModelRules.critiquePrompt(texts);
+        a.profile.callCoach(prompt, "game-model",
+                reply -> showCritique("empty", a.getString(R.string.create_hub_critique_title), reply, null),
+                error -> showCritique("error", a.getString(R.string.create_hub_critique_error_title),
+                        a.getString(R.string.create_hub_critique_error_body, error.getMessage()), this::requestModelCritique));
+    }
+
+    private void showCritique(String kind, String title, String detail, Runnable retry) {
+        if (modelCritiqueBox == null) return;
+        modelCritiqueBox.removeAllViews();
+        // Plaque, not a state card (iteration 10): the shared
+        // card was the last boxed genre in Create. State in
+        // words over the serif title, detail whole, retry as
+        // a quiet door; no slab, no gold, no green/amber fill.
+        LinearLayout plaque = CreateStudiosUi.plate(a, false);
+        plaque.setTag("create-critique-plaque");
+        plaque.addView(CreateStudiosUi.label(a, a.getString(
+                "loading".equals(kind) ? R.string.create_critique_state_loading
+                        : "error".equals(kind) ? R.string.create_critique_state_error
+                        : R.string.create_critique_state_ready),
+                TrequoTheme.TEXT_MUTED));
+        TextView head = a.text(title, PremiumUi.TITLE_SP, MainActivity.NAVY, true);
+        head.setTypeface(EditorialUi.display(a));
+        head.setSingleLine(false);
+        head.setEllipsize(null);
+        plaque.addView(head);
+        plaque.addView(CreateStudiosUi.caption(a, detail));
+        plaque.setContentDescription(title + ". " + detail);
+        plaque.setFocusable(true);
+        hideChildren(plaque);
+        modelCritiqueBox.addView(plaque);
+        if (retry != null) {
+            modelCritiqueBox.addView(CreateStudiosUi.door(a,
+                    a.getString(R.string.create_hub_try_again), "",
+                    false, retry));
+        }
+    }
+
+    void renderGameModelWorkflow() {
+        JSONObject cycle = a.analyse.activeWorkflow();
+        if (cycle == null) return;
+        a.body.addView(PremiumUi.sectionHead(a, "06", a.getString(R.string.create_hub_coaching_cycle)));
+        a.body.addView(CreateStudiosUi.label(a, a.getString(R.string.create_hub_model_link), TrequoTheme.TEXT_MUTED));
+        // Signature (coordinator): the problem stands as a serif pull-quote,
+        // same treatment as the session-plan workflow above — the words the
+        // principle is answering, not a caption under the section title.
+        TextView cycleProblem = a.text(cycle.optString("problem"), TrequoTheme.TEXT_HEADING, TrequoTheme.TEXT, true);
+        cycleProblem.setTypeface(EditorialUi.display(a));
+        cycleProblem.setPadding(0, PremiumUi.dp(a, 4), 0, PremiumUi.dp(a, 8));
+        a.body.addView(cycleProblem);
+        a.analyse.renderCycleEvidence(cycle, 3);
+        a.body.addView(CreateStudiosUi.caption(a, a.getString(R.string.create_hub_principle_caption)));
+        ActivityStage.ChoiceField phase = a.spinner(a.getString(R.string.create_hub_phase), new String[]{a.getString(R.string.create_hub_phase_build), a.getString(R.string.create_hub_phase_attack), a.getString(R.string.create_hub_phase_defence), a.getString(R.string.create_hub_phase_transitions)});
+        a.body.addView(phase);
+        EditText principle = a.edit(a.getString(R.string.create_field_principle));
+        principle.setMinLines(3);
+        a.body.addView(CreateStudiosUi.fieldPlate(a, 0,
+                a.getString(R.string.create_hub_model_link), principle));
+        a.body.addView(CreateStudiosUi.door(a, a.getString(R.string.create_door_save_principle), a.getString(R.string.create_door_save_principle_cap), true, () -> {
+            String text = principle.getText().toString().trim();
+            if (text.length() < 20) {
+                a.toast(a.getString(R.string.create_hub_toast_principle_len));
+                return;
+            }
+            JSONObject stages = cycle.optJSONObject("stages");
+            if (stages == null || !stages.has("session")) {
+                a.toast(a.getString(R.string.create_hub_toast_builder_first));
+                return;
+            }
+            int position = phase.getSelectedItemPosition();
+            String[] ids = {"build", "attack", "defence", "transitions"};
+            String phaseId = ids[Math.max(0, Math.min(position, ids.length - 1))];
+            GameModelStore model = GameModelStore.open(a.store);
+            String existing = model.areaText(phaseId).trim();
+            String updated = existing.isEmpty() ? text : existing + "\n" + text;
+            try {
+                JSONObject artifact = new JSONObject()
+                        .put("phase", phase.getSelectedItem().toString())
+                        .put("phaseId", phaseId)
+                        .put("principle", text);
+                model.putArea(phaseId, updated);
+                a.analyse.saveWorkflowStage("gameModel", artifact);
+                a.showPage("growth");
+            } catch (JSONException e) {
+                a.toastError(a.getString(R.string.create_hub_toast_principle_failed, e.getMessage()));
+            }
+        }));
+    }
+
+    String modelReport() {
+        StringBuilder sb = new StringBuilder();
+        for (GameModelRules.Area area : GameModelRules.AREAS) {
+            String text = GameModelStore.peek(a.store).areaText(area.id).trim();
+            if (!area.core && text.isEmpty()) continue; // optional areas appear only when written
+            if (sb.length() > 0) sb.append("\n\n");
+            sb.append(area.label.toUpperCase(java.util.Locale.ROOT)).append("\n").append(text.isEmpty() ? "—" : text);
+        }
+        return sb.toString();
+    }
+
+    void printDocument(String title, String content) {
+        try {
+            PdfExporter.print(a, title, content);
+        } catch (Exception e) {
+            // Audit finding 2: plain language + retry, no raw exception, no Toast.
+            DrillPreviewPicker.showExportFailure(a, () -> printDocument(title, content));
+        }
+    }
+
+    void showModelConsistency() {
+        a.body.addView(CreateStudiosUi.proseDrawer(a, openDrawers, "model-consistency",
+                a.getString(R.string.create_hub_consistency), a.getString(R.string.create_door_check_cap), true,
+                java.util.Arrays.asList(a.getString(R.string.create_hub_consistency_body),
+                        GameModelRules.describe(GameModelRules.check(modelTexts())))));
+    }}

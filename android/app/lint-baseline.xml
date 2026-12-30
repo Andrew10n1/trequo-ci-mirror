@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Reviewed lint baseline (2026-12-28, lintfix lane). Exactly ONE issue:
+  OldTargetApi for targetSdk 36 in build.gradle line 77.
+
+  Why not bump instead: AGP 8.13.2 lint knows a newer API than 36, but
+  a targetSdk bump also needs compileSdk + the android-37 platform in
+  every CI workflow that installs SDK packages, and an audited pass
+  over the new platform behaviour changes with emulator/device proof.
+  None of that was auditable/provable in this lane, and bumping blind
+  to silence lint is exactly what docs/old-target-api-36.md forbids.
+  targetSdk 36 (Android 16) stays deliberate until that audit lands.
+
+  This is a single-issue reviewed baseline, not a blanket suppression:
+  the count ratchet (scripts/lint_baseline_counts.json) stays 0/0, so
+  any other error or warning still fails CI. Delete this file and the
+  baseline reference in build.gradle in the same commit that bumps
+  targetSdk past 36. Do not add further issues here without the same
+  issue-by-issue review (TESTING.md).
+-->
+<issues format="6" by="lint 8.13.2">
+
+    <issue
+        id="OldTargetApi"
+        message="Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the android.os.Build.VERSION_CODES javadoc for details.">
+        <location
+            file="build.gradle"
+            line="77"
+            column="9"/>
+    </issue>
+
+</issues>

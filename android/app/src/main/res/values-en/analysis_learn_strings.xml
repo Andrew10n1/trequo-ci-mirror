@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Guided data-analysis learning path (Lane B). One picture, one line, one
+     commit-before-reveal check per module. Scenario numbers are worked
+     examples, labelled as such in the UI. values-de and values-en mirror key-for-key. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="al_kicker">Learn the numbers</string>
+    <string name="al_title">Read analysis like a coach</string>
+    <string name="al_back">← GUIDE</string>
+    <string name="al_back_desc">Back to the analysis guide</string>
+    <!-- PluralsCandidate: "%3$d done" — the participle is number-invariant in EN and DE (erledigt). -->
+    <string name="al_progress" tools:ignore="PluralsCandidate">Module %1$d of %2$d · %3$d done</string>
+    <string name="al_worked">WORKED EXAMPLE — NOT MATCH DATA</string>
+    <string name="al_commit_hint">Commit to an answer. It locks, then the feedback shows.</string>
+    <string name="al_correct">Correct.</string>
+    <string name="al_wrong">Not quite.</string>
+    <string name="al_your_answer">your answer</string>
+    <string name="al_next">Next module</string>
+    <string name="al_finish">Finish</string>
+    <string name="al_all_modules">All modules</string>
+    <string name="al_recheck">Re-check this module</string>
+    <string name="al_reset">Start the path again</string>
+    <string name="al_lesson_link">Go deeper: %1$s</string>
+    <string name="al_done_title">Path complete</string>
+    <!-- PluralsCandidate: the noun agrees with %2$d, the fixed module total (AnalysisLearn.count()), not with the %1$d correct count. -->
+    <string name="al_done_body" tools:ignore="PluralsCandidate">%1$d of %2$d first answers correct. The numbers in Analyse should read differently now — re-check any module any time.</string>
+    <string name="al_state_done_correct">done, first answer correct</string>
+    <string name="al_state_done_wrong">done, first answer wrong</string>
+    <string name="al_state_open">not done yet</string>
+
+    <string name="al_m1_title">Read xG</string>
+    <string name="al_m1_line">Big dot, big chance. xG is how often shots like that one become goals.</string>
+    <string name="al_m1_q">A shot is rated 0.30 xG. What does that mean?</string>
+    <string name="al_m1_a">About 30 of 100 shots like it become goals</string>
+    <string name="al_m1_b">It becomes a goal 3 times in this match</string>
+    <string name="al_m1_c" formatted="false">The shooter is 30% better than average</string>
+    <string name="al_m1_why">xG is a probability from the shot itself — place, angle, type. Ten 0.30 shots are worth about 3 goals over time, never a promise for one shot.</string>
+
+    <string name="al_m2_title">Chances vs finishing</string>
+    <string name="al_m2_line">Chance quality repeats. Finishing swings. Judge the process on xG, the day on goals.</string>
+    <string name="al_m2_q">Team A: 2.1 xG, 0 goals. Team B: 0.8 xG, 2 goals. Who created the better chances?</string>
+    <string name="al_m2_a">Team B — goals are what count</string>
+    <string name="al_m2_b">Team A — 2.1 xG of chances, none taken</string>
+    <string name="al_m2_c">Even — one stat each</string>
+    <string name="al_m2_why">B finished two low-quality chances; A created far more and took none. Over a season the xG side usually wins out — coach the chance creation, review the finishing separately.</string>
+
+    <string name="al_m3_title">Pressing and PPDA</string>
+    <string name="al_m3_line">PPDA counts opponent passes per defensive action. Lower means the press bites sooner.</string>
+    <string name="al_m3_q">A team\'s PPDA drops from 14 to 8. What changed?</string>
+    <string name="al_m3_a">They now pass the ball more themselves</string>
+    <string name="al_m3_b">They defend deeper and wait longer</string>
+    <string name="al_m3_c">They allow fewer passes before engaging — pressing harder</string>
+    <string name="al_m3_why">At 14 the opponent strings 14 passes before a tackle, interception or foul; at 8 the press engages almost twice as fast. Read it with where those actions happen — high PPDA deep in your own half is a different story.</string>
+
+    <string name="al_m4_title">Progression and field tilt</string>
+    <string name="al_m4_line">Field tilt is your share of final-third touches. Territory is not the same as threat.</string>
+    <string name="al_m4_q" formatted="false">Field tilt 68%, but xG 0.6 for and 1.4 against. Best reading?</string>
+    <string name="al_m4_a">Dominating — the goals will come</string>
+    <string name="al_m4_b">Territory without penetration — stuck outside the box</string>
+    <string name="al_m4_c">The tilt number must be wrong</string>
+    <string name="al_m4_why">They live in the final third but create little and concede the better chances. The coaching problem is the last pass and box occupation, not getting up the pitch.</string>
+
+    <string name="al_m5_title">Sample size and uncertainty</string>
+    <string name="al_m5_line">Read the n first. Small samples swing wide; the interval shows how much.</string>
+    <string name="al_m5_q" formatted="false">Press wins: 6 of 8 (75%) in one match, 58% across 800. Which do you trust?</string>
+    <string name="al_m5_a" formatted="false">The 75% — it is the newest form</string>
+    <string name="al_m5_b">Both equally — a percentage is a percentage</string>
+    <string name="al_m5_c" formatted="false">The 58% — 6 of 8 could easily be luck</string>
+    <string name="al_m5_why">With n=8 the true rate could plausibly sit anywhere in a wide band; with n=800 the band is narrow. Never coach a big change off a handful of events.</string>
+
+    <string name="al_m6_title">Benchmark percentiles</string>
+    <string name="al_m6_line">A percentile is a rank inside a named cohort — only as honest as that cohort.</string>
+    <string name="al_m6_q">82nd percentile for xG per 90 in a cohort of 40 teams. It means…</string>
+    <string name="al_m6_a" formatted="false">Better than about 82% of those 40 teams</string>
+    <string name="al_m6_b" formatted="false">82% of their shots become goals</string>
+    <string name="al_m6_c">The 82nd best team in the league</string>
+    <string name="al_m6_why">Percentile says where you stand among those 40 — change the cohort and the number moves. Small cohorts jump around, which is why Trequo refuses to rank below n=8.</string>
+
+    <string name="al_read_properly">Read it properly</string>
+    <string name="al_show_less">Show less</string>
+    <string name="al_your_question">Your question</string>
+    <string name="al_not_readable_yet">not readable yet</string>
+    <string name="al_no_reading">No reading for this metric yet.</string>
+    <string name="al_guide_metrics">Read the numbers</string>
+    <string name="al_guide_metrics_line">One headline each. Open a card for what it means, what it does not prove, its sample, and your next check.</string>
+    <string name="al_pick_match_next">Pick a match to read these numbers</string>
+    <string name="al_learn_this_number">Learn to read this number</string>
+    <string name="al_open_benchmark">Open the benchmark</string>
+    <string name="al_metric_progression">Progression</string>
+    <string name="al_metric_percentile">Percentile</string>
+    <string name="al_metric_tracking">Tracking speed</string>
+    <string name="al_next_step">Next step</string>
+    <string name="al_question_look_for">Look for: %1$s. Then ask: %2$s</string>
+    <string name="al_recommended_next">Recommended next: %1$s</string>
+    <string name="al_recommended_recheck">Re-check first: %1$s</string>
+    <string name="al_mastered_apply">Path mastered — apply it in a guided match</string>
+    <string name="al_apply_module">Apply this where the number lives</string>
+
+    <string name="al_m7_title">Reading tracking data</string>
+    <string name="al_m7_line">Positions are measured. Identity, speed and space are derived. Off-camera is missing, not slow.</string>
+    <string name="al_m7_q" formatted="false">A winger shows peak speed 8.1 m/s but was observed in only 40% of frames. Best reading?</string>
+    <string name="al_m7_a">He is the fastest player — coach load from it</string>
+    <string name="al_m7_b">A derived peak over partial coverage — check the moment and identity first</string>
+    <string name="al_m7_c">Tracking speed is measured, so it cannot be wrong</string>
+    <string name="al_m7_why" formatted="false">Speed is frame-to-frame displacement of a tracked identity: one jumpy frame pair or an identity swap can invent a peak, and 60% unobserved frames mean distance is a lower bound. Heat and Voronoi pictures show where players were, never why — and a player outside the frame is absent data, not absent effort.</string>
+
+    <string name="al_m8_title">Action value: xT and VAEP</string>
+    <string name="al_m8_line">xT prices the zone a pass reaches. VAEP prices scoring minus conceding. Neither prices the decision.</string>
+    <string name="al_m8_q">A sideways pass into a valuable zone earns +0.09 xT against a set block. It proves…</string>
+    <string name="al_m8_a">The pass broke the block</string>
+    <string name="al_m8_b">The receiver now faces a dangerous picture</string>
+    <string name="al_m8_c">Only that the ball reached a valuable location — pressure and next action decide the rest</string>
+    <string name="al_m8_why">xT credits location change; VAEP credits how the next actions moved scoring-minus-conceding probability, with coefficients that must state whether they were fitted or assumed. Off-ball runs that opened the lane earn nothing in event data. Read value beside xG and video before ranking anyone.</string>
+
+    <string name="al_m9_title">Cohort pitfalls</string>
+    <string name="al_m9_line">Who survived into the cohort decides the rank. Selection bias and role mismatch move percentiles without football changing.</string>
+    <string name="al_m9_q">A full-back ranks 90th percentile for crosses — in a cohort of wingers who kept their place all season. Problem?</string>
+    <string name="al_m9_a">None — 90th percentile is 90th percentile</string>
+    <string name="al_m9_b">The cohort is role-mismatched and survivor-filtered, so the rank flatters and misleads</string>
+    <string name="al_m9_c">Percentiles need a bigger font</string>
+    <string name="al_m9_why">Comparing a full-back with surviving wingers mixes roles and selects on success: players who lost their place vanish from the denominator. Ask who was excluded and why, match role and minutes, and check whether the rank survives a stronger, fairer cohort.</string>
+
+    <string name="al_m10_title">Opponent and possession adjustment</string>
+    <string name="al_m10_line">Raw counts reward having the ball and weak opponents. Adjust the denominator before judging the player.</string>
+    <string name="al_m10_q" formatted="false">Two midfielders: 40 progressive passes each. One had 65% team possession vs a low block, the other 35% vs a top side. Equal?</string>
+    <string name="al_m10_a">Equal — same count, same value</string>
+    <string name="al_m10_b">No — per possession and opponent, the second did far more with far less</string>
+    <string name="al_m10_c">The first, because possession is a skill too</string>
+    <string name="al_m10_why">Counts without denominators punish players whose team rarely has the ball and reward feasting on weak opponents. Read per 90, per possession share and against opponent strength — and when no opponent adjustment exists, the honest label says so instead of pretending.</string>
+
+    <string name="al_m11_title">Set-piece value</string>
+    <string name="al_m11_line">Judge the routine by chance quality created, not by whether one header went in.</string>
+    <string name="al_m11_q">Your corners: 30 deliveries, 1 goal, but 1.8 xG created. A rival: 30 deliveries, 3 goals, 0.7 xG. Whose routine is better?</string>
+    <string name="al_m11_a">The rival — three goals beat one</string>
+    <string name="al_m11_b">Even — goals and xG cancel out</string>
+    <string name="al_m11_c">Yours — 1.8 xG of repeatable threat; their goals rode finishing variance</string>
+    <string name="al_m11_why">Set pieces are small samples: goals swing, first-contact quality and second-ball xG repeat better. Coach delivery zone, blockers and edge occupation from the chance quality, and defend the flick-on zone, not only the tallest attacker.</string>
+
+    <string name="al_m12_title">Goalkeeper and post-shot</string>
+    <string name="al_m12_line">Pre-shot xG grades the chance. Post-shot xG grades the placement the keeper actually faced.</string>
+    <string name="al_m12_q">Two shots, both 0.30 xG. One is placed in the corner (post-shot 0.71), one straight at the keeper (0.08). Keeper beaten by the first…</string>
+    <string name="al_m12_a">Failed — 0.30 xG should be saved</string>
+    <string name="al_m12_b">Faced a 0.71 placement — judge the save against post-shot value, over many shots</string>
+    <string name="al_m12_c">Proves the defence did its job</string>
+    <string name="al_m12_why">Same chance, different shot: placement after the strike is what the keeper must beat. Goals minus post-shot xG over a large sample hints at shot-stopping; a handful of shots, deflections and screens make single-match verdicts noise.</string>
+    <string name="al_deep_models">Deep models, honestly gated</string>
+    <string name="al_export_bundle">Share analysis bundle (JSON)</string>
+    <!-- Unguided checklist + worked example (AnalysisGuide model wired
+         into the guide screen). EN step/worked text mirrors the model;
+         a render test asserts equality so the two cannot drift. -->
+    <string name="al_unguided_kicker">On your own</string>
+    <string name="al_unguided_title">Five moves, no guide</string>
+    <string name="al_unguided_line">The same reading, run alone on any match. Tick each move yourself as you do it — the tick is your word, not a measurement. The gold move is your next one.</string>
+    <string name="al_unguided_next">Next</string>
+    <string name="al_unguided_done">done</string>
+    <string name="al_unguided_mark">Mark done</string>
+    <string name="al_unguided_unmark">Mark not done</string>
+    <string name="al_unguided_step_desc">Step %1$d of 5: %2$s, %3$s</string>
+    <string name="al_unguided_progress">%1$d of 4 moves ticked</string>
+    <string name="al_unguided_reset">Start the checklist again</string>
+    <string name="al_unguided_1_title">Write the question first</string>
+    <string name="al_unguided_1_body">One sentence, before you open any number: what decision will this analysis change? A question written after the numbers only ever confirms them.</string>
+    <string name="al_unguided_1_action">Pick the match</string>
+    <string name="al_unguided_2_title">Collect evidence with its label</string>
+    <string name="al_unguided_2_body">For every number you keep, note what it is (measured, detected, your tags, assumed), the n behind it and where it came from. No label, no finding.</string>
+    <string name="al_unguided_2_action">Open a match</string>
+    <string name="al_unguided_3_title">Argue the rival explanation</string>
+    <string name="al_unguided_3_body">Write the strongest other story the same evidence supports, including game state and sample size. If you cannot, you have not understood it yet.</string>
+    <string name="al_unguided_3_action">Run it guided once</string>
+    <string name="al_unguided_4_title">Means, does not prove, next check</string>
+    <string name="al_unguided_4_body">Close every reading with all three lines, as in the worked example. The next check names what would change your mind and when you will look.</string>
+    <string name="al_unguided_4_action">Practise the reading</string>
+    <string name="al_unguided_5_title">Decide, save, review</string>
+    <string name="al_unguided_5_body">Turn the surviving reading into one coaching action, save the analysis with its labels, and set the review point where the next check happens.</string>
+    <string name="al_unguided_5_action">See saved analyses</string>
+    <string name="al_worked_1">Invented numbers for teaching. Team A took 12 shots totalling 1.80 xG and scored 1. Team B took 9 shots totalling 0.90 xG and scored 2.</string>
+    <string name="al_worked_2">Do the division before the story: 1.80 / 12 = 0.15 xG per shot for A, 0.90 / 9 = 0.10 for B, so A\'s average chance was the better one in this invented match.</string>
+    <string name="al_worked_3">Means: on this model\'s estimate A created the higher-quality chances and B took the points. That is a description of these 21 shots, nothing wider.</string>
+    <string name="al_worked_4">Does not prove: that A played better overall, that B finished better as a skill, or that either number will repeat. One match is a small sample, xG is a model estimate, and the score itself changes how both teams play afterwards (game state).</string>
+    <string name="al_worked_5">Rival explanation: B led early, so A chased the game and shot more while B protected the lead. The same totals then describe the scoreline, not superiority.</string>
+    <string name="al_worked_6">Next check: look at where the shots came from and when they happened, then repeat the same reading over the next five matches before coaching from it. If the pattern survives the bigger sample and the rival explanation, it earns a training action.</string>
+    <string name="al_guide_kicker">Analysis guide</string>
+    <string name="al_guide_title">Read a replay in four moves</string>
+    <string name="al_guide_continue">Continue</string>
+    <string name="al_guide_back_analyse">Back to Analyse</string>
+    <string name="al_guide_step_desc">Step %1$d: %2$s</string>
+    <string name="al_guide_step_desc_open">Step %1$d: %2$s, open</string>
+    <string name="al_guide_1_title">Film from the halfway line</string>
+    <string name="al_guide_1_body">Stand high, keep the whole pitch in the frame and hold the phone still. A wide frame is what lets Trequo place players.</string>
+    <string name="al_guide_2_title">Mark the pitch corners</string>
+    <string name="al_guide_2_body">Four taps and Trequo knows where every spot on the grass is, in metres. Fit the lines to the grass and adjust until they sit.</string>
+    <string name="al_guide_2_action">Import a clip</string>
+    <string name="al_guide_3_title">Tag the moments that matter</string>
+    <string name="al_guide_3_body">Step to a turnover, a press or a chance, say what you see in your own words and save it against the time.</string>
+    <string name="al_guide_3_action">Open a match</string>
+    <string name="al_guide_4_title">Check the evidence, then coach</string>
+    <string name="al_guide_4_body">Each number is labelled. Measured comes from tracked positions. Detected is a rule\'s call, so look at the clip before you coach from it.</string>
+    <string name="al_guide_4_action">See saved analyses</string>
+    <string name="al_guide_source">StatsBomb event data · %1$s v %2$s</string>
+    <string name="al_guide_source_trimmed"> (trimmed sample)</string>
+    <string name="al_metric_field_tilt">Field tilt</string>
+    <string name="al_metric_counts">Counts</string>
+    <string name="al_metric_network">Pass network</string>
+    <string name="al_metric_sequences">Sequences</string>
+    <string name="al_metric_win_probability">Win probability</string>
+    <string name="al_metric_per_90">Per 90</string>
+    <string name="al_metric_set_piece">Set-piece value</string>
+    <string name="al_metric_load_ratio">Load ratio</string>
+</resources>

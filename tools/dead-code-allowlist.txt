@@ -1,0 +1,80 @@
+# D-11 zero-main-caller classes after solve-partials 2026-12-22 (lane-data).
+# Deleted there: XtGrid + ActionValue (D-25 duplicates of ExpectedThreat/
+# VaepModel) and CreateBoardHost (no main/test/manifest/res/route caller).
+# Wired there: IdsseTeachingSample, PitchSourceLabel, PitchTrailsHeatmap,
+# TimeToInterceptControl (tracking replay screen). Remaining entries are
+# test-only engines/views owned by other surfaces (coaching/content/UI);
+# mass-deleting them from the data lane would destroy tested logic other
+# lanes may still wire, so each carries its owning surface for the
+# coordinator to route wire-or-delete. One per line: ClassName reason.
+# Gate: python3 tools/dead-code-gate.py . (single-pass, wired in CI
+# fast-gates + scripts/verify-local.sh --fast). Gate fails on stale lines.
+PassNetworkAnimation test-only, no main caller at reaudit
+ResourceFetch test-only, no main caller at reaudit
+ResourceCards test-only, no main caller at reaudit
+OpenFootballFixtures test-only, no main caller at reaudit
+OpenplayAdapter test-only, no main caller at reaudit
+SetPieceModel test-only, no main caller at reaudit
+GuidedModelRead test-only, no main caller at reaudit
+AssessmentCalibrationView test-only, no main caller at reaudit
+SessionPdfExport test-only, no main caller at reaudit
+AnalysisA11yCheck hub, test-only at reaudit
+AnalysisFindingGate hub, test-only at reaudit
+OfflineMatchPack hub, test-only at reaudit
+SourceLicenceGate hub, test-only at reaudit
+MatchAvailability hub, test-only at reaudit
+ModelComparison hub, test-only at reaudit
+CommitRevealController test-only, no main caller (full-tree integrator run)
+ContentGate test-only, no main caller (full-tree integrator run)
+DashboardObservationTimeline test-only, no main caller (full-tree integrator run)
+DecisionComparison test-only, no main caller (full-tree integrator run)
+ExperienceInsightPanel test-only, no main caller (full-tree integrator run)
+FrameBudget test-only, no main caller (full-tree integrator run)
+GoalkeeperPostShot test-only, no main caller (full-tree integrator run)
+HypothesisCommit test-only, no main caller (full-tree integrator run)
+InGameRubric test-only, no main caller (full-tree integrator run)
+LessonLinks test-only, no main caller (full-tree integrator run)
+LessonSeeds test-only, no main caller (full-tree integrator run)
+MisconceptionFeedback test-only, no main caller (full-tree integrator run)
+OverloadCreation test-only, no main caller (full-tree integrator run)
+PhotoSlots test-only, no main caller (full-tree integrator run)
+PitchSideStrips test-only, no main caller (full-tree integrator run)
+ReadPhotoMission test-only, no main caller (full-tree integrator run)
+ReaderCueCards test-only, no main caller (full-tree integrator run)
+RetrievalQueue test-only, no main caller (full-tree integrator run)
+ScenePlayerLog test-only secondary class in ScenePlayerView.java, no main caller
+SeasonDailyHook test-only, no main caller (full-tree integrator run)
+SessionToMatchTransferCheck test-only, no main caller (full-tree integrator run)
+StudyDataCheck test-only top class; file also holds StatsBombDataCheck which IS used, do not delete file
+TacticsFeedback test-only, no main caller (full-tree integrator run)
+TechniqueCommitScoring test-only, no main caller (full-tree integrator run)
+ThinTrackPlan test-only, no main caller (full-tree integrator run)
+TrequoWidget alive via AndroidManifest receiver, no main Java caller
+ActivityEntryHost test-only, no main caller (full-tree integrator run)
+BarChartView test-only, no main caller (full-tree integrator run)
+BuildUpPatterns test-only, no main caller (full-tree integrator run)
+ChanceQualityFinishing test-only, no main caller (full-tree integrator run)
+ClarityMap test-only after main() harness removal (code C-15), no main caller
+CollectionsShelf test-only, no main caller (full-tree integrator run)
+
+# Bugscan lane F-09 hardening 2026-12-24: these 18 were kept 'alive'
+# only by comment/Javadoc mentions; no main caller. Deletion (or wiring)
+# is the integrator's call after reflection/manifest check; several
+# have test-only callers. Named here so the hardened gate is honest.
+com.pitchcraft.coach.BoardRouteState comment-mention only, no main caller (lane F-09)
+com.pitchcraft.coach.CoachProfileHost comment-mention only, no main caller (lane F-09)
+com.pitchcraft.coach.CreateBoardMotion comment-mention only, no main caller (lane F-09)
+com.pitchcraft.coach.EngineCalibrationView comment-mention only, no main caller (lane F-09)
+com.pitchcraft.coach.FeedbackStage comment-mention only, no main caller (lane F-09)
+com.pitchcraft.coach.Feel comment-mention only, no main caller (lane F-09)
+com.pitchcraft.coach.HighlightVerification comment-mention only, no main caller (lane F-09)
+com.pitchcraft.coach.LearnHubArt comment-mention only, no main caller (lane F-09)
+com.pitchcraft.coach.LessonVisualHost comment-mention only, no main caller (lane F-09)
+com.pitchcraft.coach.MultiMatchProfile comment-mention only, no main caller (lane F-09)
+com.pitchcraft.coach.PercentileRadar comment-mention only, no main caller (lane F-09)
+com.pitchcraft.coach.PossessionMomentum comment-mention only, no main caller (lane F-09)
+com.pitchcraft.coach.PreTaskPredictionView comment-mention only, no main caller (lane F-09)
+com.pitchcraft.coach.ProfileUtilityModel comment-mention only, no main caller (lane F-09)
+com.pitchcraft.coach.StartupTrace comment-mention only, no main caller (lane F-09)
+com.pitchcraft.coach.tracking.TrackingCache comment-mention only, no main caller (lane F-09)
+com.pitchcraft.coach.tracking.TrackingViewer comment-mention only, no main caller (lane F-09)

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="datadepth_entry">Data depth</string>
+    <string name="datadepth_entry_desc">Open data depth: recruitment, radar honesty, uncertainty, explainers, worked examples, artefacts and quiz</string>
+    <string name="datadepth_back">← Analyse</string>
+    <string name="datadepth_back_desc">Back to Analyse</string>
+    <string name="datadepth_title">Data depth</string>
+    <string name="datadepth_subtitle">Recruitment, radars, uncertainty and the five engines — guided, then unguided. Every card states provenance and ends in a next step.</string>
+    <string name="datadepth_missing">The data-depth pack could not be read on this device. Nothing is faked: use the engines hub or the guided modules instead.</string>
+    <string name="datadepth_learn">Guided modules</string>
+    <string name="datadepth_honesty_kicker">HONESTY · PROVENANCE · UNCERTAINTY</string>
+    <string name="datadepth_guided">Guided modules</string>
+    <string name="datadepth_unguided">Unguided protocols</string>
+    <string name="datadepth_engines">Five engines</string>
+    <string name="datadepth_explainers">Metric explainers (depth)</string>
+    <string name="datadepth_examples">Worked examples</string>
+    <string name="datadepth_artefacts">Graded artefacts</string>
+    <string name="datadepth_quiz">Quiz — predict, commit, reveal</string>
+    <string name="datadepth_vocabulary">Vocabulary</string>
+    <string name="datadepth_open">Open</string>
+    <string name="datadepth_close">Close</string>
+    <string name="datadepth_next">Next step</string>
+    <string name="datadepth_done_yes">✓ Done — tap to undo</string>
+    <string name="datadepth_done_no">Mark done</string>
+    <string name="datadepth_grade_label">Self-grade: %1$s</string>
+    <string name="datadepth_feedback">%1$s %2$s</string>
+    <string name="datadepth_grade_none">not graded yet</string>
+    <string name="datadepth_grade_ceiling">Self-graded against the rubric; no human mentor or accreditation is claimed.</string>
+    <string name="datadepth_reveal">Commit made — reveal</string>
+    <string name="datadepth_answer">Answer</string>
+    <string name="datadepth_correct">Correct.</string>
+    <string name="datadepth_wrong">Not quite.</string>
+    <string name="datadepth_section_count">%1$s (%2$d)%3$s</string>
+</resources>

@@ -1,0 +1,494 @@
+package com.pitchcraft.coach;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertTrue;
+
+import android.graphics.drawable.LayerDrawable;
+import android.view.View;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+
+/**
+ * Board whole-family redesign (2026-12-30, base 349eeb4e,
+ * Board 9/20): rooms under the framed flat pitch speak one
+ * plaque grammar. Render assertions for the judge subset:
+ * action sheet is a numbered plaque index (no Save pill /
+ * tiles / discs), moment link carries no second gold,
+ * workflow fields are writing lines, edit/timeline labels
+ * and targets survive. Exact labels/handlers are pinned by
+ * BoardToolStripTest / BoardQuietChromeTest beside this.
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34, qualifiers = "w411dp-h891dp")
+public class BoardExhibitRedesignTest {
+    @Test public void plaqueGeometryPins() {
+        assertEquals(0, BoardExhibit.PLAQUE_RADIUS_DP);
+        assertTrue(BoardExhibit.PLAQUE_MIN_DP >= 48);
+        assertEquals(44, BoardExhibit.INDEX_NUMERAL_COL_DP);
+        assertTrue(BoardExhibit.FIELD_MIN_DP >= 48);
+    }
+
+    @Test public void boardRoomsArePlaqueIndexNotBoxes() {
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("board");
+        assertEquals("boardpro", a.page);
+        int min = Math.round(56 * a.getResources()
+                .getDisplayMetrics().density);
+        int plaqueActions = 0;
+        boolean sheet = false;
+        boolean moment = false;
+        int workflowFields = 0;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            if ("board-action-sheet".equals(v.getTag())) sheet = true;
+            if ("board-plaque-action".equals(v.getTag())) {
+                plaqueActions++;
+                TextView t = (TextView) v;
+                assertTrue("plaque target " + t.getText(),
+                        t.getMinimumHeight() >= min);
+                assertTrue("plaque hairline " + t.getText(),
+                        ((View) t.getParent()).getBackground()
+                                instanceof LayerDrawable);
+                assertNotEquals("no gold plaque " + t.getText(),
+                        PremiumUi.MARK_GOLD, t.getCurrentTextColor());
+            }
+            if ("board-moment-link".equals(v.getTag())) {
+                moment = true;
+                assertNotEquals("moment is not a second gold",
+                        PremiumUi.MARK_GOLD,
+                        ((TextView) v).getCurrentTextColor());
+            }
+            if (v instanceof EditText
+                    && String.valueOf(v.getTag())
+                            .startsWith("board-workflow-")
+                    && !String.valueOf(v.getTag())
+                            .contains("counter")
+                    && !"board-workflow-progress".equals(v.getTag())) {
+                workflowFields++;
+                assertTrue("writing line " + v.getTag(),
+                        v.getBackground() instanceof LayerDrawable);
+            }
+        }
+        assertTrue("action sheet present", sheet);
+        // Save+Copy+New, 6 exports, 3 scenario, 2 danger.
+        assertEquals(14, plaqueActions);
+        assertTrue("moment link present", moment);
+        assertEquals(7, workflowFields);
+        // Numbered section index + surviving room labels.
+        for (String label : new String[]{"Scenario", "Export",
+                "Phase & template", "Danger zone", "Timeline",
+                "Save", "Undo", "Redo", "Number", "Delete",
+                "Restart"}) {
+            HubSmokeSupport.nonNull(label,
+                    HubSmokeSupport.textButton(a.body, label) != null
+                            ? HubSmokeSupport.textButton(a.body, label)
+                            : findText(a, label));
+        }
+    }
+
+    @Test public void deckOrderGoldOnceAndPoseCaption() {
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("board");
+        int railAt = -1, statusAt = -1, formationAt = -1;
+        int goldRailTabs = 0;
+        String pose = null;
+        int min = Math.round(48 * a.getResources()
+                .getDisplayMetrics().density);
+        java.util.List<View> all = HubSmokeSupport.all(a.body);
+        for (int i = 0; i < all.size(); i++) {
+            View v = all.get(i);
+            if ("board-rail".equals(v.getTag())) {
+                railAt = i;
+                LinearLayout rail = (LinearLayout) v;
+                assertEquals(4, rail.getChildCount());
+                for (int j = 0; j < rail.getChildCount(); j++) {
+                    TextView tab = (TextView) rail.getChildAt(j);
+                    if (tab.getCurrentTextColor()
+                            == PremiumUi.MARK_GOLD) goldRailTabs++;
+                    assertTrue("rail tab 48dp " + tab.getText(),
+                            tab.getMinimumHeight() >= min);
+                }
+            }
+            if ("board-tool-status".equals(v.getTag())) statusAt = i;
+            if ("board-formation-room".equals(v.getTag())) {
+                formationAt = i;
+            }
+            if ("board-phase-caption".equals(v.getTag())) {
+                pose = String.valueOf(((TextView) v).getText());
+            }
+        }
+        // Working deck above the fold, formation room below
+        // the tool index; gold exactly once, on the rail tab.
+        assertTrue("rail before status", railAt >= 0
+                && statusAt > railAt);
+        assertTrue("formation below tool deck",
+                formationAt > statusAt);
+        assertEquals("gold once on selected rail tab",
+                1, goldRailTabs);
+        assertTrue("pose caption names the phase",
+                pose != null && pose.startsWith("Phase 1"));
+        // Tool index cells: plaque hairline, 48dp, never gold.
+        for (String label : new String[]{"Select", "Us",
+                "Them", "Erase"}) {
+            TextView cell = HubSmokeSupport.nonNull(label,
+                    HubSmokeSupport.textButton(a.body, label));
+            assertTrue(label + " plaque hairline",
+                    cell.getBackground() instanceof LayerDrawable);
+            assertTrue(label + " 48dp target",
+                    cell.getMinimumHeight() >= min);
+            assertNotEquals(label + " not gold",
+                    PremiumUi.MARK_GOLD,
+                    cell.getCurrentTextColor());
+        }
+    }
+
+    @Test public void oneRoomIndexUnderTheRope() {
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("board");
+        // One continuous numbered index, no restarted
+        // numerals: 01 Timeline, 02 Moment, 03 Edit, the
+        // sheet 04-07, then 08 Coach K, 09 workflow,
+        // 10 Analyse, each exactly once, in order.
+        java.util.List<String> rooms = new java.util.ArrayList<>();
+        for (View v : HubSmokeSupport.all(a.body)) {
+            String tag = String.valueOf(v.getTag());
+            if (tag.startsWith("board-room-")) rooms.add(tag);
+        }
+        assertEquals(java.util.Arrays.asList("board-room-01",
+                "board-room-02", "board-room-03", "board-room-04",
+                "board-room-05", "board-room-06", "board-room-07",
+                "board-room-08", "board-room-09", "board-room-10"),
+                rooms);
+        for (String label : new String[]{"Moment", "Edit",
+                "Copy", "New", "Coach K", "Analyse"}) {
+            HubSmokeSupport.nonNull(label, findText(a, label));
+        }
+        // Sheet rows carry the room sub-index on the one
+        // numeral column: 4.1-4.3, 5.1-5.6, 6.1-6.3, 7.1-7.2,
+        // each exactly once, in tree order (board6).
+        java.util.List<String> indexes = new java.util.ArrayList<>();
+        for (View v : HubSmokeSupport.all(a.body)) {
+            String tag = String.valueOf(v.getTag());
+            if (tag.startsWith("board-plaque-index-")) {
+                indexes.add(tag.substring("board-plaque-index-".length()));
+            }
+        }
+        assertEquals(java.util.Arrays.asList("4.1", "4.2", "4.3",
+                "5.1", "5.2", "5.3", "5.4", "5.5", "5.6",
+                "6.1", "6.2", "6.3", "7.1", "7.2"), indexes);
+    }
+
+    @Test public void formationAndPhaseCellsArePlaqueIndex() {
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("board");
+        int min = Math.round(48 * a.getResources()
+                .getDisplayMetrics().density);
+        // Deck + timeline selection grammar is one (board7):
+        // formation words, library cell and phase numerals
+        // are hairline plaque index cells like the tools,
+        // 48dp, never gold; handlers/labels unchanged.
+        for (String label : new String[]{"4-3-3",
+                "Opponent 4-4-2"}) {
+            TextView cell = HubSmokeSupport.nonNull(label,
+                    findText(a, label));
+            assertTrue(label + " plaque hairline",
+                    cell.getBackground() instanceof LayerDrawable);
+            assertTrue(label + " 48dp target",
+                    cell.getMinimumHeight() >= min);
+            assertNotEquals(label + " not gold",
+                    PremiumUi.MARK_GOLD,
+                    cell.getCurrentTextColor());
+        }
+        TextView phase = null;
+        TextView library = null;
+        TextView caption = null;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            String cd = String.valueOf(v.getContentDescription());
+            if (cd.startsWith("Phase 1 / ")) phase = (TextView) v;
+            if ("board-library".equals(v.getTag())) {
+                library = (TextView) v;
+            }
+            if ("board-phase-caption".equals(v.getTag())) {
+                caption = (TextView) v;
+            }
+        }
+        HubSmokeSupport.nonNull("phase 1 cell", phase);
+        assertTrue("phase plaque hairline",
+                phase.getBackground() instanceof LayerDrawable);
+        assertTrue("phase 48dp target",
+                phase.getMinimumHeight() >= min);
+        assertNotEquals("phase not gold", PremiumUi.MARK_GOLD,
+                phase.getCurrentTextColor());
+        HubSmokeSupport.nonNull("library cell", library);
+        assertTrue("library plaque hairline",
+                library.getBackground() instanceof LayerDrawable);
+        HubSmokeSupport.nonNull("phase caption", caption);
+        assertEquals("caption on numeral column",
+                Math.round(BoardExhibit.INDEX_NUMERAL_COL_DP
+                        * a.getResources().getDisplayMetrics().density),
+                caption.getPaddingLeft());
+    }
+
+    @Test public void railAndCaptionsAreWallLabelGrammar() {
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("board");
+        int gold = 0;
+        TextView status = null;
+        TextView caption = null;
+        TextView progress = null;
+        TextView more = null;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            if ("board-rail".equals(v.getTag())) {
+                LinearLayout rail = (LinearLayout) v;
+                for (int j = 0; j < rail.getChildCount(); j++) {
+                    TextView tab = (TextView) rail.getChildAt(j);
+                    // Every tab is a hairline index cell
+                    // (board8), start-aligned on the deck
+                    // inset; gold word exactly once.
+                    assertTrue("rail hairline " + tab.getText(),
+                            tab.getBackground()
+                                    instanceof LayerDrawable);
+                    assertTrue("rail start-aligned " + tab.getText(),
+                            (tab.getGravity()
+                                    & android.view.Gravity.START) != 0);
+                    assertEquals("rail autosize " + tab.getText(),
+                            TextView.AUTOSIZE_TEXT_TYPE_UNIFORM,
+                            tab.getAutoSizeTextType());
+                    if (tab.getCurrentTextColor()
+                            == PremiumUi.MARK_GOLD) gold++;
+                }
+            }
+            if ("board-tool-status".equals(v.getTag())) {
+                status = (TextView) v;
+            }
+            if ("board-phase-caption".equals(v.getTag())) {
+                caption = (TextView) v;
+            }
+            if ("board-workflow-progress".equals(v.getTag())) {
+                progress = (TextView) v;
+            }
+            if ("board-formation-more".equals(v.getTag())) {
+                more = (TextView) v;
+            }
+        }
+        assertEquals("gold once on selected rail tab", 1, gold);
+        // Captions are DIP-capped wall labels, not SP sans:
+        // autosize uniform on status/pose/progress, status
+        // on the 8dp deck inset under the rail words.
+        HubSmokeSupport.nonNull("tool status", status);
+        assertEquals(TextView.AUTOSIZE_TEXT_TYPE_UNIFORM,
+                status.getAutoSizeTextType());
+        assertEquals(Math.round(8 * a.getResources()
+                        .getDisplayMetrics().density),
+                status.getPaddingLeft());
+        HubSmokeSupport.nonNull("pose caption", caption);
+        assertEquals(TextView.AUTOSIZE_TEXT_TYPE_UNIFORM,
+                caption.getAutoSizeTextType());
+        HubSmokeSupport.nonNull("workflow progress", progress);
+        assertEquals(TextView.AUTOSIZE_TEXT_TYPE_UNIFORM,
+                progress.getAutoSizeTextType());
+        // Formation scroll cue, when the strip mode shows
+        // it, is a hairline index cell like the words.
+        if (more != null) {
+            assertTrue("formation cue hairline",
+                    more.getBackground() instanceof LayerDrawable);
+            assertNotEquals("formation cue not gold",
+                    PremiumUi.MARK_GOLD, more.getCurrentTextColor());
+        }
+    }
+
+
+    @Test public void numeralGlyphAndStateGrammar() {
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("board");
+        int gold = 0;
+        int numerals = 0;
+        TextView phaseTime = null;
+        TextView library = null;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            String tag = String.valueOf(v.getTag());
+            if (tag.startsWith("board-plaque-index-")) {
+                numerals++;
+                TextView num = (TextView) v;
+                // One DIP numeral grammar (board9): autosize
+                // uniform, silent, never gold.
+                assertEquals("numeral autosize " + tag,
+                        TextView.AUTOSIZE_TEXT_TYPE_UNIFORM,
+                        num.getAutoSizeTextType());
+                assertEquals("numeral silent " + tag,
+                        View.IMPORTANT_FOR_ACCESSIBILITY_NO,
+                        num.getImportantForAccessibility());
+                assertNotEquals("numeral not gold " + tag,
+                        PremiumUi.MARK_GOLD,
+                        num.getCurrentTextColor());
+            }
+            if ("board-phase-time".equals(tag)) {
+                phaseTime = (TextView) v;
+            }
+            if ("board-library".equals(tag)) {
+                library = (TextView) v;
+            }
+            if ("board-rail".equals(tag)) {
+                LinearLayout rail = (LinearLayout) v;
+                for (int j = 0; j < rail.getChildCount(); j++) {
+                    if (((TextView) rail.getChildAt(j))
+                            .getCurrentTextColor()
+                            == PremiumUi.MARK_GOLD) gold++;
+                }
+            }
+        }
+        assertEquals(14, numerals);
+        HubSmokeSupport.nonNull("phase time numeral", phaseTime);
+        assertEquals(TextView.AUTOSIZE_TEXT_TYPE_UNIFORM,
+                phaseTime.getAutoSizeTextType());
+        // Glyph cell centred like the formation chevron.
+        HubSmokeSupport.nonNull("library glyph cell", library);
+        assertTrue("library glyph centred",
+                (library.getGravity()
+                        & android.view.Gravity.CENTER_HORIZONTAL) != 0);
+        // Gold exactly once, on the selected rail tab; the
+        // dead gold helpers are gone, no second gold spot.
+        assertEquals("gold once", 1, gold);
+        // Disabled edit words read muted at full alpha, not
+        // cream-but-dead; enabled words stay cream.
+        for (String label : new String[]{"Undo", "Redo",
+                "Number", "Delete"}) {
+            TextView cell = HubSmokeSupport.nonNull(label,
+                    HubSmokeSupport.textButton(a.body, label));
+            assertEquals(label + " full alpha", 1f,
+                    cell.getAlpha(), 0.001f);
+            assertEquals(label + " ink follows enabled state",
+                    cell.isEnabled() ? PremiumUi.CREAM
+                            : ProToolUi.muted(),
+                    cell.getCurrentTextColor());
+        }
+    }
+
+    @Test public void libraryRoomIsPlaqueGrammar() {
+        // Board10: scenario library joins the plaque index --
+        // DIP wall-label title/empty, word-action Close (no SP
+        // re-size over the cap), 48dp target, gold nowhere.
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("board");
+        TextView library = null;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            if ("board-library".equals(v.getTag())) library = (TextView) v;
+        }
+        HubSmokeSupport.nonNull("library cell", library);
+        library.performClick();
+        android.app.Dialog dialog = org.robolectric.shadows
+                .ShadowDialog.getLatestDialog();
+        HubSmokeSupport.nonNull("library dialog", dialog);
+        java.util.List<View> room = new java.util.ArrayList<>();
+        collect(dialog.getWindow().getDecorView(), room);
+        TextView title = null, close = null, empty = null;
+        int gold = 0;
+        for (View v : room) {
+            String tag = String.valueOf(v.getTag());
+            if ("board-library-title".equals(tag)) title = (TextView) v;
+            if ("board-library-close".equals(tag)) close = (TextView) v;
+            if ("board-library-empty".equals(tag)) empty = (TextView) v;
+            if (v instanceof TextView && ((TextView) v)
+                    .getCurrentTextColor() == PremiumUi.MARK_GOLD) gold++;
+        }
+        HubSmokeSupport.nonNull("library title", title);
+        assertEquals(TextView.AUTOSIZE_TEXT_TYPE_UNIFORM,
+                title.getAutoSizeTextType());
+        HubSmokeSupport.nonNull("library close", close);
+        assertEquals("Close", String.valueOf(close.getText()));
+        assertEquals(TextView.AUTOSIZE_TEXT_TYPE_UNIFORM,
+                close.getAutoSizeTextType());
+        assertTrue("close 48dp", close.getMinimumHeight() >= Math.round(
+                48 * a.getResources().getDisplayMetrics().density));
+        assertNotEquals("close not gold", PremiumUi.MARK_GOLD,
+                close.getCurrentTextColor());
+        // Empty state is a wall label, not SP sans body text;
+        // a seeded library instead shows numeral index rows.
+        if (empty != null) {
+            assertEquals(TextView.AUTOSIZE_TEXT_TYPE_UNIFORM,
+                    empty.getAutoSizeTextType());
+            assertTrue(String.valueOf(empty.getText())
+                    .startsWith("Nothing saved yet"));
+        }
+        assertEquals("gold nowhere in library", 0, gold);
+        dialog.dismiss();
+    }
+
+    @Test public void writingLinesAndGameModelWords() {
+        // Board11: workflow fields speak the DIP writing
+        // voice (17dp, not SP doubled at XL), hairline
+        // below, cream ink; game-model choice words are
+        // EN+DE while the stored phase stays canonical EN.
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("board");
+        int fields = 0;
+        float wantPx = 17 * a.getResources()
+                .getDisplayMetrics().density;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            if (v instanceof EditText
+                    && String.valueOf(v.getTag())
+                            .startsWith("board-workflow-")
+                    && !String.valueOf(v.getTag())
+                            .contains("counter")) {
+                fields++;
+                EditText field = (EditText) v;
+                assertEquals("writing line DIP " + v.getTag(),
+                        wantPx, field.getTextSize(), 0.6f);
+                assertEquals("writing line cream " + v.getTag(),
+                        PremiumUi.CREAM,
+                        field.getCurrentTextColor());
+                assertTrue("writing line hairline " + v.getTag(),
+                        field.getBackground()
+                                instanceof LayerDrawable);
+            }
+        }
+        assertEquals(7, fields);
+        assertEquals("Build-up", TacticalBoardTools
+                .gameModelPhaseLabel("Build-up", false));
+        assertEquals("Spielaufbau", TacticalBoardTools
+                .gameModelPhaseLabel("Build-up", true));
+        assertEquals("Angriffsspiel", TacticalBoardTools
+                .gameModelPhaseLabel("Attacking play", true));
+        assertEquals("Verteidigen", TacticalBoardTools
+                .gameModelPhaseLabel("Defending", true));
+        assertEquals("Umschalten", TacticalBoardTools
+                .gameModelPhaseLabel("Transitions", true));
+        // Pose caption never repeats the default phase name.
+        TextView caption = null;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            if ("board-phase-caption".equals(v.getTag())) {
+                caption = (TextView) v;
+            }
+        }
+        HubSmokeSupport.nonNull("phase caption", caption);
+        assertTrue("pose has no duplicated default name",
+                !String.valueOf(caption.getText())
+                        .contains("\u00b7 Phase "));
+    }
+
+    private static void collect(View v, java.util.List<View> out) {
+        out.add(v);
+        if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                collect(g.getChildAt(i), out);
+            }
+        }
+    }
+
+    private static TextView findText(MainActivity a, String label) {
+        for (View v : HubSmokeSupport.all(a.body)) {
+            if (v instanceof TextView
+                    && label.equals(String.valueOf(
+                            ((TextView) v).getText()))) {
+                return (TextView) v;
+            }
+        }
+        return null;
+    }
+}

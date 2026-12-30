@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="datadepth_entry">Datentiefe</string>
+    <string name="datadepth_entry_desc">Datentiefe öffnen: Recruiting, ehrliche Radarprofile, Unsicherheit, Erklärtexte, Rechenbeispiele, Artefakte und Quiz</string>
+    <string name="datadepth_back">← Analyse</string>
+    <string name="datadepth_back_desc">Zurück zu Analyse</string>
+    <string name="datadepth_title">Datentiefe</string>
+    <string name="datadepth_subtitle">Recruiting, Radarprofile, Unsicherheit und die fünf Engines — geführt, dann ungeführt. Jede Karte nennt Herkunft und endet in einem nächsten Schritt.</string>
+    <string name="datadepth_missing">Das Datentiefe-Paket konnte auf diesem Gerät nicht gelesen werden. Nichts wird vorgetäuscht: Engines-Hub oder geführte Module nutzen.</string>
+    <string name="datadepth_learn">Geführte Module</string>
+    <string name="datadepth_honesty_kicker">EHRLICHKEIT · HERKUNFT · UNSICHERHEIT</string>
+    <string name="datadepth_guided">Geführte Module</string>
+    <string name="datadepth_unguided">Ungeführte Protokolle</string>
+    <string name="datadepth_engines">Fünf Engines</string>
+    <string name="datadepth_explainers">Kennzahlen-Erklärtexte (Tiefe)</string>
+    <string name="datadepth_examples">Rechenbeispiele</string>
+    <string name="datadepth_artefacts">Bewertete Artefakte</string>
+    <string name="datadepth_quiz">Quiz — vorhersagen, festlegen, aufdecken</string>
+    <string name="datadepth_vocabulary">Vokabular</string>
+    <string name="datadepth_open">Öffnen</string>
+    <string name="datadepth_close">Schließen</string>
+    <string name="datadepth_next">Nächster Schritt</string>
+    <string name="datadepth_done_yes">✓ Erledigt — tippen zum Zurücknehmen</string>
+    <string name="datadepth_done_no">Als erledigt markieren</string>
+    <string name="datadepth_grade_label">Selbstbewertung: %1$s</string>
+    <string name="datadepth_feedback">%1$s %2$s</string>
+    <string name="datadepth_grade_none">noch nicht bewertet</string>
+    <string name="datadepth_grade_ceiling">Selbstbewertet gegen das Raster; kein menschlicher Mentor und keine Akkreditierung werden behauptet.</string>
+    <string name="datadepth_reveal">Festgelegt — aufdecken</string>
+    <string name="datadepth_answer">Antwort</string>
+    <string name="datadepth_correct">Richtig.</string>
+    <string name="datadepth_wrong">Nicht ganz.</string>
+    <string name="datadepth_section_count">%1$s (%2$d)%3$s</string>
+</resources>

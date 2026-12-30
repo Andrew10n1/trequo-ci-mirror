@@ -1,0 +1,5 @@
+# Optional offline detector for the tracker prototype (desktop only, not the Android app).
+# Owner approved 16 Dec 2026. Apache-2.0 code. Use only the RFDETRNano and RFDETRSmall classes
+# (Apache-2.0 weights); the adapter in trackproto/detect.py refuses other sizes.
+# Install into a separate virtualenv: pip install -r tools/tracker-prototype/requirements-rfdetr.txt
+rfdetr==1.13.2

@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Guided match analysis chrome (26 Dec 2026): every user-visible literal
+     owned by GuidedMatchAnalysisScreen and its GuidedMatchSections
+     leaderboards (choose/session/brief/walkthrough/report/feedback chrome,
+     field hints, status lines, TalkBack descriptions) moved to resources.
+     EN in values/ and values-en/ mirrors the former literals exactly,
+     templates and leading-space/double-space suffixes included (quoted in
+     XML so Android preserves the spacing); the question banner reuses
+     al_your_question. CHECKED_PERSONAL_USE: German checked by the lane
+     author against the EN source, du-form, Lesart/Rubrik/Eventdaten as in
+     existing DE strings. GuidedMatchAnalysis model copy (focus/phase/
+     prediction/feedback/stage/data labels, assignment, worked examples)
+     and AnalyseJourney copy are separate surfaces, not in this file. -->
+<resources>
+
+    <plurals name="gm_data_arrived">
+        <item quantity="one">Daten eingetroffen: %1$d gespeicherte Videoanalyse gegen StatsBomb-Eventdaten erneut geprüft.</item>
+        <item quantity="other">Daten eingetroffen: %1$d gespeicherte Videoanalysen gegen StatsBomb-Eventdaten erneut geprüft.</item>
+    </plurals>
+    <string name="gm_kicker">ANALYSE · GEFÜHRT</string>
+    <string name="gm_title">Ein Spiel analysieren</string>
+    <string name="gm_sub">Prognostizieren. Festlegen. Antworten erhalten.</string>
+    <string name="gm_framework_shape">RAHMEN-FORM — KEINE ECHTE FORM</string>
+    <string name="gm_how_title">So funktioniert es</string>
+    <string name="gm_how_body">Wähle ein beliebiges Spiel — auch ein neues. Sage zuerst voraus, gehe die Phasen durch, lege deine Lesarten fest und erhalte dann Antworten aus Eventdaten, wo es sie gibt, und von Coach K + Rubrik zur Begründung, wo es sie nicht gibt.</string>
+    <string name="gm_assignment_due">Tagesaufgabe · fällig</string>
+    <string name="gm_assignment_next">Tagesaufgabe · als Nächstes</string>
+    <string name="gm_assignment_drawer">Die Aufgabe</string>
+    <string name="gm_continue">Analyse fortsetzen</string>
+    <string name="gm_choose_lens">Wähle die Perspektive</string>
+    <string name="gm_stat_completed">ABGESCHLOSSEN</string>
+    <string name="gm_stat_rubric">RUBRIK /10</string>
+    <string name="gm_stat_stage">STUFE</string>
+    <string name="gm_ladder_guided">Geführt</string>
+    <string name="gm_ladder_fade">Hinweise schwinden</string>
+    <string name="gm_ladder_solo">Selbstständig</string>
+    <string name="gm_why_stage">Warum diese Stufe</string>
+    <string name="gm_fade_suffix">" Die Schwellen für das Schwinden sind eine Startregel, kalibriert durch deine gespeicherte Historie."</string>
+    <string name="gm_find_match">Finde das Spiel</string>
+    <string name="gm_where_from">Woher die Spiele kommen</string>
+    <string name="gm_where_body">Suche/Import deckt den StatsBomb-Katalog und die Spielsuche ab; Studienspiele sind Videos offizieller Kanäle, live erneut verifiziert. Neue Spiele ohne Eventdaten laufen als ehrliche Videoanalyse.</string>
+    <string name="gm_search_import">Spiel suchen / importieren</string>
+    <string name="gm_study_pro">Profispiele studieren (offizielle Kanäle)</string>
+    <string name="gm_picked">Dein ausgewähltes Spiel</string>
+    <string name="gm_video_only_label">NUR VIDEO · noch keine Eventdaten für dieses Spiel</string>
+    <string name="gm_how_runs">So läuft das</string>
+    <string name="gm_how_runs_body">Geführte reine Videoanalyse für das Spiel, das du in Analyse ausgewählt hast: vorhersagen, ansehen, festlegen. Importiere später Eventdaten, dann werden die gespeicherten Lesarten erneut geprüft.</string>
+    <string name="gm_start_video_only">Geführte reine Videoanalyse starten</string>
+    <string name="gm_list_imported">Importierte Spiele</string>
+    <string name="gm_list_statsbomb">StatsBomb-Eventdaten auf dem Gerät</string>
+    <string name="gm_list_canonical">Kanonische Musterbeispiele</string>
+    <string name="gm_list_study">Studienspiele</string>
+    <string name="gm_empty_title">Noch keine Spiele zur Auswahl</string>
+    <string name="gm_empty_body">Katalogspiele mit Eventdaten erscheinen hier, sobald sie laden. Du kannst unten trotzdem ein Spiel von Hand hinzufügen.</string>
+    <plurals name="gm_matches_count">
+        <item quantity="one">%1$d Spiel</item>
+        <item quantity="other">%1$d Spiele</item>
+    </plurals>
+    <string name="gm_analyse_cd">%1$s analysieren. %2$s</string>
+    <string name="gm_event_data_label">Eventdaten · Feedback prüft deine Lesarten</string>
+    <string name="gm_video_only_row">Nur Video · noch keine Eventdaten</string>
+    <string name="gm_new_match">Neues Spiel</string>
+    <string name="gm_not_catalogue">NOCH IN KEINEM KATALOG</string>
+    <string name="gm_verify_title">Verifizierung, bevor etwas gespeichert wird</string>
+    <string name="gm_verify_body">Füge das Video des offiziellen Kanals ein. Es wird gegen den Kanal geprüft, den du nennst, bevor etwas gespeichert wird — offline oder unverifiziert bleibt ungespeichert und wird nie als offiziell bezeichnet. Keine Eventdaten werden erfunden: Deine Lesarten werden gespeichert und erneut geprüft, falls StatsBomb das Spiel veröffentlicht.</string>
+    <string name="gm_home_team">Heimteam</string>
+    <string name="gm_away_team">Auswärtsteam</string>
+    <string name="gm_date_hint">Datum (jjjj-mm-tt, optional, hilft aber bei der erneuten Datenprüfung)</string>
+    <string name="gm_competition">Wettbewerb (optional)</string>
+    <string name="gm_video_hint">Offizieller YouTube-Link oder Video-ID</string>
+    <string name="gm_channel_hint">Erwarteter Name des offiziellen Kanals</string>
+    <string name="gm_verify_start">Offizielles Video verifizieren &amp; starten</string>
+    <string name="gm_status_both_teams">Nenne zuerst beide Teams.</string>
+    <string name="gm_status_bad_link">Das sieht nicht nach einem YouTube-Link oder einer Video-ID aus.</string>
+    <string name="gm_status_name_channel">Nenne den erwarteten offiziellen Kanal — die Verifizierung braucht ihn.</string>
+    <string name="gm_status_already_verifying">Der offizielle Kanal wird bereits verifiziert — warte, bis diese Prüfung fertig ist.</string>
+    <string name="gm_status_verifying">Offizieller Kanal wird verifiziert…</string>
+    <string name="gm_status_cannot_verify">Verifizierung gerade nicht möglich (offline oder YouTube hat nicht geantwortet). Nichts wurde als offiziell gespeichert — versuche es erneut, wenn du verbunden bist.</string>
+    <string name="gm_status_build_failed">Der Spieleintrag konnte nicht erstellt werden. Prüfe beide Teams.</string>
+    <string name="gm_status_mismatch">Kanal stimmt nicht überein: Das Video gehört zu \"%1$s\", nicht zu \"%2$s\". Nichts wurde gespeichert.</string>
+    <string name="gm_status_dead">Dieses Video ist weg (404). Nichts wurde gespeichert.</string>
+    <string name="gm_status_blocked">YouTube hat die Prüfung für dieses Video blockiert. Nichts wurde als offiziell gespeichert.</string>
+    <string name="gm_reports">Deine Spielberichte</string>
+    <string name="gm_portfolio">SAMMLUNG</string>
+    <string name="gm_history_rubric">" · Rubrik %1$s/10"</string>
+    <string name="gm_awaiting">" · wartet auf Eventdaten"</string>
+    <string name="gm_data_checked">" · datengeprüft"</string>
+    <string name="gm_cannot_start">Start nicht möglich: Die gespeicherte Analysehistorie ist unlesbar und wurde unberührt gelassen, statt überschrieben zu werden.</string>
+    <string name="gm_vs">GEGEN</string>
+    <string name="gm_event_shape">EVENT-FORM — KEINE TRACKING-FORMATION</string>
+    <string name="gm_pitch_shows">Was das Spielfeld zeigt</string>
+    <string name="gm_pitch_event_body">Event-Form: durchschnittliche Position nach aufgezeichneter Position (Gold Heim, Rosé Auswärts). Eventdaten, keine Tracking-Formation.</string>
+    <string name="gm_pitch_framework_brief">Nur Rahmen-Form — lege deine Prognosen fest, bevor die Event-Form enthüllt wird.</string>
+    <string name="gm_pitch_framework_none">Nur Rahmen-Form — für dieses Spiel gibt es noch keine Eventdaten, also wird keine echte Form behauptet. Deine Form-Vermutung ist Teil des Briefings.</string>
+    <string name="gm_watch_video">Offizielles Video ansehen</string>
+    <string name="gm_all_matches">← Alle Spiele</string>
+    <string name="gm_predict_title">Prognose vor der Enthüllung</string>
+    <string name="gm_brief_kicker">BRIEFING VOR DEM SPIEL</string>
+    <string name="gm_worked_example">Musterbeispiel</string>
+    <string name="gm_fading_title">Die Hilfen schwinden</string>
+    <string name="gm_fading_body">Das Musterbeispiel wird freigeschaltet, nachdem du dich festgelegt hast — die Hilfen schwinden.</string>
+    <string name="gm_solo_kicker">SELBSTSTÄNDIG — KEINE ENTHÜLLUNG VOR DEINEM BERICHT</string>
+    <string name="gm_solo_rules">Solo-Regeln</string>
+    <string name="gm_solo_body">Selbstständiger Versuch: kein Musterbeispiel, keine Hinweise, keine Datenenthüllung, bis dein vollständiger Bericht festgelegt ist.</string>
+    <string name="gm_shape_guess_home">Form-Vermutung %1$s (z. B. 4–3–3, freier Spieler?)</string>
+    <string name="gm_shape_guess_away">Form-Vermutung %1$s</string>
+    <string name="gm_even">Ausgeglichen</string>
+    <string name="gm_why_hint">Warum? (eine Zeile Begründung)</string>
+    <string name="gm_commit_predictions">Prognosen festlegen · Durchlauf starten</string>
+    <string name="gm_status_commit_every">Lege zuerst jede Prognose fest — eine Auswahl für jede Frage. Falsch zu liegen nützt nur, wenn es aufgeschrieben war.</string>
+    <string name="gm_status_predictions_committed">Prognosen festgelegt. Entscheide jetzt Phase für Phase.</string>
+    <string name="gm_decide_title">Entscheiden. Festlegen. Beantwortet.</string>
+    <string name="gm_reads_committed">LESARTEN FESTGELEGT</string>
+    <string name="gm_unlock_report">BERICHT FREISCHALTEN</string>
+    <string name="gm_phase_reads">PHASEN-LESARTEN</string>
+    <string name="gm_how_answers">Wie der Durchlauf dir antwortet</string>
+    <plurals name="gm_walk_body">
+        <item quantity="one">%1$d von %2$d Phasen-Lesarten festgelegt. Mindestens %3$d schalten den vollständigen Bericht frei.</item>
+        <item quantity="other">%1$d von %2$d Phasen-Lesarten festgelegt. Mindestens %3$d schalten den vollständigen Bericht frei.</item>
+    </plurals>
+    <string name="gm_walk_solo_suffix">" Selbstständig: Nichts wird enthüllt, bis der Bericht festgelegt ist."</string>
+    <string name="gm_walk_video_suffix">" Nur Video: Lesarten werden für die erneute Datenprüfung gespeichert."</string>
+    <string name="gm_walk_guided_suffix">" Geführt: Jede festgelegte Lesart wird mit Event-Belegen beantwortet."</string>
+    <string name="gm_full_report">Der vollständige Bericht</string>
+    <string name="gm_reads_unlock">LESARTEN ZUM FREISCHALTEN</string>
+    <string name="gm_when_unlocks">Wann der Bericht freigeschaltet wird</string>
+    <string name="gm_enough_reads">Genug Lesarten, um den vollständigen Bericht zu schreiben. Du kannst zuerst noch weitere Phasen hinzufügen.</string>
+    <plurals name="gm_commit_at_least">
+        <item quantity="one">Lege mindestens %1$d Phasen-Lesart vor dem Bericht fest.</item>
+        <item quantity="other">Lege mindestens %1$d Phasen-Lesarten vor dem Bericht fest.</item>
+    </plurals>
+    <string name="gm_write_report">Den vollständigen Bericht schreiben</string>
+    <plurals name="gm_status_commit_first">
+        <item quantity="one">Lege zuerst mindestens %1$d Phasen-Lesart fest.</item>
+        <item quantity="other">Lege zuerst mindestens %1$d Phasen-Lesarten fest.</item>
+    </plurals>
+    <string name="gm_committed">FESTGELEGT</string>
+    <string name="gm_watch_for">Achte auf</string>
+    <string name="gm_hint">Hinweis</string>
+    <string name="gm_show_hint">Hinweis anzeigen</string>
+    <string name="gm_your_read">Deine Lesart%1$s: %2$s · Entscheidung %3$s%4$s</string>
+    <string name="gm_your_read_minute">" (Minute %1$d)"</string>
+    <string name="gm_your_read_change">" · Änderung: %1$s"</string>
+    <string name="gm_data_answers">Daten antworten: %1$s</string>
+    <string name="gm_stored_recheck">Für erneute Prüfung gespeichert — noch keine Eventdaten für dieses Spiel.</string>
+    <string name="gm_minute_hint">Spielminute (optional)</string>
+    <string name="gm_observation_hint">Was siehst du? (Beobachtung, Belege zuerst)</string>
+    <string name="gm_change_hint">Was würdest du ändern?</string>
+    <string name="gm_on_top">%1$s überlegen</string>
+    <string name="gm_change_team">%1$s ändern</string>
+    <string name="gm_confidence">Sicherheit %1$d</string>
+    <string name="gm_commit_read">Lesart festlegen</string>
+    <string name="gm_update_read">Lesart aktualisieren</string>
+    <string name="gm_status_read_needs">Eine Lesart braucht eine Beobachtung und eine Entscheidung. Entscheide, dann lege fest.</string>
+    <string name="gm_status_read_committed">Lesart zu %1$s festgelegt.</string>
+    <string name="gm_report_kicker">FESTGELEGT VOR DEM FEEDBACK</string>
+    <string name="gm_step_observation">Beobachtung</string>
+    <string name="gm_step_interpretation">Deutung</string>
+    <string name="gm_step_falsification">Falsifikation</string>
+    <string name="gm_step_principle">Prinzip</string>
+    <string name="gm_step_adjustment">Anpassung</string>
+    <string name="gm_how_write">Wie du ihn schreibst</string>
+    <string name="gm_write_solo">Selbstständiger Versuch: Dieser Bericht ist der Enthüllungspunkt. Es wurde noch nichts gezeigt.</string>
+    <string name="gm_write_guided">Schreibe ihn als eine zusammenhängende Lesart: Beobachtung → Deutung → was dich widerlegen würde → übertragbares Prinzip → Anpassung.</string>
+    <string name="gm_field_observation">Beobachtung — was tatsächlich passiert ist, mit Belegen</string>
+    <string name="gm_field_interpretation">Deutung — warum es passiert ist</string>
+    <string name="gm_field_falsification">Falsifikation — was würde diese Lesart widerlegen?</string>
+    <string name="gm_field_principle">Prinzip — was überträgt sich auf das nächste Spiel?</string>
+    <string name="gm_field_adjustment">Anpassung — was würdest du konkret ändern?</string>
+    <string name="gm_tested_next">Nächstes Mal getestet</string>
+    <string name="gm_one_followup">Eine falsifizierbare Nachprüfung</string>
+    <string name="gm_followup_body">Eine falsifizierbare Nachprüfung für ein später importiertes Spiel. Sie wird nur bei einem Spiel aktiviert, das nach diesem Bericht importiert wird.</string>
+    <string name="gm_followup_title_hint">Titel der Nachprüfung (z. B. Pressing erzwingt weiterhin breiten Aufbau)</string>
+    <string name="gm_threshold_hint">Schwelle (Zahl)</string>
+    <string name="gm_at_least">Mindestens Schwelle</string>
+    <string name="gm_at_most">Höchstens Schwelle</string>
+    <string name="gm_commit_report">Bericht festlegen · Feedback erhalten</string>
+    <string name="gm_status_threshold">Die Nachprüfung für das nächste Mal braucht eine numerische Schwelle, oder lösche ihren Titel, um sie zu überspringen.</string>
+    <string name="gm_status_report_needs">Der Bericht braucht Beobachtung, Deutung, Falsifikation und Prinzip vor dem Feedback.</string>
+    <string name="gm_status_feedback_in">Feedback ist da.</string>
+    <string name="gm_feedback">Rückmeldung</string>
+    <string name="gm_stat_predictions">PROGNOSEN</string>
+    <string name="gm_rubric_bar">BEGRÜNDUNGS-RUBRIK — NICHT DIE SPIELWAHRHEIT</string>
+    <string name="gm_verdict">Das Urteil</string>
+    <plurals name="gm_events_count">
+        <item quantity="one">%1$s · %2$d Event</item>
+        <item quantity="other">%1$s · %2$d Events</item>
+    </plurals>
+    <string name="gm_predictions_checked">Prognosen geprüft</string>
+    <string name="gm_prediction_line">%1$s: du hast %2$s gewählt → %3$s</string>
+    <string name="gm_prediction_line_evidence">%1$s: du hast %2$s gewählt → %3$s. %4$s</string>
+    <string name="gm_share_report">Spielbericht teilen</string>
+    <string name="gm_print_report">Spielbericht drucken (PDF)</string>
+    <string name="gm_phase_reads_checked">Phasen-Lesarten geprüft</string>
+    <string name="gm_phase_line">%1$s%2$s: Entscheidung %3$s → %4$s</string>
+    <string name="gm_phase_line_evidence">%1$s%2$s: Entscheidung %3$s → %4$s. %5$s</string>
+    <string name="gm_phase_minute">" Minute %1$d"</string>
+    <string name="gm_reasoning_rubric">Begründungs-Rubrik</string>
+    <string name="gm_stat_observation">BEOBACHTUNG</string>
+    <string name="gm_stat_interpretation">DEUTUNG</string>
+    <string name="gm_stat_falsification">FALSIFIKATION</string>
+    <string name="gm_stat_principle">PRINZIP</string>
+    <string name="gm_what_rubric_grades">Was die Rubrik bewertet</string>
+    <string name="gm_rubric_body">Qualität der Begründung, nicht die Spielwahrheit; Belege werden in deinem Profil gespeichert.</string>
+    <string name="gm_tested_scheduled">Nächstes Mal getestet: geplant — wird beim nächsten importierten Spiel für %1$s nach diesem Bericht aktiviert.</string>
+    <string name="gm_tested_activated">Nächstes Mal getestet: gegen ein später importiertes Spiel aktiviert. Siehe Ergebnisprüfungen in der Spielstudie für das Urteil.</string>
+    <string name="gm_awaiting_body">Wartet auf Eventdaten: Importiere dieses Spiel aus dem StatsBomb-Katalog, sobald es veröffentlicht ist, und genau diese Lesarten werden automatisch erneut geprüft.</string>
+    <string name="gm_coachk_challenge">Coach K · fordere meine Begründung heraus</string>
+    <string name="gm_open_match_study">Daten der Spielstudie öffnen</string>
+    <string name="gm_complete_analysis">Analyse abschließen</string>
+    <string name="gm_status_saved_next">In deiner Sammlung gespeichert. Als Nächstes %1$s: %2$s</string>
+    <string name="gm_another_match">Ein weiteres Spiel analysieren</string>
+    <string name="gm_timeline">Zeitlinie der Momente</string>
+    <string name="gm_every_moment">Jeder Moment, der Reihe nach</string>
+    <string name="gm_who_drove">Wer es angetrieben hat</string>
+    <string name="gm_board_toggle">"⇄  %1$s — tippen für %2$s"</string>
+    <string name="gm_most_pressures">Meiste Pressingaktionen</string>
+    <string name="gm_progressive_carries">Progressive Ballführungen</string>
+    <string name="gm_progressive_passes">Progressive Pässe</string>
+    <string name="gm_no_ranked">Keine gerankten Aktionen für %1$s in den gespeicherten Events.</string>
+    <string name="gm_counts_body">Event-Zählungen aus der gespeicherten StatsBomb-Stichprobe%1$s. Eine Zählung ist keine Bewertung.</string>
+    <string name="gm_counts_trimmed">" (gekürzt — Stichproben-Zählungen, keine Spielsummen)"</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Trequo gold TQ monogram variant B (owner pick 2026-12-23, own geometric redraw): T stem interlocks Q ring, lavender centre spot, Q tail diagonal. Splash (values-v31) reuses this drawable. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M37.5,57 a16.5,16.5 0 1,0 33,0 a16.5,16.5 0 1,0 -33,0" android:strokeColor="#E3C078" android:strokeWidth="4" android:fillColor="#00000000"/>
+    <path android:pathData="M28,32 L80,32 M54,32 L54,78 M62,67 L76,80" android:strokeColor="#E3C078" android:strokeWidth="4" android:fillColor="#00000000"/>
+    <path android:pathData="M50,57 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" android:fillColor="#F3EDF8"/>
+</vector>

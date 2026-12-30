@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R-04: MockUi.getIdentifier("mock_"+name) — keep against shrink.
+     Fix-all lane 5 (UnusedResources): the five drawables below are
+     deliberately retained inventory, not accidental dead resources:
+     hero_lernen is PhotoSlots' verified fallback for the Cruyff slot;
+     photo_track_t1/t2/t7 are owner-gated out of Learn (LearnHubText)
+     but kept; hero_coach is kept but must not be used as a cover
+     (empty arena). Owner said keep the photos; deleting them is an
+     owner call, so they are named here instead of silently shipped
+     or silently deleted. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/mock_*,@drawable/hero_coach,@drawable/hero_lernen,@drawable/photo_track_t1,@drawable/photo_track_t2,@drawable/photo_track_t7" />

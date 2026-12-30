@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Board canvas chrome + rail group CDs (EN); parity across values/values-en/values-de. -->
+<resources>
+    <string name="board_chrome_tools">TOOLS</string>
+    <string name="board_chrome_close">CLOSE</string>
+    <string name="board_chrome_short_move">SEL</string>
+    <string name="board_chrome_short_player">US</string>
+    <string name="board_chrome_short_them">TH</string>
+    <string name="board_chrome_short_ball">BALL</string>
+    <string name="board_chrome_short_pass">PASS</string>
+    <string name="board_chrome_short_run">RUN</string>
+    <string name="board_chrome_short_defend">DEF</string>
+    <string name="board_chrome_short_erase">ERASE</string>
+    <string name="board_chrome_cd_open">Open board tools, %1$s</string>
+    <plurals name="board_chrome_tools_count">
+        <item quantity="one">%1$d tool</item>
+        <item quantity="other">%1$d tools</item>
+    </plurals>
+    <string name="board_chrome_cd_close">Close board tools</string>
+    <string name="board_chrome_cd_move">Select tool</string>
+    <string name="board_chrome_cd_player">Our player tool</string>
+    <string name="board_chrome_cd_them">Opponent player tool</string>
+    <string name="board_chrome_cd_ball">Ball tool</string>
+    <string name="board_chrome_cd_pass">Pass tool</string>
+    <string name="board_chrome_cd_run">Run tool</string>
+    <string name="board_chrome_cd_defend">Defend tool</string>
+    <string name="board_chrome_cd_erase">Erase tool</string>
+    <string name="board_chrome_cd_selected">%1$s selected</string>
+    <string name="board_rail_cd_place">Place tools</string>
+    <string name="board_rail_cd_movement">Movement tools</string>
+    <string name="board_rail_cd_defence">Defence tools</string>
+    <string name="board_rail_cd_space">Space tools</string>
+    <string name="board_rail_place">Place</string>
+    <string name="board_rail_move">Move</string>
+    <string name="board_rail_defence">Defence</string>
+    <string name="board_rail_space">Space</string>
+</resources>

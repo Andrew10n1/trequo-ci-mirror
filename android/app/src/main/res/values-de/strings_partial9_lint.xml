@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Partial9 lint lane: status/label strings moved out of setText literals
+     (SetTextI18n). EN in values/ and values-en/, DE in values-de/. -->
+<resources>
+    <string name="lint_sync_credentials_saved">Sync-Zugangsdaten sicher gespeichert.</string>
+    <string name="lint_sync_credentials_save_failed">Zugangsdaten konnten nicht gespeichert werden: %1$s</string>
+    <string name="lint_sync_enter_endpoint">Gib den HTTPS-Sync-Endpunkt ein.</string>
+    <string name="lint_sync_already_running">Ein Sync läuft bereits — warte, bis er fertig ist, und versuche es dann erneut.</string>
+    <string name="lint_sync_encrypt_failed">Sync-Zugangsdaten konnten nicht verschlüsselt werden: %1$s</string>
+    <string name="lint_sync_checking_cloud">Cloud-Kopie wird geprüft…</string>
+    <string name="lint_sync_uploading">Verschlüsselt übertragenes Backup wird hochgeladen…</string>
+    <string name="lint_sync_push_cancelled">Upload abgebrochen. Die Cloud-Kopie wurde nicht geändert.</string>
+    <string name="lint_sync_downloading">Backup wird heruntergeladen…</string>
+    <string name="lint_sync_restoring">Backup wird wiederhergestellt…</string>
+    <string name="lint_sync_restore_cancelled">Wiederherstellung abgebrochen. Die Daten dieses Geräts wurden nicht geändert.</string>
+    <string name="lint_sync_uploaded">Cloud-Backup erfolgreich hochgeladen.</string>
+    <string name="lint_clip_no_picker">Auf diesem Gerät ist keine Dateiauswahl verfügbar.</string>
+    <string name="lint_clip_corners_not_pitch">Diese Ecken ergeben noch kein Spielfeld. Passe sie zuerst an.</string>
+    <string name="lint_clip_mark_corners">Markiere zuerst die Spielfeldecken.</string>
+    <string name="lint_clip_analysis_running">Die Analyse läuft bereits.</string>
+    <string name="lint_clip_analysing_players">Spieler werden analysiert: %1$d%%</string>
+    <string name="lint_clip_no_preview_frame">Es konnte kein Vorschaubild gelesen werden. Du kannst die Ecken weiterhin im Raster setzen.</string>
+    <string name="lint_profile_toggle_open">%1$s  ‹</string>
+    <string name="lint_profile_toggle_closed">%1$s  ›</string>
+    <string name="lint_profile_write_claim">Schreibe die Aussage, die dies stützt.</string>
+    <string name="lint_profile_source_check_running">Eine Quelle wird bereits geprüft — warte auf das Ergebnis und prüfe dann erneut.</string>
+    <string name="lint_profile_checking">Prüfung läuft…</string>
+    <string name="lint_profile_coachk_assessing">Coach K bewertet die verknüpfte Evidenz und die Antwort auf die geänderte Bedingung…</string>
+    <string name="lint_profile_add_scenario">Füge ein Szenario mit geänderter Bedingung und eine konkrete Anpassung hinzu (je mindestens 20 Zeichen).</string>
+    <string name="lint_profile_cycle_too_large">Der gespeicherte Zyklus ist zu groß, um ihn sicher zu bewerten.</string>
+    <string name="lint_profile_assessment_saved">Bewertung gespeichert. Feedback ist unter Wachstum verfügbar.</string>
+    <string name="lint_profile_invalid_rubric">Coach K hat eine ungültige Zyklus-Rubrik zurückgegeben: %1$s</string>
+    <string name="lint_profile_assessment_failed">Coach-K-Bewertung fehlgeschlagen: %1$s</string>
+    <string name="lint_profile_prepare_failed">Zyklus-Evidenz konnte nicht vorbereitet werden: %1$s</string>
+    <string name="lint_session_summary">"%1$s" · %2$s · %3$s Min. · %4$s Spieler</string>
+    <string name="lint_session_describe_problem">Beschreibe das Problem zuerst etwas genauer (mindestens 12 Zeichen).</string>
+    <string name="lint_session_pdf_failed">Das PDF konnte auf diesem Gerät nicht geöffnet werden. Dein Plan ist gespeichert — versuche es erneut.</string>
+    <string name="lint_session_delete_archived_question">Archivierten Eintrag löschen?</string>
+    <string name="lint_session_store_failed">Dieses Gerät konnte die Einheit nicht speichern. Sie ist noch hier, geht aber verloren, wenn die App geschlossen wird — schaffe etwas Platz und speichere erneut.</string>
+</resources>

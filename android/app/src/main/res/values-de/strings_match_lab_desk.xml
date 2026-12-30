@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MatchLab your-match desk copy (27 Dec 2026): desk chrome,
+     figures, reads chrome, work-from-the-read card with practice
+     tasks and archive form. The screen resolves the same copy
+     from MatchLabDeskCopy EN/DE tables via one german flag;
+     these resources are the resource form, asserted equal to the
+     tables per index by MatchLabDeskGermanStringsTest. EN in
+     values/ and values-en/ mirrors the former literals exactly;
+     DE in values-de/ differs for every key. CHECKED_PERSONAL_USE:
+     German checked by the lane author against the EN source,
+     du-form; stored values stay canonical, only display copy is
+     localised. -->
+<resources>
+
+    <string name="mld_desk_kicker">SPIELSTUDIE · DEIN SPIEL</string>
+    <string name="mld_desk_title">Dein Spiel</string>
+    <string name="mld_empty_title">Noch keine Spielereignisse</string>
+    <string name="mld_empty_body">Erfasse zuerst Ereignisse an der Seitenlinie. Die Datenlesart und die Clipliste arbeiten beide aus diesem Protokoll, daher gibt es vorher nichts Ehrliches zu zeigen.</string>
+    <string name="mld_empty_action">Spielereignisse erfassen</string>
+    <string name="mld_pro_match_button">Profispiel studieren — Video + Daten</string>
+    <string name="mld_tracking_button">Tracking-Clip — Positionen aus einem umgewandelten Clip</string>
+    <string name="mld_session_back">%1$s Sitzung</string>
+    <string name="mld_journey_lesson">Lektion</string>
+    <string name="mld_journey_study">Spielstudie</string>
+    <string name="mld_journey_decision">Entscheidung</string>
+    <string name="mld_journey_review">Rückblick</string>
+    <string name="mld_journey_current">%1$s, aktuell</string>
+    <string name="mld_stage_no_clip">Noch kein Clip — füge einen hinzu, und er öffnet sich dort, wo du ihn markiert hast.</string>
+    <string name="mld_stage_add_clip">%1$s Clip von diesem Gerät hinzufügen</string>
+    <string name="mld_stage_open_clip">Diesen Clip öffnen</string>
+    <string name="mld_stage_add_clip_plain">Clip von diesem Gerät hinzufügen</string>
+    <string name="mld_layer_shots">%1$s Schüsse</string>
+    <string name="mld_layer_heat">%1$s Wärmekarte</string>
+    <string name="mld_layer_moments">%1$s Momente</string>
+    <string name="mld_caption_heat">%1$s wo dein Protokoll lebte — dunkler heißt mehr vom Spiel.</string>
+    <string name="mld_caption_events">%1$s deine Ereignisse · %2$s deine Momente · nach Drittel platziert, nicht am genauen Ort.</string>
+    <string name="mld_fig_events">Ereignisse</string>
+    <string name="mld_fig_ours">%1$s Unsere</string>
+    <string name="mld_fig_theirs">%1$s Ihre</string>
+    <string name="mld_fig_our_xg">UNSER xG (ERFASST)</string>
+    <string name="mld_fig_their_xg">IHR xG (ERFASST)</string>
+    <string name="mld_third_defence">Abwehr</string>
+    <string name="mld_third_middle">Mitte</string>
+    <string name="mld_third_attack">Angriff</string>
+    <string name="mld_third_bar">%1$s · UNSERE %2$d · IHRE %3$d</string>
+    <string name="mld_reads_title">Was das Protokoll aufwirft</string>
+    <string name="mld_reads_sub">Fragen, keine Befunde.</string>
+    <string name="mld_players_title">Pro Spieler</string>
+    <string name="mld_players_none">Keine Spieler erfasst.</string>
+    <plurals name="mld_players_named">
+        <item quantity="one">%1$d benannt.</item>
+        <item quantity="other">%1$d benannt.</item>
+    </plurals>
+    <string name="mld_pass_links_ours">ERFASSTE PASSVERBINDUNGEN · UNSERE</string>
+    <string name="mld_pass_links_theirs">ERFASSTE PASSVERBINDUNGEN · IHRE</string>
+    <string name="mld_work_title">Arbeite aus der Lesart</string>
+    <string name="mld_work_done">Erledigt — in deinem Portfolio festgehalten.</string>
+    <string name="mld_work_check">Prüfe, ob es gewirkt hat: %1$s</string>
+    <string name="mld_work_mark_done">Als erledigt markieren</string>
+    <string name="mld_work_take_on">Nimm das an</string>
+    <string name="mld_work_questions">Das sind Fragen, die das Protokoll aufwirft, keine Befunde. Die App leitet keine Ursachen ab und bewertet die Leistung nicht.</string>
+    <string name="mld_archive_title">Dieses Spiel archivieren</string>
+    <string name="mld_archive_opponent">Gegner</string>
+    <string name="mld_archive_note">Scout-Notiz — eine Zeile, beim nächsten Spiel gegen sie wiederverwendet</string>
+    <string name="mld_archive_nothing">Noch nichts zu archivieren</string>
+    <string name="mld_archive_done">Spiel archiviert</string>
+    <string name="mld_task_band_title">Erfasse die ruhige Phase</string>
+    <plurals name="mld_task_band_instruction">
+        <item quantity="one">Nächstes Spiel: Erfasse jedes Ereignis im Zeitfenster %1$s — dem Zeitfenster, in dem dein Protokoll ruhig wurde (%2$d Ereignis). Notiere bei jedem die Minute, damit das Zeitfenster überhaupt gelesen werden kann.</item>
+        <item quantity="other">Nächstes Spiel: Erfasse jedes Ereignis im Zeitfenster %1$s — dem Zeitfenster, in dem dein Protokoll ruhig wurde (%2$d Ereignisse). Notiere bei jedem die Minute, damit das Zeitfenster überhaupt gelesen werden kann.</item>
+    </plurals>
+    <string name="mld_task_band_check">Das Zeitfenster %1$s enthält mindestens so viele Ereignisse wie das vollste Zeitfenster.</string>
+    <string name="mld_task_band_fallback">ohne Angabe</string>
+    <string name="mld_task_no_minute_title">Setze Minuten ins Protokoll</string>
+    <plurals name="mld_task_no_minute_instruction">
+        <item quantity="one">%1$d Ereignis hat keine Minute und liegt daher außerhalb der Abschnittsverteilung. Geh das Protokoll durch und ergänze bei jedem die Minute — selbst eine ungefähre Minute ist besser als keine.</item>
+        <item quantity="other">%1$d Ereignisse haben keine Minute und liegen daher außerhalb der Abschnittsverteilung. Geh das Protokoll durch und ergänze bei jedem die Minute — selbst eine ungefähre Minute ist besser als keine.</item>
+    </plurals>
+    <string name="mld_task_no_minute_check">Keinem Ereignis im Protokoll fehlt eine Minute.</string>
+    <string name="mld_task_asymmetry_title">Verteidige die Asymmetrie</string>
+    <string name="mld_task_asymmetry_instruction">Die meisten deiner Ereignisse sind ein Typ und die meisten ihrer ein anderer. Entscheide: Wurde so das Spiel gespielt, oder hast du so erfasst? Schreib die Antwort auf und nenne dann den einen Typ, den du nächstes Spiel bewusst erfassen wirst, um sie zu prüfen.</string>
+    <string name="mld_task_asymmetry_check">Du kannst aus dem Protokoll sagen, ob die Asymmetrie das Spiel oder das Erfassen ist.</string>
+    <string name="mld_task_cluster_title">Verteidige die Häufung</string>
+    <string name="mld_task_cluster_instruction">Deine Ereignisse häufen sich in einem Drittel. Entscheide: Wurde dort das Spiel gespielt, oder schaust du dort eher hin? Nenne das Drittel, das du nächstes Spiel bewusst beobachten wirst, und was du dort zu finden erwartest.</string>
+    <string name="mld_task_cluster_check">Du kannst aus dem Protokoll sagen, ob die Häufung das Spiel oder dein Hinschauen ist.</string>
+    <plurals name="mld_task_thin_title">
+        <item quantity="one">Erfasse %1$d Ereignis</item>
+        <item quantity="other">Erfasse %1$d Ereignisse</item>
+    </plurals>
+    <plurals name="mld_task_thin_instruction">
+        <item quantity="one">Nur %1$d Ereignis ist erfasst — etwa %2$d würden ein stabileres Bild geben. Erfasse nächstes Spiel weiter, bis die Zahl %2$d erreicht, Minuten inklusive.</item>
+        <item quantity="other">Nur %1$d Ereignisse sind erfasst — etwa %2$d würden ein stabileres Bild geben. Erfasse nächstes Spiel weiter, bis die Zahl %2$d erreicht, Minuten inklusive.</item>
+    </plurals>
+    <plurals name="mld_task_thin_check">
+        <item quantity="one">Das Protokoll enthält %1$d Ereignis mit Minuten.</item>
+        <item quantity="other">Das Protokoll enthält %1$d Ereignisse mit Minuten.</item>
+    </plurals>
+</resources>

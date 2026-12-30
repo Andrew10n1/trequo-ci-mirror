@@ -1,0 +1,29 @@
+{
+  "provenance": "DETECTED_FROM_VIDEO",
+  "personal_use_only": true,
+  "video": "synthetic-detections.json",
+  "model": "precomputed detections",
+  "model_licence": "n/a (precomputed detections supplied by owner)",
+  "weights_sha256": null,
+  "imgsz": 1280,
+  "identity_policy": "anonymous track ids only; no name/number/identity is detected or asserted",
+  "quality_gates": {
+    "homography_mean_err_m": 0.0,
+    "homography_ok": true,
+    "median_players_per_frame": 21,
+    "frames_over_23_players": 0,
+    "ball_observed_rate": 0.67,
+    "observed_points": 2242,
+    "interpolated_points": 153,
+    "usable": true,
+    "dropped": {
+      "low_conf": 0,
+      "outside_pitch": 0,
+      "bad_class": 0
+    },
+    "jump_points_removed": 0,
+    "team_colour_separation": 248.0,
+    "team_assignment": "jersey-colour cluster (inferred, not identity)",
+    "tracks": 24
+  }
+}

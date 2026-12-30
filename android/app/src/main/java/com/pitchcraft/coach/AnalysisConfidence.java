@@ -1,0 +1,666 @@
+package com.pitchcraft.coach;
+
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Uncertainty and reliability for match-analysis numbers (data-analysis
+ * professional upgrade, Dec 2026). Pure Java, no Android classes, no new
+ * dependencies; Java 17 source level as configured in android/app/build.gradle.
+ *
+ * <p>What this class is for: a count, share or xG total on its own invites
+ * over-reading, especially from one match or a trimmed sample. Every helper
+ * here attaches the sample size and an honest range to the number, or says
+ * plainly that there is not enough data to read it. Nothing here grades a
+ * performance, finds a cause, or turns one match into a prediction.
+ *
+ * <p>Methods, stated so a reader can check them:
+ * <ul>
+ *   <li>Proportions use the Wilson score interval (approx. 95%, z = 1.96),
+ *       which behaves at 0% and 100% and at small n where the plain
+ *       plus/minus standard-error interval does not.</li>
+ *   <li>An xG sum's range is a normal approximation to the goal count if
+ *       each shot scored independently with probability equal to its
+ *       provider xG: mean = sum of xG, variance = sum of xG(1 - xG),
+ *       range = mean plus/minus 1.96 standard deviations, clipped to
+ *       [0, shots]. It is a finishing-variance range. It is NOT uncertainty
+ *       in the provider's xG model, which this app cannot estimate from the
+ *       file, and independence is an approximation (game state, rebounds and
+ *       score effects correlate shots). Every reading labels it "approx."</li>
+ *   <li>Shrinkage pulls a small-sample rate toward a stated prior:
+ *       (successes + priorMean * priorStrength) / (n + priorStrength).
+ *       The prior is an assumption the caller must name; it is never hidden
+ *       inside a reading.</li>
+ *   <li>The reliability grade is a sample-size and coverage label for
+ *       describing this data only. The thresholds are explicit starting
+ *       rules, not validated cut-offs, and a high grade never makes a
+ *       metric causal or predictive.</li>
+ *   <li>Calibration (Brier score and expected calibration error) checks
+ *       whether probabilities meant what they said on the shots they were
+ *       given for. ECE depends on the binning, so the bin count is always
+ *       reported with it.</li>
+ * </ul>
+ *
+ * <p>Honest limit that applies to every caller: event data is not tracking
+ * data. It records on-ball events and their locations; it does not record
+ * where the other 21 players were (shot freeze frames aside, where the file
+ * carries them), so no reading built on it may claim pitch control, team
+ * shape between events, or a defensive line's true position.
+ */
+final class AnalysisConfidence {
+
+    /** z for an approx. 95% interval. */
+    static final double Z_95 = 1.959963984540054;
+
+    /** English caveat, kept for existing direct readers; prefer the flag form. */
+    static final String EVENT_DATA_CAVEAT =
+            AnalysisConfidenceCopy.copy(false, AnalysisConfidenceCopy.C_EVENT_CAVEAT);
+
+    /** English caveat, kept for existing direct readers; prefer the flag form. */
+    static final String ONE_MATCH_CAVEAT =
+            AnalysisConfidenceCopy.copy(false, AnalysisConfidenceCopy.C_ONE_MATCH_CAVEAT);
+
+    static boolean german() {
+        return "de".equals(Locale.getDefault().getLanguage());
+    }
+
+    static String eventDataCaveat(boolean german) {
+        return AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_EVENT_CAVEAT);
+    }
+
+    static String oneMatchCaveat(boolean german) {
+        return AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_ONE_MATCH_CAVEAT);
+    }
+
+    private AnalysisConfidence() {
+    }
+
+    // ---------------------------------------------------------- proportions
+
+    /** A proportion with its Wilson interval. Undefined when n is 0. */
+    static final class Interval {
+        final int successes;
+        final int n;
+        /** successes / n, or NaN when n is 0. */
+        final double estimate;
+        final double low;
+        final double high;
+
+        Interval(int successes, int n, double estimate, double low, double high) {
+            this.successes = successes;
+            this.n = n;
+            this.estimate = estimate;
+            this.low = low;
+            this.high = high;
+        }
+
+        boolean defined() {
+            return n > 0;
+        }
+
+        double width() {
+            return high - low;
+        }
+    }
+
+    /** Approx. 95% Wilson score interval for successes out of n. */
+    static Interval wilson(int successes, int n) {
+        return wilson(successes, n, Z_95);
+    }
+
+    static Interval wilson(int successes, int n, double z) {
+        if (n <= 0) return new Interval(0, 0, Double.NaN, 0.0, 1.0);
+        int k = Math.max(0, Math.min(n, successes));
+        double zz = (Double.isNaN(z) || Double.isInfinite(z) || z <= 0) ? Z_95 : z;
+        double p = (double) k / n;
+        double denom = 1.0 + zz * zz / n;
+        double centre = (p + zz * zz / (2.0 * n)) / denom;
+        double half = zz * Math.sqrt(p * (1.0 - p) / n + zz * zz / (4.0 * n * n)) / denom;
+        return new Interval(k, n, p,
+                Math.max(0.0, centre - half), Math.min(1.0, centre + half));
+    }
+
+    /**
+     * One line a coach can read: "Label: 8 of 10 (80%; approx. 95% Wilson
+     * interval 49-94%, n=10)." The interval is part of the number, not a
+     * footnote, so a small sample cannot borrow a big sample's certainty.
+     */
+    static String proportionReading(String label, int successes, int n) {
+        return proportionReading(label, successes, n, german());
+    }
+
+    static String proportionReading(String label, int successes, int n, boolean german) {
+        String name = label == null || label.isEmpty()
+                ? AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_SHARE_LABEL) : label;
+        Interval in = wilson(successes, n);
+        if (!in.defined()) {
+            return AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_PROPORTION_NONE, name);
+        }
+        return AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_PROPORTION, name, in.successes, in.n,
+                percent(in.estimate, german), percent(in.low, german),
+                percent(in.high, german));
+    }
+
+    static String percent(double value) {
+        return percent(value, german());
+    }
+
+    static String percent(double value, boolean german) {
+        if (Double.isNaN(value)) return AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_PERCENT_UNKNOWN);
+        return Math.round(clamp01(value) * 100.0) + "%";
+    }
+
+    // ------------------------------------------------------------------ xG
+
+    /** A provider-xG sum with its approx. goal-count range (see class note). */
+    static final class XgSum {
+        /** Shots that carried a usable provider xG value. */
+        final int shots;
+        /** Values dropped as missing or malformed (NaN / infinite). */
+        final int excluded;
+        final double sum;
+        final double sd;
+        final double low;
+        final double high;
+
+        XgSum(int shots, int excluded, double sum, double sd, double low, double high) {
+            this.shots = shots;
+            this.excluded = excluded;
+            this.sum = sum;
+            this.sd = sd;
+            this.low = low;
+            this.high = high;
+        }
+
+        boolean defined() {
+            return shots > 0;
+        }
+
+        String reading(String label) {
+            return reading(label, german());
+        }
+
+        String reading(String label, boolean german) {
+            String name = label == null || label.isEmpty() ? "xG" : label;
+            if (!defined()) {
+                return AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_XG_NONE, name);
+            }
+            return AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_XG_READING, name, fmt(sum, german), shots,
+                    AnalysisConfidenceCopy.copy(german, shots == 1 ? AnalysisConfidenceCopy.C_SHOT_ONE
+                            : AnalysisConfidenceCopy.C_SHOT_MANY),
+                    fmt(low, german), fmt(high, german), fmt(sd, german));
+        }
+    }
+
+    static XgSum xgSum(double[] values) {
+        int shots = 0;
+        int excluded = 0;
+        double sum = 0.0;
+        double variance = 0.0;
+        if (values != null) {
+            for (double v : values) {
+                if (Double.isNaN(v) || Double.isInfinite(v)) {
+                    excluded++;
+                    continue;
+                }
+                double p = clamp01(v);
+                shots++;
+                sum += p;
+                variance += p * (1.0 - p);
+            }
+        }
+        double sd = Math.sqrt(variance);
+        double low = Math.max(0.0, sum - Z_95 * sd);
+        double high = Math.min(shots, sum + Z_95 * sd);
+        return new XgSum(shots, excluded, sum, sd, low, high);
+    }
+
+    static XgSum xgSum(List<Double> values) {
+        if (values == null) return xgSum((double[]) null);
+        double[] arr = new double[values.size()];
+        for (int i = 0; i < values.size(); i++) {
+            Double v = values.get(i);
+            arr[i] = v == null ? Double.NaN : v.doubleValue();
+        }
+        return xgSum(arr);
+    }
+
+    // ------------------------------------------------------------- shrinkage
+
+    /**
+     * A rate pulled toward a prior, for comparing small samples (a player,
+     * a zone, a set-piece type) without pretending 2 of 2 beats 18 of 20.
+     * priorStrength is in "prior cases": 20 means the prior counts like 20
+     * extra cases. NaN when there is neither data nor prior.
+     */
+    static double shrunkRate(int successes, int n, double priorMean, double priorStrength) {
+        double strength = Math.max(0.0, Double.isNaN(priorStrength) ? 0.0 : priorStrength);
+        int cases = Math.max(0, n);
+        int k = Math.max(0, Math.min(cases, successes));
+        if (cases + strength <= 0.0) return Double.NaN;
+        return (k + clamp01(priorMean) * strength) / (cases + strength);
+    }
+
+    /** The same pull for a mean (for example xG per shot). */
+    static double shrunkMean(double sum, int n, double priorMean, double priorStrength) {
+        double strength = Math.max(0.0, Double.isNaN(priorStrength) ? 0.0 : priorStrength);
+        int cases = Math.max(0, n);
+        if (cases + strength <= 0.0 || Double.isNaN(sum)) return Double.NaN;
+        double prior = Double.isNaN(priorMean) ? 0.0 : priorMean;
+        return (sum + prior * strength) / (cases + strength);
+    }
+
+    /** How much of a shrunk estimate is data rather than prior: n / (n + strength). */
+    static double shrinkageWeight(int n, double priorStrength) {
+        double strength = Math.max(0.0, Double.isNaN(priorStrength) ? 0.0 : priorStrength);
+        int cases = Math.max(0, n);
+        if (cases + strength <= 0.0) return Double.NaN;
+        return cases / (cases + strength);
+    }
+
+    static String shrinkageReading(String label, int successes, int n,
+                                   double priorMean, double priorStrength, String priorLabel) {
+        return shrinkageReading(label, successes, n, priorMean, priorStrength, priorLabel,
+                german());
+    }
+
+    static String shrinkageReading(String label, int successes, int n,
+                                   double priorMean, double priorStrength, String priorLabel,
+                                   boolean german) {
+        String name = label == null || label.isEmpty()
+                ? AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_RATE_LABEL) : label;
+        String prior = priorLabel == null || priorLabel.isEmpty()
+                ? AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_PRIOR_DEFAULT) : priorLabel;
+        double shrunk = shrunkRate(successes, n, priorMean, priorStrength);
+        if (Double.isNaN(shrunk)) {
+            return AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_SHRINKAGE_NONE, name);
+        }
+        String raw = n > 0
+                ? AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_SHRINKAGE_RAW,
+                        Math.max(0, Math.min(n, successes)), n,
+                        percent((double) Math.max(0, Math.min(n, successes)) / n, german))
+                : AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_SHRINKAGE_NO_CASES);
+        return AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_SHRINKAGE, name, raw, prior,
+                percent(priorMean, german), fmt(Math.max(0.0, priorStrength), german),
+                percent(shrunk, german));
+    }
+
+    // ------------------------------------------------------------ reliability
+
+    /**
+     * Sample-size / coverage grade for describing this data. Ordinal order
+     * is worst to best; grade() takes the worse of the n cap and the
+     * coverage cap, so a large but mostly-missing sample cannot grade high.
+     */
+    enum Grade {
+        INSUFFICIENT("insufficient"),
+        VERY_LOW("very low"),
+        LOW("low"),
+        MODERATE("moderate"),
+        HIGH("high");
+
+        final String label;
+
+        Grade(String label) {
+            this.label = label;
+        }
+
+        String labelFor(boolean german) {
+            return AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_GRADE_INSUFFICIENT + ordinal());
+        }
+    }
+
+    /**
+     * Grade from n and coverage (share of the intended data actually
+     * present, 0-1). Coverage NaN means unknown and caps the grade at
+     * moderate: unknown completeness must not read as complete.
+     * Thresholds: n under 10 very low, under 30 low, under 100 moderate;
+     * coverage under 50% very low, under 80% low, under 95% moderate.
+     */
+    static Grade grade(int n, double coverage) {
+        if (n <= 0) return Grade.INSUFFICIENT;
+        Grade byN = n < 10 ? Grade.VERY_LOW
+                : n < 30 ? Grade.LOW
+                : n < 100 ? Grade.MODERATE : Grade.HIGH;
+        Grade cap;
+        if (Double.isNaN(coverage)) {
+            cap = Grade.MODERATE;
+        } else {
+            double c = clamp01(coverage);
+            if (c <= 0.0) return Grade.INSUFFICIENT;
+            cap = c < 0.50 ? Grade.VERY_LOW
+                    : c < 0.80 ? Grade.LOW
+                    : c < 0.95 ? Grade.MODERATE : Grade.HIGH;
+        }
+        return byN.ordinal() <= cap.ordinal() ? byN : cap;
+    }
+
+    /** Grade when coverage is not known (capped at moderate; see above). */
+    static Grade grade(int n) {
+        return grade(n, Double.NaN);
+    }
+
+    static String reliabilityReading(String what, int n, double coverage) {
+        return reliabilityReading(what, n, coverage, null, german());
+    }
+
+    static String reliabilityReading(String what, int n, double coverage, String coverageLabel) {
+        return reliabilityReading(what, n, coverage, coverageLabel, german());
+    }
+
+    static String reliabilityReading(String what, int n, double coverage, String coverageLabel,
+                                     boolean german) {
+        String name = what == null || what.isEmpty()
+                ? AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_THIS_READING) : what;
+        String label = coverageLabel == null || coverageLabel.isEmpty()
+                ? AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_COVERAGE_LABEL) : coverageLabel;
+        String coverageText = Double.isNaN(coverage)
+                ? AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_COVERAGE_UNKNOWN, label)
+                : label + " " + percent(coverage, german);
+        return AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_RELIABILITY, name,
+                grade(n, coverage).labelFor(german), Math.max(0, n), coverageText);
+    }
+
+    // ------------------------------------------------------------ calibration
+
+    /** Whether probabilities meant what they said, on the cases scored. */
+    static final class Calibration {
+        final int n;
+        final int bins;
+        final double brier;
+        final double ece;
+        /** Outcome rate in the scored cases. */
+        final double baseRate;
+        /** 1 - Brier / base-rate Brier; NaN when every outcome was the same. */
+        final double brierSkill;
+
+        Calibration(int n, int bins, double brier, double ece, double baseRate, double brierSkill) {
+            this.n = n;
+            this.bins = bins;
+            this.brier = brier;
+            this.ece = ece;
+            this.baseRate = baseRate;
+            this.brierSkill = brierSkill;
+        }
+
+        boolean defined() {
+            return n > 0 && !Double.isNaN(brier);
+        }
+
+        String reading(String label) {
+            return reading(label, german());
+        }
+
+        String reading(String label, boolean german) {
+            String name = label == null || label.isEmpty()
+                    ? AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_CALIBRATION_LABEL) : label;
+            if (!defined()) {
+                return AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_CALIBRATION_NONE, name);
+            }
+            String skill = Double.isNaN(brierSkill)
+                    ? ""
+                    : " " + AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_BRIER_SKILL, fmt(brierSkill, german));
+            return AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_CALIBRATION, name, fmt(brier, german), fmt(ece, german),
+                    bins, n, percent(baseRate, german), skill);
+        }
+    }
+
+    /** Brier score: mean squared error of probabilities against 0/1 outcomes. NaN if undefined. */
+    static double brier(double[] probabilities, boolean[] outcomes) {
+        return calibration(probabilities, outcomes, 10).brier;
+    }
+
+    static double brier(double[] probabilities, int[] outcomes) {
+        return calibration(probabilities, toBoolean(outcomes), 10).brier;
+    }
+
+    /**
+     * Expected calibration error with equal-width bins over [0, 1] (the top
+     * bin includes 1.0): the case-weighted mean of |mean probability -
+     * outcome rate| per bin. Bins at or below 0 mean the default 10.
+     */
+    static double expectedCalibrationError(double[] probabilities, boolean[] outcomes, int bins) {
+        return calibration(probabilities, outcomes, bins).ece;
+    }
+
+    static double expectedCalibrationError(double[] probabilities, int[] outcomes, int bins) {
+        return calibration(probabilities, toBoolean(outcomes), bins).ece;
+    }
+
+    static Calibration calibration(double[] probabilities, boolean[] outcomes, int bins) {
+        int binCount = bins <= 0 ? 10 : Math.min(50, bins);
+        if (probabilities == null || outcomes == null
+                || probabilities.length != outcomes.length || probabilities.length == 0) {
+            return new Calibration(0, binCount, Double.NaN, Double.NaN, Double.NaN, Double.NaN);
+        }
+        int n = 0;
+        int goals = 0;
+        double squaredError = 0.0;
+        double[] binProbSum = new double[binCount];
+        int[] binCases = new int[binCount];
+        int[] binOutcomes = new int[binCount];
+        for (int i = 0; i < probabilities.length; i++) {
+            double p = probabilities[i];
+            if (Double.isNaN(p) || Double.isInfinite(p)) continue;
+            p = clamp01(p);
+            int y = outcomes[i] ? 1 : 0;
+            n++;
+            goals += y;
+            squaredError += (p - y) * (p - y);
+            int bin = Math.min(binCount - 1, (int) (p * binCount));
+            binProbSum[bin] += p;
+            binCases[bin]++;
+            binOutcomes[bin] += y;
+        }
+        if (n == 0) {
+            return new Calibration(0, binCount, Double.NaN, Double.NaN, Double.NaN, Double.NaN);
+        }
+        double brier = squaredError / n;
+        double baseRate = (double) goals / n;
+        double ece = 0.0;
+        for (int b = 0; b < binCount; b++) {
+            if (binCases[b] == 0) continue;
+            double meanP = binProbSum[b] / binCases[b];
+            double rate = (double) binOutcomes[b] / binCases[b];
+            ece += ((double) binCases[b] / n) * Math.abs(meanP - rate);
+        }
+        double reference = baseRate * (1.0 - baseRate);
+        double skill = reference > 0.0 ? 1.0 - brier / reference : Double.NaN;
+        return new Calibration(n, binCount, brier, ece, baseRate, skill);
+    }
+
+    private static boolean[] toBoolean(int[] outcomes) {
+        if (outcomes == null) return null;
+        boolean[] out = new boolean[outcomes.length];
+        for (int i = 0; i < outcomes.length; i++) out[i] = outcomes[i] != 0;
+        return out;
+    }
+
+    // ----------------------------------------------------------- interpretation
+
+    /**
+     * The guided reading that travels with a number: what it means, what it
+     * does not prove, and the next check that could change the reading.
+     * A number without the second and third lines is an invitation to
+     * over-claim; callers should show all three or none.
+     */
+    static final class Interpretation {
+        final String means;
+        final String doesNotProve;
+        final String nextCheck;
+        final boolean german;
+
+        Interpretation(String means, String doesNotProve, String nextCheck) {
+            this(means, doesNotProve, nextCheck, german());
+        }
+
+        Interpretation(String means, String doesNotProve, String nextCheck, boolean german) {
+            this.means = means == null ? "" : means;
+            this.doesNotProve = doesNotProve == null ? "" : doesNotProve;
+            this.nextCheck = nextCheck == null ? "" : nextCheck;
+            this.german = german;
+        }
+
+        String text() {
+            return textFor(german);
+        }
+
+        String textFor(boolean german) {
+            StringBuilder sb = new StringBuilder();
+            if (!means.isEmpty()) {
+                sb.append(AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_MEANS_PREFIX))
+                        .append(' ').append(means);
+            }
+            if (!doesNotProve.isEmpty()) {
+                if (sb.length() > 0) sb.append(' ');
+                sb.append(AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_NOT_PROVE_PREFIX))
+                        .append(' ').append(doesNotProve);
+            }
+            if (!nextCheck.isEmpty()) {
+                if (sb.length() > 0) sb.append(' ');
+                sb.append(AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_NEXT_CHECK_PREFIX))
+                        .append(' ').append(nextCheck);
+            }
+            return sb.toString();
+        }
+    }
+
+    static Interpretation interpretation(String means, String doesNotProve, String nextCheck) {
+        return new Interpretation(means, doesNotProve, nextCheck);
+    }
+
+    static Interpretation interpretation(String means, String doesNotProve, String nextCheck,
+                                         boolean german) {
+        return new Interpretation(means, doesNotProve, nextCheck, german);
+    }
+
+    /** Guided reading for a proportion, with its interval doing the talking. */
+    static Interpretation proportionInterpretation(String label, int successes, int n,
+                                                   String nextCheck) {
+        return proportionInterpretation(label, successes, n, nextCheck, german());
+    }
+
+    static Interpretation proportionInterpretation(String label, int successes, int n,
+                                                   String nextCheck, boolean german) {
+        Interval in = wilson(successes, n);
+        String name = label == null || label.isEmpty()
+                ? AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_THIS_SHARE) : label;
+        if (!in.defined()) {
+            return new Interpretation(
+                    AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_PROP_INTERP_NONE_MEANS, name),
+                    AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_PROP_INTERP_NONE_NOT),
+                    nextCheck == null || nextCheck.isEmpty()
+                            ? AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_PROP_INTERP_NONE_NEXT)
+                            : nextCheck,
+                    german);
+        }
+        return new Interpretation(
+                AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_PROP_INTERP_MEANS, name,
+                        percent(in.estimate, german), percent(in.low, german),
+                        percent(in.high, german), in.n),
+                AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_PROP_INTERP_NOT),
+                nextCheck == null || nextCheck.isEmpty()
+                        ? AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_PROP_INTERP_NEXT)
+                        : nextCheck,
+                german);
+    }
+
+    /** Guided reading for an xG total against the goals actually scored. */
+    static Interpretation xgInterpretation(String label, XgSum xg, int goals) {
+        return xgInterpretation(label, xg, goals, german());
+    }
+
+    static Interpretation xgInterpretation(String label, XgSum xg, int goals, boolean german) {
+        String name = label == null || label.isEmpty()
+                ? AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_THIS_TEAM) : label;
+        if (xg == null || !xg.defined()) {
+            return new Interpretation(
+                    AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_XG_INTERP_NONE_MEANS, name),
+                    AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_XG_INTERP_NONE_NOT),
+                    AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_XG_INTERP_NONE_NEXT),
+                    german);
+        }
+        boolean inside = goals >= xg.low && goals <= xg.high;
+        return new Interpretation(
+                AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_XG_INTERP_MEANS, name, fmt(xg.sum, german), xg.shots,
+                        goals, fmt(xg.low, german), fmt(xg.high, german),
+                        AnalysisConfidenceCopy.copy(german, inside ? AnalysisConfidenceCopy.C_INSIDE
+                                : AnalysisConfidenceCopy.C_OUTSIDE)),
+                AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_XG_INTERP_NOT),
+                AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_XG_INTERP_NEXT),
+                german);
+    }
+
+    // ----------------------------------------------------------------- export
+
+    /**
+     * The methods / provenance / caveats block that belongs at the end of
+     * every exported analysis report or PDF. sourceLabel names where the
+     * events came from (provider, hand log, import); pass "" only when it
+     * genuinely was not recorded, and the block says so rather than
+     * inventing a provenance. coverage NaN means unknown.
+     */
+    static String methodsBlock(String sourceLabel, int n, double coverage, String sampleNote) {
+        return methodsBlock(sourceLabel, n, coverage, sampleNote, german());
+    }
+
+    static String methodsBlock(String sourceLabel, int n, double coverage, String sampleNote,
+                               boolean german) {
+        StringBuilder sb = new StringBuilder();
+        sb.append(AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_METHODS_HEADER)).append("\n");
+        sb.append("-------------------------------\n");
+        sb.append(AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_METHODS_SOURCE,
+                sourceLabel == null || sourceLabel.isEmpty()
+                        ? AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_METHODS_SOURCE_MISSING)
+                        : sourceLabel));
+        String coverageText = Double.isNaN(coverage)
+                ? AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_METHODS_COVERAGE_UNKNOWN)
+                : AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_METHODS_COVERAGE,
+                        percent(coverage, german));
+        sb.append(AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_METHODS_SAMPLE,
+                Math.max(0, n), coverageText));
+        sb.append(AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_METHODS_GRADE,
+                grade(n, coverage).labelFor(german)));
+        if (sampleNote != null && !sampleNote.isEmpty()) {
+            sb.append("- ").append(sampleNote).append("\n");
+        }
+        sb.append("- ").append(eventDataCaveat(german)).append("\n");
+        sb.append(AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_METHODS_SHARES));
+        sb.append(AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_METHODS_XG));
+        sb.append(AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_METHODS_METRICS));
+        sb.append("- ").append(oneMatchCaveat(german)).append(' ')
+                .append(AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_METHODS_COMPARE));
+        return sb.toString();
+    }
+
+    /** Report text with the methods block appended once (never twice). */
+    static String withMethodsFooter(String content, String sourceLabel, int n,
+                                    double coverage, String sampleNote) {
+        return withMethodsFooter(content, sourceLabel, n, coverage, sampleNote, german());
+    }
+
+    static String withMethodsFooter(String content, String sourceLabel, int n,
+                                    double coverage, String sampleNote, boolean german) {
+        String body = content == null ? "" : content;
+        if (body.contains(AnalysisConfidenceCopy.copy(false, AnalysisConfidenceCopy.C_METHODS_HEADER))
+                || body.contains(AnalysisConfidenceCopy.copy(true, AnalysisConfidenceCopy.C_METHODS_HEADER))) {
+            return body;
+        }
+        StringBuilder sb = new StringBuilder(body);
+        if (sb.length() > 0 && sb.charAt(sb.length() - 1) != '\n') sb.append('\n');
+        sb.append('\n').append(methodsBlock(sourceLabel, n, coverage, sampleNote, german));
+        return sb.toString();
+    }
+
+    // ---------------------------------------------------------------- helpers
+
+    static double clamp01(double value) {
+        if (Double.isNaN(value)) return 0.0;
+        return Math.max(0.0, Math.min(1.0, value));
+    }
+
+    private static String fmt(double value, boolean german) {
+        String text = String.format(Locale.ROOT, "%.2f", value);
+        return german ? text.replace('.', ',') : text;
+    }
+}

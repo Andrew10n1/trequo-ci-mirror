@@ -1,0 +1,7 @@
+# Desktop-only (owner PC). Never an Android dependency.
+# Route A (AGPL-3.0, see LICENCES.md):
+ultralytics
+opencv-python
+huggingface_hub
+# Route B clean licence (Apache-2.0) alternative:
+# rfdetr

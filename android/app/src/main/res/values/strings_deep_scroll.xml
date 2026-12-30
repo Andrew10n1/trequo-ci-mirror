@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DE deep-scroll silent-English fix (29 Dec 2026, proof-judge-1131 residual
+     #1): hub chrome below the fold that was hardcoded English in CreateHub,
+     LearnHub, ProfileHub and HomeHub, moved to resources. EN in values/ and
+     values-en/ (byte-identical), DE in values-de/. Lesson titles are
+     curriculum content and are not in this file. -->
+<resources>
+    <string name="deep_create_drill">Create a drill</string>
+    <string name="deep_create_drill_sub">Your own drill, in the library</string>
+    <string name="deep_learn_more">More in Learn</string>
+    <string name="deep_profile_settings_backup">Settings &amp; backup</string>
+    <string name="deep_profile_settings_backup_sub">Backup, settings and Cloud Sync</string>
+    <string name="deep_profile_continue_evidence">Continue building evidence</string>
+    <string name="deep_home_plan_from_problem">Plan from a problem</string>
+    <string name="deep_home_route">The route</string>
+    <string name="deep_create_drill_library">Drill Library</string>
+    <plurals name="deep_create_drill_library_sub"><item quantity="one">%1$d drill with diagrams</item><item quantity="other">%1$d drills with diagrams</item></plurals>
+    <string name="deep_create_notebook">Notebook</string>
+    <string name="deep_create_notebook_sub">Search observations, lesson answers and ideas</string>
+    <string name="deep_create_constraint">Constraint designer</string>
+    <string name="deep_create_constraint_sub">Space, numbers, rules — predict, test, compare</string>
+    <string name="deep_profile_more">More</string>
+    <string name="deep_profile_notebook">Football Notebook</string>
+    <string name="deep_profile_notebook_sub">Notes and lesson solutions</string>
+    <string name="deep_profile_players">Players &amp; Welfare</string>
+    <string name="deep_profile_players_sub">Plans and welfare checks</string>
+    <string name="deep_profile_portfolio">Practical portfolio</string>
+    <string name="deep_profile_portfolio_sub">Qualifications and your evidence</string>
+</resources>

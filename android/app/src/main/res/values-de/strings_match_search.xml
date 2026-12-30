@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Match-search chrome (26 Dec 2026): every user-visible literal owned by
+     MatchSearchActivity (kicker/title/back, source pills, fixture/open/
+     catalogue steps, data step, video step, hints, status/error lines,
+     no-connection banner) moved to resources. EN in values/ and values-en/
+     mirrors the former hardcoded strings exactly; DE in values-de/.
+     CHECKED_PERSONAL_USE: German checked by the lane author against the EN
+     source, du-form and Team/Katalog/Ereignisdaten as in existing DE strings.
+     Model constants (licence/honesty/coverage lines), ResourceHub labels and
+     catalogue/fixture row data are separate surfaces, not in this file. -->
+<resources>
+    <string name="ms_kicker">ANALYSE · SPIELSUCHE</string>
+    <string name="ms_title">Finde ein Spiel zum Studieren</string>
+    <string name="ms_back">← Zurück</string>
+    <string name="ms_loading_competitions">Wettbewerbe werden geladen…</string>
+    <string name="ms_pick_again">Wähle das Spiel noch einmal, um fortzufahren — dein Suchtext wurde behalten.</string>
+    <string name="ms_three_steps">Drei Schritte: Spiel finden, seine Ereignisdaten importieren, das offizielle Video finden. %1$s</string>
+    <string name="ms_recent_archive_pill">Aktuelle + Archiv-Kataloge — Top 5, Zamalek, WM, EM (kostenlos, automatische Aktualisierung)</string>
+    <string name="ms_refreshing_catalogues">Kataloge werden aktualisiert…</string>
+    <string name="ms_zamalek_pill">Zamalek SC — Ägypten-Archiv + CAF-Hinweise (API-Football-Archiv 2022–2024 mit deinem Schlüssel)</string>
+    <string name="ms_refreshing_egypt">Ägypten-Katalog wird aktualisiert…</string>
+    <string name="ms_koora_pill">Koora Now – aktuelle Zamalek-/CAF-Seite (persönliche Nutzung)</string>
+    <string name="ms_browse_statsbomb_pill">Im StatsBomb-Katalog stöbern (kostenlos, kein Schlüssel nötig)</string>
+    <string name="ms_api_football_pill">Spiele suchen: API-Football (kostenlose Stufe, 100/Tag)</string>
+    <string name="ms_football_data_pill">Spiele suchen: football-data.org (kostenlos, 13 Wettbewerbe)</string>
+    <string name="ms_needs_key_suffix">%1$s — braucht einen Schlüssel in den Einstellungen</string>
+    <string name="ms_search_by_team">Durchsuche %1$s nach Team und Datum. Ergebnisse werden NICHT zwischengespeichert — sie leben nur auf diesem Bildschirm, und die kostenlosen Stufen sind klein, also einmal suchen, nicht in Schleife. Nur ein importiertes Spiel wird gespeichert.</string>
+    <string name="ms_af_catalogue">API-Football-Katalog (dein Schlüssel, Archiv): Saisons des kostenlosen Plans %1$d–%2$d, 100 Anfragen/Tag. Die aktuelle Saison ist planbedingt gesperrt und sagt das auch, statt leer zu erscheinen. %3$s</string>
+    <string name="ms_season_selected">● Saison %1$d</string>
+    <string name="ms_season_unselected">○ Saison %1$d</string>
+    <string name="ms_load_catalogue_season">Katalog-Saison laden (24 Std. zwischengespeichert)</string>
+    <string name="ms_team_hint">Team (z. B. Arsenal)</string>
+    <string name="ms_from_hint">Von-Datum (JJJJ-MM-TT)</string>
+    <string name="ms_to_hint">Bis-Datum (JJJJ-MM-TT)</string>
+    <string name="ms_search_fixtures">Spiele suchen</string>
+    <string name="ms_open_refresh_line">%1$s Aktualisiert sich beim Öffnen/Suchen automatisch, wenn veraltet. %2$s %3$s</string>
+    <string name="ms_open_search_hint">Team, Wettbewerb oder Datum suchen (z. B. Zamalek, Arsenal 2026, WM)</string>
+    <string name="ms_search_refreshes">Suchen (aktualisiert, wenn veraltet)</string>
+    <string name="ms_refresh_now">Jetzt aktualisieren</string>
+    <plurals name="ms_open_matches_count">
+        <item quantity="one">%1$d Spiel. Hier nur Ergebnisse/Spielansetzungen; der nächste Schritt fügt Ereignisdaten hinzu, wo verfügbar, oder speichert nur das Video für die Analyse.</item>
+        <item quantity="other">%1$d Spiele. Hier nur Ergebnisse/Spielansetzungen; der nächste Schritt fügt Ereignisdaten hinzu, wo verfügbar, oder speichert nur das Video für die Analyse.</item>
+    </plurals>
+    <string name="ms_showing_first">Zeige die ersten %1$d — grenze die Suche ein.</string>
+    <string name="ms_catalogues_unreachable">Kataloge nicht erreichbar und keine gespeicherte Kopie — prüfe die Verbindung und tippe dann auf „Jetzt aktualisieren“.</string>
+    <plurals name="ms_catalogue_loaded">
+        <item quantity="one">%1$d Katalogspiel geladen. %2$s</item>
+        <item quantity="other">%1$d Katalogspiele geladen. %2$s</item>
+    </plurals>
+    <string name="ms_egypt_published">Die aktuelle Ägypten-Saison ist im CC0-Katalog veröffentlicht.</string>
+    <string name="ms_egypt_unpublished">Die aktuelle Ägypten-Saison ist noch nicht im CC0-Katalog veröffentlicht (bei dieser Aktualisierung geprüft) — Archiv wird gezeigt; aktuelle CAF-/Ägypten-Spiele brauchen deinen API-Football-Schlüssel in den Einstellungen.</string>
+    <string name="ms_pick_competition">Wähle einen Wettbewerb. Die Saisons folgen.</string>
+    <string name="ms_loading_matches">Spiele werden geladen…</string>
+    <string name="ms_catalogue_search_hint">Teams oder Datum suchen (z. B. Frankreich 2018)</string>
+    <string name="ms_search">Suchen</string>
+    <plurals name="ms_sb_matches_count">
+        <item quantity="one">%1$d Spiel, %2$d mit StatsBomb-Daten. Nur Spiele mit Daten können mit Daten importiert werden.</item>
+        <item quantity="other">%1$d Spiele, %2$d mit StatsBomb-Daten. Nur Spiele mit Daten können mit Daten importiert werden.</item>
+    </plurals>
+    <string name="ms_unavailable_with_data">Mit Daten nicht verfügbar: Dieses Spiel liegt außerhalb der Ereignisabdeckung der mitgelieferten Kataloge. Wähle ein Katalogspiel, importiere deinen eigenen Clip oder durchsuche die Spiel-APIs und speichere es nur als Video. Für dieses Spiel werden keine Daten erfunden.</string>
+    <string name="ms_import_data_for">Ereignisdaten importieren für</string>
+    <string name="ms_import_statsbomb_pill">StatsBomb-Daten importieren (alle Ereignisse, persönliche Recherche)</string>
+    <string name="ms_downloading_match_data">Spieldaten werden heruntergeladen…</string>
+    <string name="ms_official_clips_title">Offizielle Clips</string>
+    <string name="ms_clip_search_desc">Clip-Suche auf offiziellen Kanälen für %1$s. Nur ein Link; nichts wird heruntergeladen.</string>
+    <string name="ms_footy_intro">Oder importiere 11footy-Daten — Ligaspiele seit 2001, Schüsse + xG + Karten (CC BY-NC, persönliche Nutzung). Ein Wettbewerbsteil wird heruntergeladen (bis zu ~35 MB) und nur im Speicher gehalten; verlässt du diesen Bildschirm, wird er verworfen. Nur das Spiel, das du importierst, wird auf dem Gerät gespeichert.</string>
+    <string name="ms_footy_part_label">11footy-Teil</string>
+    <string name="ms_load_footy_part">Diesen 11footy-Teil laden</string>
+    <string name="ms_downloading_footy_part">Der 11footy-Teil wird heruntergeladen…</string>
+    <string name="ms_footy_snapshot">%1$s — Momentaufnahmen sind mit ihrem Alter gekennzeichnet und werden nie als live dargestellt.</string>
+    <string name="ms_footy_search_hint">Den Teil nach Team oder Datum durchsuchen</string>
+    <string name="ms_search_part">Teil durchsuchen</string>
+    <string name="ms_importing_footy">11footy-Daten werden importiert…</string>
+    <string name="ms_skip_data_pill">Daten überspringen — nur als Video speichern (braucht als Nächstes ein offizielles Video)</string>
+    <string name="ms_find_video_for">Das offizielle Video finden für</string>
+    <string name="ms_video_intro">Füge einen Link ein (kostenlos, 0 Sucheeinheiten) oder durchsuche die YouTube Data API (100 Kontingenteinheiten pro Suche — das Tageskontingent beträgt 10.000). Ein Video wird nur zugeordnet, nachdem die offizielle Prüfung bestanden ist.</string>
+    <string name="ms_paste_link_hint">YouTube-Link einfügen…</string>
+    <string name="ms_check_link">Diesen Link prüfen</string>
+    <string name="ms_not_youtube_link">Das ist kein YouTube-Videolink.</string>
+    <string name="ms_checking_video">Video wird geprüft…</string>
+    <string name="ms_youtube_search_hint">YouTube durchsuchen (z. B. Frankreich gegen Kroatien Highlights)</string>
+    <string name="ms_search_youtube">YouTube durchsuchen</string>
+    <string name="ms_searching_youtube">YouTube wird durchsucht…</string>
+    <string name="ms_done_picker">Fertig — zurück zur Auswahl</string>
+    <string name="ms_load_sb_failed">Der StatsBomb-Katalog konnte nicht geladen werden — prüfe die Verbindung und versuche es erneut.</string>
+    <string name="ms_catalogue_empty">Der Katalog kam leer zurück.</string>
+    <string name="ms_load_matches_failed">Die Spiele konnten nicht geladen werden — prüfe die Verbindung und versuche es erneut.</string>
+    <string name="ms_load_af_failed">Der API-Football-Katalog konnte nicht geladen werden — prüfe die Verbindung und den Schlüssel.</string>
+    <plurals name="ms_archive_fixtures">
+        <item quantity="one">%1$d Archivspiel, Saison %2$d. %3$s</item>
+        <item quantity="other">%1$d Archivspiele, Saison %2$d. %3$s</item>
+    </plurals>
+    <plurals name="ms_archive_fixtures_cached">
+        <item quantity="one">%1$d Archivspiel, Saison %2$d (zwischengespeichert, kein Kontingent verbraucht). %3$s</item>
+        <item quantity="other">%1$d Archivspiele, Saison %2$d (zwischengespeichert, kein Kontingent verbraucht). %3$s</item>
+    </plurals>
+    <string name="ms_stored_copy_failed">Gespeicherte Kopie fehlgeschlagen: %1$s</string>
+    <string name="ms_download_data_failed">Die Spieldaten konnten nicht heruntergeladen werden.</string>
+    <string name="ms_footy_releases_failed">Die 11footy-Veröffentlichungen waren nicht erreichbar — versuche es erneut.</string>
+    <string name="ms_footy_part_empty">Der Teil wurde heruntergeladen, enthielt aber keine Spiele.</string>
+    <plurals name="ms_footy_part_matches">
+        <item quantity="one">%1$d Spiel in diesem Teil. Suche deins.</item>
+        <item quantity="other">%1$d Spiele in diesem Teil. Suche deins.</item>
+    </plurals>
+    <string name="ms_imported_status">Importiert: %1$s%2$s Auf diesem Gerät gespeichert, funktioniert also offline. Geführte nächste Schritte: 1) die Ergebnis-/xG-Geschichte lesen, 2) Chancenqualität prüfen, 3) einen Standbildmoment vor der Auflösung ansagen, 4) einen Coaching-Punkt speichern. Oder ordne als Nächstes das offizielle Video zu.%3$s</string>
+    <string name="ms_score_mismatch_note">— Hinweis: Die Toranzahl aus den Schüssen stimmt nicht mit dem Ergebnis überein.</string>
+    <string name="ms_import_failed">Der Import ist fehlgeschlagen.</string>
+    <string name="ms_youtube_search_failed">YouTube konnte nicht durchsucht werden — prüfe die Verbindung und den Schlüssel.</string>
+    <string name="ms_no_videos_found">Keine Videos für diese Suche gefunden.</string>
+    <string name="ms_video_unverified">Dieses Video konnte nicht als offiziell und einbettbar verifiziert werden. Es kann weiterhin in YouTube geöffnet werden, wird hier aber nicht gespeichert.</string>
+    <string name="ms_saved_video_only">Als reiner Videoeintrag gespeichert: %1$s</string>
+    <string name="ms_save_video_failed">Der Videoeintrag konnte nicht gespeichert werden.</string>
+    <string name="ms_video_paired">Video zugeordnet: %1$s</string>
+    <string name="ms_pair_video_failed">Das Video konnte nicht zugeordnet werden.</string>
+    <string name="ms_import_first">Importiere zuerst ein Spiel und ordne dann sein Video zu.</string>
+    <string name="ms_no_connection">Keine Verbindung. Kataloge brauchen das Netzwerk; deine gespeicherten Spiele funktionieren weiterhin offline.</string>
+</resources>

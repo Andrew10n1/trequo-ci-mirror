@@ -1,0 +1,22 @@
+PDFS/
+__pycache__/
+
+*.pdf
+
+# Credentials and signing material — never commit (AGENTS.md)
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+id_rsa*
+credentials*.json
+google-services.json
+
+# Local scratch and logs
+.tmp-*.log
+*.log
+ui.xml

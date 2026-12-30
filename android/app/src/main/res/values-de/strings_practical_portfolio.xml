@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PracticalPortfolio copy (26 Dec 2026): progression line with
+     GameLabEngine phase-name embed, qualification expiry /
+     attention / line wording and the portfolio disclaimer. The
+     pure-logic portfolio resolves the same copy from its EN/DE
+     tables via german-flag overloads; these resources are the
+     resource form, asserted equal to the tables per index by
+     PracticalPortfolioGermanStringsTest. EN in values/ and
+     values-en/ mirrors the former literals exactly.
+     CHECKED_PERSONAL_USE: German checked by the lane author
+     against the EN source, du-form; stored phase ids,
+     qualification name/body/reference, timestamps and counts
+     stay canonical, only display copy is localised. Strings with
+     leading/trailing/double spaces are quoted so Android does
+     not strip or collapse them. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <string name="pp_phase_build_up">Spielaufbau</string>
+    <string name="pp_phase_attack">Angriff</string>
+    <string name="pp_phase_defend">Verteidigen</string>
+    <string name="pp_phase_win_ball">Ballgewinn</string>
+    <string name="pp_phase_lose_ball">Ballverlust</string>
+    <string name="pp_phase_set_pieces">Standardsituationen</string>
+    <string name="pp_progression_streak">"Bewertete Serie: "</string>
+    <!-- Typos false positives on the three strings below: "in Folge"
+         (consecutive) is correct German; lint suggests "infolge"
+         (as a result of), which would change the meaning. Strings are
+         pinned verbatim in PracticalPortfolioCopy + German strings
+         test, so ignore per-string, never reword. -->
+    <string name="pp_progression_no_pass" tools:ignore="Typos">gerade kein bestandener Lauf in Folge</string>
+    <string name="pp_progression_pass_one" tools:ignore="Typos">%1$d bestandener Lauf in Folge</string>
+    <string name="pp_progression_pass_many" tools:ignore="Typos">%1$d bestandene Läufe in Folge</string>
+    <string name="pp_progression_best">" (Bestwert %1$d)"</string>
+    <string name="pp_progression_weakest">" · Schwächste bewertete Phase: %1$s — %2$d von %3$d bestanden"</string>
+    <string name="pp_expiry_none">Kein Ablaufdatum erfasst</string>
+    <string name="pp_expiry_expired">Abgelaufen</string>
+    <string name="pp_expiry_today">Läuft heute ab</string>
+    <string name="pp_expiry_tomorrow">Läuft morgen ab</string>
+    <string name="pp_expiry_in_days">Läuft in %1$d Tagen ab</string>
+    <string name="pp_attention_one">1 Qualifikation erfordert Aufmerksamkeit</string>
+    <string name="pp_attention_many">%1$d Qualifikationen erfordern Aufmerksamkeit</string>
+    <string name="pp_qualification_untitled">Qualifikation ohne Titel</string>
+    <string name="pp_qualification_earned">" · erworben %1$s"</string>
+    <string name="pp_disclaimer">Dein eigener Eintrag, auf diesem Gerät gespeichert. Trequo überprüft keine Qualifikationen, ersetzt weder betreute Praxis noch Schutzprozesse, und dieses Portfolio ist keine akkreditierte Qualifikation.</string>
+
+</resources>

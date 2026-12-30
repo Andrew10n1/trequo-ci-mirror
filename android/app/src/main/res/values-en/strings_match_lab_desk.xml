@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MatchLab your-match desk copy (27 Dec 2026): desk chrome,
+     figures, reads chrome, work-from-the-read card with practice
+     tasks and archive form. The screen resolves the same copy
+     from MatchLabDeskCopy EN/DE tables via one german flag;
+     these resources are the resource form, asserted equal to the
+     tables per index by MatchLabDeskGermanStringsTest. EN in
+     values/ and values-en/ mirrors the former literals exactly;
+     DE in values-de/ differs for every key. CHECKED_PERSONAL_USE:
+     German checked by the lane author against the EN source,
+     du-form; stored values stay canonical, only display copy is
+     localised. -->
+<resources>
+
+    <string name="mld_desk_kicker">STUDY · YOUR MATCH</string>
+    <string name="mld_desk_title">Your match</string>
+    <string name="mld_empty_title">No match events yet</string>
+    <string name="mld_empty_body">Log events on the touchline first. The data read and the clip list both work from that log, so there is nothing honest to show before it exists.</string>
+    <string name="mld_empty_action">Log match events</string>
+    <string name="mld_pro_match_button">Study a pro match — video + data</string>
+    <string name="mld_tracking_button">Tracking clip — positions from a converted clip</string>
+    <string name="mld_session_back">%1$s Session</string>
+    <string name="mld_journey_lesson">Lesson</string>
+    <string name="mld_journey_study">Study</string>
+    <string name="mld_journey_decision">Decision</string>
+    <string name="mld_journey_review">Review</string>
+    <string name="mld_journey_current">%1$s, current</string>
+    <string name="mld_stage_no_clip">No clip yet — add one and it opens where you tagged it.</string>
+    <string name="mld_stage_add_clip">%1$s Add a clip from this device</string>
+    <string name="mld_stage_open_clip">Open this clip</string>
+    <string name="mld_stage_add_clip_plain">Add a clip from this device</string>
+    <string name="mld_layer_shots">%1$s Shots</string>
+    <string name="mld_layer_heat">%1$s Heat</string>
+    <string name="mld_layer_moments">%1$s Moments</string>
+    <string name="mld_caption_heat">%1$s where your log lived — darker is more of the match.</string>
+    <string name="mld_caption_events">%1$s your events · %2$s your moments · placed by third, not exact spot.</string>
+    <string name="mld_fig_events">Events</string>
+    <string name="mld_fig_ours">%1$s Ours</string>
+    <string name="mld_fig_theirs">%1$s Theirs</string>
+    <string name="mld_fig_our_xg">OUR xG (LOGGED)</string>
+    <string name="mld_fig_their_xg">THEIR xG (LOGGED)</string>
+    <string name="mld_third_defence">Defence</string>
+    <string name="mld_third_middle">Middle</string>
+    <string name="mld_third_attack">Attack</string>
+    <string name="mld_third_bar">%1$s · OURS %2$d · THEIRS %3$d</string>
+    <string name="mld_reads_title">What the log raises</string>
+    <string name="mld_reads_sub">Questions, not findings.</string>
+    <string name="mld_players_title">Per player</string>
+    <string name="mld_players_none">No players recorded.</string>
+    <plurals name="mld_players_named">
+        <item quantity="one">%1$d named.</item>
+        <item quantity="other">%1$d named.</item>
+    </plurals>
+    <string name="mld_pass_links_ours">LOGGED PASS LINKS · OURS</string>
+    <string name="mld_pass_links_theirs">LOGGED PASS LINKS · THEIRS</string>
+    <string name="mld_work_title">Work from the read</string>
+    <string name="mld_work_done">Done — recorded in your portfolio.</string>
+    <string name="mld_work_check">Check it worked: %1$s</string>
+    <string name="mld_work_mark_done">Mark done</string>
+    <string name="mld_work_take_on">Take this on</string>
+    <string name="mld_work_questions">These are questions the log raises, not findings. The app does not infer causes or grade the performance.</string>
+    <string name="mld_archive_title">Archive this match</string>
+    <string name="mld_archive_opponent">Opponent</string>
+    <string name="mld_archive_note">Scout note — one line, reused next time you play them</string>
+    <string name="mld_archive_nothing">Nothing to archive yet</string>
+    <string name="mld_archive_done">Match archived</string>
+    <string name="mld_task_band_title">Log the quiet spell</string>
+    <plurals name="mld_task_band_instruction">
+        <item quantity="one">Next match, log every event in the %1$s band — the band your log went quiet in (%2$d event). Note the minute on each one, so the band can be read at all.</item>
+        <item quantity="other">Next match, log every event in the %1$s band — the band your log went quiet in (%2$d events). Note the minute on each one, so the band can be read at all.</item>
+    </plurals>
+    <string name="mld_task_band_check">The %1$s band holds at least as many events as the busiest band did.</string>
+    <string name="mld_task_band_fallback">that band</string>
+    <string name="mld_task_no_minute_title">Put minutes on the log</string>
+    <plurals name="mld_task_no_minute_instruction">
+        <item quantity="one">%1$d event has no minute, so they sit outside the band spread. Go back through the log and add the minute to each one — even an approximate minute is better than none.</item>
+        <item quantity="other">%1$d events have no minute, so they sit outside the band spread. Go back through the log and add the minute to each one — even an approximate minute is better than none.</item>
+    </plurals>
+    <string name="mld_task_no_minute_check">No event in the log is missing a minute.</string>
+    <string name="mld_task_asymmetry_title">Defend the asymmetry</string>
+    <string name="mld_task_asymmetry_instruction">Most of your events are one type and most of theirs another. Decide: is that how the game was played, or how you logged it? Write the answer down, then name the one type you will log deliberately next match to test it.</string>
+    <string name="mld_task_asymmetry_check">You can say, from the log, whether the asymmetry is the game or the logging.</string>
+    <string name="mld_task_cluster_title">Defend the cluster</string>
+    <string name="mld_task_cluster_instruction">Your events cluster in one third. Decide: is that where the game was played, or where you tend to watch? Name the third you will watch deliberately next match, and what you expect to find there.</string>
+    <string name="mld_task_cluster_check">You can say, from the log, whether the cluster is the game or your watching.</string>
+    <plurals name="mld_task_thin_title">
+        <item quantity="one">Log to %1$d event</item>
+        <item quantity="other">Log to %1$d events</item>
+    </plurals>
+    <plurals name="mld_task_thin_instruction">
+        <item quantity="one">Only %1$d event is logged — about %2$d would give a steadier picture. Next match, keep logging until the count reaches %2$d, minutes included.</item>
+        <item quantity="other">Only %1$d events are logged — about %2$d would give a steadier picture. Next match, keep logging until the count reaches %2$d, minutes included.</item>
+    </plurals>
+    <plurals name="mld_task_thin_check">
+        <item quantity="one">The log holds %1$d event with minutes.</item>
+        <item quantity="other">The log holds %1$d events with minutes.</item>
+    </plurals>
+</resources>

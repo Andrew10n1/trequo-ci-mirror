@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Board workflow panel strings (EN); parity across values/values-en/values-de. -->
+<resources>
+    <string name="board_workflow_title">Coaching workflow</string>
+    <string name="board_workflow_subtitle">Optional. Write what this scenario is for, then use Play phases as the simulation. Saved with the scenario and added under the image when you export it.</string>
+    <string name="board_workflow_simulation">Simulation: press Play on the phase controls to show the solution moving.</string>
+    <string name="board_workflow_progress_none">No stage written yet — start with Problem. Empty stages are left out of the export.</string>
+    <plurals name="board_workflow_progress_some">
+        <item quantity="one">%1$d of %2$d stages written. Next empty stage: %3$s.</item>
+        <item quantity="other">%1$d of %2$d stages written. Next empty stage: %3$s.</item>
+    </plurals>
+    <plurals name="board_workflow_progress_all">
+        <item quantity="one">All %1$d stage written — the export adds it under the image.</item>
+        <item quantity="other">All %1$d stages written — the export adds them under the image.</item>
+    </plurals>
+    <plurals name="board_workflow_counter">
+        <item quantity="one">%1$d of %2$d characters</item>
+        <item quantity="other">%1$d of %2$d characters</item>
+    </plurals>
+    <plurals name="board_workflow_limit">
+        <item quantity="one">Limit reached: %1$d character. Extra text is not saved — shorten this stage to change it.</item>
+        <item quantity="other">Limit reached: %1$d characters. Extra text is not saved — shorten this stage to change it.</item>
+    </plurals>
+    <string name="board_workflow_stage_problem">Problem</string>
+    <string name="board_workflow_hint_problem">What goes wrong in the match?</string>
+    <string name="board_workflow_stage_objective">Objective</string>
+    <string name="board_workflow_hint_objective">What should the team achieve instead?</string>
+    <string name="board_workflow_stage_setup">Setup</string>
+    <string name="board_workflow_hint_setup">Starting shape, ball position, who is where</string>
+    <string name="board_workflow_stage_solution">Solution</string>
+    <string name="board_workflow_hint_solution">What players do, step by step</string>
+    <string name="board_workflow_stage_explanation">Explanation</string>
+    <string name="board_workflow_hint_explanation">Why this works</string>
+    <string name="board_workflow_stage_vulnerabilities">Vulnerabilities</string>
+    <string name="board_workflow_hint_vulnerabilities">What can still go wrong</string>
+    <string name="board_workflow_stage_alternatives">Alternatives</string>
+    <string name="board_workflow_hint_alternatives">What else could work, and when</string>
+</resources>

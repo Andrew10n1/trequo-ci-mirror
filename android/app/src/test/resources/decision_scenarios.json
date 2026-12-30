@@ -1,0 +1,1309 @@
+{
+ "version": 1,
+ "generated": "web js/decision-engine.js",
+ "scenarios": [
+  {
+   "id": "press-trigger",
+   "theme": "Pressing",
+   "validated": false,
+   "principle": "pressing-trigger",
+   "nextPractice": {
+    "type": "drill",
+    "id": "press",
+    "label": "Pressing drill — back line with the ball against a small pressing group"
+   },
+   "reasoningKeywords": {
+    "cue": [
+     "side-on",
+     "15m",
+     "touchline",
+     "screen the inside",
+     "nearest support"
+    ],
+    "cost": [
+     "bypass",
+     "escape",
+     "stretched",
+     "one pass",
+     "cut off"
+    ],
+    "change": [
+     "if",
+     "instead",
+     "when",
+     "unless",
+     "switch"
+    ],
+    "opponent": [
+     "keeper",
+     "full-back",
+     "midfielder",
+     "play out",
+     "switch play"
+    ]
+   },
+   "depthPrompts": {
+    "counterfactual": "Same shape, but their nearest midfielder is 5m from the full-back instead of 15m — what single change flips your decision?",
+    "secondOrder": "Your curved press is beaten with one pass to the keeper — what does the opponent have in the next two minutes?"
+   },
+   "depthKeywords": {
+    "counterfactual": [
+     "would hold",
+     "would wait",
+     "drop off",
+     "stay compact",
+     "support arrives"
+    ],
+    "secondOrder": [
+     "plays out",
+     "switch play",
+     "space behind",
+     "free man",
+     "settle"
+    ]
+   },
+   "title": "Goal kick, back pass to the full-back",
+   "setup": "You press 4-4-2 vs their 4-3-3. Their keeper passes to the right full-back, who receives side-on with his back to the touchline. Their nearest midfielder is 15m away. Your striker is 6m from the full-back. Minute 20, 0-0.",
+   "question": "Does your striker press, and what does the team do?",
+   "sources": [
+    {
+     "id": "l1-2-pressing-triggers",
+     "ref": "Seeger, Spielnahes Training, Sec. 1.5.5 (PDF p. 71)",
+     "backs": "A pass to a full-back or a bad touch can start the press, with a shared cue."
+    },
+    {
+     "id": "l1-2-pressing-definition",
+     "ref": "Seeger, Sec. 1.5.3-1.5.5 (PDF pp. 68-71)",
+     "backs": "Pressing is active defending to win the ball, done as a coordinated unit."
+    },
+    {
+     "id": "l3-9-lane-checklist",
+     "ref": "Seeger, Sec. 1.5.2 (PDF p. 68)",
+     "backs": "Tactical goals include closing lanes and reducing distances."
+    }
+   ],
+   "judgment": "That a curved run and cover shadow is the best version, and that a lone press is risky, is the build's coaching judgment. The sources back the trigger, the unit and lane closing.",
+   "players": [
+    {
+     "t": "us",
+     "x": 80,
+     "y": 30,
+     "l": "9",
+     "ball": false,
+     "you": true
+    },
+    {
+     "t": "us",
+     "x": 72,
+     "y": 20,
+     "l": "7"
+    },
+    {
+     "t": "us",
+     "x": 72,
+     "y": 44,
+     "l": "11"
+    },
+    {
+     "t": "us",
+     "x": 64,
+     "y": 32,
+     "l": "8"
+    },
+    {
+     "t": "them",
+     "x": 90,
+     "y": 32,
+     "l": "GK"
+    },
+    {
+     "t": "them",
+     "x": 86,
+     "y": 52,
+     "l": "2",
+     "ball": true
+    },
+    {
+     "t": "them",
+     "x": 86,
+     "y": 38,
+     "l": "5"
+    },
+    {
+     "t": "them",
+     "x": 72,
+     "y": 56,
+     "l": "8"
+    }
+   ],
+   "arrows": [
+    {
+     "x1": 90,
+     "y1": 32,
+     "x2": 86,
+     "y2": 52,
+     "c": "#ffb03d"
+    }
+   ],
+   "cues": [
+    {
+     "id": "back",
+     "t": "Receiver is side-on, back to the touchline (limited view)",
+     "key": true,
+     "why": "A back-to-touchline receiver has fewer passing angles. This is a classic press trigger."
+    },
+    {
+     "id": "dist",
+     "t": "Nearest support is 15m away",
+     "key": true,
+     "why": "Isolation means a pressed full-back has few safe short options."
+    },
+    {
+     "id": "cover",
+     "t": "Your wide players can screen the inside pass",
+     "key": true,
+     "why": "Pressing only works if the pass back inside and the keeper return are blocked."
+    },
+    {
+     "id": "minute",
+     "t": "It is minute 20",
+     "key": false,
+     "why": "Not decisive. It matters for fatigue planning, not for this trigger."
+    },
+    {
+     "id": "kit",
+     "t": "Their full-back is wearing number 2",
+     "key": false,
+     "why": "Irrelevant to the decision."
+    }
+   ],
+   "options": [
+    {
+     "id": "press-curve",
+     "t": "Striker presses on a curved run to cut the keeper pass, winger jumps to the full-back's inside, midfield squeezes",
+     "v": "strong",
+     "why": "Uses the trigger and the cover shadow: the full-back is pushed to the line, the return and inside passes are blocked.",
+     "cost": "Costs energy and needs the midfield to move together; a bad curve opens the keeper."
+    },
+    {
+     "id": "press-alone",
+     "t": "Striker presses the keeper alone while the rest of the team holds its mid-block shape",
+     "v": "risky",
+     "why": "A lone press gets bypassed with one pass, and the team behind is stretched.",
+     "cost": "Cheap in energy, but gives them an easy escape."
+    },
+    {
+     "id": "hold",
+     "t": "Hold the mid-block, keep the lines compact and let him play the pass without pressure",
+     "v": "defensible",
+     "why": "Safe if your team is tired or the plan is to bait and counter, but wastes a clear trigger.",
+     "cost": "They keep the ball and settle. You do not win it high."
+    },
+    {
+     "id": "man",
+     "t": "Everyone picks up an opponent and goes man-to-man up the pitch",
+     "v": "risky",
+     "why": "Full man orientation leaves space behind if one duel is lost.",
+     "cost": "High reward, high exposure of the back line."
+    }
+   ]
+  },
+  {
+   "id": "two-v-one",
+   "theme": "Final third",
+   "validated": false,
+   "principle": "overload-2v1",
+   "nextPractice": {
+    "type": "drill",
+    "id": "overlap",
+    "label": "Overlap on the wing — a 2v1 with the overlapping runner"
+   },
+   "reasoningKeywords": {
+    "cue": [
+     "retreating",
+     "8m",
+     "level",
+     "recovering",
+     "second defender"
+    ],
+    "cost": [
+     "lose it",
+     "intercept",
+     "keeper",
+     "recover",
+     "waste"
+    ],
+    "change": [
+     "if",
+     "instead",
+     "when",
+     "commits",
+     "engages"
+    ],
+    "opponent": [
+     "defender",
+     "keeper",
+     "second defender",
+     "recover"
+    ]
+   },
+   "depthPrompts": {
+    "counterfactual": "Same break, but the second defender is 10m behind the play instead of 25m — what single change flips your decision?",
+    "secondOrder": "You pass across and your team-mate's first touch is heavy — what does the retreating defender give the opponent in the next two minutes?"
+   },
+   "depthKeywords": {
+    "counterfactual": [
+     "would shoot",
+     "pass early",
+     "hold it",
+     "draw the keeper",
+     "take him on"
+    ],
+    "secondOrder": [
+     "gets back",
+     "restores numbers",
+     "counter-attack",
+     "win it back",
+     "delay"
+    ]
+   },
+   "title": "2v1 break, defender retreating",
+   "setup": "You carry the ball down the right channel, 28m from goal. A team-mate is 8m to your left. One defender is 12m ahead, retreating. The keeper is set. Their second defender is 25m behind the play.",
+   "question": "What do you do with the ball?",
+   "sources": [
+    {
+     "id": "l3-1-pass-minimum",
+     "ref": "Seeger, Sec. 1.1.1 (PDF p. 15)",
+     "backs": "Overload forms with numerical advantage exist as a training family; this one only backs the overload setting."
+    }
+   ],
+   "judgment": "Fixing the defender before passing, and the relative merits of each option, are the build's coaching judgment. No verified claim in the snapshot covers 2v1 finishing decisions.",
+   "players": [
+    {
+     "t": "us",
+     "x": 62,
+     "y": 38,
+     "l": "10",
+     "ball": true,
+     "you": true
+    },
+    {
+     "t": "us",
+     "x": 62,
+     "y": 28,
+     "l": "9"
+    },
+    {
+     "t": "them",
+     "x": 76,
+     "y": 33,
+     "l": "4"
+    },
+    {
+     "t": "them",
+     "x": 97,
+     "y": 32,
+     "l": "GK"
+    },
+    {
+     "t": "them",
+     "x": 48,
+     "y": 30,
+     "l": "6"
+    }
+   ],
+   "arrows": [],
+   "cues": [
+    {
+     "id": "def",
+     "t": "The defender is retreating, not engaging yet",
+     "key": true,
+     "why": "A retreating defender can be committed by carrying at him before the pass."
+    },
+    {
+     "id": "dist",
+     "t": "Team-mate is 8m away and level",
+     "key": true,
+     "why": "A level runner makes the pass easier to play at the right moment and harder to block."
+    },
+    {
+     "id": "chaser",
+     "t": "Their second defender is recovering from behind",
+     "key": true,
+     "why": "Time pressure: delay gives the chaser time to get back."
+    },
+    {
+     "id": "kit",
+     "t": "Colour of the boots",
+     "key": false,
+     "why": "Irrelevant."
+    }
+   ],
+   "options": [
+    {
+     "id": "carry-pass",
+     "t": "Carry at the defender to fix him, then pass across when he commits",
+     "v": "strong",
+     "why": "Fixing the defender makes the 2v1 a 2v0. The late pass should go to the team-mate's path, not feet.",
+     "cost": "Needs speed and a well-weighted pass. Too late and the chaser arrives."
+    },
+    {
+     "id": "early-pass",
+     "t": "Pass across straight away, before the defender has to commit to the ball carrier",
+     "v": "risky",
+     "why": "The defender is not committed, so he can cover the pass and the opportunity is lost.",
+     "cost": "Easy to read."
+    },
+    {
+     "id": "shoot",
+     "t": "Shoot from about 28m now, taking the space the defender gives",
+     "v": "defensible",
+     "why": "Acceptable if the defender takes away the pass and you have space, but low chance quality when a better option exists.",
+     "cost": "Likely to lose a good chance."
+    },
+    {
+     "id": "wait",
+     "t": "Slow down, shield the ball and wait for a teammate to arrive in support",
+     "v": "risky",
+     "why": "Delay lets the recovering defender and the second defender restore numbers.",
+     "cost": "Throws away the numerical edge."
+    }
+   ]
+  },
+  {
+   "id": "build-vs-press",
+   "theme": "Build-up",
+   "validated": false,
+   "principle": "build-up-vs-press",
+   "nextPractice": {
+    "type": "drill",
+    "id": "buildup",
+    "label": "Build-up against a pressing group — keeper, centre-backs and pivot"
+   },
+   "reasoningKeywords": {
+    "cue": [
+     "pressed",
+     "aerial",
+     "1-0",
+     "minute 62",
+     "space behind"
+    ],
+    "cost": [
+     "lose",
+     "turnover",
+     "trapped",
+     "isolated",
+     "pressed"
+    ],
+    "change": [
+     "if",
+     "instead",
+     "when",
+     "lead",
+     "score"
+    ],
+    "opponent": [
+     "striker",
+     "winger",
+     "press",
+     "second ball"
+    ]
+   },
+   "depthPrompts": {
+    "counterfactual": "Same press, but you are 1-0 down instead of 1-0 up — what single change flips your decision?",
+    "secondOrder": "You play long and lose the second ball — what does the opponent have in the next two minutes?"
+   },
+   "depthKeywords": {
+    "counterfactual": [
+     "would play short",
+     "would build",
+     "take the risk",
+     "chase the game",
+     "need a goal"
+    ],
+    "secondOrder": [
+     "second ball",
+     "press again",
+     "trapped",
+     "turnover high",
+     "shot at our goal"
+    ]
+   },
+   "title": "Keeper has the ball against a high press",
+   "setup": "Your keeper has the ball. They press 4-4-2 with both strikers on your centre-backs and a winger on your full-back. Your pivot is marked by a midfielder. You are 1-0 up on minute 62. Your striker is good in the air.",
+   "question": "What does the keeper do?",
+   "sources": [
+    {
+     "id": "l3-4-five-pass-press",
+     "ref": "Seeger, Sec. 1.5.4 (PDF pp. 69-70)",
+     "backs": "Seeger trains building from the own half against a press, requiring at least five passes before the midline."
+    },
+    {
+     "id": "l1-3-opening-passes",
+     "ref": "Seeger, Sec. 1.5.10 (PDF p. 76)",
+     "backs": "Build-up can be pre-set with a prescribed opening pass sequence."
+    }
+   ],
+   "judgment": "The sources favour training composed short build-up. Rating the long ball as the strongest option here comes from the 1-0 lead, a pressed back line and a target player, which is the build's judgment. A coach with a comfortable ball-playing back line may reasonably choose differently.",
+   "players": [
+    {
+     "t": "us",
+     "x": 6,
+     "y": 32,
+     "l": "GK",
+     "ball": true,
+     "you": true
+    },
+    {
+     "t": "us",
+     "x": 16,
+     "y": 22,
+     "l": "4"
+    },
+    {
+     "t": "us",
+     "x": 16,
+     "y": 42,
+     "l": "5"
+    },
+    {
+     "t": "us",
+     "x": 20,
+     "y": 8,
+     "l": "3"
+    },
+    {
+     "t": "us",
+     "x": 20,
+     "y": 56,
+     "l": "2"
+    },
+    {
+     "t": "us",
+     "x": 36,
+     "y": 32,
+     "l": "6"
+    },
+    {
+     "t": "us",
+     "x": 62,
+     "y": 32,
+     "l": "9"
+    },
+    {
+     "t": "them",
+     "x": 24,
+     "y": 24,
+     "l": "9"
+    },
+    {
+     "t": "them",
+     "x": 24,
+     "y": 40,
+     "l": "10"
+    },
+    {
+     "t": "them",
+     "x": 28,
+     "y": 10,
+     "l": "7"
+    },
+    {
+     "t": "them",
+     "x": 40,
+     "y": 32,
+     "l": "8"
+    }
+   ],
+   "arrows": [],
+   "cues": [
+    {
+     "id": "press",
+     "t": "Both centre-backs and the full-back are pressed",
+     "key": true,
+     "why": "Short options are covered, so a short pass has a high turnover risk."
+    },
+    {
+     "id": "target",
+     "t": "Striker wins aerial duels",
+     "key": true,
+     "why": "A target to play long to, with players ready for second balls."
+    },
+    {
+     "id": "lead",
+     "t": "You lead 1-0 at minute 62",
+     "key": true,
+     "why": "Game state favours safety over risk close to your own goal."
+    },
+    {
+     "id": "space",
+     "t": "Space behind their pressing line",
+     "key": true,
+     "why": "Bypassing the press is possible with a pass over it."
+    },
+    {
+     "id": "kit",
+     "t": "Their strikers are wearing bright boots",
+     "key": false,
+     "why": "Irrelevant."
+    }
+   ],
+   "options": [
+    {
+     "id": "long-target",
+     "t": "Play long to the striker, with 6 and wide players positioned for the second ball",
+     "v": "strong",
+     "why": "Bypasses the press, uses the target, and the game state rewards low-risk territory.",
+     "cost": "You give up the ball if the second ball is lost; needs organised support."
+    },
+    {
+     "id": "short-cb",
+     "t": "Play a short pass to the centre-back, who is already being pressed by a forward",
+     "v": "risky",
+     "why": "Both centre-backs are pressed. Losing it here gives a shot at your goal.",
+     "cost": "Looks brave but breaks the principle of not taking risk in your own box when leading."
+    },
+    {
+     "id": "chip-6",
+     "t": "Chip the ball over the first line into the 6 between the lines, with a defender close to him",
+     "v": "defensible",
+     "why": "Can break the press if the pivot gets free, but he is marked.",
+     "cost": "High turnover risk in a dangerous area."
+    },
+    {
+     "id": "drag",
+     "t": "Dribble out with the ball to pull the press forward, then pass into the space it leaves",
+     "v": "defensible",
+     "why": "Can create a free man if timed well. It requires a keeper comfortable with this, and a loss is very costly.",
+     "cost": "Very high consequence if it fails."
+    }
+   ]
+  },
+  {
+   "id": "counterpress",
+   "theme": "Transition",
+   "validated": false,
+   "principle": "counterpress-rest-defence",
+   "nextPractice": {
+    "type": "gamelab",
+    "id": "ct-loss",
+    "label": "Game Lab stress test — you lose the ball in their half"
+   },
+   "reasoningKeywords": {
+    "cue": [
+     "two defenders",
+     "three runners",
+     "full-backs high",
+     "close",
+     "not facing"
+    ],
+    "cost": [
+     "outnumbered",
+     "3v2",
+     "break",
+     "exposed",
+     "through ball"
+    ],
+    "change": [
+     "if",
+     "instead",
+     "when",
+     "recover",
+     "drop"
+    ],
+    "opponent": [
+     "runners",
+     "ball carrier",
+     "counter",
+     "break"
+    ]
+   },
+   "depthPrompts": {
+    "counterfactual": "Same turnover, but you have three defenders behind the ball instead of two — what single change flips your decision?",
+    "secondOrder": "Your counterpress is beaten with one pass — what does the 3v2 give the opponent in the next two minutes?"
+   },
+   "depthKeywords": {
+    "counterfactual": [
+     "would press all",
+     "everyone sprints",
+     "win it back",
+     "hunt in numbers",
+     "go man-to-man"
+    ],
+    "secondOrder": [
+     "3v2",
+     "through ball",
+     "outnumbered",
+     "shot",
+     "break"
+    ]
+   },
+   "title": "You lose the ball in midfield, rest defence is thin",
+   "setup": "Your 8 loses the ball in the centre circle in their half. Your full-backs are high. You have two defenders behind the ball. They have three players ready to run forward. Minute 55, 1-1.",
+   "question": "What does the nearest group do in the first 3 seconds?",
+   "sources": [
+    {
+     "id": "l6-1-gegenpressing",
+     "ref": "Fußball-Taktik, Gegenpressing discussion (PDF p. 25)",
+     "backs": "Gegenpressing means pressing immediately after losing the ball to win it back before the opponent organises."
+    },
+    {
+     "id": "l1-four-phases",
+     "ref": "Tactical Periodization, Ch. 5 (PDF p. 122 ff.)",
+     "backs": "Transitions are a phase of the game that needs its own organisation."
+    }
+   ],
+   "judgment": "The 2-versus-3 rest-defence trade-off and which option is strongest are the build's judgment. No verified claim in the snapshot covers rest-defence numbers.",
+   "players": [
+    {
+     "t": "us",
+     "x": 52,
+     "y": 32,
+     "l": "8",
+     "you": true
+    },
+    {
+     "t": "us",
+     "x": 56,
+     "y": 24,
+     "l": "10"
+    },
+    {
+     "t": "us",
+     "x": 42,
+     "y": 20,
+     "l": "4"
+    },
+    {
+     "t": "us",
+     "x": 42,
+     "y": 44,
+     "l": "5"
+    },
+    {
+     "t": "us",
+     "x": 58,
+     "y": 8,
+     "l": "3"
+    },
+    {
+     "t": "us",
+     "x": 58,
+     "y": 56,
+     "l": "2"
+    },
+    {
+     "t": "them",
+     "x": 50,
+     "y": 32,
+     "l": "6",
+     "ball": true
+    },
+    {
+     "t": "them",
+     "x": 46,
+     "y": 22,
+     "l": "7"
+    },
+    {
+     "t": "them",
+     "x": 46,
+     "y": 42,
+     "l": "11"
+    },
+    {
+     "t": "them",
+     "x": 40,
+     "y": 32,
+     "l": "9"
+    }
+   ],
+   "arrows": [],
+   "cues": [
+    {
+     "id": "ball",
+     "t": "The ball carrier is close to your 8 and not yet facing forward",
+     "key": true,
+     "why": "Counterpress works best in the first seconds, while the receiver has no clear forward pass."
+    },
+    {
+     "id": "rest",
+     "t": "Only two defenders stay behind, against three runners",
+     "key": true,
+     "why": "Rest defence is outnumbered. If the press fails you face a 3v2."
+    },
+    {
+     "id": "fb",
+     "t": "Full-backs are high and far from the ball",
+     "key": true,
+     "why": "They cannot support the press or cover quickly."
+    },
+    {
+     "id": "kit",
+     "t": "The referee's position",
+     "key": false,
+     "why": "Irrelevant."
+    }
+   ],
+   "options": [
+    {
+     "id": "cp-delay",
+     "t": "Nearest players press to force it back or wide, the two defenders drop to protect the middle, full-backs recover",
+     "v": "strong",
+     "why": "Counterpress limits the forward pass; the shape behind stays compact against a 3v2.",
+     "cost": "Needs fast decisions from the full-backs."
+    },
+    {
+     "id": "all-press",
+     "t": "Everyone sprints to press the ball, including the players furthest from it",
+     "v": "risky",
+     "why": "If beaten by one pass, the two defenders face a 3v2.",
+     "cost": "Highest reward, highest exposure."
+    },
+    {
+     "id": "drop",
+     "t": "Everyone drops straight back into the box at once and gives up the middle",
+     "v": "defensible",
+     "why": "Safe, but you concede the middle and the opponent can counter at speed.",
+     "cost": "Gives up the chance to win the ball back quickly."
+    },
+    {
+     "id": "foul",
+     "t": "Foul the ball carrier at once to stop the counter before it starts",
+     "v": "defensible",
+     "why": "Stops the counter, but costs a yellow card and gives a free kick in a good spot.",
+     "cost": "Card and field position."
+    }
+   ]
+  },
+  {
+   "id": "protect-lead",
+   "theme": "Game management",
+   "validated": false,
+   "principle": "protect-lead",
+   "nextPractice": {
+    "type": "gamelab",
+    "id": "lead-80",
+    "label": "Game Lab stress test — leading 1-0 in the 80th minute"
+   },
+   "reasoningKeywords": {
+    "cue": [
+     "tired",
+     "ten minutes",
+     "wing-backs",
+     "aerial forward",
+     "1-0"
+    ],
+    "cost": [
+     "equaliser",
+     "concede",
+     "overrun",
+     "tired",
+     "exposed"
+    ],
+    "change": [
+     "if",
+     "instead",
+     "when",
+     "score",
+     "equalise"
+    ],
+    "opponent": [
+     "wing-backs",
+     "tall forward",
+     "push",
+     "cross"
+    ]
+   },
+   "depthPrompts": {
+    "counterfactual": "Same ten minutes, but the score is 1-1 instead of 1-0 up — what single change flips your decision?",
+    "secondOrder": "You drop into a back five and invite pressure — what does the opponent have in the next two minutes?"
+   },
+   "depthKeywords": {
+    "counterfactual": [
+     "would attack",
+     "chase a winner",
+     "fresh winger",
+     "press high",
+     "go for it"
+    ],
+    "secondOrder": [
+     "crosses",
+     "second balls",
+     "territory",
+     "sustained pressure",
+     "box"
+    ]
+   },
+   "title": "Minute 82, 1-0 up, they push their full-backs on",
+   "setup": "You lead 1-0. They move to a back three and push both wing-backs high, with a striker substituted for a tall forward. Your midfield is tired. You have a fresh winger and a fresh defender on the bench.",
+   "question": "What is your main change?",
+   "sources": [
+    {
+     "id": "l6-14-preplanned-shifts",
+     "ref": "Fußball-Taktik, PDF pp. 80-81, 84",
+     "backs": "Teams scripted shape shifts during a match (for example 4-5-1, then 5-4-1 on the hour)."
+    }
+   ],
+   "judgment": "That a deeper back line plus a counter outlet is best here is the build's judgment. The source only backs that shape changes during the game are a legitimate, planned tool.",
+   "players": [
+    {
+     "t": "us",
+     "x": 30,
+     "y": 12,
+     "l": "7"
+    },
+    {
+     "t": "us",
+     "x": 30,
+     "y": 52,
+     "l": "11"
+    },
+    {
+     "t": "us",
+     "x": 36,
+     "y": 32,
+     "l": "6",
+     "you": true
+    },
+    {
+     "t": "us",
+     "x": 18,
+     "y": 22,
+     "l": "4"
+    },
+    {
+     "t": "us",
+     "x": 18,
+     "y": 42,
+     "l": "5"
+    },
+    {
+     "t": "them",
+     "x": 48,
+     "y": 6,
+     "l": "WB"
+    },
+    {
+     "t": "them",
+     "x": 48,
+     "y": 58,
+     "l": "WB"
+    },
+    {
+     "t": "them",
+     "x": 38,
+     "y": 32,
+     "l": "9",
+     "ball": true
+    }
+   ],
+   "arrows": [],
+   "cues": [
+    {
+     "id": "state",
+     "t": "You lead by one goal with ten minutes left",
+     "key": true,
+     "why": "Game state: protecting the lead and the box takes priority."
+    },
+    {
+     "id": "tired",
+     "t": "Your midfield is tired",
+     "key": true,
+     "why": "Fatigue reduces pressing quality and recovery runs."
+    },
+    {
+     "id": "space",
+     "t": "Their wing-backs have left space behind them",
+     "key": true,
+     "why": "Counter-attack space, if you win the ball with a runner."
+    },
+    {
+     "id": "aerial",
+     "t": "They added an aerial forward",
+     "key": true,
+     "why": "Crosses and long balls are likely, so box defending matters."
+    },
+    {
+     "id": "kit",
+     "t": "Their coach's jacket",
+     "key": false,
+     "why": "Irrelevant."
+    }
+   ],
+   "options": [
+    {
+     "id": "def-wing",
+     "t": "Bring on the fresh defender for a wide player, drop into a 5-back or compact block, and keep the winger for the counter",
+     "v": "strong",
+     "why": "Matches their aerial threat and your tired midfield, while keeping an outlet for the space behind the wing-backs.",
+     "cost": "You invite pressure and risk conceding territory."
+    },
+    {
+     "id": "attack",
+     "t": "Bring on attackers in place of midfielders and keep pressing high",
+     "v": "risky",
+     "why": "Your midfield is tired and a high press with tired legs is easy to bypass.",
+     "cost": "A tired press creates gaps."
+    },
+    {
+     "id": "nothing",
+     "t": "Make no substitution and no change to shape, and play the same way",
+     "v": "risky",
+     "why": "Ignores the new threat and the fatigue.",
+     "cost": "Passive by default, not by decision."
+    },
+    {
+     "id": "bank",
+     "t": "Bring on the fresh winger as the only change, and keep the same shape and plan",
+     "v": "defensible",
+     "why": "Adds a counter threat and fresh legs but does not address the aerial threat.",
+     "cost": "Box is exposed to crosses."
+    }
+   ]
+  },
+  {
+   "id": "corner-def",
+   "theme": "Set pieces",
+   "validated": false,
+   "principle": "set-piece-defence",
+   "nextPractice": {
+    "type": "drill",
+    "id": "boxshape",
+    "label": "Box shape — defend compactly with ball-side shifts"
+   },
+   "reasoningKeywords": {
+    "cue": [
+     "1.74",
+     "1.90",
+     "aerial",
+     "second balls",
+     "man-to-man"
+    ],
+    "cost": [
+     "header",
+     "flick",
+     "second ball",
+     "outnumbered",
+     "lose"
+    ],
+    "change": [
+     "if",
+     "instead",
+     "when",
+     "short",
+     "delivery"
+    ],
+    "opponent": [
+     "headers",
+     "taker",
+     "delivery",
+     "flick-on"
+    ]
+   },
+   "depthPrompts": {
+    "counterfactual": "Same corner, but their three headers are 1.74m like your tallest defender — what single change flips your decision?",
+    "secondOrder": "Your zonal block clears the first ball to the edge of the box — what does the opponent have in the next two minutes?"
+   },
+   "depthKeywords": {
+    "counterfactual": [
+     "would stay man-to-man",
+     "man-to-man",
+     "match up",
+     "no mismatch",
+     "track runners"
+    ],
+    "secondOrder": [
+     "second ball",
+     "edge of the box",
+     "recycle",
+     "another delivery",
+     "shot from distance"
+    ]
+   },
+   "title": "Defending a corner against a strong aerial team",
+   "setup": "Corner for them, from the right. They have three strong headers. You currently defend man-to-man. Your tallest defender is 1.74m, their three headers are 1.90m and above.",
+   "question": "What is the main adjustment?",
+   "sources": [
+    {
+     "id": "l4-6-man-marking",
+     "ref": "101 Youth Football Coaching Sessions, session 92 (PDF p. 115)",
+     "backs": "Man marking is trained with dedicated opponents, coached both ways."
+    },
+    {
+     "id": "l2-3-zonal-history",
+     "ref": "Wilson, Inverting the Pyramid, p. 153",
+     "backs": "Zonal marking has a long history as an alternative to man marking."
+    }
+   ],
+   "judgment": "The claim that zonal beats man marking against taller attackers is the build's judgment, not a source finding. Many coaches use mixed systems.",
+   "players": [
+    {
+     "t": "us",
+     "x": 92,
+     "y": 26,
+     "l": "4"
+    },
+    {
+     "t": "us",
+     "x": 92,
+     "y": 38,
+     "l": "5"
+    },
+    {
+     "t": "us",
+     "x": 85,
+     "y": 32,
+     "l": "6"
+    },
+    {
+     "t": "us",
+     "x": 99,
+     "y": 29,
+     "l": "GK",
+     "you": true
+    },
+    {
+     "t": "them",
+     "x": 87,
+     "y": 24,
+     "l": "9"
+    },
+    {
+     "t": "them",
+     "x": 88,
+     "y": 34,
+     "l": "5"
+    },
+    {
+     "t": "them",
+     "x": 84,
+     "y": 40,
+     "l": "6"
+    },
+    {
+     "t": "them",
+     "x": 99,
+     "y": 2,
+     "l": "7",
+     "ball": true
+    }
+   ],
+   "arrows": [],
+   "cues": [
+    {
+     "id": "height",
+     "t": "They have an aerial advantage",
+     "key": true,
+     "why": "Man marking taller players leaves you losing duels, while zones keep you facing the ball."
+    },
+    {
+     "id": "second",
+     "t": "Second balls will fall outside the box",
+     "key": true,
+     "why": "You need players positioned for the clearance, not only inside the box."
+    },
+    {
+     "id": "gk",
+     "t": "Your keeper is known to dominate crosses",
+     "key": false,
+     "why": "Not stated in the setup. Do not assume facts that are not given."
+    },
+    {
+     "id": "marks",
+     "t": "Their headers cannot be matched one-to-one",
+     "key": true,
+     "why": "A mismatch should change how you mark, not simply who marks."
+    }
+   ],
+   "options": [
+    {
+     "id": "zonal-core",
+     "t": "Zonal block on the six-yard line against the three headers, one man on each post, two stay outside the box for second balls",
+     "v": "strong",
+     "why": "Lets you attack the ball instead of being outmuscled, covers second balls.",
+     "cost": "A zone can be beaten by runners with momentum; needs organised starting positions."
+    },
+    {
+     "id": "all-man",
+     "t": "Everyone marks one opponent man-to-man, with no zonal cover anywhere",
+     "v": "risky",
+     "why": "Assigns your smaller defenders to the tallest attackers.",
+     "cost": "Likely to lose duels."
+    },
+    {
+     "id": "short",
+     "t": "Send a player to close down the corner taker and spoil the quality of the delivery",
+     "v": "defensible",
+     "why": "Disrupts the delivery, but leaves fewer in the box and can be played around.",
+     "cost": "Fewer players to defend the box."
+    },
+    {
+     "id": "line",
+     "t": "Everyone stands on the goal line and waits for the delivery",
+     "v": "risky",
+     "why": "Passive: you cannot attack the ball and headers get free runs.",
+     "cost": "Gives away free headers."
+    }
+   ]
+  },
+  {
+   "id": "sb-best-chance",
+   "theme": "Reading the game",
+   "validated": false,
+   "grounded": true,
+   "groundedNote": "Drawn from real StatsBomb Open Data events — France v Croatia, World Cup final 2018 (78-event sample; the sample keeps every shot, so the xG values are the match's own).",
+   "principle": "data-use-xg",
+   "nextPractice": {
+    "type": "lesson",
+    "id": "l4-170",
+    "label": "Check an xG figure against the clip"
+   },
+   "reasoningKeywords": {
+    "cue": [
+     "xG",
+     "0.78",
+     "penalty",
+     "best chance"
+    ],
+    "cost": [
+     "miss",
+     "probability",
+     "outcome",
+     "finish"
+    ],
+    "change": [
+     "if",
+     "instead",
+     "highest",
+     "rather"
+    ],
+    "opponent": [
+     "Subašić",
+     "Croatia",
+     "keeper",
+     "defence"
+    ]
+   },
+   "depthPrompts": {
+    "counterfactual": "Same three goals, but the penalty was saved — what single change flips your decision about the best chance?",
+    "secondOrder": "You coach your team to rate chances by goals instead of by xG — what does that give the opponent over the next two minutes?"
+   },
+   "depthKeywords": {
+    "counterfactual": [
+     "0.56",
+     "if saved",
+     "still the penalty",
+     "conversion"
+    ],
+    "secondOrder": [
+     "praise low-quality",
+     "miss the chances",
+     "wrong lesson",
+     "shoot from distance",
+     "ignore the penalty"
+    ]
+   },
+   "title": "Three goals, one best chance — France v Croatia 2018",
+   "setup": "World Cup final 2018, France v Croatia, 4-2. Three of the goals: Perišić scores from open play at 27' (xG 0.08), Griezmann scores a penalty at 37' (xG 0.78), Mandžukić scores from open play at 68' (xG 0.56). The sample holds all 23 shots of the match (78 of 2,978 events).",
+   "question": "Which was the best chance — and what does that say about judging chances by goals?",
+   "sources": [
+    {
+     "id": "sb-fra-cro-2018-penalty",
+     "ref": "StatsBomb Open Data, France v Croatia, World Cup final 2018 — event 864ce121-d6ff-4c6e-b1f9-73f51c8c48bc",
+     "backs": "Griezmann penalty, 37', xG 0.78, scored."
+    },
+    {
+     "id": "sb-fra-cro-2018-mandzukic",
+     "ref": "StatsBomb Open Data, same match — event 7906899a-fd84-4697-af0d-dc9903b4f5e0",
+     "backs": "Mandžukić, 68', xG 0.56, scored from open play."
+    },
+    {
+     "id": "sb-fra-cro-2018-perisic",
+     "ref": "StatsBomb Open Data, same match — event d3dd1458-33f9-4810-aaf5-3bca48c7897d",
+     "backs": "Perišić, 27', xG 0.08, scored from open play."
+    }
+   ],
+   "judgment": "That the penalty was the best chance is data, not opinion — xG 0.78 against 0.56 and 0.08 in the same sample. The coaching judgment is only the lesson: rate chances by xG, not by goals.",
+   "players": [
+    {
+     "t": "them",
+     "x": 88,
+     "y": 40,
+     "l": "7",
+     "ball": true
+    },
+    {
+     "t": "them",
+     "x": 97,
+     "y": 40,
+     "l": "GK"
+    }
+   ],
+   "arrows": [
+    {
+     "x1": 88,
+     "y1": 40,
+     "x2": 97,
+     "y2": 38,
+     "c": "#ffb03d"
+    }
+   ],
+   "cues": [
+    {
+     "id": "xg-penalty",
+     "t": "Griezmann penalty, 37' — xG 0.78",
+     "key": true,
+     "why": "The highest xG of the three by a distance — a penalty is the best chance in football."
+    },
+    {
+     "id": "xg-mandzukic",
+     "t": "Mandžukić, 68' — xG 0.56",
+     "key": true,
+     "why": "Second-best chance; close, but clearly below the penalty."
+    },
+    {
+     "id": "xg-perisic",
+     "t": "Perišić, 27' — xG 0.08, and it went in",
+     "key": true,
+     "why": "The goal does not make it a good chance — 0.08 says it was a long shot that happened to go in."
+    },
+    {
+     "id": "minute",
+     "t": "The goals came at 27', 37' and 68'",
+     "key": false,
+     "why": "The minute matters for the scoreline, not for how good a chance was."
+    },
+    {
+     "id": "scorer",
+     "t": "Perišić and Mandžukić both scored from open play",
+     "key": false,
+     "why": "Who scored says nothing about chance quality — that is the point of the exercise."
+    }
+   ],
+   "options": [
+    {
+     "id": "penalty-best",
+     "t": "Griezmann's penalty, 37' — the best chance of the three",
+     "v": "strong",
+     "why": "xG 0.78 — a penalty is converted roughly four times in five, and no other chance in the sample comes close. The chance is judged by its xG, not by whether it went in.",
+     "cost": "A penalty is still missed about once in five — the xG is a probability, not a guarantee."
+    },
+    {
+     "id": "mandzukic-second",
+     "t": "Mandžukić, 68' — a close second",
+     "v": "defensible",
+     "why": "xG 0.56 is a very good chance — a clean strike from inside the box — but it is still clearly below the penalty's 0.78.",
+     "cost": "Second-best is not best; picking it means the xG gap was not weighed."
+    },
+    {
+     "id": "perisic-goal",
+     "t": "Perišić, 27' — it went in, so it was the best chance",
+     "v": "risky",
+     "why": "It went in, but xG 0.08 says it was a low-quality chance that happened to finish — a left-foot strike from outside the box. Judging a chance by its outcome is the exact error xG exists to prevent.",
+     "cost": "Rate chances by goals and you will keep praising low-quality shooting and missing the chances you should be creating."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Partial #6 (23 Dec 2026): VAEP validation surface. Separate values file,
+     purely additive; values-de mirrors key-for-key, values-en repeats EN.
+     Numbers are format arguments from VaepValidationScreen constants /
+     VaepValidation / VaepFitting gates — never typed into prose here, so
+     the words cannot drift from the code. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="vaepv_kicker">VAEP · VALIDATION</string>
+    <string name="vaepv_headline">Checked on matches\nit never saw.</string>
+    <string name="vaepv_subline">422 matches in 7 groups fitted it. Grouped holdout judged it. Nothing beyond that is claimed.</string>
+    <string name="vaepv_hero_desc">VAEP validation. Checked on matches it never saw. 422 matches in 7 groups fitted it, grouped holdout judged it, nothing beyond that is claimed.</string>
+
+    <string name="vaepv_stat_corpus">MATCHES FITTED</string>
+    <string name="vaepv_stat_holdout">GROUPS</string>
+    <string name="vaepv_stat_actions">ACTIONS</string>
+    <!-- PluralsCandidate: corpus/holdout match counts are fixed constants (64/21), always plural. -->
+    <string name="vaepv_stat_desc" tools:ignore="PluralsCandidate">Fitted on %1$d matches in %2$d groups, %3$s converted actions in the corpus, grouped holdout-checked.</string>
+
+    <string name="vaepv_s1">The first holdout verdict (WC 2018, history)</string>
+    <string name="vaepv_fitted_title">Fitted — log-loss %1$s</string>
+    <string name="vaepv_fitted_sub">BOTH HEADS · %1$d HELD-OUT MATCHES · LOWER IS BETTER</string>
+    <string name="vaepv_assumed_title">Assumed before — %1$s</string>
+    <string name="vaepv_assumed_sub">HAND-CHOSEN VALUES · SAME HOLDOUT · %1$s%% WORSE</string>
+    <string name="vaepv_chips_auc">AUC SCORE %1$s · CONCEDE %2$s</string>
+    <string name="vaepv_chips_brier">BRIER %1$s vs %2$s</string>
+    <!-- PluralsCandidate: holdout match count is a fixed constant (21), always plural. -->
+    <string name="vaepv_verdict_desc" tools:ignore="PluralsCandidate">Holdout verdict. Fitted log-loss %1$s against %2$s for the old assumed values, both heads, on %3$d held-out matches. Lower is better.</string>
+    <string name="vaepv_drawer_heads">EVERY HEAD, EVERY NUMBER</string>
+    <!-- PluralsCandidate: train/holdout match counts are fixed corpus constants (43/21), always plural. -->
+    <string name="vaepv_drawer_heads_body" tools:ignore="PluralsCandidate">WC 2018 adoption check, split A (every 3rd of 64 matches held out; train %1$d matches / %2$s actions, holdout %3$d / %4$s). Score head, fitted: log-loss %5$s, Brier %6$s, ROC-AUC %7$s, ECE-10 %8$s, mean prediction %9$s against a label rate of %10$s. Concede head, fitted: log-loss %11$s, Brier %12$s, ROC-AUC %13$s, ECE-10 %14$s, mean prediction %15$s against %16$s. A second split (first %17$d / last %18$d matches) read AUC %19$s score / %20$s concede — the ranking holds across splits, the exact decimals move. These are the WC 2018 adoption numbers for the previous coefficients; the shipped pooled 422-match coefficients are validated by the grouped holdout in the provenance record below.</string>
+
+    <string name="vaepv_s2">Corpus and provenance</string>
+    <string name="vaepv_prov_title">StatsBomb Open Data · 422 matches / 7 groups</string>
+    <string name="vaepv_prov_sub">%1$s</string>
+    <string name="vaepv_prov_desc">Provenance. StatsBomb Open Data, 422 matches in 7 groups. %1$s. Personal research use, attribution required, raw event data is not shipped in the app.</string>
+    <string name="vaepv_drawer_prov">WHERE THE NUMBERS COME FROM</string>
+    <!-- PluralsCandidate: corpus match count is a fixed constant (422), always plural. -->
+    <!-- TypographyDashes: hyphen is in the doc filename vaep-transfer-validation-2026-12-23.md. -->
+    <string name="vaepv_drawer_prov_body" tools:ignore="PluralsCandidate,TypographyDashes">Coefficients were fitted off-device on the pooled StatsBomb open-data corpus (%1$d matches in 7 groups: WC 2018 and 2022, Euro 2020 and 2024, WWC 2023, La Liga and Premier League 2015/16 samples; %2$s converted actions), leave-one-group-out grouped holdout-checked with this app\'s own penalised logistic pipeline: %3$d features, prior centred on the previous hand-chosen values, goal outcomes kept as fixed definitional offsets inside the label window of the next %4$d actions. Only derived coefficients and this provenance ship; raw StatsBomb event data is not redistributed and is fetched on pick. StatsBomb Open Data is personal-research use under its Public Data User Agreement — credit stays on every surface that shows these numbers. Full record: docs/vaep-transfer-validation-2026-12-23.md in the repo. The holdout shelf above is the earlier WC 2018 adoption check (64 matches), kept as history; it does not describe the shipped pooled coefficients.</string>
+
+    <string name="vaepv_s3">What it does not prove</string>
+    <string name="vaepv_not1_title">Not other football</string>
+    <string name="vaepv_not1_sub">SENIOR ELITE ONLY · YOUTH AND LOWER LEVELS UNVALIDATED</string>
+    <string name="vaepv_not2_title">Other providers: checked once</string>
+    <string name="vaepv_not2_sub">WYSCOUT 115 MATCHES · WEAKER, STILL POSITIVE SKILL</string>
+    <string name="vaepv_not3_title">Not the full picture</string>
+    <string name="vaepv_not3_sub">ONE-ACTION STATE · EVENT DATA ONLY · NO TRACKING</string>
+    <string name="vaepv_drawer_limits">THE LIMITS, PLAINLY</string>
+    <string name="vaepv_drawer_limits_body">Youth and lower levels, other eras and other providers may differ (cross-provider checked on Wyscout WC 2018 + Euro 2016, 115 matches: weaker than StatsBomb transfer and the concede head under-predicts there — numbers in the transfer drawer below) — the on-device refit exists for your own imported pool. The state is one action deep (reference VAEP uses three), features are few and hand-picked, and off-ball runs, positioning, pressing and all tracking value are invisible. No opponent-strength, score-state or time adjustment. This is VAEP-style, not the shipped XGBoost VAEP for the bundled final and not a professional calibration. Routine-action ordering is modest: do not rank players by small differences in one match.</string>
+
+    <string name="vaepv_s4">Transfer check — live state</string>
+    <string name="vaepv_transfer_none_title">No transfer claim yet</string>
+    <string name="vaepv_transfer_none_sub">NEEDS 2 READABLE GROUPS OUTSIDE THE FITTING BASE</string>
+    <string name="vaepv_transfer_yes_title">Transfer readable</string>
+    <string name="vaepv_transfer_yes_sub">%1$d READABLE GROUPS · SHIPPED COEFFICIENTS, NO REFIT</string>
+    <string name="vaepv_group_sub">%1$d MATCHES · %2$d ACTIONS · SCORE LOG-LOSS %3$s · AUC %4$s</string>
+    <string name="vaepv_group_refused_sub">REFUSED — TOO THIN TO READ</string>
+    <string name="vaepv_drawer_transfer">HOW THE TRANSFER CHECK WORKS</string>
+    <!-- PluralsCandidate: minimum group sizes are fixed thresholds (2 matches, 10 score labels), always plural. -->
+    <string name="vaepv_drawer_transfer_body" tools:ignore="PluralsCandidate">%1$s A group is readable only with at least %2$d matches, %3$s actions and %4$d score and concede labels each; groups are labelled by competition, season or provider by whoever imports them, never inferred, so a provider change cannot hide inside a pooled average. The check evaluates the shipped coefficients as they are — it does not refit and does not adopt anything. Separately, the on-device refit gate needs at least %5$d pooled matches and %6$s actions and must beat the shipped model on held-out matches; %5$d pooled matches is a fitting minimum, not validation.</string>
+    <string name="vaepv_next_title">Next check</string>
+    <string name="vaepv_next_sub">IMPORT 2+ GROUPS OUTSIDE THE FITTING BASE TO RE-CHECK LIVE</string>
+    <!-- PluralsCandidate: minimum group sizes are fixed thresholds (2 matches, 10 score labels), always plural. -->
+    <string name="vaepv_next_desc" tools:ignore="PluralsCandidate">Next check: import at least two readable groups from outside the fitting base, each at least %1$d matches, %2$s actions and %3$d score and concede labels each, or re-run the cross-provider check on a new provider corpus. The offline Wyscout check (115 matches) is recorded in the transfer drawer; a live claim still needs imported groups.</string>
+    <string name="vaepv_entry">VAEP validation</string>
+    <string name="vaepv_entry_desc">Open the VAEP validation screen: holdout metrics, corpus limits, provenance and the live transfer check</string>
+</resources>
