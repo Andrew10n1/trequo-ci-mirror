@@ -422,7 +422,7 @@ public class CreateExhibitRedesignTest {
         assertTrue(!((TextView) copy.getChildAt(0)).isSingleLine());
         assertEquals(null, ((TextView) copy.getChildAt(0)).getEllipsize());
         assertEquals("Pressingauslöser",
-                ((TextView) ((LinearLayout) ((LinearLayout) route
+                ((TextView) ((LinearLayout) ((LinearLayout) ((LinearLayout) route
                         .getChildAt(2)).getChildAt(0)).getChildAt(1))
                         .getChildAt(3)).getText().toString());
         // Plan plaque speaks every block whole, not a count.
