@@ -87,7 +87,7 @@ final class MatchReviewScreen {
             body.addView(MatchLabExhibit.emptyPlaque(a,
                     "Match Review could not load",
                     String.valueOf(e.getMessage())));
-            body.addView(action("Try again", true,
+            body.addView(action(a, "Try again", true,
                     () -> { body.removeAllViews(); render(a, body, kv, onBack, coach, openMatchLab, sendToDesigner); }));
         }
     }
@@ -118,7 +118,7 @@ final class MatchReviewScreen {
     }
 
     /** Plaque action: same label/handler, hairline not pill. */
-    private TextView action(String label, boolean primary,
+    private static TextView action(Activity a, String label, boolean primary,
             Runnable run) {
         return MatchLabExhibit.restylePlaqueAction(
                 button(a, label, primary, run));
@@ -169,7 +169,7 @@ final class MatchReviewScreen {
             body.addView(MatchLabExhibit.emptyPlaque(a,
                     "No events logged",
                     "Log events in Match Study first. A review needs observed facts."));
-            if (openLab != null) body.addView(action("Open Match Study", true, openLab));
+            if (openLab != null) body.addView(action(a, "Open Match Study", true, openLab));
             return;
         }
         JSONObject us = facts.optJSONObject("us"), them = facts.optJSONObject("them");
@@ -238,7 +238,7 @@ final class MatchReviewScreen {
         else {
             // Game Model suggestions are folded; picking one fills the field below
             LinearLayout sug = fold(a, in, openFolds, "model", "From your Game Model (" + lines.size() + ")", "Tap one to use it", principle.isEmpty(), 0);
-            for (String line : lines) sug.addView(action(line.length() > 80 ? line.substring(0, 80) + "…" : line, false, () -> prin.setText(line)));
+            for (String line : lines) sug.addView(action(a, line.length() > 80 ? line.substring(0, 80) + "…" : line, false, () -> prin.setText(line)));
         }
         in.addView(text(a, "What you intended", TrequoTheme.TEXT_BODY, NAVY, true));
         in.addView(prin);
@@ -285,7 +285,7 @@ final class MatchReviewScreen {
                         errorFlags.optJSONObject(i).optString("msg")));
             }
         }
-        in2.addView(action("Build next training action", true, () -> {
+        in2.addView(action(a, "Build next training action", true, () -> {
             principle = prin.getText().toString();
             interpretation = interp.getText().toString();
             alternative = alt.getText().toString();
@@ -383,7 +383,7 @@ final class MatchReviewScreen {
                     MatchLabExhibit.entryWord("evidenceLabel",
                             german()),
                     "Built from: " + drill.source));
-            card.addView(action("Send drill to Session Designer", true, () -> {
+            card.addView(action(a, "Send drill to Session Designer", true, () -> {
                 try {
                     sendToDesigner.accept(MatchReviewEngine.clipDrillDraft(shown, drill));
                 } catch (IllegalArgumentException e) {
@@ -460,7 +460,7 @@ final class MatchReviewScreen {
                         prob == null
                         ? "This review's problem is no longer available. Its training plan and practice settings cannot be shown."
                         : "This review's stored data is incomplete. Its training plan and practice settings cannot be shown."));
-                stale.addView(action("Delete this review", false, () ->
+                stale.addView(action(a, "Delete this review", false, () ->
                     // Destructive, no undo (route audit (b) slice 7).
                     ActivityStage.confirmSheetDestructive(a, "Delete this review?",
                             "This stored review will be removed from this device. "
@@ -506,7 +506,7 @@ final class MatchReviewScreen {
                 two.addView(band, lp1);
                 two.addView(squad, lp2);
                 c.addView(two);
-                c.addView(action("Send to Session Designer", true, () -> {
+                c.addView(action(a, "Send to Session Designer", true, () -> {
                     try {
                         int sq = 0;
                         try { sq = Integer.parseInt(squad.getText().toString().trim()); } catch (NumberFormatException ignored) { /* Non-numeric squad size: sq stays 0 (unknown) in the session draft. */ }
@@ -517,7 +517,7 @@ final class MatchReviewScreen {
                 }));
                 c.addView(msg);
                 c.addView(text(a, "Sends an editable draft. Steps are text outlines, not verified game forms.", TrequoTheme.TEXT_LABEL, MUTED, false));
-                c.addView(action("Add training action to session page", false, () -> {
+                c.addView(action(a, "Add training action to session page", false, () -> {
                     try {
                         JSONArray steps = action.optJSONArray("steps");
                         JSONArray added = new JSONArray();
@@ -578,7 +578,7 @@ final class MatchReviewScreen {
                     fields[k].setInputType(InputType.TYPE_CLASS_NUMBER);
                     ps.addView(fields[k]);
                 }
-                ps.addView(action("Update practice settings", false, () -> {
+                ps.addView(action(a, "Update practice settings", false, () -> {
                     JSONObject given = new JSONObject();
                     try {
                         for (int k = 0; k < fields.length; k++) {
@@ -604,7 +604,7 @@ final class MatchReviewScreen {
             } else {
                 EditText note = edit(a, "After the next match: what did you see?", "", 2);
                 fup.addView(note);
-                fup.addView(action("Compare with current Match Study log", false, () -> {
+                fup.addView(action(a, "Compare with current Match Study log", false, () -> {
                     try {
                         engine.followUp(id, facts, note.getText().toString(), System.currentTimeMillis());
                         paint();
@@ -640,7 +640,7 @@ final class MatchReviewScreen {
                     box.setOnCheckedChangeListener((v, on) -> checked[idx] = on);
                     mark.addView(box);
                 }
-                mark.addView(action("Save self-mark", false, () -> {
+                mark.addView(action(a, "Save self-mark", false, () -> {
                     try {
                         JSONArray arr = new JSONArray();
                         for (boolean b : checked) arr.put(b);
@@ -657,7 +657,7 @@ final class MatchReviewScreen {
             String earlier = coachReplies.get(id);
             if (earlier != null) replyBox.addView(text(a, earlier, TrequoTheme.TEXT_BODY, INK, false));
             LinearLayout ask = fold(a, c, openFolds, id + ":coach", "Challenge this review", "Ask Coach K to push back", earlier != null, 0);
-            ask.addView(action("Ask Coach K to challenge this", false, () -> {
+            ask.addView(action(a, "Ask Coach K to challenge this", false, () -> {
                 // the summary is captured now, so Try again repeats this review's request and no other
                 String question = MatchReviewEngine.coachSummary(r);
                 ReviewUi.askCoach(a, coach, !kv.get("coach.endpoint", "").isEmpty(), replyBox, question,
