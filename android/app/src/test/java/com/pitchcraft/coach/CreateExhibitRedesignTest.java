@@ -191,7 +191,7 @@ public class CreateExhibitRedesignTest {
         // Iteration 6: no scroll container at all -- the index
         // itself is the surface, no sideways TalkBack trap.
         assertTrue(index == row);
-        assertTrue(!(index instanceof android.widget.ScrollView));
+        assertTrue(!((android.view.View) index instanceof android.widget.ScrollView));
     }
 
     @Test

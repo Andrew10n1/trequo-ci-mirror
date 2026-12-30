@@ -418,7 +418,7 @@ public class BoardExhibitRedesignTest {
         library.performClick();
         android.app.Dialog dialog = org.robolectric.shadows
                 .ShadowDialog.getLatestDialog();
-        HubSmokeSupport.nonNull("library dialog", dialog);
+        assertTrue("library dialog", dialog != null);
         java.util.List<View> room = new java.util.ArrayList<>();
         collect(dialog.getWindow().getDecorView(), room);
         TextView title = null, close = null, empty = null;

@@ -148,6 +148,17 @@ final class ProfileHubArt {
     // only entry point, so a tools constructor would need invented data.
     @android.annotation.SuppressLint("ViewConstructor")
     static final class Progress extends LinearLayout {
+        static final int NAME_MAX_LINES = 3;
+
+        static android.text.StaticLayout wrap(String value,
+                android.text.TextPaint paint, int width, int maxLines) {
+            return android.text.StaticLayout.Builder
+                    .obtain(value, 0, value.length(), paint, width)
+                    .setMaxLines(maxLines)
+                    .setEllipsize(android.text.TextUtils.TruncateAt.END)
+                    .build();
+        }
+
         static String rowName(ProfileEvidence.Track t, int index) {
             return t.name == null || t.name.trim().isEmpty()
                     ? "Track " + (index + 1) : t.name;
