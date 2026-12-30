@@ -736,6 +736,38 @@ public class RedesignShotsTest {
                 findTag(root, "coach-thread-empty") != null
                         || findTag(root, "coach-thread-count")
                                 != null);
+        // Coachk17 no small print, focus lands: every
+        // consequential stop present stands at wall size
+        // (measured against the state line, TEXT_BODY) --
+        // status, sharing, steps, filed-next, thread and
+        // board stops, token stop when present; every room
+        // wall and the gallery index can take the focus a
+        // jump lands on them.
+        float wallPx = ((android.widget.TextView) stateLine)
+                .getTextSize();
+        for (String tag : new String[] {
+                "coach-ask-status", "coach-memory-sharing",
+                "coachk-setup-steps", "coach-filed-next",
+                "coach-thread-empty", "coach-thread-count",
+                "coach-board-absent", "coach-board-caption",
+                "coachk-token-managed", "coachk-token-error",
+                "coach-guided-never-sent",
+                "coach-reply-ai-label"}) {
+            View stop = findTag(root, tag);
+            if (stop == null) continue;
+            org.junit.Assert.assertTrue(
+                    "no small print " + tag,
+                    stop instanceof android.widget.TextView
+                            && ((android.widget.TextView) stop)
+                                    .getTextSize() >= wallPx - 0.5f);
+        }
+        for (int n = 1; n <= 5; n++) {
+            View wall = findTag(root, "coach-room-0" + n);
+            if (wall != null) org.junit.Assert.assertTrue(
+                    "wall takes focus 0" + n, wall.isFocusable());
+        }
+        org.junit.Assert.assertTrue("index takes focus",
+                index.isFocusable());
         if (askBar != null && h / density >= 800) {
             org.junit.Assert.assertTrue("ask starts above dock top="
                     + absTop(askBar) + " dockTop=" + dockTop,
@@ -1109,6 +1141,49 @@ public class RedesignShotsTest {
                 "coach-ask-column");
         scrollToRoom(de, wall);
         shootSized(de, "edit-coach-reading-320de");
+    }
+
+    // Coachk17 frames: the wall voice at the ask column,
+    // EN+DE, 411/320/XL/320-DE -- status and wall stops at
+    // wall size, no caption small print anywhere.
+    @Test @Config(sdk = 34, qualifiers = "w411dp-h891dp-xxhdpi")
+    public void editorialCoachWall() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = coachPage(); assertCoachRoom(a);
+        View wall = findTag(a.getWindow().getDecorView(),
+                "coach-ask-column");
+        scrollToRoom(a, wall);
+        shoot(a, "edit-coach-wall");
+    }
+
+    @Test @Config(sdk = 34, qualifiers = "de-w411dp-h891dp-xxhdpi")
+    public void editorialCoachWallDe() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity de = coachPage(); assertCoachRoom(de);
+        View wall = findTag(de.getWindow().getDecorView(),
+                "coach-ask-column");
+        scrollToRoom(de, wall);
+        shootSized(de, "edit-coach-wall-de411");
+    }
+
+    @Test @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void editorialCoachWall320Xl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity xl = coachPage(); assertCoachRoom(xl);
+        View wall = findTag(xl.getWindow().getDecorView(),
+                "coach-ask-column");
+        scrollToRoom(xl, wall);
+        shootSized(xl, "edit-coach-wall-320xl");
+    }
+
+    @Test @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void editorialCoachWall320De() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity de = coachPage(); assertCoachRoom(de);
+        View wall = findTag(de.getWindow().getDecorView(),
+                "coach-ask-column");
+        scrollToRoom(de, wall);
+        shootSized(de, "edit-coach-wall-320de");
     }
 
     // Coachk4 (2026-12-30): the viva room had NO frame in any publish

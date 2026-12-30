@@ -3,7 +3,6 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.text.InputType;
-import android.view.Gravity;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -104,24 +103,27 @@ final class GuidedMatchAnalysisScreen {
         addHeader(str(R.string.gm_kicker), str(R.string.gm_title),
                 str(R.string.gm_sub), 0);
         TrackingHonestyLabel.addTo(a, TrackingHonestyLabel.Kind.GUIDED);
+        a.body.addView(MatchLabExhibit.plaqueLine(a,
+                MatchLabExhibit.guidedWord("readLabel", german()),
+                MatchLabExhibit.guidedWord("readBody", german())));
         addStatus();
         addQuestionBanner();
         // Broadcast hero: the pitch itself, before any list or paragraph.
-        a.body.addView(PremiumUi.pitchMount(a, new PitchView(a, null, null, false),
+        a.body.addView(framedPitch(new PitchView(a, null, null, false),
                 str(R.string.gm_framework_shape)));
-        a.body.addView(LabStage.drawer(a, str(R.string.gm_how_title),
+        a.body.addView(drawerLine(str(R.string.gm_how_title),
                 str(R.string.gm_how_body)));
         GuidedMatchAnalysis.Assignment assignment =
                 GuidedMatchAnalysis.assignment(kv, System.currentTimeMillis());
         LinearLayout assignmentCard = section("01", assignment.due
                 ? str(R.string.gm_assignment_due) : str(R.string.gm_assignment_next));
-        assignmentCard.addView(LabStage.shelf(a, assignment.title, assignment.focus.label));
-        assignmentCard.addView(LabStage.drawer(a, str(R.string.gm_assignment_drawer), assignment.line));
+        assignmentCard.addView(shelfLine(assignment.title, assignment.focus.label));
+        assignmentCard.addView(drawerLine(str(R.string.gm_assignment_drawer), assignment.line));
         if (!assignment.sessionId.isEmpty()) {
-            assignmentCard.addView(spaced(TrequoUi.primaryButton(a, str(R.string.gm_continue), () -> {
+            assignmentCard.addView(spaced(MatchLabExhibit.restylePlaqueAction(TrequoUi.primaryButton(a, str(R.string.gm_continue), () -> {
                 sessionId = assignment.sessionId;
                 rerender();
-            })));
+            }))));
         }
         LinearLayout focusCard = section("02", str(R.string.gm_choose_lens));
         List<String> labels = new ArrayList<>();
@@ -135,38 +137,38 @@ final class GuidedMatchAnalysisScreen {
             rerender();
         }));
         GuidedMatchAnalysis.Progression p = GuidedMatchAnalysis.progression(kv, focus);
-        focusCard.addView(PremiumUi.statRow(a, new String[][]{
+        focusCard.addView(statPlaque(new String[][]{
                 {String.valueOf(p.completedSameFocus), str(R.string.gm_stat_completed)},
                 {p.averageRubric >= 0
                         ? String.format(java.util.Locale.ROOT, "%.1f", p.averageRubric) : "—",
                         str(R.string.gm_stat_rubric)},
                 {p.stage.name(), str(R.string.gm_stat_stage)}}));
-        focusCard.addView(LabStage.ladderSteps(a,
+        focusCard.addView(ladderLine(
                 new String[]{str(R.string.gm_ladder_guided), str(R.string.gm_ladder_fade), str(R.string.gm_ladder_solo)},
                 p.scaffold == GuidedMatchAnalysis.Scaffold.FULL ? 0
                         : p.scaffold == GuidedMatchAnalysis.Scaffold.LIGHT ? 1 : 2));
-        focusCard.addView(LabStage.drawer(a, str(R.string.gm_why_stage),
+        focusCard.addView(drawerLine(str(R.string.gm_why_stage),
                 p.reason + str(R.string.gm_fade_suffix)));
 
         LinearLayout findCard = section("03", str(R.string.gm_find_match));
-        findCard.addView(LabStage.drawer(a, str(R.string.gm_where_from),
+        findCard.addView(drawerLine(str(R.string.gm_where_from),
                 str(R.string.gm_where_body)));
-        findCard.addView(spaced(TrequoUi.primaryButton(a, str(R.string.gm_search_import),
-                () -> MatchSearchActivity.open(a))));
-        findCard.addView(spaced(TrequoUi.secondaryButton(a, str(R.string.gm_study_pro),
-                () -> StudyMatchPickerActivity.open(a))));
+        findCard.addView(spaced(MatchLabExhibit.restylePlaqueAction(TrequoUi.primaryButton(a, str(R.string.gm_search_import),
+                () -> MatchSearchActivity.open(a)))));
+        findCard.addView(spaced(MatchLabExhibit.restylePlaqueAction(TrequoUi.secondaryButton(a, str(R.string.gm_study_pro),
+                () -> StudyMatchPickerActivity.open(a)))));
         GuidedMatchAnalysis.Choice pending = GuidedMatchAnalysis.pendingCatalogue(kv);
         if (pending != null) {
             LinearLayout pickCard = section("03b", str(R.string.gm_picked));
-            pickCard.addView(LabStage.shelf(a, pending.title(),
+            pickCard.addView(shelfLine(pending.title(),
                     str(R.string.gm_video_only_label)));
-            pickCard.addView(LabStage.drawer(a, str(R.string.gm_how_runs),
+            pickCard.addView(drawerLine(str(R.string.gm_how_runs),
                     str(R.string.gm_how_runs_body)));
-            pickCard.addView(spaced(TrequoUi.primaryButton(a,
+            pickCard.addView(spaced(MatchLabExhibit.restylePlaqueAction(TrequoUi.primaryButton(a,
                     str(R.string.gm_start_video_only), () -> {
                         GuidedMatchAnalysis.clearPendingCatalogue(kv);
                         start(pending);
-                    })));
+                    }))));
         }
         addChoiceList(str(R.string.gm_list_imported), importedChoices());
         addChoiceList(str(R.string.gm_list_statsbomb), storedChoices());
@@ -229,13 +231,13 @@ final class GuidedMatchAnalysisScreen {
 
     private void addChoiceList(String heading, List<GuidedMatchAnalysis.Choice> choices) {
         if (choices.isEmpty()) {
-            a.body.addView(TrequoUi.stateCard(a, "empty", str(R.string.gm_empty_title),
-                    str(R.string.gm_empty_body),
-                    null, null));
+            a.body.addView(MatchLabExhibit.emptyPlaque(a,
+                    str(R.string.gm_empty_title),
+                    str(R.string.gm_empty_body)));
             return;
         }
         LinearLayout card = plainSection();
-        card.addView(LabStage.shelf(a, heading, strPlural(R.plurals.gm_matches_count, choices.size(), choices.size())));
+        card.addView(shelfLine(heading, strPlural(R.plurals.gm_matches_count, choices.size(), choices.size())));
         for (GuidedMatchAnalysis.Choice choice : choices) {
             LinearLayout row = new LinearLayout(a);
             row.setOrientation(LinearLayout.VERTICAL);
@@ -247,10 +249,9 @@ final class GuidedMatchAnalysisScreen {
             row.addView(title(choice.title(), 17));
             String meta = join(" · ", choice.competition, choice.date, choice.sourceLabel);
             if (!meta.isEmpty()) row.addView(body(meta));
-            row.addView(EditorialUi.label(a, choice.hasEventData
+            row.addView(MatchLabExhibit.label(a, choice.hasEventData
                     ? str(R.string.gm_event_data_label)
-                    : str(R.string.gm_video_only_row), choice.hasEventData
-                    ? TrequoTheme.SUCCESS : TrequoTheme.WARNING));
+                    : str(R.string.gm_video_only_row)));
             row.setOnClickListener(v -> start(choice));
             card.addView(row);
             card.addView(EditorialUi.hairline(a));
@@ -259,8 +260,8 @@ final class GuidedMatchAnalysisScreen {
 
     private void addManualCard() {
         LinearLayout card = section("04", str(R.string.gm_new_match));
-        card.addView(PremiumUi.kicker(a, str(R.string.gm_not_catalogue)));
-        card.addView(LabStage.drawer(a, str(R.string.gm_verify_title),
+        card.addView(MatchLabExhibit.label(a, str(R.string.gm_not_catalogue)));
+        card.addView(drawerLine(str(R.string.gm_verify_title),
                 str(R.string.gm_verify_body)));
         EditText home = field(str(R.string.gm_home_team));
         EditText away = field(str(R.string.gm_away_team));
@@ -274,7 +275,7 @@ final class GuidedMatchAnalysisScreen {
         card.addView(competition);
         card.addView(video);
         card.addView(channel);
-        card.addView(spaced(TrequoUi.primaryButton(a, str(R.string.gm_verify_start), () -> {
+        card.addView(spaced(MatchLabExhibit.restylePlaqueAction(TrequoUi.primaryButton(a, str(R.string.gm_verify_start), () -> {
             String videoId = YouTubeUrl.extract(video.getText().toString().trim());
             if (home.getText().toString().trim().isEmpty()
                     || away.getText().toString().trim().isEmpty()) {
@@ -341,14 +342,14 @@ final class GuidedMatchAnalysisScreen {
                     }
                 });
             }).start();
-        })));
+        }))));
     }
 
     private void addHistory() {
         List<GuidedMatchAnalysis.Session> history = GuidedMatchAnalysis.history(kv);
         if (history.isEmpty()) return;
         LinearLayout card = section("05", str(R.string.gm_reports));
-        card.addView(PremiumUi.kicker(a, str(R.string.gm_portfolio)));
+        card.addView(MatchLabExhibit.label(a, str(R.string.gm_portfolio)));
         for (GuidedMatchAnalysis.Session s : history) {
             LinearLayout row = new LinearLayout(a);
             row.setOrientation(LinearLayout.VERTICAL);
@@ -400,8 +401,8 @@ final class GuidedMatchAnalysisScreen {
         LinearLayout card = section("00", a.getString(R.string.al_your_question));
         card.addView(body(AnalyseJourney.carryLine(a, questionId)));
         AnalyseJourney.Next cont = AnalyseJourney.continuity(a, questionId, true);
-        card.addView(spaced(TrequoUi.secondaryButton(a, cont.actionLabel,
-                () -> a.showPage(cont.route))));
+        card.addView(spaced(MatchLabExhibit.restylePlaqueAction(TrequoUi.secondaryButton(a, cont.actionLabel,
+                () -> a.showPage(cont.route)))));
     }
 
     private void renderSession(GuidedMatchAnalysis.Session s) {
@@ -411,31 +412,40 @@ final class GuidedMatchAnalysisScreen {
         addHeader(s.focus.label.toUpperCase(java.util.Locale.ROOT) + " · "
                         + s.choice.dataLabel().toUpperCase(java.util.Locale.ROOT),
                 s.title(), GuidedMatchAnalysis.stageLine(s), rail);
+        a.body.addView(MatchLabExhibit.plaqueLine(a,
+                MatchLabExhibit.guidedWord("readLabel", german()),
+                MatchLabExhibit.guidedWord("readBody", german())));
         addStatus();
         addQuestionBanner();
         StatsBombStore.Match data = dataFor(s);
         LinearLayout head = plainSection();
-        head.addView(PremiumUi.scoreBug(a, s.choice.home, str(R.string.gm_vs), s.choice.away,
-                join(" · ", s.choice.competition, s.choice.date, s.choice.sourceLabel)));
+        head.addView(MatchLabExhibit.scorePlaque(a, s.choice.home,
+                str(R.string.gm_vs), s.choice.away,
+                join(" · ", s.choice.competition, s.choice.date,
+                        s.choice.sourceLabel),
+                s.choice.home + " " + str(R.string.gm_vs) + " "
+                        + s.choice.away + ". "
+                        + join(" · ", s.choice.competition, s.choice.date,
+                                s.choice.sourceLabel)));
         boolean revealShape = data != null && s.state != GuidedMatchAnalysis.State.BRIEF;
-        head.addView(spaced(PremiumUi.pitchMount(a, new PitchView(a, data, s, revealShape),
+        head.addView(spaced(framedPitch(new PitchView(a, data, s, revealShape),
                 revealShape ? str(R.string.gm_event_shape)
                         : str(R.string.gm_framework_shape))));
-        head.addView(LabStage.drawer(a, str(R.string.gm_pitch_shows), revealShape
+        head.addView(drawerLine(str(R.string.gm_pitch_shows), revealShape
                 ? str(R.string.gm_pitch_event_body)
                 : data != null
                 ? str(R.string.gm_pitch_framework_brief)
                 : str(R.string.gm_pitch_framework_none)));
         if (!s.choice.youtubeId.isEmpty()) {
-            head.addView(spaced(TrequoUi.secondaryButton(a, str(R.string.gm_watch_video), () ->
+            head.addView(spaced(MatchLabExhibit.restylePlaqueAction(TrequoUi.secondaryButton(a, str(R.string.gm_watch_video), () ->
                     StudyVideoActivity.open(a, s.choice.youtubeId, s.title(),
-                            s.choice.channel, 0))));
+                            s.choice.channel, 0)))));
         }
-        head.addView(spaced(TrequoUi.secondaryButton(a, str(R.string.gm_all_matches), () -> {
+        head.addView(spaced(MatchLabExhibit.restylePlaqueAction(TrequoUi.secondaryButton(a, str(R.string.gm_all_matches), () -> {
             sessionId = "";
             status = "";
             rerender();
-        })));
+        }))));
 
         GuidedMatchSections.questionCard(a, kv);
 
@@ -465,20 +475,20 @@ final class GuidedMatchAnalysisScreen {
 
     private void renderBrief(GuidedMatchAnalysis.Session s) {
         LinearLayout card = section("01", str(R.string.gm_predict_title));
-        card.addView(PremiumUi.kicker(a, str(R.string.gm_brief_kicker)));
+        card.addView(MatchLabExhibit.label(a, str(R.string.gm_brief_kicker)));
         for (String q : GuidedMatchAnalysis.briefQuestions(s.choice, s.focus)) {
-            card.addView(LabStage.shelf(a, q, ""));
+            card.addView(shelfLine(q, ""));
         }
         if (s.attemptStage == GuidedMatchAnalysis.Stage.GUIDED
                 && s.scaffold == GuidedMatchAnalysis.Scaffold.FULL) {
-            card.addView(LabStage.drawer(a, str(R.string.gm_worked_example),
+            card.addView(drawerLine(str(R.string.gm_worked_example),
                     GuidedMatchAnalysis.workedExample(s.choice, s.focus)));
         } else if (s.attemptStage == GuidedMatchAnalysis.Stage.GUIDED) {
-            card.addView(LabStage.drawer(a, str(R.string.gm_fading_title),
+            card.addView(drawerLine(str(R.string.gm_fading_title),
                     str(R.string.gm_fading_body)));
         } else {
-            card.addView(PremiumUi.kicker(a, str(R.string.gm_solo_kicker)));
-            card.addView(LabStage.drawer(a, str(R.string.gm_solo_rules),
+            card.addView(MatchLabExhibit.label(a, str(R.string.gm_solo_kicker)));
+            card.addView(drawerLine(str(R.string.gm_solo_rules),
                     str(R.string.gm_solo_body)));
         }
         EditText homeShape = field(str(R.string.gm_shape_guess_home, s.choice.home));
@@ -502,7 +512,7 @@ final class GuidedMatchAnalysisScreen {
             reasoning.put(p.id, why);
             card.addView(why);
         }
-        card.addView(spaced(TrequoUi.primaryButton(a, str(R.string.gm_commit_predictions),
+        card.addView(spaced(MatchLabExhibit.restylePlaqueAction(TrequoUi.primaryButton(a, str(R.string.gm_commit_predictions),
                 () -> {
                     List<GuidedMatchAnalysis.Prediction> given = new ArrayList<>();
                     for (GuidedMatchAnalysis.Prediction p : s.predictions) {
@@ -523,16 +533,16 @@ final class GuidedMatchAnalysisScreen {
                         status = str(R.string.gm_status_predictions_committed);
                         rerender();
                     }
-                })));
+                }))));
     }
 
     private void renderWalkthrough(GuidedMatchAnalysis.Session s, StatsBombStore.Match data) {
         LinearLayout intro = section("01", str(R.string.gm_decide_title));
         int phaseCount = GuidedMatchAnalysis.phasesFor(s.focus).size();
-        intro.addView(PremiumUi.statRow(a, new String[][]{
+        intro.addView(statPlaque(new String[][]{
                 {s.reads.size() + "/" + phaseCount, str(R.string.gm_reads_committed)},
                 {String.valueOf(GuidedMatchAnalysis.MIN_READS_FOR_REPORT), str(R.string.gm_unlock_report)}}));
-        intro.addView(PremiumUi.evidenceDots(a, s.reads.size(), phaseCount, str(R.string.gm_phase_reads)));
+        intro.addView(evidenceLine(s.reads.size(), phaseCount, str(R.string.gm_phase_reads)));
         String[] phaseLabels = new String[phaseCount];
         int activePhase = phaseCount - 1;
         for (int i = 0; i < phaseCount; i++) {
@@ -544,8 +554,8 @@ final class GuidedMatchAnalysisScreen {
             }
             if (!done && activePhase == phaseCount - 1) activePhase = i;
         }
-        intro.addView(LabStage.timelineRail(a, phaseLabels, activePhase));
-        intro.addView(LabStage.drawer(a, str(R.string.gm_how_answers),
+        intro.addView(timelineLine( phaseLabels, activePhase));
+        intro.addView(drawerLine(str(R.string.gm_how_answers),
                 strPlural(R.plurals.gm_walk_body, s.reads.size(), s.reads.size(), phaseCount, GuidedMatchAnalysis.MIN_READS_FOR_REPORT)
                         + (s.attemptStage == GuidedMatchAnalysis.Stage.SOLO
                         ? str(R.string.gm_walk_solo_suffix)
@@ -554,7 +564,7 @@ final class GuidedMatchAnalysisScreen {
                         : str(R.string.gm_walk_guided_suffix))));
         if (s.attemptStage == GuidedMatchAnalysis.Stage.GUIDED
                 && s.scaffold == GuidedMatchAnalysis.Scaffold.LIGHT) {
-            intro.addView(LabStage.drawer(a, str(R.string.gm_worked_example),
+            intro.addView(drawerLine(str(R.string.gm_worked_example),
                     GuidedMatchAnalysis.workedExample(s.choice, s.focus)));
         }
 
@@ -566,15 +576,15 @@ final class GuidedMatchAnalysisScreen {
         }
 
         LinearLayout next = section("02", str(R.string.gm_full_report));
-        next.addView(PremiumUi.evidenceDots(a,
+        next.addView(evidenceLine(
                 Math.min(s.reads.size(), GuidedMatchAnalysis.MIN_READS_FOR_REPORT),
                 GuidedMatchAnalysis.MIN_READS_FOR_REPORT, str(R.string.gm_reads_unlock)));
-        next.addView(LabStage.drawer(a, str(R.string.gm_when_unlocks),
+        next.addView(drawerLine(str(R.string.gm_when_unlocks),
                 s.reads.size() >= GuidedMatchAnalysis.MIN_READS_FOR_REPORT
                         ? str(R.string.gm_enough_reads)
                         : strPlural(R.plurals.gm_commit_at_least, GuidedMatchAnalysis.MIN_READS_FOR_REPORT, GuidedMatchAnalysis.MIN_READS_FOR_REPORT)));
         GuidedMatchSections.nextStep(a, kv, next, s.reads.size(), data != null);
-        next.addView(spaced(TrequoUi.primaryButton(a, str(R.string.gm_write_report), () -> {
+        next.addView(spaced(MatchLabExhibit.restylePlaqueAction(TrequoUi.primaryButton(a, str(R.string.gm_write_report), () -> {
             GuidedMatchAnalysis.Session updated = GuidedMatchAnalysis.beginReport(
                     kv, s.id, System.currentTimeMillis());
             if (updated == null) {
@@ -583,7 +593,7 @@ final class GuidedMatchAnalysisScreen {
                 status = "";
                 rerender();
             }
-        })));
+        }))));
     }
 
     private void addPhaseCard(GuidedMatchAnalysis.Session s, StatsBombStore.Match data,
@@ -595,23 +605,23 @@ final class GuidedMatchAnalysisScreen {
         LinearLayout card = section(String.format(java.util.Locale.ROOT, "%02d", phaseIndex),
                 phase.title);
         GuidedMatchSections.highlightIfAsked(a, kv, card, phase.id);
-        if (existing != null) card.addView(PremiumUi.kicker(a, str(R.string.gm_committed)));
+        if (existing != null) card.addView(MatchLabExhibit.label(a, str(R.string.gm_committed)));
         if (s.attemptStage == GuidedMatchAnalysis.Stage.GUIDED) {
-            card.addView(LabStage.drawer(a, str(R.string.gm_watch_for), phase.watchPrompt));
+            card.addView(drawerLine(str(R.string.gm_watch_for), phase.watchPrompt));
         }
         card.addView(title(phase.decidePrompt, 22));
         if (s.attemptStage == GuidedMatchAnalysis.Stage.GUIDED
                 && s.scaffold == GuidedMatchAnalysis.Scaffold.FULL) {
-            card.addView(LabStage.drawer(a, str(R.string.gm_hint), phase.hint));
-            card.addView(LabStage.drawer(a, str(R.string.gm_worked_example), phase.workedExample));
+            card.addView(drawerLine(str(R.string.gm_hint), phase.hint));
+            card.addView(drawerLine(str(R.string.gm_worked_example), phase.workedExample));
         } else if (s.attemptStage == GuidedMatchAnalysis.Stage.GUIDED) {
             if (hintsShown.contains(phase.id)) {
-                card.addView(LabStage.drawer(a, str(R.string.gm_hint), phase.hint));
+                card.addView(drawerLine(str(R.string.gm_hint), phase.hint));
             } else {
-                card.addView(spaced(TrequoUi.secondaryButton(a, str(R.string.gm_show_hint), () -> {
+                card.addView(spaced(MatchLabExhibit.restylePlaqueAction(TrequoUi.secondaryButton(a, str(R.string.gm_show_hint), () -> {
                     hintsShown.add(phase.id);
                     rerender();
-                })));
+                }))));
             }
         }
         if (existing != null) {
@@ -666,7 +676,7 @@ final class GuidedMatchAnalysisScreen {
                 initialConf == 0 ? null : String.valueOf(initialConf),
                 value -> readConfidence.put(phase.id, Integer.parseInt(value))));
         final GuidedMatchAnalysis.Read existingRead = existing;
-        card.addView(spaced(TrequoUi.primaryButton(a,
+        card.addView(spaced(MatchLabExhibit.restylePlaqueAction(TrequoUi.primaryButton(a,
                 existing == null ? str(R.string.gm_commit_read) : str(R.string.gm_update_read), () -> {
                     GuidedMatchAnalysis.Read read = new GuidedMatchAnalysis.Read();
                     read.phaseId = phase.id;
@@ -691,15 +701,15 @@ final class GuidedMatchAnalysisScreen {
                         status = str(R.string.gm_status_read_committed, phase.title);
                         rerender();
                     }
-                })));
+                }))));
     }
 
     private void renderReport(GuidedMatchAnalysis.Session s) {
         LinearLayout card = section("01", str(R.string.gm_full_report));
-        card.addView(PremiumUi.kicker(a, str(R.string.gm_report_kicker)));
-        card.addView(LabStage.ladderSteps(a, new String[]{str(R.string.gm_step_observation), str(R.string.gm_step_interpretation),
+        card.addView(MatchLabExhibit.label(a, str(R.string.gm_report_kicker)));
+        card.addView(ladderLine( new String[]{str(R.string.gm_step_observation), str(R.string.gm_step_interpretation),
                 str(R.string.gm_step_falsification), str(R.string.gm_step_principle), str(R.string.gm_step_adjustment)}, 0));
-        card.addView(LabStage.drawer(a, str(R.string.gm_how_write),
+        card.addView(drawerLine(str(R.string.gm_how_write),
                 s.attemptStage == GuidedMatchAnalysis.Stage.SOLO
                         ? str(R.string.gm_write_solo)
                         : str(R.string.gm_write_guided)));
@@ -714,8 +724,8 @@ final class GuidedMatchAnalysisScreen {
         card.addView(principle);
         card.addView(adjustment);
 
-        card.addView(PremiumUi.sectionHead(a, "02", str(R.string.gm_tested_next)));
-        card.addView(LabStage.drawer(a, str(R.string.gm_one_followup),
+        card.addView(roomHead("02", str(R.string.gm_tested_next)));
+        card.addView(drawerLine(str(R.string.gm_one_followup),
                 str(R.string.gm_followup_body)));
         EditText outcomeTitle = field(str(R.string.gm_followup_title_hint));
         card.addView(outcomeTitle);
@@ -745,7 +755,7 @@ final class GuidedMatchAnalysisScreen {
         card.addView(chipRow(dirLabels, dirValues, outcomeAtLeast ? "atLeast" : "atMost",
                 value -> outcomeAtLeast = "atLeast".equals(value)));
 
-        card.addView(spaced(TrequoUi.primaryButton(a, str(R.string.gm_commit_report), () -> {
+        card.addView(spaced(MatchLabExhibit.restylePlaqueAction(TrequoUi.primaryButton(a, str(R.string.gm_commit_report), () -> {
             GuidedMatchAnalysis.Report report = new GuidedMatchAnalysis.Report();
             report.observation = observation.getText().toString();
             report.interpretation = interpretation.getText().toString();
@@ -774,18 +784,18 @@ final class GuidedMatchAnalysisScreen {
                 status = str(R.string.gm_status_feedback_in);
                 rerender();
             }
-        })));
+        }))));
     }
 
     private void renderFeedback(GuidedMatchAnalysis.Session s, StatsBombStore.Match data) {
         LinearLayout card = section("01", str(R.string.gm_feedback));
         if (s.rubricObservation >= 0) {
-            card.addView(PremiumUi.statRow(a, new String[][]{
+            card.addView(statPlaque(new String[][]{
                     {String.format(java.util.Locale.ROOT, "%.1f", s.rubricAverage()),
                             str(R.string.gm_stat_rubric)},
                     {String.valueOf(s.predictions.size()), str(R.string.gm_stat_predictions)},
                     {String.valueOf(s.reads.size()), str(R.string.gm_phase_reads)}}));
-            card.addView(PremiumUi.momentumBar(a, (float) (s.rubricAverage() / 10.0),
+            card.addView(momentumLine((float) (s.rubricAverage() / 10.0),
                     str(R.string.gm_rubric_bar)));
         }
         StringBuilder feedbackText = new StringBuilder();
@@ -793,7 +803,7 @@ final class GuidedMatchAnalysisScreen {
         View chip = MatchInsightViews.verdictChip(a, s.claimVerdict, AnalysisConfidence.german());
         if (chip != null) card.addView(spaced(chip));
         if (feedbackText.length() > 0) {
-            card.addView(LabStage.drawer(a, str(R.string.gm_verdict), feedbackText.toString().trim()));
+            card.addView(drawerLine(str(R.string.gm_verdict), feedbackText.toString().trim()));
         }
         GuidedMatchSections.leaderboards(a, card, data, boardTeam,
                 () -> { boardTeam = 1 - boardTeam; rerender(); });
@@ -813,14 +823,14 @@ final class GuidedMatchAnalysisScreen {
                             momentGerman),
                     gameModel));
         }
-        card.addView(PremiumUi.sectionHead(a, "02", str(R.string.gm_predictions_checked)));
+        card.addView(roomHead("02", str(R.string.gm_predictions_checked)));
         for (GuidedMatchAnalysis.Prediction p : s.predictions) {
             card.addView(body(p.evidenceLine.isEmpty()
                     ? str(R.string.gm_prediction_line, p.id, p.choice, p.verdict)
                     : str(R.string.gm_prediction_line_evidence, p.id, p.choice, p.verdict, p.evidenceLine)));
         }
         // D-15 export: one report, share text or print PDF (methods footer).
-        card.addView(spaced(TrequoUi.secondaryButton(a, str(R.string.gm_share_report), () -> {
+        card.addView(spaced(MatchLabExhibit.restylePlaqueAction(TrequoUi.secondaryButton(a, str(R.string.gm_share_report), () -> {
             android.content.Intent send = new android.content.Intent(
                     android.content.Intent.ACTION_SEND);
             send.setType("text/plain");
@@ -828,13 +838,13 @@ final class GuidedMatchAnalysisScreen {
             send.putExtra(android.content.Intent.EXTRA_TEXT,
                     GuidedMatchAnalysis.reportMarkdown(s));
             a.startActivity(android.content.Intent.createChooser(send, str(R.string.gm_share_report)));
-        })));
-        card.addView(spaced(TrequoUi.secondaryButton(a, str(R.string.gm_print_report), () ->
+        }))));
+        card.addView(spaced(MatchLabExhibit.restylePlaqueAction(TrequoUi.secondaryButton(a, str(R.string.gm_print_report), () ->
                 PdfExporter.printAnalysis(a, s.title(),
                         GuidedMatchAnalysis.reportMarkdown(s),
                         s.choice.sourceLabel, s.reads.size(), Double.NaN,
-                        s.choice.dataLabel()))));
-        card.addView(PremiumUi.sectionHead(a, "03", str(R.string.gm_phase_reads_checked)));
+                        s.choice.dataLabel())))));
+        card.addView(roomHead("03", str(R.string.gm_phase_reads_checked)));
         for (GuidedMatchAnalysis.Read r : s.reads) {
             String minute = r.minute >= 0 ? str(R.string.gm_phase_minute, r.minute) : "";
             card.addView(body(r.evidenceLine.isEmpty()
@@ -842,13 +852,13 @@ final class GuidedMatchAnalysisScreen {
                     : str(R.string.gm_phase_line_evidence, r.phaseId, minute, r.decision, r.verdict, r.evidenceLine)));
         }
         if (s.rubricObservation >= 0) {
-            card.addView(PremiumUi.sectionHead(a, "04", str(R.string.gm_reasoning_rubric)));
-            card.addView(PremiumUi.statRow(a, new String[][]{
+            card.addView(roomHead("04", str(R.string.gm_reasoning_rubric)));
+            card.addView(statPlaque(new String[][]{
                     {String.valueOf(s.rubricObservation), str(R.string.gm_stat_observation)},
                     {String.valueOf(s.rubricInterpretation), str(R.string.gm_stat_interpretation)},
                     {String.valueOf(s.rubricFalsification), str(R.string.gm_stat_falsification)},
                     {String.valueOf(s.rubricPrinciple), str(R.string.gm_stat_principle)}}));
-            card.addView(LabStage.drawer(a, str(R.string.gm_what_rubric_grades),
+            card.addView(drawerLine(str(R.string.gm_what_rubric_grades),
                     str(R.string.gm_rubric_body)
                             + (s.rubricNotes.isEmpty() ? "" : "\n" + s.rubricNotes)));
         }
@@ -860,16 +870,16 @@ final class GuidedMatchAnalysisScreen {
         if (s.pendingData) {
             card.addView(body(str(R.string.gm_awaiting_body)));
         }
-        card.addView(spaced(TrequoUi.primaryButton(a, str(R.string.gm_coachk_challenge), () -> {
+        card.addView(spaced(MatchLabExhibit.restylePlaqueAction(TrequoUi.primaryButton(a, str(R.string.gm_coachk_challenge), () -> {
             a.pendingCoachContext = GuidedMatchAnalysis.coachContext(s);
             a.showPage("coach");
-        })));
+        }))));
         if (data != null) {
-            card.addView(spaced(TrequoUi.secondaryButton(a, str(R.string.gm_open_match_study),
-                    () -> a.showPage("matchlab"))));
+            card.addView(spaced(MatchLabExhibit.restylePlaqueAction(TrequoUi.secondaryButton(a, str(R.string.gm_open_match_study),
+                    () -> a.showPage("matchlab")))));
         }
         if (s.state == GuidedMatchAnalysis.State.FEEDBACK) {
-            card.addView(spaced(TrequoUi.secondaryButton(a, str(R.string.gm_complete_analysis), () -> {
+            card.addView(spaced(MatchLabExhibit.restylePlaqueAction(TrequoUi.secondaryButton(a, str(R.string.gm_complete_analysis), () -> {
                 GuidedMatchAnalysis.Session done = GuidedMatchAnalysis.complete(
                         kv, s.id, System.currentTimeMillis());
                 if (done != null) {
@@ -878,13 +888,13 @@ final class GuidedMatchAnalysisScreen {
                     status = str(R.string.gm_status_saved_next, s.focus.label.toLowerCase(java.util.Locale.ROOT), next.reason);
                 }
                 rerender();
-            })));
+            }))));
         } else {
-            card.addView(spaced(TrequoUi.secondaryButton(a, str(R.string.gm_another_match), () -> {
+            card.addView(spaced(MatchLabExhibit.restylePlaqueAction(TrequoUi.secondaryButton(a, str(R.string.gm_another_match), () -> {
                 sessionId = "";
                 status = "";
                 rerender();
-            })));
+            }))));
         }
 
         GuidedMatchSections.feedbackNext(a, kv,
@@ -894,42 +904,148 @@ final class GuidedMatchAnalysisScreen {
         List<String> timeline = GuidedMatchAnalysis.timelineLines(s, data);
         if (!timeline.isEmpty()) {
             LinearLayout time = section("07", str(R.string.gm_timeline));
-            time.addView(LabStage.timelineRail(a,
+            time.addView(timelineLine(
                     timeline.toArray(new String[0]), timeline.size() - 1));
             StringBuilder timelineText = new StringBuilder();
             for (String line : timeline) timelineText.append(line).append("\n");
-            time.addView(LabStage.drawer(a, str(R.string.gm_every_moment),
+            time.addView(drawerLine(str(R.string.gm_every_moment),
                     timelineText.toString().trim()));
         }
     }
 
     // ------------------------------------------------------------------ pieces
 
-    /** R8 hero: broadcast masthead + visual stage rail, first viewport. */
-    private void addHeader(String kicker, String headline, String sub, int stage) {
-        a.body.addView(LabStage.hero(a, kicker, headline, sub));
-        a.body.addView(LabStage.stageRail(a, stage));
+    private boolean german() {
+        return "de".equals(java.util.Locale.getDefault().getLanguage());
     }
 
-    /** Numbered editorial section on the ground — no card chrome. */
+    /** Exhibit room head: muted room label, huge serif title,
+     *  standfirst and stage in words as plaques. No broadcast
+     *  masthead, no stage rail glyphs, gold spent nowhere. */
+    private void addHeader(String kicker, String headline, String sub, int stage) {
+        a.body.addView(MatchLabExhibit.label(a,
+                MatchLabExhibit.guidedWord("roomLabel", german())
+                        + " \u00b7 " + kicker));
+        a.body.addView(MatchLabExhibit.displayHead(a, headline));
+        if (sub != null && !sub.isEmpty()) {
+            a.body.addView(MatchLabExhibit.plaqueLine(a,
+                    MatchLabExhibit.guidedWord("nextStep", german()), sub));
+        }
+        a.body.addView(MatchLabExhibit.plaqueLine(a,
+                MatchLabExhibit.guidedWord("figuresSpoken", german()),
+                MatchLabExhibit.guidedWord(stage <= 0 ? "stageGuided"
+                        : stage == 1 ? "stageSolo" : "stageFeedback",
+                        german())));
+    }
+
+    /** Numbered plaque room: muted numeral, serif head. */
     private LinearLayout section(String number, String title) {
         LinearLayout box = plainSection();
-        box.addView(PremiumUi.sectionHead(a, number, title));
+        box.addView(roomHead(number, title));
         return box;
     }
 
     private LinearLayout plainSection() {
-        LinearLayout box = new LinearLayout(a);
-        box.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout box = MatchLabExhibit.plaque(a);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
         lp.topMargin = PremiumUi.dp(a, 14);
         a.body.addView(box, lp);
         return box;
     }
 
+    /** Room head inside a plaque: muted numeral over serif. */
+    private LinearLayout roomHead(String number, String title) {
+        LinearLayout box = new LinearLayout(a);
+        box.setOrientation(LinearLayout.VERTICAL);
+        if (number != null && !number.isEmpty()) {
+            box.addView(MatchLabExhibit.label(a, number));
+        }
+        box.addView(MatchLabExhibit.head(a, title));
+        return box;
+    }
+
+    /** Drawer copy as plaque line: every word visible and
+     *  spoken, nothing hidden behind a disclosure glyph. */
+    private LinearLayout drawerLine(String title, String body) {
+        return MatchLabExhibit.plaqueLine(a, title, body);
+    }
+
+    /** Shelf title as serif plaque line, detail as its label. */
+    private LinearLayout shelfLine(String title, String detail) {
+        return MatchLabExhibit.plaqueLine(a,
+                detail == null ? "" : detail, title);
+    }
+
+    /** Ladder/timeline steps as numbered plaque lines; the
+     *  active step carries the visible selected word EN+DE
+     *  under the family's one gold hairline, never a rail. */
+    private LinearLayout ladderLine(String[] steps, int active) {
+        return stepLines(steps, active);
+    }
+
+    private LinearLayout timelineLine(String[] steps, int active) {
+        return stepLines(steps, active);
+    }
+
+    private LinearLayout stepLines(String[] steps, int active) {
+        LinearLayout box = new LinearLayout(a);
+        box.setOrientation(LinearLayout.VERTICAL);
+        for (int i = 0; i < steps.length; i++) {
+            boolean chosen = i == active;
+            LinearLayout row = MatchLabExhibit.indexRow(a,
+                    String.format(java.util.Locale.ROOT, "%02d", i + 1),
+                    steps[i] + (chosen ? " \u00b7 "
+                            + MatchLabExhibit.guidedWord("selected",
+                                    german()) : ""),
+                    null, chosen);
+            row.setContentDescription(steps[i] + (chosen ? ", "
+                    + MatchLabExhibit.guidedWord("selected",
+                            german()) : ""));
+            box.addView(row);
+        }
+        return box;
+    }
+
+    /** Counted figures as data rows, one TalkBack stop each,
+     *  figures-spoken label first; no stat cockpit row. */
+    private LinearLayout statPlaque(String[][] rows) {
+        LinearLayout box = new LinearLayout(a);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.addView(MatchLabExhibit.label(a,
+                MatchLabExhibit.guidedWord("figuresSpoken", german())));
+        for (String[] row : rows) {
+            box.addView(MatchLabExhibit.dataRow(a, row[1], row[0]));
+        }
+        return box;
+    }
+
+    /** Evidence count in words, not dots: counted, not graded. */
+    private LinearLayout evidenceLine(int done, int total, String label) {
+        return MatchLabExhibit.plaqueLine(a, label,
+                done + " / " + total + " \u00b7 "
+                        + MatchLabExhibit.guidedWord("figuresSpoken",
+                                german()));
+    }
+
+    /** Rubric share as a data row in words, no momentum bar. */
+    private LinearLayout momentumLine(float fraction, String label) {
+        return MatchLabExhibit.dataRow(a, label,
+                String.format(java.util.Locale.ROOT, "%.0f%%",
+                        Math.max(0f, Math.min(1f, fraction)) * 100f));
+    }
+
+    /** Pitch as framed artwork with its honesty caption under
+     *  the frame, not a broadcast mount. */
+    private LinearLayout framedPitch(View pitch, String caption) {
+        LinearLayout frame = MatchLabExhibit.artworkFrame(a, caption);
+        frame.addView(pitch, new LinearLayout.LayoutParams(-1, -2));
+        return frame;
+    }
+
     private void addStatus() {
         statusView = TrequoA11y.liveRegion(body(status));
-        statusView.setTextColor(TrequoTheme.WARNING);
+        statusView.setTextColor(PremiumUi.CREAM);
+        statusView.setEllipsize(null);
         if (!status.isEmpty()) a.body.addView(spaced(statusView));
     }
 
@@ -956,24 +1072,28 @@ final class GuidedMatchAnalysisScreen {
     private TextView title(String value, float size) {
         TextView t = EditorialUi.text(a, value, size, EditorialUi.CREAM);
         t.setTypeface(EditorialUi.display(a));
+        t.setEllipsize(null);
         return t;
     }
 
     private TextView body(String value) {
-        return EditorialUi.body(a, value, 14, TrequoTheme.TEXT_SECONDARY);
+        TextView t = EditorialUi.body(a, value, 14,
+                TrequoTheme.TEXT_SECONDARY);
+        t.setEllipsize(null);
+        return t;
     }
 
     private EditText field(String hint) {
         EditText e = new EditText(a);
         e.setHint(hint);
         e.setHintTextColor(TrequoTheme.TEXT_MUTED);
-        e.setTextColor(TrequoTheme.TEXT);
+        e.setTextColor(PremiumUi.CREAM);
         e.setTextSize(PremiumUi.BODY_SP);
-        e.setMinHeight(PremiumUi.dp(a, 52));
-        int pad = PremiumUi.dp(a, 12);
-        e.setPadding(pad, pad, pad, pad);
-        e.setBackground(TrequoUi.fieldBackground(a, TrequoTheme.FIELD_FILL,
-                TrequoTheme.FIELD_BORDER));
+        e.setMinHeight(PremiumUi.dp(a, 56));
+        e.setPadding(0, PremiumUi.dp(a, 12), PremiumUi.dp(a, 8),
+                PremiumUi.dp(a, 12));
+        e.setBackground(MatchLabExhibit.hairlineBottom(a));
+        e.setContentDescription(hint);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
         lp.topMargin = PremiumUi.dp(a, 10);
         e.setLayoutParams(lp);
@@ -984,50 +1104,43 @@ final class GuidedMatchAnalysisScreen {
         void onChoose(String value);
     }
 
-    /** Wrapping chip row; selection updates in place so typed input is never lost. */
+    /** Choice room, not chips: full-width serif choice tabs,
+     *  selected word visible EN+DE under the one gold hairline,
+     *  selection updates in place so typed input is never lost.
+     *  Same labels, values, handlers and order. */
     private LinearLayout chipRow(List<String> labels, List<String> values, String initial,
                                  ChipChoice choice) {
         LinearLayout wrap = new LinearLayout(a);
         wrap.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout row = null;
-        List<TextView> chips = new ArrayList<>();
+        List<TextView> tabs = new ArrayList<>();
         for (int i = 0; i < labels.size(); i++) {
-            if (i % 3 == 0) {
-                row = new LinearLayout(a);
-                row.setOrientation(LinearLayout.HORIZONTAL);
-                LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(-1, -2);
-                rowLp.topMargin = PremiumUi.dp(a, 8);
-                wrap.addView(row, rowLp);
-            }
             final String value = values.get(i);
-            TextView chip = TrequoUi.text(a, labels.get(i), 13, TrequoTheme.TEXT_SECONDARY, true);
-            chip.setGravity(Gravity.CENTER);
-            chip.setMinHeight(PremiumUi.dp(a, 48));
-            int pad = PremiumUi.dp(a, 8);
-            chip.setPadding(pad, pad, pad, pad);
-            chip.setClickable(true);
-            TrequoA11y.buttonRole(chip);
-            chip.setFocusable(true);
-            chip.setContentDescription(labels.get(i));
-            chips.add(chip);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1f);
-            lp.setMarginEnd(PremiumUi.dp(a, 8));
-            row.addView(chip, lp);
-            chip.setOnClickListener(v -> {
-                for (int j = 0; j < chips.size(); j++) {
-                    styleChip(chips.get(j), values.get(j).equals(value));
-                }
-                choice.onChoose(value);
-            });
-            styleChip(chip, value.equals(initial));
+            final String label = labels.get(i);
+            TextView tab = MatchLabExhibit.choiceTab(a, label,
+                    value.equals(initial), german(), () -> {
+                        for (int j = 0; j < tabs.size(); j++) {
+                            styleChoice(tabs.get(j), labels.get(j),
+                                    values.get(j).equals(value));
+                        }
+                        choice.onChoose(value);
+                    });
+            styleChoice(tab, label, value.equals(initial));
+            tabs.add(tab);
+            wrap.addView(tab, new LinearLayout.LayoutParams(-1, -2));
         }
         return wrap;
     }
 
-    private void styleChip(TextView chip, boolean selected) {
-        chip.setTextColor(selected ? TrequoTheme.DIAGRAM_ON_GOLD : TrequoTheme.TEXT_SECONDARY);
-        chip.setBackground(TrequoUi.fill(a, selected ? EditorialUi.GOLD : TrequoTheme.SURFACE,
-                3, selected ? EditorialUi.GOLD : TrequoTheme.BORDER, 1));
+    private void styleChoice(TextView tab, String label, boolean selected) {
+        tab.setText(label + (selected ? " \u00b7 "
+                + MatchLabExhibit.guidedWord("selected", german()) : ""));
+        tab.setTextColor(selected ? PremiumUi.CREAM
+                : TrequoTheme.TEXT_MUTED);
+        tab.setBackground(selected
+                ? MatchLabExhibit.hairlineTopGold(a)
+                : MatchLabExhibit.hairlineTop(a));
+        tab.setContentDescription(label + (selected ? ", "
+                + MatchLabExhibit.guidedWord("selected", german()) : ""));
     }
 
     private static String join(String sep, String... parts) {

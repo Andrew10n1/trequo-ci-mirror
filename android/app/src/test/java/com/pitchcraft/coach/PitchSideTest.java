@@ -75,7 +75,7 @@ public class PitchSideTest {
         // At rest: exactly setup, cue, minutes, min, Next, Details toggle.
         // The desk detail text is NOT visible until tapped.
         assertEquals(Arrays.asList("16 players · 30×20 m", "First touch away from pressure",
-                "12", " min", "Next", "Details"), visibleTexts(card));
+                "12", " minutes", "Next", "Details"), visibleTexts(card));
         assertEquals(View.GONE, findByTag(card, PitchSideCard.TAG_DETAILS).getVisibility());
 
         findByTag(card, PitchSideCard.TAG_DETAILS_TOGGLE).performClick();
@@ -83,6 +83,28 @@ public class PitchSideTest {
 
         findByTag(card, PitchSideCard.TAG_NEXT).performClick();
         assertEquals(1, nexts.get());
+    }
+
+    @Test
+    public void companionCardIsExhibitPlaqueGoldOnce() {
+        Context ctx = RuntimeEnvironment.getApplication();
+        LinearLayout card = PitchSideCard.create(ctx,
+                new PitchSideCard.Step("16 players", "Scan first", 12, "Detail."),
+                null, "Next", () -> { });
+        View next = findByTag(card, PitchSideCard.TAG_NEXT);
+        assertTrue("next 64dp floor", next.getMinimumHeight() >= PremiumUi.dp(ctx, 64));
+        TextView minutes = (TextView) findByTag(card, PitchSideCard.TAG_MINUTES);
+        assertTrue("minutes cream, gold only on next",
+                minutes.getCurrentTextColor() != TrequoTheme.accent());
+        View toggle = findByTag(card, PitchSideCard.TAG_DETAILS_TOGGLE);
+        assertTrue("details toggle 64dp floor",
+                toggle.getMinimumHeight() >= PremiumUi.dp(ctx, 64));
+        ReaderCueCards.CueDeckView deck = new ReaderCueCards.CueDeckView(ctx,
+                "U14", Arrays.asList("Pull", "Cue one", "Cue two"), 10, () -> { });
+        assertEquals("Cue 1 of 2 · U14",
+                ((TextView) findByTag(deck, PitchSideCard.TAG_SETUP)).getText().toString());
+        assertEquals("Next cue",
+                ((TextView) findByTag(deck, PitchSideCard.TAG_NEXT)).getText().toString());
     }
 
     @Test

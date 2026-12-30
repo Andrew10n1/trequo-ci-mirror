@@ -397,6 +397,30 @@ public class CoachKExhibitRedesignTest {
     }
 
     @Test
+    public void noSmallPrintFocusLandsCoachk17() {
+        // No small print: wall words at wall size, above the
+        // label voice, below the passage voice.
+        assertEquals(TrequoTheme.TEXT_BODY,
+                CoachKScreen.WALL_SP);
+        assertTrue(CoachKScreen.WALL_SP
+                < CoachKScreen.PASSAGE_SP);
+        // Long jump cuts, short hop glides, either direction;
+        // a zero viewport never cuts.
+        assertTrue(CoachKScreen.scrollIsJump(2001, 1000));
+        assertTrue(CoachKScreen.scrollIsJump(-2001, 1000));
+        assertFalse(CoachKScreen.scrollIsJump(2000, 1000));
+        assertFalse(CoachKScreen.scrollIsJump(500, 1000));
+        assertFalse(CoachKScreen.scrollIsJump(5000, 0));
+        // Warning ink still means a problem only, EN+DE
+        // challenge words unchanged by the voice change.
+        assertFalse(CoachKScreen.statusIsWarning(true));
+        assertTrue(CoachKScreen.challengeLabel(true, false)
+                .contains("nicht eingerichtet"));
+        assertFalse(CoachKScreen.challengeLabel(true, false)
+                .contains("not set up"));
+    }
+
+    @Test
     public void plaqueIndexIsNumberedAndGerman() {
         assertEquals("01  Work through this moment", MockCoach.sectionTitle(1, false));
         assertEquals("01  Diesen Moment durcharbeiten", MockCoach.sectionTitle(1, true));

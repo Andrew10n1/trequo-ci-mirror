@@ -43,8 +43,8 @@ final class GuidedMatchSections {
                 a.getString(R.string.al_next_step).toUpperCase(Locale.ROOT)));
         next.addView(body(a, questionNext.title + " " + questionNext.body));
         if (!"guidedmatch".equals(questionNext.route)) {
-            next.addView(spaced(a, TrequoUi.secondaryButton(a, questionNext.actionLabel,
-                    () -> a.showPage(questionNext.route))));
+            next.addView(spaced(a, MatchLabExhibit.restylePlaqueAction(TrequoUi.secondaryButton(a, questionNext.actionLabel,
+                    () -> a.showPage(questionNext.route)))));
         }
     }
 
@@ -54,7 +54,8 @@ final class GuidedMatchSections {
         if (AnalyseJourney.highlightsPhase(
                 kv.get(AnalyseJourney.QUESTION_KEY, ""), phaseId)) {
             card.addView(label(a, a.getString(R.string.al_your_question)
-                    .toUpperCase(Locale.ROOT) + " \u2605"));
+                    + " \u00b7 " + MatchLabExhibit.guidedWord(
+                            "selected", german())));
         }
     }
 
@@ -65,8 +66,8 @@ final class GuidedMatchSections {
                 kv.get(AnalyseJourney.QUESTION_KEY, ""), reads, hasData);
         nextCard.addView(title(a, feedbackNext.title, 20));
         nextCard.addView(body(a, feedbackNext.body));
-        nextCard.addView(spaced(a, TrequoUi.primaryButton(a, feedbackNext.actionLabel,
-                () -> a.showPage(feedbackNext.route))));
+        nextCard.addView(spaced(a, MatchLabExhibit.restylePlaqueAction(TrequoUi.primaryButton(a, feedbackNext.actionLabel,
+                () -> a.showPage(feedbackNext.route)))));
     }
 
     /** Top pressers / progressive carriers / progressive passers for one team, from the stored events. */
@@ -78,10 +79,16 @@ final class GuidedMatchSections {
         final String away = data.awayTeam == null ? "" : data.awayTeam;
         if (home.isEmpty() || away.isEmpty()) return;
         final String team = boardTeam == 0 ? home : away;
-        card.addView(PremiumUi.sectionHead(a, "\u25B2", a.getString(R.string.gm_who_drove)));
-        card.addView(TrequoUi.secondaryButton(a,
+        LinearLayout droveHead = new LinearLayout(a);
+        droveHead.setOrientation(LinearLayout.VERTICAL);
+        droveHead.addView(MatchLabExhibit.label(a,
+                MatchLabExhibit.guidedWord("figuresSpoken", german())));
+        droveHead.addView(MatchLabExhibit.head(a,
+                a.getString(R.string.gm_who_drove)));
+        card.addView(droveHead);
+        card.addView(MatchLabExhibit.restylePlaqueAction(TrequoUi.secondaryButton(a,
                 a.getString(R.string.gm_board_toggle, team, boardTeam == 0 ? away : home),
-                toggleTeam));
+                toggleTeam)));
         View[] boards = {
                 MatchInsightViews.leaderboard(a, a.getString(R.string.gm_most_pressures),
                         StatsBombAnalysis.topPressers(data.events, team, 3)),
@@ -102,13 +109,16 @@ final class GuidedMatchSections {
     // ------------------------------------------------------------ pieces
     // Same builders the screen uses, so the moved sections render identically.
 
+    private static boolean german() {
+        return "de".equals(Locale.getDefault().getLanguage());
+    }
+
     private static TextView label(MainActivity a, String value) {
-        return TrequoUi.text(a, value, 13, TrequoTheme.TEXT_SECONDARY, true);
+        return MatchLabExhibit.label(a, value);
     }
 
     private static LinearLayout plainSection(MainActivity a) {
-        LinearLayout box = new LinearLayout(a);
-        box.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout box = MatchLabExhibit.plaque(a);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
         lp.topMargin = PremiumUi.dp(a, 14);
         a.body.addView(box, lp);
@@ -125,10 +135,14 @@ final class GuidedMatchSections {
     private static TextView title(MainActivity a, String value, float size) {
         TextView t = EditorialUi.text(a, value, size, EditorialUi.CREAM);
         t.setTypeface(EditorialUi.display(a));
+        t.setEllipsize(null);
         return t;
     }
 
     private static TextView body(MainActivity a, String value) {
-        return EditorialUi.body(a, value, 14, TrequoTheme.TEXT_SECONDARY);
+        TextView t = EditorialUi.body(a, value, 14,
+                TrequoTheme.TEXT_SECONDARY);
+        t.setEllipsize(null);
+        return t;
     }
 }

@@ -1242,6 +1242,62 @@ final class MatchLabExhibit {
         }
     }
 
+
+    /** Pure guided-analysis room words EN+DE (matchlab17):
+     *  commit before reveal is stated in words above every
+     *  choice and counted figure; event data answers where it
+     *  exists, reasoning is graded where it does not, and a
+     *  verdict the data cannot carry is withheld rather than
+     *  invented. Selection is a visible word, gold stays the
+     *  one selected hairline. No number is invented here. */
+    static String guidedWord(String key, boolean german) {
+        switch (key) {
+            case "roomLabel": return german
+                    ? "Analyse \u00b7 Gef\u00fchrte Spielanalyse"
+                    : "Analyse \u00b7 Guided match analysis";
+            case "readLabel": return german
+                    ? "Die Lesart" : "The read";
+            case "readBody": return german
+                    ? "Lege dich fest, bevor etwas gezeigt wird. "
+                            + "Ereignisdaten antworten, wo sie "
+                            + "vorliegen; wo sie fehlen, wird deine "
+                            + "Begr\u00fcndung bewertet, kein Ergebnis "
+                            + "erfunden. Was die Daten nicht tragen, "
+                            + "wird zur\u00fcckgehalten statt erfunden."
+                    : "Commit before anything is revealed. Event "
+                            + "data answers where it exists; where "
+                            + "it does not, your reasoning is "
+                            + "graded and no result is invented. "
+                            + "What the data cannot carry is "
+                            + "withheld rather than invented.";
+            case "stageGuided": return german
+                    ? "Stufe 1 von 3 \u00b7 Gef\u00fchrt, mit "
+                            + "Beispiel und Hinweisen"
+                    : "Stage 1 of 3 \u00b7 Guided, with worked "
+                            + "example and hints";
+            case "stageSolo": return german
+                    ? "Stufe 2 von 3 \u00b7 Allein, keine "
+                            + "Aufl\u00f6sung vor dem Bericht"
+                    : "Stage 2 of 3 \u00b7 On your own, no "
+                            + "reveal before the full report";
+            case "stageFeedback": return german
+                    ? "Stufe 3 von 3 \u00b7 R\u00fcckmeldung"
+                    : "Stage 3 of 3 \u00b7 Feedback";
+            case "selected": return german
+                    ? "ausgew\u00e4hlt" : "selected";
+            case "nextStep": return german
+                    ? "N\u00e4chster Schritt" : "Next step";
+            case "figuresSpoken": return german
+                    ? "Gez\u00e4hlte Eintr\u00e4ge und Rubrik, "
+                            + "keine Messung des Spiels"
+                    : "Counted entries and rubric, not a "
+                            + "measurement of the match";
+            case "emptyHead": return german
+                    ? "Noch keine Spiele hier" : "No matches here yet";
+            default: return key;
+        }
+    }
+
     /** Selected-state chrome for a decision/picker row: gold
      *  hairline when selected (the family's one gold), quiet
      *  hairline otherwise. No fill, no box, no radius. */

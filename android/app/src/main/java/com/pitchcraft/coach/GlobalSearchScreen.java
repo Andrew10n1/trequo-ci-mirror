@@ -11,6 +11,8 @@ import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
 import android.view.Gravity;
 import android.view.View;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -427,6 +429,66 @@ final class GlobalSearchScreen {
         the same floor; concept, option and field rows keep
         their larger minima above it. Pure, pinned. */
     static final int TOUCH_MIN_DP = 48;
+
+    /** Room change settles, typing never does (search17): the
+        family had no motion at all -- guided, results, prove,
+        verdict and every state plaque hard-cut, the reveal
+        alpha snapped, and a TalkBack user heard none of it:
+        prove opened silent, the verdict appended below the
+        options silent while focus sat on the option just
+        disabled, locked/no-check/indexing/error plaques were
+        never announced, and the cover headline was the one
+        display text that was not a heading. One grammar whole
+        family: a room change (cover entrance, state plaque,
+        prove question, verdict) settles 180ms -- the shared
+        punctuation band -- rising 8dp from 55% ink, is spoken
+        in words EN+DE, and TalkBack focus lands on the new
+        room's heading; typing re-renders never animate (a
+        settle per keystroke is flicker, and results/nomatch
+        already announce). Reduced motion removes the settle
+        only; speech and focus stay. Pure, pinned. */
+    static final long ROOM_SETTLE_MS = 180L;
+    static final int ROOM_RISE_DP = 8;
+
+    static long roomSettleMs(boolean typing, boolean reducedMotion) {
+        return typing || reducedMotion ? 0L : ROOM_SETTLE_MS;
+    }
+
+    /** Prove room spoken on entry: title, clock and option
+        count, so the room change is heard before the first
+        option is reached. Pure, pinned EN+DE. */
+    static String proveAnnouncement(String title, int options,
+                                    boolean german) {
+        return ui(german, "Prove it: ", "Beweise es: ")
+                + (title == null ? "" : title)
+                + ui(german, ". 60 seconds, ", ". 60 Sekunden, ")
+                + options
+                + ui(german, options == 1 ? " option." : " options.",
+                        options == 1 ? " Antwort." : " Antworten.");
+    }
+
+    /** Verdict spoken on reveal: outcome and the correct
+        answer in words, never alpha/ink alone. Pure. */
+    static String verdictAnnouncement(int choice, boolean correct,
+                                      String correctAnswer,
+                                      boolean german) {
+        String outcome = choice < 0
+                ? ui(german, "Time. ", "Zeit um. ")
+                : correct ? ui(german, "Proved. ", "Bewiesen. ")
+                        : ui(german, "Not yet. ", "Noch nicht. ");
+        return outcome + ui(german, "Correct answer: ",
+                "Richtige Antwort: ")
+                + (correctAnswer == null ? "" : correctAnswer) + ".";
+    }
+
+    /** State plaque spoken on entry (indexing, error, locked,
+        no-check): headline first, then its guidance line.
+        Pure, pinned EN+DE by its callers' copy. */
+    static String stateAnnouncement(String headline, String detail) {
+        String head = headline == null ? "" : headline.trim();
+        String body = detail == null ? "" : detail.trim();
+        return body.isEmpty() ? head : head + ". " + body;
+    }
 
     /** Route as one line (search13): the three steps at full
         measure, joined by a dash, wrapping whole in DE at
@@ -990,6 +1052,45 @@ final class GlobalSearchScreen {
         }
     }
 
+    /** Settle a newly hung room exhibit (search17): 180ms
+        rise from 55% ink, forced to rest by a posted fallback
+        so a captured frame or a cancelled animator can never
+        leave the exhibit dim or offset. Typing never calls
+        this. Reduced motion rests immediately. */
+    private void settleRoom(View exhibit) {
+        if (exhibit == null) return;
+        long ms = roomSettleMs(false, TrequoTheme.reduceMotion(a));
+        exhibit.animate().cancel();
+        if (ms == 0L) {
+            exhibit.setAlpha(1f);
+            exhibit.setTranslationY(0f);
+            return;
+        }
+        exhibit.setAlpha(0.55f);
+        exhibit.setTranslationY(PremiumUi.dp(a, ROOM_RISE_DP));
+        exhibit.animate().alpha(1f).translationY(0f)
+                .setDuration(ms).start();
+        handler.postDelayed(() -> {
+            exhibit.animate().cancel();
+            exhibit.setAlpha(1f);
+            exhibit.setTranslationY(0f);
+        }, ms + 40L);
+    }
+
+    /** TalkBack focus lands on the new room's heading
+        (search17) without stealing input focus or scrolling
+        the sighted wall: accessibility focus only, a no-op
+        when no screen reader is running. */
+    private void focusRoomHeading(View heading) {
+        if (heading == null) return;
+        if (android.os.Build.VERSION.SDK_INT >= 28) {
+            heading.setScreenReaderFocusable(true);
+        }
+        heading.post(() -> heading.performAccessibilityAction(
+                AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS,
+                null));
+    }
+
     private void show() {
         a.body.removeAllViews();
         // Chrome-band threshold (search14): Back alone at the
@@ -1056,6 +1157,7 @@ final class GlobalSearchScreen {
         headline.setLineSpacing(0f, 0.95f);
         headline.setMaxLines(2);
         headline.setPadding(0, PremiumUi.dp(a, 4), 0, PremiumUi.dp(a, 6));
+        TrequoA11y.heading(headline);
         headCol.addView(headline);
         // The screen's one gold: a short catalogue rule under the headline.
         View gold = new View(a);
@@ -1101,6 +1203,14 @@ final class GlobalSearchScreen {
                 PremiumUi.dp(a, compact() ? 8 : 10));
         field.setMinHeight(PremiumUi.dp(a, fieldMinHeightDp(compact())));
         field.setContentDescription(field.getContext().getString(R.string.cd_search_lessons_drills_notes));
+        field.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
+        field.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                field.clearFocus();
+                return true;
+            }
+            return false;
+        });
         // Writing line with a clear mark that exists only while
         // there is writing to clear: recovery without selecting
         // and deleting by hand, 48dp, named in EN+DE.
@@ -1140,6 +1250,7 @@ final class GlobalSearchScreen {
         headCol.addView(sequence);
         setRouteStep(0);
         a.body.addView(headFrame);
+        settleRoom(headFrame);
         results = a.column(a);
         results.setTag("search-results");
         // Closing reserve (search15): every state's last line
@@ -1167,10 +1278,16 @@ final class GlobalSearchScreen {
         }
         setRouteStep(0);
         results.removeAllViews();
-        results.addView(plaque(0, ui("Catalogue", "Katalog"),
+        View indexing = plaque(0, ui("Catalogue", "Katalog"),
                 ui("Indexing the catalogue", "Katalog wird indexiert"),
                 ui("Lessons, drills, your notes and study matches — built once, then cached.",
-                        "Lektionen, Übungen, deine Notizen und Studienmatches — einmal gebaut, dann gespeichert.")));
+                        "Lektionen, Übungen, deine Notizen und Studienmatches — einmal gebaut, dann gespeichert."));
+        results.addView(indexing);
+        settleRoom(indexing);
+        TrequoA11y.announce(results, stateAnnouncement(
+                ui("Indexing the catalogue", "Katalog wird indexiert"),
+                ui("Lessons, drills, your notes and study matches.",
+                        "Lektionen, Übungen, deine Notizen und Studienmatches.")));
         if (building) {
             // Re-entry while another instance builds (audit C-03): poll for
             // the finished cache instead of stranding on "Indexing" while
@@ -1202,12 +1319,19 @@ final class GlobalSearchScreen {
                 if (failed != null || done == null) {
                     setRouteStep(0);
                     results.removeAllViews();
-                    results.addView(plaque(0, ui("Catalogue", "Katalog"),
+                    View errorPlaque = plaque(0, ui("Catalogue", "Katalog"),
                             ui("Search could not be indexed", "Suche konnte nicht indexiert werden"),
                             ui("The catalogue index failed to build. Your notes and "
                                             + "progress are untouched — try again.",
                                     "Der Katalogindex konnte nicht gebaut werden. Deine Notizen und "
-                                            + "dein Fortschritt sind unverändert — versuch es erneut.")));
+                                            + "dein Fortschritt sind unverändert — versuch es erneut."));
+                    results.addView(errorPlaque);
+                    settleRoom(errorPlaque);
+                    TrequoA11y.announce(results, stateAnnouncement(
+                            ui("Search could not be indexed",
+                                    "Suche konnte nicht indexiert werden"),
+                            ui("Your notes and progress are untouched.",
+                                    "Deine Notizen und dein Fortschritt sind unverändert.")));
                     // Retry is a framed exit threshold, never a loose
                     // action under the error plaque.
                     LinearLayout retryFrame = a.column(a);
@@ -1608,6 +1732,10 @@ final class GlobalSearchScreen {
             if (expanded) expandedKinds.remove(kind);
             else expandedKinds.add(kind);
             renderResults(query);
+            TrequoA11y.announce(results, thresholdDescription(
+                    !expanded, total, Math.min(LIMIT_PER_KIND, total),
+                    groupLabel(kind, german).toLowerCase(
+                            java.util.Locale.ROOT), german));
         }, true);
         more.setTag("search-show-more");
         more.setSingleLine(false);
@@ -1950,22 +2078,38 @@ final class GlobalSearchScreen {
         if (check == null && entry.locked) {
             // Locked stays locked for the check too, not just Open:
             // search must not hand out a locked lesson's quiz.
-            results.addView(plaque(1, ui("Prove it \u00b7 60s", "Beweise es \u00b7 60 s"),
+            View lockedPlaque = plaque(1, ui("Prove it \u00b7 60s", "Beweise es \u00b7 60 s"),
                     ui("Locked", "Gesperrt"),
                     ui("Finish \u201c", "Beende zuerst \u201e") + entry.unlockTitle
                             + ui("\u201d first \u2014 then this check opens with the lesson.",
-                                    "\u201c \u2014 dann öffnet sich dieser Check mit der Lektion.")));
+                                    "\u201c \u2014 dann öffnet sich dieser Check mit der Lektion."));
+            results.addView(lockedPlaque);
+            settleRoom(lockedPlaque);
+            TrequoA11y.announce(results, stateAnnouncement(
+                    ui("Locked", "Gesperrt"),
+                    ui("Finish ", "Beende zuerst ") + entry.unlockTitle
+                            + ui(" first.", " zuerst.")));
+            focusRoomHeading(lockedPlaque.findViewWithTag(
+                    "search-plaque-headline"));
             addOpenBackRow(openLabel(entry, german), () -> open(entry), query);
             return;
         }
         if (check == null) {
             // Honest absence: no check data exists for this result, so none is invented.
-            results.addView(plaque(1, ui("Prove it \u00b7 60s", "Beweise es \u00b7 60 s"),
+            View noCheckPlaque = plaque(1, ui("Prove it \u00b7 60s", "Beweise es \u00b7 60 s"),
                     ui("No check yet", "Noch kein Check"),
                     ui("There is no retrieval question for this yet, so there is nothing "
                                     + "honest to prove against. Open it and learn it first.",
                             "Dazu gibt es noch keine Abruffrage, also nichts Ehrliches "
-                                    + "zu beweisen. Öffne es und lerne es zuerst.")));
+                                    + "zu beweisen. Öffne es und lerne es zuerst."));
+            results.addView(noCheckPlaque);
+            settleRoom(noCheckPlaque);
+            TrequoA11y.announce(results, stateAnnouncement(
+                    ui("No check yet", "Noch kein Check"),
+                    ui("Open it and learn it first.",
+                            "Öffne es und lerne es zuerst.")));
+            focusRoomHeading(noCheckPlaque.findViewWithTag(
+                    "search-plaque-headline"));
             addOpenBackRow(openLabel(entry, german), () -> open(entry), query);
             return;
         }
@@ -2068,6 +2212,10 @@ final class GlobalSearchScreen {
         }
         results.addView(frameRule("search-prove-option-rule"));
         proveWallEnd = addWallEnd(wallEndProveLabel(german));
+        settleRoom(questionFrame);
+        TrequoA11y.announce(results, proveAnnouncement(
+                entry.title, check.options.size(), german));
+        focusRoomHeading(question);
         int[] remaining = {PROVE_SECONDS};
         countdown = new Runnable() {
             @Override public void run() {
@@ -2211,6 +2359,14 @@ final class GlobalSearchScreen {
         nextReview.setTag("search-verdict-next");
         verdictCol.addView(nextReview);
         results.addView(verdictFrame);
+        TrequoA11y.punctuate(verdictFrame, TrequoA11y.Moment.REVEAL,
+                verdictAnnouncement(choice, correct,
+                        check.correct >= 0
+                                && check.correct < check.options.size()
+                                ? check.options.get(check.correct) : "",
+                        german));
+        settleRoom(verdictFrame);
+        focusRoomHeading(verdictView);
         recordProve(check.lessonId, correct);
         addOpenBackRow(ui("Open the lesson", "Lektion \u00f6ffnen"),
                 () -> a.learn.openLesson(check.lessonId), query);

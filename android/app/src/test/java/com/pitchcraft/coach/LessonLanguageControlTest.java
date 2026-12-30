@@ -125,6 +125,35 @@ public class LessonLanguageControlTest {
     }
 
     @Test
+    public void languageSurfaceIsExhibitIndexInWords() throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        LessonLanguageControl control = new LessonLanguageControl(a,
+                new JSONObject(TRANSLATIONS), null, new JSONArray(GLOSSARY), "f-01",
+                "Counter-pressing", "Win the ball back within seconds of losing it.");
+        android.view.View icon = control.iconView();
+        assertEquals("lesson-language-toggle", icon.getTag());
+        assertTrue("toggle 64dp floor",
+                icon.getMinimumHeight() >= PremiumUi.dp(a, 64));
+        assertEquals("Show this lesson in German",
+                icon.getContentDescription().toString());
+        LinearLayout sheet = (LinearLayout) control.sheetView();
+        assertEquals("lesson-language-sheet", sheet.getTag());
+        icon.performClick();
+        assertTrue("shown state selected", icon.isSelected());
+        assertEquals("Hide the German text",
+                icon.getContentDescription().toString());
+        LinearLayout chips = (LinearLayout) sheet.getChildAt(sheet.getChildCount() - 1);
+        android.view.View chip = ((LinearLayout) chips.getChildAt(0)).getChildAt(0);
+        assertEquals("lesson-language-term", chip.getTag());
+        assertTrue("term 64dp floor",
+                chip.getMinimumHeight() >= PremiumUi.dp(a, 64));
+        chip.performClick();
+        assertTrue("term selected", chip.isSelected());
+        assertTrue("selected named in words",
+                chip.getContentDescription().toString().contains("selected"));
+    }
+
+    @Test
     public void missingTranslationFileLoadsAsEmptyNotAnError() {
         MainActivity a = HubSmokeSupport.boot();
         assertEquals(0, TranslationAssets.load(a, "translations/does-not-exist.json").length());

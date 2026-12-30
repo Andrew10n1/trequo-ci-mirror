@@ -79,14 +79,18 @@ final class LessonLanguageControl {
             iconView = TrequoUi.text(c, LessonTranslations.otherLanguage(primary), TrequoTheme.TEXT_LABEL,
                     TrequoTheme.TEXT_SECONDARY, true);
             iconView.setGravity(Gravity.CENTER);
-            iconView.setMinWidth(PremiumUi.dp(c, 48));
-            iconView.setMinHeight(PremiumUi.dp(c, 48));
-            // Compact, not full width: a 56 x 48 dp target (the minimum touch size), left aligned.
-            LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(PremiumUi.dp(c, 56), PremiumUi.dp(c, 48));
+            iconView.setTag("lesson-language-toggle");
+            iconView.setEllipsize(null);
+            // Exhibit index cell, not a chip: square hairline plaque at
+            // the 64dp floor, language code kept, state named in words
+            // in the primary language for TalkBack (EN+DE).
+            iconView.setMinWidth(PremiumUi.dp(c, 64));
+            iconView.setMinHeight(PremiumUi.dp(c, 64));
+            LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(PremiumUi.dp(c, 64), PremiumUi.dp(c, 64));
             iconParams.topMargin = PremiumUi.dp(c, 4);
             iconView.setLayoutParams(iconParams);
-            iconView.setBackground(TrequoUi.fill(c, TrequoTheme.SURFACE, 3, TrequoTheme.BORDER, 1));
-            iconView.setContentDescription("Show this lesson in " + languageName(LessonTranslations.otherLanguage(primary)));
+            iconView.setBackground(TrequoUi.fill(c, TrequoTheme.SURFACE, 0, TrequoTheme.BORDER, 1));
+            iconView.setContentDescription(toggleDescription(false));
             iconView.setClickable(true);
             TrequoA11y.buttonRole(iconView);
             iconView.setFocusable(true);
@@ -100,8 +104,16 @@ final class LessonLanguageControl {
         if (sheetView == null) {
             sheetView = new LinearLayout(c);
             sheetView.setOrientation(LinearLayout.VERTICAL);
+            sheetView.setTag("lesson-language-sheet");
+            // Framed plaque on the room ground: square, hairline,
+            // no rounded card, no gold (gold stays on the way-on).
+            sheetView.setBackground(TrequoUi.fill(c, TrequoTheme.BG, 0, TrequoTheme.BORDER, 1));
+            sheetView.setPadding(PremiumUi.dp(c, 16), PremiumUi.dp(c, 16),
+                    PremiumUi.dp(c, 16), PremiumUi.dp(c, 16));
             sheetView.setVisibility(View.GONE);
             titleView = TrequoUi.text(c, "", TrequoTheme.TEXT_BODY, TrequoTheme.TEXT, true);
+            titleView.setTypeface(android.graphics.Typeface.SERIF, android.graphics.Typeface.BOLD);
+            titleView.setEllipsize(null);
             claimView = TrequoUi.text(c, "", TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_SECONDARY, false);
             termView = TrequoUi.text(c, "", TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_SECONDARY, false);
             sheetView.addView(titleView);
@@ -131,9 +143,9 @@ final class LessonLanguageControl {
         if (iconView != null) {
             // The label names the language a tap switches to: "EN" while German shows, "DE" while English shows.
             iconView.setText(LessonTranslations.otherLanguage(view));
-            iconView.setContentDescription(view.equals(primary)
-                    ? "Show this lesson in " + languageName(other)
-                    : "Hide the " + languageName(other) + " text");
+            iconView.setSelected(!view.equals(primary));
+            iconView.setContentDescription(toggleDescription(!view.equals(primary)));
+            TrequoA11y.announce(iconView, toggleDescription(!view.equals(primary)));
         }
         render();
     }
@@ -180,15 +192,27 @@ final class LessonLanguageControl {
             String word = en.isEmpty() ? de : en;
             if (word.isEmpty() || !haystack.contains(word.toLowerCase(java.util.Locale.ROOT))) continue;
             TextView chip = TrequoUi.text(c, word, TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT, false);
-            chip.setMinHeight(PremiumUi.dp(c, 48));
+            chip.setTag("lesson-language-term");
+            chip.setMinHeight(PremiumUi.dp(c, 64));
             chip.setGravity(Gravity.CENTER);
-            chip.setPadding(PremiumUi.dp(c, 12), 0, PremiumUi.dp(c, 12), 0);
-            chip.setBackground(TrequoUi.fill(c, TrequoTheme.SURFACE, 3, TrequoTheme.BORDER, 1));
+            chip.setEllipsize(null);
+            chip.setPadding(PremiumUi.dp(c, 12), PremiumUi.dp(c, 8), PremiumUi.dp(c, 12), PremiumUi.dp(c, 8));
+            chip.setBackground(TrequoUi.fill(c, TrequoTheme.SURFACE, 0, TrequoTheme.BORDER, 1));
             chip.setClickable(true);
             TrequoA11y.buttonRole(chip);
             chip.setFocusable(true);
-            chip.setContentDescription("Show the translation of " + word);
+            chip.setContentDescription(termDescription(word, false));
             chip.setOnClickListener(v -> {
+                // Selection cream in words, never gold: cream frame,
+                // selected state named, siblings restored.
+                android.view.ViewParent parent = chip.getParent();
+                if (parent instanceof android.view.ViewGroup) {
+                    android.view.ViewGroup rows = (android.view.ViewGroup) parent.getParent();
+                    if (rows != null) clearTermSelection(rows);
+                }
+                chip.setSelected(true);
+                chip.setBackground(TrequoUi.fill(c, TrequoTheme.SURFACE, 0, TrequoTheme.TEXT, 2));
+                chip.setContentDescription(termDescription(word, true));
                 termView.setText(LessonTranslations.termLine(entry, view));
                 termView.setVisibility(View.VISIBLE);
             });
@@ -205,6 +229,46 @@ final class LessonLanguageControl {
         }
     }
 
+
+    private boolean germanPrimary() {
+        return LessonTranslations.DE.equals(LessonTranslations.normalize(primary));
+    }
+
+    private String toggleDescription(boolean shown) {
+        String other = LessonTranslations.otherLanguage(primary);
+        if (germanPrimary()) {
+            return shown ? "Englischen Text ausblenden"
+                    : "Diese Lektion auf Englisch zeigen";
+        }
+        return shown ? "Hide the " + languageName(other) + " text"
+                : "Show this lesson in " + languageName(other);
+    }
+
+    private String termDescription(String word, boolean selected) {
+        if (germanPrimary()) {
+            return "Übersetzung von " + word + (selected ? ", ausgewählt" : "");
+        }
+        return "Show the translation of " + word + (selected ? ", selected" : "");
+    }
+
+    private void clearTermSelection(android.view.ViewGroup rows) {
+        for (int i = 0; i < rows.getChildCount(); i++) {
+            android.view.View row = rows.getChildAt(i);
+            if (row instanceof android.view.ViewGroup) {
+                android.view.ViewGroup group = (android.view.ViewGroup) row;
+                for (int j = 0; j < group.getChildCount(); j++) {
+                    android.view.View cell = group.getChildAt(j);
+                    if (cell instanceof TextView && cell.isSelected()) {
+                        cell.setSelected(false);
+                        cell.setBackground(TrequoUi.fill(c, TrequoTheme.SURFACE, 0,
+                                TrequoTheme.BORDER, 1));
+                        cell.setContentDescription(termDescription(
+                                ((TextView) cell).getText().toString(), false));
+                    }
+                }
+            }
+        }
+    }
 
     private static String languageName(String lang) {
         return LessonTranslations.DE.equals(LessonTranslations.normalize(lang)) ? "German" : "English";

@@ -89,12 +89,22 @@ final class ReaderCueCards {
             if (cues.isEmpty()) return;
             index = Math.max(0, Math.min(at, cues.size() - 1));
             boolean last = index == cues.size() - 1;
+            boolean german = "de".equals(java.util.Locale.getDefault().getLanguage());
+            setTag("lesson-cue-deck");
+            // Visible index in words EN+DE, so position is never
+            // TalkBack-only; setup kept verbatim after the index.
+            String indexLine = (german ? "Hinweis " : "Cue ") + (index + 1)
+                    + (german ? " von " : " of ") + cues.size()
+                    + (setup.isEmpty() ? "" : " · " + setup);
             // Next replaces the whole card (and the focused button with it);
             // announce the new cue so TalkBack focus loss is not silence.
             if (at > 0) TrequoA11y.announce(this,
-                    "Cue " + (index + 1) + " of " + cues.size() + ". " + cues.get(index));
-            addView(cueCard(getContext(), setup, cues.get(index), minutes, null,
-                    last ? "Done" : "Next cue",
+                    (german ? "Hinweis " : "Cue ") + (index + 1)
+                            + (german ? " von " : " of ") + cues.size()
+                            + ". " + cues.get(index));
+            addView(cueCard(getContext(), indexLine, cues.get(index), minutes, null,
+                    last ? (german ? "Fertig" : "Done")
+                            : (german ? "Nächster Hinweis" : "Next cue"),
                     () -> {
                         if (last) { if (onFinish != null) onFinish.run(); }
                         else show(index + 1);

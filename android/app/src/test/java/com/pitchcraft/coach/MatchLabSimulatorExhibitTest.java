@@ -1086,4 +1086,95 @@ public class MatchLabSimulatorExhibitTest {
                 room.getMeasuredHeight() > 0);
         assertPlaqueGrammar(room, "search-room-320xl-de");
     }
+
+    @Test public void guidedWordsEnDeWhole() {
+        assertEquals("Analyse \u00b7 Guided match analysis",
+                MatchLabExhibit.guidedWord("roomLabel", false));
+        assertTrue(MatchLabExhibit.guidedWord("roomLabel", true)
+                .contains("Gef\u00fchrte Spielanalyse"));
+        assertTrue(MatchLabExhibit.guidedWord("readBody", false)
+                .contains("Commit before anything is revealed"));
+        assertTrue(MatchLabExhibit.guidedWord("readBody", false)
+                .contains("withheld rather than invented"));
+        assertTrue(MatchLabExhibit.guidedWord("readBody", true)
+                .contains("statt erfunden"));
+        assertTrue(MatchLabExhibit.guidedWord("stageSolo", false)
+                .contains("no reveal before the full report"));
+        assertTrue(MatchLabExhibit.guidedWord("stageSolo", true)
+                .contains("keine Aufl\u00f6sung vor dem Bericht"));
+        assertEquals("selected",
+                MatchLabExhibit.guidedWord("selected", false));
+        assertEquals("ausgew\u00e4hlt",
+                MatchLabExhibit.guidedWord("selected", true));
+    }
+
+    @Test public void guidedRoomReadAboveChoicesSelectedVisible() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout room = MatchLabExhibit.plaque(c);
+        room.addView(MatchLabExhibit.label(c,
+                MatchLabExhibit.guidedWord("roomLabel", false)));
+        room.addView(MatchLabExhibit.displayHead(c,
+                "Analyse a match"));
+        LinearLayout read = MatchLabExhibit.plaque(c);
+        read.setTag("matchlab-guided-read-plaque");
+        read.addView(MatchLabExhibit.plaqueLine(c,
+                MatchLabExhibit.guidedWord("readLabel", false),
+                MatchLabExhibit.guidedWord("readBody", false)));
+        room.addView(read);
+        TextView chosen = MatchLabExhibit.choiceTab(c,
+                "Full match \u00b7 " + MatchLabExhibit.guidedWord(
+                        "selected", false), true, false, () -> { });
+        room.addView(chosen);
+        room.addView(MatchLabExhibit.dataRow(c,
+                MatchLabExhibit.guidedWord("figuresSpoken", false),
+                "3 / 5"));
+        room.addView(MatchLabExhibit.emptyPlaque(c,
+                MatchLabExhibit.guidedWord("emptyHead", false),
+                MatchLabExhibit.guidedWord("nextStep", false)));
+        assertPlaqueGrammar(room, "guided-room");
+        assertTrue(String.valueOf(chosen.getText())
+                .contains("selected"));
+        assertTrue(String.valueOf(chosen.getContentDescription())
+                .contains("selected"));
+        int readAt = -1, dataAt = -1, at = 0;
+        for (View v : all(room)) {
+            if ("matchlab-guided-read-plaque".equals(v.getTag())
+                    && readAt < 0) readAt = at;
+            if ("matchlab-data-row".equals(v.getTag()) && dataAt < 0) {
+                dataAt = at;
+            }
+            at++;
+        }
+        assertTrue("read above counted figures",
+                readAt >= 0 && readAt < dataAt);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp", fontScale = 2.0f)
+    public void guidedRoomSurvives320XlDe() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout room = MatchLabExhibit.plaque(c);
+        room.addView(MatchLabExhibit.label(c,
+                MatchLabExhibit.guidedWord("roomLabel", true)));
+        room.addView(MatchLabExhibit.displayHead(c,
+                "Spiel analysieren"));
+        room.addView(MatchLabExhibit.plaqueLine(c,
+                MatchLabExhibit.guidedWord("readLabel", true),
+                MatchLabExhibit.guidedWord("readBody", true)));
+        room.addView(MatchLabExhibit.choiceTab(c,
+                "Ganzes Spiel \u00b7 " + MatchLabExhibit.guidedWord(
+                        "selected", true), true, true, () -> { }));
+        room.addView(MatchLabExhibit.plaqueLine(c,
+                MatchLabExhibit.guidedWord("figuresSpoken", true),
+                MatchLabExhibit.guidedWord("stageSolo", true)));
+        room.measure(View.MeasureSpec.makeMeasureSpec(
+                        Math.round(320 * c.getResources()
+                                .getDisplayMetrics().density),
+                        View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0,
+                        View.MeasureSpec.UNSPECIFIED));
+        assertTrue("320XL DE guided room has height",
+                room.getMeasuredHeight() > 0);
+        assertPlaqueGrammar(room, "guided-room-320xl-de");
+    }
 }

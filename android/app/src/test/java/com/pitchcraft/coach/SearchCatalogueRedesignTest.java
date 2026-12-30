@@ -2195,4 +2195,137 @@ public class SearchCatalogueRedesignTest {
         assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
         AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
     }
+
+    /** Room change settles and speaks (search17): the family
+        had no motion and no spoken room change -- prove
+        opened silent, the verdict appended silent under
+        disabled options, state plaques never announced, the
+        cover headline was not a heading. Pins the pure
+        settle/announcement rules. Pure. */
+    @Test public void roomChangeRules() {
+        assertEquals(180L, GlobalSearchScreen.ROOM_SETTLE_MS);
+        assertEquals(8, GlobalSearchScreen.ROOM_RISE_DP);
+        assertEquals(180L, GlobalSearchScreen.roomSettleMs(false, false));
+        assertEquals(0L, GlobalSearchScreen.roomSettleMs(true, false));
+        assertEquals(0L, GlobalSearchScreen.roomSettleMs(false, true));
+        assertEquals(0L, GlobalSearchScreen.roomSettleMs(true, true));
+        assertEquals("Prove it: Pressing. 60 seconds, 4 options.",
+                GlobalSearchScreen.proveAnnouncement("Pressing", 4, false));
+        assertEquals("Beweise es: Pressing. 60 Sekunden, 1 Antwort.",
+                GlobalSearchScreen.proveAnnouncement("Pressing", 1, true));
+        assertEquals("Proved. Correct answer: Compact.",
+                GlobalSearchScreen.verdictAnnouncement(0, true,
+                        "Compact", false));
+        assertEquals("Noch nicht. Richtige Antwort: Kompakt.",
+                GlobalSearchScreen.verdictAnnouncement(1, false,
+                        "Kompakt", true));
+        assertEquals("Zeit um. Richtige Antwort: Kompakt.",
+                GlobalSearchScreen.verdictAnnouncement(-1, false,
+                        "Kompakt", true));
+        assertEquals("Locked. Finish Pressing first.",
+                GlobalSearchScreen.stateAnnouncement("Locked",
+                        "Finish Pressing first."));
+        assertEquals("Gesperrt",
+                GlobalSearchScreen.stateAnnouncement("Gesperrt", ""));
+        assertEquals("", GlobalSearchScreen.stateAnnouncement(null, null));
+    }
+
+    /** Render assertions (411): cover headline is a heading,
+        field carries the search IME action, prove question
+        and verdict hang as headings at rest alpha, options
+        disabled after reveal, gold once. */
+    @Test public void roomChangeRenders411() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        View headline = a.body.findViewWithTag("search-headline");
+        assertNotNull("cover headline", headline);
+        assertTrue("cover headline is a heading",
+                headline.isAccessibilityHeading());
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        assertEquals(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH,
+                field.getImeOptions()
+                        & android.view.inputmethod.EditorInfo.IME_MASK_ACTION);
+        field.setText("pressing");
+        ShadowLooper.idleMainLooper();
+        for (View prove : tagged(a, "search-action-prove")) {
+            prove.performClick();
+            ShadowLooper.idleMainLooper();
+            if (a.body.findViewWithTag("search-prove-frame") != null) break;
+        }
+        View question = a.body.findViewWithTag("search-prove-question");
+        assertNotNull("prove question", question);
+        assertTrue("question is a heading",
+                question.isAccessibilityHeading());
+        View frame = a.body.findViewWithTag("search-prove-frame");
+        assertTrue("question plate never dimmer than settle floor",
+                frame.getAlpha() >= 0.55f);
+        List<View> options = tagged(a, "search-prove-option");
+        assertFalse("prove options render", options.isEmpty());
+        options.get(0).performClick();
+        ShadowLooper.idleMainLooper();
+        View verdict = a.body.findViewWithTag("search-verdict");
+        assertNotNull("verdict", verdict);
+        assertTrue("verdict is a heading", verdict.isAccessibilityHeading());
+        for (View option : tagged(a, "search-prove-option")) {
+            assertFalse("option disabled after reveal", option.isEnabled());
+        }
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (320dp/XL): cover heading and search
+        IME action hold in the narrow room, concept index
+        starts, gold once. */
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void roomChangeRenders320Xl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        View headline = a.body.findViewWithTag("search-headline");
+        assertNotNull("cover headline narrow", headline);
+        assertTrue("cover headline heading narrow",
+                headline.isAccessibilityHeading());
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        assertEquals(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH,
+                field.getImeOptions()
+                        & android.view.inputmethod.EditorInfo.IME_MASK_ACTION);
+        assertTrue(tagged(a, "search-concept-row").size() >= 3);
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (DE 320dp): German cover heading,
+        search IME action, concept index settled, gold once,
+        never silent English. */
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void roomChangeRendersDe320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        for (int i = 0; i < 100
+                && tagged(a, "search-concept-row").size() < 3; i++) {
+            ShadowLooper.idleMainLooper();
+            Thread.sleep(100);
+        }
+        assertTrue("DE 320 concept index settled",
+                tagged(a, "search-concept-row").size() >= 3);
+        View headline = a.body.findViewWithTag("search-headline");
+        assertNotNull("DE cover headline", headline);
+        assertTrue("DE cover headline is a heading",
+                headline.isAccessibilityHeading());
+        assertEquals("Finde es. Beweise es.",
+                ((TextView) headline).getText().toString());
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        assertEquals(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH,
+                field.getImeOptions()
+                        & android.view.inputmethod.EditorInfo.IME_MASK_ACTION);
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+    }
 }

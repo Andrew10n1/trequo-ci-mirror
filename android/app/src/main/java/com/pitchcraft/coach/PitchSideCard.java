@@ -59,13 +59,19 @@ final class PitchSideCard {
     static LinearLayout create(Context ctx, Step step, View diagram, String nextLabel, Runnable onNext) {
         LinearLayout card = new LinearLayout(ctx);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(fill(TrequoTheme.BG, PremiumUi.dp(ctx, 18)));
+        // Exhibit plaque: square hairline frame on the room ground,
+        // never a rounded card; gold spent once, on Next below.
+        android.graphics.drawable.GradientDrawable cardFrame = fill(TrequoTheme.BG, 0);
+        cardFrame.setStroke(PremiumUi.dp(ctx, 1), TrequoTheme.BORDER);
+        card.setBackground(cardFrame);
         card.setPadding(PremiumUi.dp(ctx, 18), PremiumUi.dp(ctx, 18), PremiumUi.dp(ctx, 18), PremiumUi.dp(ctx, 18));
 
         // 1 · Diagram stage — the canvas, largest thing on the card.
         FrameLayout stage = new FrameLayout(ctx);
         stage.setTag(TAG_DIAGRAM);
-        stage.setBackground(fill(TrequoTheme.SURFACE, PremiumUi.dp(ctx, 14)));
+        android.graphics.drawable.GradientDrawable stageFrame = fill(TrequoTheme.SURFACE, 0);
+        stageFrame.setStroke(PremiumUi.dp(ctx, 1), TrequoTheme.BORDER);
+        stage.setBackground(stageFrame);
         boolean german = "de".equals(java.util.Locale.getDefault().getLanguage());
         StringBuilder diagramSpoken = new StringBuilder(german ? "Übungsdiagramm" : "Drill diagram");
         if (!step.setup.isEmpty()) diagramSpoken.append(". ").append(step.setup);
@@ -97,30 +103,34 @@ final class PitchSideCard {
         cueParams.topMargin = PremiumUi.dp(ctx, 6);
         card.addView(cue, cueParams);
 
-        // 4+5 · Gold minute numeral + the one primary: Next.
+        // 4+5 · Cream minute numeral in words + the one gold primary: Next.
         LinearLayout row = new LinearLayout(ctx);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(-1, -2);
         rowParams.topMargin = PremiumUi.dp(ctx, 18);
 
-        TextView minutes = text(ctx, String.valueOf(step.minutes), MINUTE_NUMERAL_SP, TrequoTheme.accent(), true);
+        TextView minutes = text(ctx, String.valueOf(step.minutes), MINUTE_NUMERAL_SP, TrequoTheme.TEXT, true);
         minutes.setTag(TAG_MINUTES);
         minutes.setContentDescription(step.minutes + (german ? " Minuten" : " minutes"));
         row.addView(minutes);
-        TextView minLabel = text(ctx, " min", 15f, TrequoTheme.TEXT_MUTED, false);
+        TextView minLabel = text(ctx, german ? " Minuten" : " minutes", 15f, TrequoTheme.TEXT_MUTED, false);
+        minLabel.setEllipsize(null);
+        minLabel.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         row.addView(minLabel);
 
         View spacer = new View(ctx);
         row.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1f));
 
-        TextView next = text(ctx, nextLabel == null || nextLabel.isEmpty() ? "Next" : nextLabel,
+        TextView next = text(ctx, nextLabel == null || nextLabel.isEmpty()
+                        ? (german ? "Weiter" : "Next") : nextLabel,
                 17f, TrequoTheme.onAccent(), true);
         next.setTag(TAG_NEXT);
         next.setGravity(Gravity.CENTER);
-        next.setBackground(fill(TrequoTheme.accent(), PremiumUi.dp(ctx, 999)));
-        next.setMinHeight(PremiumUi.dp(ctx, 56));
-        next.setMinWidth(PremiumUi.dp(ctx, 132));
+        // Square gold way-on (the one gold), never a pill.
+        next.setBackground(fill(TrequoTheme.accent(), 0));
+        next.setMinHeight(PremiumUi.dp(ctx, 64));
+        next.setMinWidth(PremiumUi.dp(ctx, 112));
         next.setEllipsize(null); // long DE next labels wrap, pill grows
         next.setPadding(PremiumUi.dp(ctx, 24), PremiumUi.dp(ctx, 8),
                 PremiumUi.dp(ctx, 24), PremiumUi.dp(ctx, 8));
@@ -142,7 +152,7 @@ final class PitchSideCard {
 
             TextView toggle = text(ctx, "Details", 14f, TrequoTheme.TEXT_MUTED, true);
             toggle.setTag(TAG_DETAILS_TOGGLE);
-            toggle.setMinHeight(PremiumUi.dp(ctx, 48));
+            toggle.setMinHeight(PremiumUi.dp(ctx, 64));
             toggle.setEllipsize(null);
             toggle.setGravity(Gravity.CENTER_VERTICAL);
             toggle.setClickable(true);

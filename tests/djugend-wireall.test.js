@@ -12,7 +12,7 @@ const java = (n) => read(`android/app/src/main/java/com/pitchcraft/coach/${n}`);
 test("exporter contract: 18 lessons, 88 drills, 84 plannable, 4 blocked", () => {
   const { failures, counts } = validate(loadRepo(root));
   assert.deepEqual(failures, []);
-  assert.deepEqual(counts, { lessons: 18, drills: 88, plannable: 84, blocked: 4, quizItems: 36, mentalDrills: 24, koerperlichDrills: 29, deOverlayLessons: 18 });
+  assert.deepEqual(counts, { lessons: 18, drills: 88, plannable: 84, blocked: 4, quizItems: 36, mentalDrills: 32, koerperlichDrills: 29, deOverlayLessons: 18 });
 });
 
 test("blocked drills stay blocked and are never relabelled plannable", () => {

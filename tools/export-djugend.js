@@ -7,8 +7,8 @@
 // fail-closed validates the wiring contract before anything is written:
 //   18 track lessons, 88 drills, 84 plannable, exactly the 4 known blocked
 //   drills stay blocked (sourceReleased=false), the mental-area pool the
-//   session engine draws mental-focus sessions from holds 24 released drills
-//   (content65 8->16, content67 16->24), the koerperlich-area pool holds
+//   session engine draws mental-focus sessions from holds 32 released drills
+//   (content65 8->16, content67 16->24, content69 24->32), the koerperlich-area pool holds
 //   29 released drills (content68 21->29, was the thinnest area),
 //   players.max authored for
 //   every drill except the blocked video drill (never guessed), EN curated
@@ -149,18 +149,21 @@ function validate({ track, drills, library, translations }) {
       failures.push(`drill ${d.id} EN setup has no field measure`);
     }
   }
-  // Mental pool (content65+67): DJugendSessionEngine fills a mental-focus
+  // Mental pool (content65+67+69): DJugendSessionEngine fills a mental-focus
   // session from areas containing "mental"; at 8/88 that was the thinnest
   // area by far (kognitiv 54, technisch-koordinativ 50, sozial 28,
-  // koerperlich 21). Sixteen drills whose core demand is mental (reaction
-  // after loss, courage, composure, frustration tolerance, patience,
-  // decision commitment, concentration over a full game) now carry the
-  // area plus a guided mental coaching point DE+EN, taking the pool to
-  // 24/88, past koerperlich. Pin the pool so it cannot silently shrink
-  // back, and keep every mental drill plannable.
+  // koerperlich 21). Content68 took koerperlich 21->29, leaving mental
+  // (24/88) thinnest again, so content69 completes eight more released
+  // drills whose core demand is mental (offering again after an intercepted
+  // pass, patience and trust before the finish, accepting decisions,
+  // switching target calmly, a calm keeper throw, composure in build-up,
+  // far-post patience, resilience when caught) with the area plus a guided
+  // mental coaching point DE+EN, taking the pool to 32/88, past sozial (28)
+  // and koerperlich (29). Pin the pool so it cannot silently shrink back,
+  // and keep every mental drill plannable.
   const mentalDrills = drillList.filter((d) => ((meta[d.id] || {}).areas || []).includes("mental"));
-  if (mentalDrills.length !== 24) {
-    failures.push(`mental-area drills ${mentalDrills.length} != 24`);
+  if (mentalDrills.length !== 32) {
+    failures.push(`mental-area drills ${mentalDrills.length} != 32`);
   }
   for (const d of mentalDrills) {
     if (!(meta[d.id] && meta[d.id].sourceReleased)) {

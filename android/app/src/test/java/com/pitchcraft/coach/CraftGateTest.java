@@ -306,4 +306,85 @@ public class CraftGateTest {
         System.out.println("CONTRAST-AUDIT board-mark-cells=" + cells
                 + "/44 floor=3.0");
     }
+
+    /* Touch-target matrix (proof lane 2026-12-31 train68): the 48dp
+     * floor was asserted in exactly one cell (TOUCH_MIN_DP == 48
+     * above) while layout_gate.py counts rendered clickables below
+     * 48dp and the token layers each restate the floor. This asserts
+     * the floor is one number across CraftGate / AnalysisA11yCheck /
+     * PremiumUi / TrequoTokens / TrequoTheme, that every interactive
+     * size token clears it (11 cells, incl. the shrunk-dock floors
+     * 52/56dp), and that the five dock cells clear it at every
+     * phone/tablet width 320-800dp via navSideInsetDp geometry
+     * (6 cells; tightest 320dp -> 57.6dp cells). Excluded by name:
+     * NAV_GLYPH_DP 24 and DISC_DP 34 are visuals inside larger
+     * targets, radii/spacing are not targets. A failure names the
+     * token/width: fix the token, never lower the floor. Rendered
+     * clickables stay layout_gate.py + frames/device TalkBack. */
+    @Test
+    public void touchFloorIsOneNumberAcrossTokenLayers() {
+        assertEquals(48, CraftGate.TOUCH_MIN_DP);
+        assertEquals(48.0,
+                com.pitchcraft.coach.hub.AnalysisA11yCheck
+                        .MIN_TOUCH_TARGET_DP, 0.001);
+        assertTrue(PremiumUi.TOUCH_DP >= CraftGate.TOUCH_MIN_DP);
+        assertEquals(PremiumUi.TOUCH_DP, TrequoTokens.TOUCH_MIN_DP);
+        assertEquals(PremiumUi.TOUCH_DP,
+                TrequoTokens.PRIMARY_MIN_HEIGHT_DP);
+        assertEquals(PremiumUi.TOUCH_DP, TrequoTheme.PREMIUM_TOUCH_DP);
+        // The hub checker judges the same boundary it declares:
+        // 47.9dp is a problem, 48.0dp is not.
+        assertEquals(1, com.pitchcraft.coach.hub.AnalysisA11yCheck
+                .problems(0x000000, 0xFFFFFF, false, 47.9, 12.0).size());
+        assertTrue(com.pitchcraft.coach.hub.AnalysisA11yCheck
+                .problems(0x000000, 0xFFFFFF, false, 48.0, 12.0)
+                .isEmpty());
+    }
+
+    @Test
+    public void interactiveSizeTokensClearTouchFloor() {
+        String[] names = {"PremiumUi.TOUCH_DP",
+                "PremiumUi.NAV_HEIGHT_DP", "TrequoTokens.TOUCH_MIN_DP",
+                "TrequoTokens.PRIMARY_MIN_HEIGHT_DP",
+                "TrequoTokens.NAV_PILL_DP", "TrequoTokens.K_ORB_DP",
+                "TrequoTheme.PREMIUM_TOUCH_DP",
+                "TrequoTheme.PREMIUM_NAV_HEIGHT_DP",
+                "DockShrink.DOCK_ITEM_MIN_DP",
+                "DockShrink.DOCK_ITEM_SHRUNK_MIN_DP",
+                "DockShrink.DOCK_BAR_SHRUNK_MIN_DP"};
+        int[] sizes = {PremiumUi.TOUCH_DP, PremiumUi.NAV_HEIGHT_DP,
+                TrequoTokens.TOUCH_MIN_DP,
+                TrequoTokens.PRIMARY_MIN_HEIGHT_DP,
+                TrequoTokens.NAV_PILL_DP, TrequoTokens.K_ORB_DP,
+                TrequoTheme.PREMIUM_TOUCH_DP,
+                TrequoTheme.PREMIUM_NAV_HEIGHT_DP,
+                DockShrink.DOCK_ITEM_MIN_DP,
+                DockShrink.DOCK_ITEM_SHRUNK_MIN_DP,
+                DockShrink.DOCK_BAR_SHRUNK_MIN_DP};
+        assertEquals(11, sizes.length);
+        assertEquals(names.length, sizes.length);
+        for (int i = 0; i < sizes.length; i++) {
+            assertTrue(names[i] + "=" + sizes[i] + "dp < 48dp floor",
+                    sizes[i] >= CraftGate.TOUCH_MIN_DP);
+        }
+        System.out.println("TOUCH-AUDIT token-cells=11/11 floor=48dp");
+    }
+
+    @Test
+    public void dockCellsClearTouchFloorAtEveryWidth() {
+        int[] widths = {320, 360, 411, 480, 600, 800};
+        int prevPill = 0;
+        for (int width : widths) {
+            int pill = width - 2 * TrequoTokens.navSideInsetDp(width);
+            double cell = (pill - 8) / 5.0;
+            assertTrue("width=" + width + "dp pill=" + pill
+                    + "dp cell=" + cell + "dp < 48dp floor",
+                    cell >= CraftGate.TOUCH_MIN_DP);
+            assertTrue("pill shrank at width=" + width,
+                    pill >= prevPill);
+            prevPill = pill;
+        }
+        assertEquals(6, widths.length);
+        System.out.println("TOUCH-AUDIT dock-width-cells=6/6 floor=48dp");
+    }
 }
