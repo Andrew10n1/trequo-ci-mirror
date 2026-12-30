@@ -32,25 +32,41 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
-      - name: Compile + unit/Robolectric
+      - name: Compile
+        id: compile
         working-directory: android
-        run: ./gradlew testDebugUnitTest assembleDebug
+        run: ./gradlew assembleDebug 2>&1 | tee ../compile.log; test ${PIPESTATUS[0]} -eq 0
+      - name: Unit/Robolectric
+        id: unit
+        if: always()
+        working-directory: android
+        run: ./gradlew testDebugUnitTest 2>&1 | tee ../unit.log; test ${PIPESTATUS[0]} -eq 0
       - name: Lint + ratchet
+        if: always()
         run: |
           cd android && ./gradlew lintDebug || true
           cd .. && test -f android/app/build/reports/lint-results-debug.xml
           python3 scripts/lint_ratchet.py android/app/build/reports/lint-results-debug.xml
       - name: Shots (judge subset source)
+        if: always()
         working-directory: android
         run: ./gradlew shotsTest
       - name: Judge subset
+        if: always()
         run: |
           mkdir -p judge-subset
           cp SOURCE_SHA judge-subset/
           find android/app/build/shots -name '*.png' | head -90 | while read f; do cp "$f" judge-subset/; done
           ls judge-subset | wc -l
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: judge-subset-${{ github.sha }}
-          path: judge-subset
+          path: |
+            judge-subset
+            compile.log
+            unit.log
+            android/app/build/reports
+            android/app/build/test-results
           retention-days: 7
+          if-no-files-found: ignore
