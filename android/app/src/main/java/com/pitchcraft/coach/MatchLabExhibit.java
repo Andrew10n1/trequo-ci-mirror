@@ -1195,6 +1195,53 @@ final class MatchLabExhibit {
         }
     }
 
+
+    /** Pure match-search room words EN+DE (matchlab16): the
+     *  catalogue is an index, not a measurement; availability
+     *  and provenance are stated in words above the choices
+     *  and counted rows, selection is a visible word, gold
+     *  stays the one selected hairline. No number invented. */
+    static String searchWord(String key, boolean german) {
+        switch (key) {
+            case "roomLabel": return german
+                    ? "Spielsuche \u00b7 Katalog" : "Match search \u00b7 Catalogue";
+            case "sourceLabel": return german
+                    ? "Die Quelle" : "The source";
+            case "fixtureLabel": return german
+                    ? "Das Spiel" : "The fixture";
+            case "dataLabel": return german
+                    ? "Die Daten" : "The data";
+            case "videoLabel": return german
+                    ? "Das offizielle Video" : "The official video";
+            case "hubLabel": return german
+                    ? "Alle Ressourcen \u2014 pers\u00f6nliche Bildung"
+                    : "All resources \u2014 personal education";
+            case "readLabel": return german
+                    ? "Die Lesart" : "The read";
+            case "readBody": return german
+                    ? "Ein Katalog ist ein Verzeichnis, keine Messung. "
+                            + "Was eine Quelle nicht hergibt, wird "
+                            + "zur\u00fcckgehalten statt erfunden \u2014 "
+                            + "Herkunft und Verf\u00fcgbarkeit stehen "
+                            + "in Worten bei jeder Zeile."
+                    : "A catalogue is an index, not a measurement. "
+                            + "What a source cannot give is withheld "
+                            + "rather than invented \u2014 provenance "
+                            + "and availability are stated in words "
+                            + "on every row.";
+            case "selected": return german
+                    ? "ausgew\u00e4hlt" : "selected";
+            case "nextStep": return german
+                    ? "N\u00e4chster Schritt" : "Next step";
+            case "figuresSpoken": return german
+                    ? "Gez\u00e4hlte Katalogzeilen, keine Messung"
+                    : "Counted catalogue rows, not a measurement";
+            case "emptyHead": return german
+                    ? "Noch keine Zeilen" : "No rows yet";
+            default: return key;
+        }
+    }
+
     /** Selected-state chrome for a decision/picker row: gold
      *  hairline when selected (the family's one gold), quiet
      *  hairline otherwise. No fill, no box, no radius. */

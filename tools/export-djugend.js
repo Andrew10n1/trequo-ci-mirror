@@ -7,8 +7,9 @@
 // fail-closed validates the wiring contract before anything is written:
 //   18 track lessons, 88 drills, 84 plannable, exactly the 4 known blocked
 //   drills stay blocked (sourceReleased=false), the mental-area pool the
-//   session engine draws mental-focus sessions from holds 16 released drills
-//   (content65; was 8/88, thinnest of the five areas), players.max authored for
+//   session engine draws mental-focus sessions from holds 24 released drills
+//   (content65 8->16, content67 16->24, no longer the thinnest area),
+//   players.max authored for
 //   every drill except the blocked video drill (never guessed), EN curated
 //   parity for all 18 lessons + 88 drills, DE overlay parity for all 18
 //   lessons (content66: dj-13..18 had no DE overlay side and dj-9/dj-12 had
@@ -147,16 +148,18 @@ function validate({ track, drills, library, translations }) {
       failures.push(`drill ${d.id} EN setup has no field measure`);
     }
   }
-  // Mental pool (content65): DJugendSessionEngine fills a mental-focus
+  // Mental pool (content65+67): DJugendSessionEngine fills a mental-focus
   // session from areas containing "mental"; at 8/88 that was the thinnest
   // area by far (kognitiv 54, technisch-koordinativ 50, sozial 28,
-  // koerperlich 21). Eight drills whose core demand is mental (reaction
-  // after loss, courage, composure, frustration tolerance) now carry the
-  // area plus a guided mental coaching point DE+EN. Pin the pool so it
-  // cannot silently shrink back, and keep every mental drill plannable.
+  // koerperlich 21). Sixteen drills whose core demand is mental (reaction
+  // after loss, courage, composure, frustration tolerance, patience,
+  // decision commitment, concentration over a full game) now carry the
+  // area plus a guided mental coaching point DE+EN, taking the pool to
+  // 24/88, past koerperlich. Pin the pool so it cannot silently shrink
+  // back, and keep every mental drill plannable.
   const mentalDrills = drillList.filter((d) => ((meta[d.id] || {}).areas || []).includes("mental"));
-  if (mentalDrills.length !== 16) {
-    failures.push(`mental-area drills ${mentalDrills.length} != 16`);
+  if (mentalDrills.length !== 24) {
+    failures.push(`mental-area drills ${mentalDrills.length} != 24`);
   }
   for (const d of mentalDrills) {
     if (!(meta[d.id] && meta[d.id].sourceReleased)) {

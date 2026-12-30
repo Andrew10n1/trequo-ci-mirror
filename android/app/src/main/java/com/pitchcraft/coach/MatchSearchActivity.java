@@ -3,6 +3,7 @@ import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.View;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -215,20 +216,31 @@ public class MatchSearchActivity extends Activity {
     void render() {
         primaryUsed = false;
         col.removeAllViews();
-        col.addView(TrequoUi.text(this, getString(R.string.ms_kicker), TrequoTheme.TEXT_CAPTION, EditorialUi.CREAM, true));
-        TextView title = TrequoUi.text(this, getString(R.string.ms_title), TrequoTheme.TEXT_TITLE, TrequoTheme.TEXT, true);
-        title.setTypeface(TrequoType.display(this));
-        col.addView(title);
+        boolean german = AppLanguage.german(this);
+        col.addView(MatchLabExhibit.label(this,
+                MatchLabExhibit.searchWord("roomLabel", german)));
+        col.addView(MatchLabExhibit.displayHead(this,
+                getString(R.string.ms_title)));
+        // Source read above every choice and counted row: a
+        // catalogue is an index, withheld rather than invented.
+        LinearLayout read = MatchLabExhibit.plaque(this);
+        read.setTag("matchlab-search-read-plaque");
+        read.addView(MatchLabExhibit.label(this,
+                MatchLabExhibit.searchWord("readLabel", german)));
+        read.addView(plaqueBody(
+                MatchLabExhibit.searchWord("readBody", german)));
+        col.addView(read);
         if (!status.isEmpty()) {
-            col.addView(TrequoUi.text(this, status, TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_MUTED, false));
+            col.addView(MatchLabExhibit.plaqueLine(this,
+                    MatchLabExhibit.searchWord("nextStep", german),
+                    status));
         }
         if (step == 0) renderSourceChoice();
         else if (step == 1) renderFixtureStep();
         else if (step == 2) renderDataStep();
         else renderVideoStep();
-        TextView back = TrequoUi.text(this, getString(R.string.ms_back), TrequoTheme.TEXT_BODY, EditorialUi.GOLD, true);
-        back.setGravity(Gravity.CENTER);
-        back.setMinHeight(Math.round(48 * getResources().getDisplayMetrics().density));
+        TextView back = TrequoUi.text(this, getString(R.string.ms_back), TrequoTheme.TEXT_BODY, PremiumUi.CREAM, false);
+        MatchLabExhibit.restylePlaqueAction(back);
         back.setClickable(true);
         back.setFocusable(true);
         back.setContentDescription(step == 0 ? back.getContext().getString(R.string.cd_back) : back.getContext().getString(R.string.cd_back_previous_step));
@@ -237,9 +249,11 @@ public class MatchSearchActivity extends Activity {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
         lp.topMargin = TrequoTheme.space(this, 3);
         col.addView(back, lp);
+        wrapWhole(col);
         TrequoTheme.applyPressFeedback(col);
     }
     private void renderSourceChoice() {
+        roomLabel("sourceLabel");
         col.addView(TrequoUi.text(this, getString(R.string.ms_three_steps,
                         StatsBombCatalogue.HONESTY_LINE),
                 TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_SECONDARY, false));
@@ -313,16 +327,31 @@ public class MatchSearchActivity extends Activity {
     /** Every other usable resource: matches, clips, data, stats, guided. */
     private void renderResourceHub() {
         MatchSearchHubView.render(this, new MatchSearchHubView.Host() {
-            public void heading(String s) { hubText(s, TrequoTheme.TEXT_BODY, TrequoTheme.TEXT, true); }
-            public void category(String s) { hubText(s, TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_SECONDARY, true); }
-            public void caption(String s) { hubText(s, TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false); }
+            public void heading(String s) {
+                col.addView(MatchLabExhibit.head(
+                        MatchSearchActivity.this, s)); }
+            public void category(String s) {
+                col.addView(MatchLabExhibit.label(
+                        MatchSearchActivity.this, s)); }
+            public void caption(String s) { col.addView(plaqueBody(s)); }
             public void row(String label, Runnable onClick) { addRow(label, onClick); }
             public void startUserFileImport() { metrica.start(); }
             public void startSkillCornerImport() { skillCorner.start(); }
-        }, pickedLabel, openQuery);
+        }, pickedLabel, openQuery, AppLanguage.german(this));
     }
-    private void hubText(String s, float size, int colour, boolean bold) {
-        col.addView(TrequoUi.text(this, s, size, colour, bold)); }
+    /** Exhibit room label EN+DE above the room's choices. */
+    private void roomLabel(String key) {
+        col.addView(MatchLabExhibit.label(this,
+                MatchLabExhibit.searchWord(key,
+                        AppLanguage.german(this))));
+    }
+    /** Muted plaque body, wraps whole at 320/XL/320-DE. */
+    private TextView plaqueBody(String text) {
+        TextView t = TrequoUi.text(this, text,
+                TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_MUTED, false);
+        t.setEllipsize(null);
+        return t;
+    }
     private void renderFixtureStep() {
         if ("statsbomb".equals(fixtureSource)) {
             renderCatalogueStep();
@@ -332,6 +361,7 @@ public class MatchSearchActivity extends Activity {
             renderOpenCatalogueStep();
             return;
         }
+        roomLabel("fixtureLabel");
         col.addView(TrequoUi.text(this, getString(R.string.ms_search_by_team, fixtureSource),
                 TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_SECONDARY, false));
         if ("api-football".equals(fixtureSource)) {
@@ -344,7 +374,10 @@ public class MatchSearchActivity extends Activity {
             for (String[] entry : FixtureSearch.ApiFootball.CATALOGUE) {
                 final String kind = entry[0];
                 final int id = Integer.parseInt(entry[1]);
-                addCataloguePill((kind.equals(afKind) && id == afId ? "● " : "○ ") + entry[2],
+                addCataloguePill(entry[2] + (kind.equals(afKind) && id == afId
+                                ? " \u00b7 " + MatchLabExhibit.searchWord(
+                                        "selected", AppLanguage.german(this))
+                                : ""),
                         () -> { afKind = kind; afId = id; render(); });
             }
             for (int season = FixtureSearch.ApiFootball.FREE_PLAN_FIRST_SEASON;
@@ -376,6 +409,7 @@ public class MatchSearchActivity extends Activity {
         }
     }
     private void renderOpenCatalogueStep() {
+        roomLabel("fixtureLabel");
         col.addView(TrequoUi.text(this, getString(R.string.ms_open_refresh_line,
                         CatalogueRefresh.lastUpdatedLabel(openFetchedAtMs,
                                 System.currentTimeMillis()),
@@ -465,6 +499,7 @@ public class MatchSearchActivity extends Activity {
         }).start();
     }
     private void renderCatalogueStep() {
+        roomLabel("fixtureLabel");
         if (pickedCompetition == null) {
             col.addView(TrequoUi.text(this, getString(R.string.ms_pick_competition),
                     TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_SECONDARY, false));
@@ -478,8 +513,7 @@ public class MatchSearchActivity extends Activity {
             }
             return;
         }
-        col.addView(TrequoUi.text(this, pickedCompetition.label(),
-                TrequoTheme.TEXT_HEADING, TrequoTheme.TEXT, true));
+        col.addView(MatchLabExhibit.head(this, pickedCompetition.label()));
         final EditText q = input(getString(R.string.ms_catalogue_search_hint));
         q.setText(catalogueQuery);
         addCataloguePill(getString(R.string.ms_search), () -> {
@@ -508,8 +542,9 @@ public class MatchSearchActivity extends Activity {
         }
     }
     private void renderDataStep() {
+        roomLabel("dataLabel");
         col.addView(TrequoUi.text(this, getString(R.string.ms_import_data_for), TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_SECONDARY, false));
-        col.addView(TrequoUi.text(this, pickedLabel, TrequoTheme.TEXT_HEADING, TrequoTheme.TEXT, true));
+        col.addView(MatchLabExhibit.head(this, pickedLabel));
         if (pickedCatalogue != null) {
             col.addView(TrequoUi.text(this, pickedCatalogue.provenanceLabel(),
                     TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false));
@@ -595,8 +630,9 @@ public class MatchSearchActivity extends Activity {
         });
     }
     private void renderVideoStep() {
+        roomLabel("videoLabel");
         col.addView(TrequoUi.text(this, getString(R.string.ms_find_video_for), TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_SECONDARY, false));
-        col.addView(TrequoUi.text(this, pickedLabel, TrequoTheme.TEXT_HEADING, TrequoTheme.TEXT, true));
+        col.addView(MatchLabExhibit.head(this, pickedLabel));
         col.addView(TrequoUi.text(this, getString(R.string.ms_video_intro),
                 TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_SECONDARY, false));
         final EditText link = input(getString(R.string.ms_paste_link_hint));
@@ -896,13 +932,14 @@ public class MatchSearchActivity extends Activity {
         EditText e = new EditText(this);
         e.setHint(hint);
         e.setHintTextColor(TrequoTheme.TEXT_MUTED);
-        e.setTextColor(TrequoTheme.TEXT);
+        e.setTextColor(PremiumUi.CREAM);
         e.setTextSize(TrequoTheme.TEXT_BODY);
         e.setSingleLine(true);
         e.setMinHeight(Math.round(48 * getResources().getDisplayMetrics().density));
-        e.setPadding(TrequoTheme.space(this, 2), TrequoTheme.space(this, 2),
-                TrequoTheme.space(this, 2), TrequoTheme.space(this, 2));
-        e.setBackground(TrequoUi.fill(this, TrequoTheme.FIELD_FILL, 6, TrequoTheme.FIELD_BORDER, 1));
+        e.setPadding(0, TrequoTheme.space(this, 2), 0,
+                TrequoTheme.space(this, 2));
+        e.setBackground(MatchLabExhibit.hairlineBottom(this));
+        e.setContentDescription(hint);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
         lp.topMargin = TrequoTheme.space(this, 2);
         col.addView(e, lp);
@@ -912,9 +949,11 @@ public class MatchSearchActivity extends Activity {
         return e.getText() == null ? "" : e.getText().toString().trim();
     }
     private boolean primaryUsed;
-    void addCataloguePill(String label, Runnable onClick) { // catalogue pill rail, one gold first
-        // One gold primary per render; the rest are quiet pills, not a
-        // stack of accent menu rows (P1-01). Buttons via TrequoUi.
+    void addCataloguePill(String label, Runnable onClick) {
+        // Exhibit plaque actions, no pill rail and no gold
+        // primary: the first action is larger cream serif over
+        // a hairline, the rest quiet plaque words. Same labels,
+        // order, guarded handlers and spoken words.
         boolean primary = !primaryUsed;
         primaryUsed = true;
         // Connectivity pre-flight (P2-04): catalogue fetches say
@@ -928,24 +967,50 @@ public class MatchSearchActivity extends Activity {
             }
             onClick.run();
         };
-        TextView b = primary ? TrequoUi.primaryButton(this, label, guarded)
-                : TrequoUi.secondaryButton(this, label, guarded);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                primary ? -1 : -2, -2);
-        if (!primary) lp.gravity = Gravity.START;
-        lp.topMargin = TrequoTheme.space(this, 2);
-        col.addView(b, lp);
+        TextView b = TrequoUi.text(this, label,
+                TrequoTheme.TEXT_BODY, PremiumUi.CREAM, false);
+        MatchLabExhibit.restylePlaqueAction(b);
+        if (primary) b.setTextSize(21f);
+        b.setClickable(true);
+        b.setFocusable(true);
+        TrequoA11y.buttonRole(b);
+        b.setContentDescription(label);
+        b.setOnClickListener(v -> guarded.run());
+        col.addView(b, new LinearLayout.LayoutParams(-1, -2));
     }
     private void addRow(String label, Runnable onClick) {
-        TextView row = TrequoUi.text(this, label, TrequoTheme.TEXT_BODY, TrequoTheme.TEXT, false);
-        row.setPadding(TrequoTheme.space(this, 2), TrequoTheme.space(this, 2),
-                TrequoTheme.space(this, 2), TrequoTheme.space(this, 2));
+        // Catalogue row as plaque line: cream serif words over
+        // a hairline, no boxed surface, 56dp target, the whole
+        // provenance label spoken as one TalkBack stop.
+        TextView row = new TextView(this);
+        row.setText(label);
+        row.setTextSize(17f);
+        row.setTypeface(TrequoType.display(this));
+        row.setTextColor(PremiumUi.CREAM);
+        row.setEllipsize(null);
+        row.setMinHeight(PremiumUi.dp(this,
+                MatchLabExhibit.PLAQUE_MIN_DP));
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, PremiumUi.dp(this, 12),
+                PremiumUi.dp(this, 8), PremiumUi.dp(this, 12));
+        row.setBackground(MatchLabExhibit.hairlineTop(this));
         row.setClickable(true);
+        row.setFocusable(true);
         TrequoA11y.buttonRole(row);
-        row.setBackground(TrequoUi.fill(this, TrequoTheme.SURFACE, 3, TrequoTheme.BORDER, 1));
+        row.setContentDescription(label);
         row.setOnClickListener(v -> onClick.run());
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-        lp.topMargin = TrequoTheme.space(this, 1);
-        col.addView(row, lp);
+        col.addView(row, new LinearLayout.LayoutParams(-1, -2));
+    }
+
+    /** Every word wraps whole at 320/XL/320-DE: no ellipsised
+     *  catalogue, provenance or licence line in this family. */
+    private static void wrapWhole(View v) {
+        if (v instanceof TextView) ((TextView) v).setEllipsize(null);
+        if (v instanceof LinearLayout) {
+            LinearLayout box = (LinearLayout) v;
+            for (int i = 0; i < box.getChildCount(); i++) {
+                wrapWhole(box.getChildAt(i));
+            }
+        }
     }
 }

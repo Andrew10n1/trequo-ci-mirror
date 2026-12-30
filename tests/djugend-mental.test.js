@@ -1,9 +1,10 @@
-// Content65: D-Jugend mental-area pool 8/88 -> 16/88. The session engine
-// fills a mental-focus session from library areas containing "mental"; that
-// was the thinnest of the five areas (kognitiv 54, technisch-koordinativ 50,
-// sozial 28, koerperlich 21, mental 8). Eight released drills whose core
-// demand is already mental now carry the area plus one guided mental
-// coaching point each, DE primary with an EN mirror in the same patch.
+// Content65+67: D-Jugend mental-area pool 8/88 -> 16/88 -> 24/88. The
+// session engine fills a mental-focus session from library areas containing
+// "mental"; that was the thinnest of the five areas (kognitiv 54,
+// technisch-koordinativ 50, sozial 28, koerperlich 21, mental 8). Sixteen
+// released drills whose core demand is already mental now carry the area
+// plus one guided mental coaching point each, DE primary with an EN mirror
+// in the same patch; at 24/88 mental is no longer the thinnest area.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -28,24 +29,24 @@ const COMPLETED = [
   "passen-gegen-die-uhr",
 ];
 
-test("mental pool is 16/88 and every mental drill is plannable", () => {
+test("mental pool is 24/88 and every mental drill is plannable", () => {
   const { drills } = readJson("content/djugend/djugend-drills-de.json");
   const library = readJson("content/djugend/djugend-drill-library.json");
   assert.equal(drills.length, 88);
   const mental = drills.filter((d) => library.drills[d.id].areas.includes("mental"));
-  assert.equal(mental.length, 16);
+  assert.equal(mental.length, 24);
   for (const d of mental) {
     assert.equal(library.drills[d.id].sourceReleased, true, d.id);
   }
-  // No area is thinner than mental any more by an order of magnitude:
-  // mental is still the smallest pool, but within reach of koerperlich.
+  // Mental is no longer the thinnest area: koerperlich (21) is now the
+  // smallest pool, mental (24) sits between it and sozial (28).
   const counts = {};
   for (const m of Object.values(library.drills)) {
     for (const area of m.areas) counts[area] = (counts[area] || 0) + 1;
   }
   assert.deepEqual(counts, {
     kognitiv: 54, "technisch-koordinativ": 50, sozial: 28,
-    koerperlich: 21, mental: 16,
+    koerperlich: 21, mental: 24,
   });
 });
 
@@ -72,6 +73,53 @@ test("each completed drill carries a guided mental point, DE and EN", () => {
     assert.ok(!enPoints.has(en[3]), `${id} EN point duplicated`);
     dePoints.add(de[3]);
     enPoints.add(en[3]);
+  }
+  assert.equal(dePoints.size, 8);
+  assert.equal(enPoints.size, 8);
+});
+
+// The eight drills content67 completed, with the mental demand each one
+// already trains: committing to a decision without fear of the wrong
+// choice, patience instead of lunging in, trusting your position as a
+// keeper, switching back on after a wrong reaction, a calm routine before
+// shooting, composure for the back pass under pressure, runs made without
+// receiving, concentration across a full 9v9 game.
+const COMPLETED67 = [
+  "entscheiden-zwei-optionen",
+  "verteidigen-eins-gegen-eins-verzoegern",
+  "torwart-position-winkel",
+  "reaktion-auf-farben",
+  "schuss-aus-zweiter-reihe",
+  "spielaufbau-rueckpass-neu-oeffnen",
+  "laufweg-hinter-abwehr",
+  "neun-gegen-neun-spielform",
+];
+
+test("each content67 drill carries a guided mental point, DE and EN", () => {
+  const { drills } = readJson("content/djugend/djugend-drills-de.json");
+  const library = readJson("content/djugend/djugend-drill-library.json");
+  const translations = readJson("android/app/src/main/assets/translations/djugend.json");
+  const byId = Object.fromEntries(drills.map((d) => [d.id, d]));
+  const dePoints = new Set();
+  const enPoints = new Set();
+  for (const id of COMPLETED67) {
+    assert.ok(library.drills[id].areas.includes("mental"), `${id} mental area`);
+    assert.equal(library.drills[id].sourceReleased, true, `${id} released`);
+    const de = byId[id].coachingPoints;
+    const en = translations.drills.items[id].en.coachingPoints;
+    assert.equal(en.length, de.length, `${id} EN point parity`);
+    // The added point is the last one and is guided, not a slogan:
+    // explain + concrete example + a check/next step.
+    const dePoint = de[de.length - 1];
+    const enPoint = en[en.length - 1];
+    assert.ok(words(dePoint) >= 35, `${id} DE mental point ${words(dePoint)}w < 35w`);
+    assert.ok(words(enPoint) >= 35, `${id} EN mental point ${words(enPoint)}w < 35w`);
+    assert.match(dePoint, /Beispiel:/, `${id} DE example`);
+    assert.match(enPoint, /Example:/, `${id} EN example`);
+    assert.ok(!dePoints.has(dePoint), `${id} DE point duplicated`);
+    assert.ok(!enPoints.has(enPoint), `${id} EN point duplicated`);
+    dePoints.add(dePoint);
+    enPoints.add(enPoint);
   }
   assert.equal(dePoints.size, 8);
   assert.equal(enPoints.size, 8);

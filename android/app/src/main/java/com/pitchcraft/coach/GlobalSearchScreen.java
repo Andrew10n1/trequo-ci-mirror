@@ -392,6 +392,42 @@ final class GlobalSearchScreen {
         return featuredEntry(numberInKind);
     }
 
+    /** One hierarchy ceiling (search16): the cover headline is
+        the family's largest serif in its room, but the other
+        display texts carried their own XL caps, so in the
+        narrow room at fontScale 2.0 the verdict rendered 31sp
+        effective, the state-plaque headline, room title and
+        featured entry title 30sp, all over the cover's 28sp
+        narrow ceiling -- a state plaque shouting over the
+        exhibit it hangs under. Every display text now caps at
+        the cover's ceiling for the same room (28 narrow, 32
+        wide-compact, 36 resting) or its own lower cap,
+        whichever is smaller. Resting sizes are unchanged in
+        every room; only XL display type steps down to the
+        hierarchy. Pure, pinned. */
+    static float displayCeilingSp(int widthDp, float fontScale) {
+        if (widthDp > 0 && widthDp < 340) return 28f;
+        return compactRoom(widthDp, fontScale) ? 32f : 36f;
+    }
+
+    static float displaySp(float baseSp, float ownCapSp,
+                           int widthDp, float fontScale) {
+        return cappedSp(baseSp, fontScale,
+                Math.min(ownCapSp,
+                        displayCeilingSp(widthDp, fontScale)));
+    }
+
+    /** One touch floor (search16): Back, Clear and every exit
+        already held 48dp, concept and option rows more, but
+        the entry label itself -- the whole open surface of a
+        quiet exhibit, title only, no kicker, state or snippet
+        -- had no floor at all and measured one 19sp title line
+        tall, the family's main destination as its smallest
+        target. Every tappable surface in the family now holds
+        the same floor; concept, option and field rows keep
+        their larger minima above it. Pure, pinned. */
+    static final int TOUCH_MIN_DP = 48;
+
     /** Route as one line (search13): the three steps at full
         measure, joined by a dash, wrapping whole in DE at
         320dp/XL instead of three squeezed third-width columns.
@@ -974,7 +1010,7 @@ final class GlobalSearchScreen {
         back.setSingleLine(false);
         back.setMaxLines(LABEL_MAX_LINES);
         back.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        back.setMinHeight(PremiumUi.dp(a, 48));
+        back.setMinHeight(PremiumUi.dp(a, TOUCH_MIN_DP));
         back.setGravity(Gravity.CENTER_VERTICAL);
         back.setPadding(0, 0, PremiumUi.dp(a, 16), 0);
         back.setClickable(true);
@@ -1071,7 +1107,7 @@ final class GlobalSearchScreen {
         TextView clear = a.text(clearExitLabel(german), capped(15f, 18f),
                 TrequoTheme.TEXT_SECONDARY, false);
         clear.setTag("search-clear");
-        clear.setMinHeight(PremiumUi.dp(a, 48));
+        clear.setMinHeight(PremiumUi.dp(a, TOUCH_MIN_DP));
         clear.setGravity(Gravity.CENTER_VERTICAL);
         clear.setSingleLine(false);
         clear.setMaxLines(LABEL_MAX_LINES);
@@ -1468,7 +1504,9 @@ final class GlobalSearchScreen {
         kick.setPadding(0, PremiumUi.dp(a, 2), 0, 0);
         col.addView(kick);
         TextView head = EditorialUi.italic(a, headline,
-                compact() ? capped(28f, 30f) : capped(30f, 34f),
+                displaySp(compact() ? 28f : 30f,
+                        compact() ? 30f : 34f, widthDp(),
+                        a.getResources().getConfiguration().fontScale),
                 TrequoTheme.TEXT);
         head.setTag("search-plaque-headline");
         head.setIncludeFontPadding(true);
@@ -1511,7 +1549,9 @@ final class GlobalSearchScreen {
         row.setPadding(PremiumUi.dp(a, index == 0 ? 0 : axisDp(widthDp())),
                 PremiumUi.dp(a, 6), PremiumUi.dp(a, 2), PremiumUi.dp(a, 6));
         TextView title = a.text(label,
-                capped(conceptTitleSp(index), index == 0 ? 28f : 22f),
+                displaySp(conceptTitleSp(index),
+                        index == 0 ? 28f : 22f, widthDp(),
+                        a.getResources().getConfiguration().fontScale),
                 index < 0 ? TrequoTheme.TEXT_SECONDARY
                         : TrequoTheme.TEXT, false);
         if (index == 0) title.setTag("search-concept-featured");
@@ -1615,7 +1655,9 @@ final class GlobalSearchScreen {
         head.setTag("search-group-head");
         head.setPadding(0, PremiumUi.dp(a, groupHeadTopPadDp(compact())),
                 0, PremiumUi.dp(a, 6));
-        TextView header = a.text(label, capped(roomTitleSp(widthDp()), 30f),
+        TextView header = a.text(label,
+                displaySp(roomTitleSp(widthDp()), 30f, widthDp(),
+                        a.getResources().getConfiguration().fontScale),
                 TrequoTheme.TEXT, false);
         header.setTag("search-group-title");
         header.setTypeface(TrequoType.headlineUpright(a));
@@ -1684,6 +1726,7 @@ final class GlobalSearchScreen {
         content.setPadding(PremiumUi.dp(a,
                         featuredEntry(number) ? 0 : axisDp(widthDp())),
                 0, PremiumUi.dp(a, featuredEntry(number) ? 0 : 12), 0);
+        content.setMinimumHeight(PremiumUi.dp(a, TOUCH_MIN_DP));
         content.setClickable(true);
         content.setFocusable(true);
         TrequoA11y.buttonRole(content);
@@ -1717,7 +1760,9 @@ final class GlobalSearchScreen {
             content.addView(kick, new LinearLayout.LayoutParams(-1, -2));
         }
         TextView title = a.text(entry.title,
-                capped(entryTitleSp(number), featuredEntry(number) ? 30f : 22f),
+                displaySp(entryTitleSp(number),
+                        featuredEntry(number) ? 30f : 22f, widthDp(),
+                        a.getResources().getConfiguration().fontScale),
                 TrequoTheme.TEXT, false);
         title.setTypeface(TrequoType.headlineUpright(a));
         title.setIncludeFontPadding(true);
@@ -1829,7 +1874,7 @@ final class GlobalSearchScreen {
             t.setMaxLines(2);
             t.setEllipsize(android.text.TextUtils.TruncateAt.END);
         }
-        t.setMinHeight(PremiumUi.dp(a, 48));
+        t.setMinHeight(PremiumUi.dp(a, TOUCH_MIN_DP));
         t.setGravity(Gravity.CENTER_VERTICAL);
         t.setClickable(true);
         t.setFocusable(true);
@@ -1971,7 +2016,9 @@ final class GlobalSearchScreen {
         questionFrame.setTag("search-prove-frame");
         framePlate(questionFrame);
         TextView question = EditorialUi.italic(a, check.question,
-                compact() ? capped(24f, 27f) : capped(26f, 30f),
+                displaySp(compact() ? 24f : 26f,
+                        compact() ? 27f : 30f, widthDp(),
+                        a.getResources().getConfiguration().fontScale),
                 TrequoTheme.TEXT);
         question.setIncludeFontPadding(true);
         question.setLineSpacing(0f, 1.12f);
@@ -2127,7 +2174,9 @@ final class GlobalSearchScreen {
         reviewRoom.setPadding(0, PremiumUi.dp(a, 2), 0, 0);
         verdictCol.addView(reviewRoom);
         TextView verdictView = EditorialUi.italic(a, verdict,
-                compact() ? capped(28f, 31f) : capped(30f, 34f),
+                displaySp(compact() ? 28f : 30f,
+                        compact() ? 31f : 34f, widthDp(),
+                        a.getResources().getConfiguration().fontScale),
                 TrequoTheme.TEXT);
         verdictView.setTag("search-verdict");
         verdictView.setIncludeFontPadding(true);

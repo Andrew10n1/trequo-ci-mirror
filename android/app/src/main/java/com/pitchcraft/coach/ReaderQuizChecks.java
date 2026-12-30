@@ -179,8 +179,9 @@ final class ReaderQuizChecks implements KnowledgeCheckHook {
         for (int i = 0; i < marks.length; i++) {
             if (i == correct) {
                 marks[i].setText(marks[i].getContext().getString(R.string.lint_b_mark_correct));
-                // Gold once: the correct mark is the only gold on the check.
-                marks[i].setTextColor(PremiumUi.GOLD);
+                // Verdict in words + cream: gold is the way-on only,
+                // never the correct-answer state.
+                marks[i].setTextColor(PremiumUi.CREAM);
                 rows[i].setTypeface(rows[i].getTypeface(), Typeface.BOLD);
             } else if (i == chosen) {
                 marks[i].setText(marks[i].getContext().getString(R.string.lint_b_mark_wrong));

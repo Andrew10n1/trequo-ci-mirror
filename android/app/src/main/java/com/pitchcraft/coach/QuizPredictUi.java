@@ -137,11 +137,11 @@ final class QuizPredictUi {
             this.root = new LinearLayout(activity);
             root.setOrientation(LinearLayout.VERTICAL);
             root.setPadding(PremiumUi.dp(activity, 20), PremiumUi.dp(activity, 20), PremiumUi.dp(activity, 20), PremiumUi.dp(activity, 20));
-            // Lane C pixel pass: the section was unstyled system text (default
-            // black, no typeface) floating on the violet page. It is now one
-            // deep-violet plate with a gold hairline, like every other card.
-            root.setBackground(TrequoUi.fill(activity, TrequoTheme.SURFACE_DEEP, 5,
-                    TrequoTheme.PREMIUM_GOLD, 1));
+            // Exhibit plaque: square corners, violet hairline on the
+            // room ground. Gold is spent once on the commit/reveal
+            // way-on, never on the frame around the whole section.
+            root.setBackground(TrequoUi.fill(activity, TrequoTheme.SURFACE_DEEP, 0,
+                    PremiumUi.HAIRLINE, 1));
             render(false);
         }
 
@@ -254,7 +254,7 @@ final class QuizPredictUi {
             QuizPredictStore.Rubric rubric = QuizPredictStore.reveal(kv, item.id);
             TextView revealHeading = text(s(QuizPredictStrings.REVEAL_HEADING), 24f);
             revealHeading.setTypeface(TrequoType.headline(activity));
-            revealHeading.setTextColor(TrequoTheme.PREMIUM_GOLD);
+            revealHeading.setTextColor(TrequoTheme.TEXT);
             TrequoA11y.heading(revealHeading);
             add(order, revealHeading);
             if (rubric == null) {
@@ -335,11 +335,16 @@ final class QuizPredictUi {
                 Button b = button(label);
                 boolean selected = value.equals(current);
                 b.setSelected(selected);
+                b.setMinHeight(PremiumUi.dp(activity, 64));
+                b.setMinimumHeight(PremiumUi.dp(activity, 64));
                 if (selected) {
-                    // Selected self-report must read at a glance, not only
-                    // in TalkBack: gold plate, deep-violet label.
-                    b.setBackground(TrequoUi.fill(activity, PremiumUi.TIFO_GOLD, 6, 0, 0));
-                    b.setTextColor(TrequoTheme.SURFACE_DEEP);
+                    // Selected self-report reads at a glance as a cream
+                    // frame + cream words (state already named in the
+                    // TalkBack description); gold stays the way-on.
+                    b.setBackground(TrequoUi.fill(activity,
+                            android.graphics.Color.TRANSPARENT, 0,
+                            PremiumUi.CREAM, 1));
+                    b.setTextColor(PremiumUi.CREAM);
                 }
                 b.setContentDescription(selected
                         ? String.format(locale, s(QuizPredictStrings.SELF_SELECTED), label) : label);

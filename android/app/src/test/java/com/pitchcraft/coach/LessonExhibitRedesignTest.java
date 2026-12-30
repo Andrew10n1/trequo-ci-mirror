@@ -372,4 +372,25 @@ public class LessonExhibitRedesignTest {
                                     .contains("ausgew")));
         }
     }
+
+    @Test public void decisionSurfaceIsCreamInWordsGoldOnce() {
+        MainActivity a = HubSmokeSupport.boot();
+        a.learn.openLesson("f-13");
+        ShadowLooper.idleMainLooper();
+        String[] cells = {"lesson-surface-back", "lesson-surface-play",
+                "lesson-surface-replay", "lesson-surface-step",
+                "lesson-surface-next"};
+        for (String tag : cells) {
+            View cell = tagged(a.body, tag);
+            if (cell == null) continue;
+            assertTrue(tag + " named in words, never glyph-only",
+                    cell instanceof TextView
+                            && ((TextView) cell).getText().length() > 1);
+            assertTrue(tag + " 64dp floor",
+                    cell.getMinimumHeight() >= PremiumUi.dp(a, 64));
+            assertTrue(tag + " TalkBack name in words",
+                    cell.getContentDescription() != null
+                            && cell.getContentDescription().length() > 1);
+        }
+    }
 }

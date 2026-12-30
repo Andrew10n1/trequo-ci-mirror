@@ -166,9 +166,9 @@ final class LessonSurfaceView extends LinearLayout
         optionsBox.setOrientation(VERTICAL);
         addView(optionsBox);
         commitButton = button(LessonSurfaceModel.Chrome.COMMIT_BUTTON.text(locale), true);
-        // Gold slab deleted: commit is the exhibit hairline plaque
-        // row (primary tag kept for the gate pin; gold is spent once
-        // on the selected decision row's hairline, never a slab).
+        // Commit is the exhibit hairline plaque row (primary tag
+        // kept for the gate pin); selection is cream, gold is the
+        // way-on only and never a slab or a selected state.
         ExhibitRoom.exhibitCta(commitButton, TrequoTheme.TEXT,
                 PremiumUi.HAIRLINE, false);
         commitButton.setOnClickListener(v -> commitDraft());
@@ -178,7 +178,7 @@ final class LessonSurfaceView extends LinearLayout
         revealBox.setOrientation(VERTICAL);
         revealText = text(17);
         revealText.setLineSpacing(0, 1.25f);
-        alternateButton = button("\u21BA");
+        alternateButton = button(LessonSurfaceModel.Chrome.REPLAY_ALTERNATE.text(locale));
         alternateButton.setContentDescription(
                 LessonSurfaceModel.Chrome.REPLAY_ALTERNATE.text(locale));
         alternateButton.setOnClickListener(v -> replayAlternate());
@@ -206,13 +206,20 @@ final class LessonSurfaceView extends LinearLayout
 
         controlsBox = new LinearLayout(context);
         controlsBox.setOrientation(HORIZONTAL);
-        // Icon-first transport (same grammar as the scene stage): glyphs
-        // on screen, full spoken labels in the content descriptions.
-        backButton = iconButton("\u2190", LessonSurfaceModel.Chrome.BACK);
-        nextButton = iconButton("\u2192", LessonSurfaceModel.Chrome.NEXT);
-        playPauseButton = iconButton("\u25B6", LessonSurfaceModel.Chrome.PLAY);
-        replayButton = iconButton("\u21BA", LessonSurfaceModel.Chrome.REPLAY);
-        stepButton = iconButton("\u23ED", LessonSurfaceModel.Chrome.STEP);
+        // Exhibit index transport (lesson11, same grammar as the
+        // StageTransportBar index plaque): every cell named in full
+        // words EN+DE on screen, never a glyph whose meaning lives
+        // only in its TalkBack description.
+        backButton = iconButton(LessonSurfaceModel.Chrome.BACK);
+        nextButton = iconButton(LessonSurfaceModel.Chrome.NEXT);
+        playPauseButton = iconButton(LessonSurfaceModel.Chrome.PLAY);
+        replayButton = iconButton(LessonSurfaceModel.Chrome.REPLAY);
+        stepButton = iconButton(LessonSurfaceModel.Chrome.STEP);
+        backButton.setTag("lesson-surface-back");
+        playPauseButton.setTag("lesson-surface-play");
+        replayButton.setTag("lesson-surface-replay");
+        stepButton.setTag("lesson-surface-step");
+        nextButton.setTag("lesson-surface-next");
         backButton.setOnClickListener(v -> goBack());
         nextButton.setOnClickListener(v -> goNext());
         playPauseButton.setOnClickListener(v -> togglePlay());
@@ -223,10 +230,9 @@ final class LessonSurfaceView extends LinearLayout
         // 360dp (or at XL, where the glyphs double) five wrap-width
         // plates demand ~315dp+ and squeeze/clip Next, so the row goes
         // compact: equal weighted cells, slim side padding, same height.
-        // Transport cockpit plates deleted: one quiet glyph strip
-        // under the plaque, equal cells at every width (the weighted
-        // cell is the >=48dp touch target; a per-cell floor would
-        // re-overflow 320dp/XL), glyphs in lavender-white, no fill.
+        // One quiet hairline index strip under the plaque, equal
+        // cells at every width; words wrap whole (DE compounds) at
+        // 320dp/XL instead of clipping, 64dp floor, no fill.
         controlsBox.setTag("lesson-transport");
         for (Button control : new Button[]{backButton, playPauseButton,
                 replayButton, stepButton, nextButton}) {
@@ -234,8 +240,11 @@ final class LessonSurfaceView extends LinearLayout
             control.setBackground(new android.graphics.drawable.ColorDrawable(
                     android.graphics.Color.TRANSPARENT));
             control.setTextColor(TrequoTheme.TEXT);
-            control.setMinHeight(PremiumUi.dp(context, 56));
-            control.setMinimumHeight(PremiumUi.dp(context, 56));
+            control.setMinHeight(PremiumUi.dp(context, 64));
+            control.setMinimumHeight(PremiumUi.dp(context, 64));
+            control.setTextSize(13);
+            control.setSingleLine(false);
+            control.setGravity(Gravity.CENTER);
             control.setMinWidth(0);
             control.setMinimumWidth(0);
         }
@@ -703,10 +712,16 @@ final class LessonSurfaceView extends LinearLayout
             if (child instanceof Button) {
                 // Selection is a plaque-row state change, never alpha.
                 Button ob = (Button) child;
-                // Gold plate deleted: the chosen decision is marked
-                // by the screen's one gold hairline + gold ink on a
-                // plaque row; unchosen rows stay lavender hairline.
+                // Chosen decision is cream (frame + words), never
+                // gold: gold is spent once on the way-on, selection
+                // is a state named in words for TalkBack EN+DE.
                 plaqueRow(ob, selected);
+                String name = ob.getText() == null ? ""
+                        : ob.getText().toString();
+                ob.setContentDescription(selected
+                        ? name + (locale == LessonVisual.Locale.DE
+                                ? ", ausgew\u00e4hlt" : ", selected")
+                        : name);
             }
             // No alpha dimming: unselected options stay fully legible;
             // selection is selected-state only (video grammar: mask,
@@ -729,7 +744,7 @@ final class LessonSurfaceView extends LinearLayout
             ActivityStage.TickRow box = ActivityStage.tickRow(getContext());
             box.setText(LessonSurfaceModel.resolvePlain(
                     item.labelEn, item.labelDe, locale).text);
-            box.setMinimumHeight(PremiumUi.dp(getContext(), 48));
+            box.setMinimumHeight(PremiumUi.dp(getContext(), 64));
             box.setContentDescription(box.getText());
             transferBox.addView(box);
         }
@@ -750,8 +765,7 @@ final class LessonSurfaceView extends LinearLayout
                 : playback.playing()
                         ? LessonSurfaceModel.Chrome.PAUSE
                         : LessonSurfaceModel.Chrome.PLAY;
-        playPauseButton.setText(reducedMotion ? "\u23ED"
-                : playback.playing() ? "\u275A\u275A" : "\u25B6");
+        playPauseButton.setText(playLabel.text(locale));
         playPauseButton.setContentDescription(playLabel.text(locale));
     }
 
@@ -765,12 +779,14 @@ final class LessonSurfaceView extends LinearLayout
     }
 
     /** Decision plaque row: hairline row, serif left-aligned copy,
-     *  64dp floor; selected spends the one gold on hairline + ink. */
+     *  64dp floor; selected is a cream frame + cream words. */
     private void plaqueRow(Button b, boolean selected) {
         b.setBackground(frameDrawable(getContext(),
-                selected ? PremiumUi.MARK_GOLD : PremiumUi.HAIRLINE));
-        b.setTextColor(selected ? PremiumUi.MARK_GOLD : TrequoTheme.TEXT);
-        b.setTypeface(TrequoType.headlineUpright(getContext()));
+                selected ? PremiumUi.CREAM : PremiumUi.HAIRLINE));
+        b.setTextColor(selected ? PremiumUi.CREAM : TrequoTheme.TEXT);
+        b.setTypeface(TrequoType.headlineUpright(getContext()),
+                selected ? android.graphics.Typeface.BOLD
+                        : android.graphics.Typeface.NORMAL);
         b.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         b.setMinHeight(PremiumUi.dp(getContext(), plaqueRowDp(
                 getContext().getResources().getConfiguration().fontScale)));
@@ -806,8 +822,8 @@ final class LessonSurfaceView extends LinearLayout
         return (widthDp > 0 && widthDp < 360) || fontScale >= 1.6f;
     }
 
-    private Button iconButton(String glyph, LessonSurfaceModel.Chrome label) {
-        Button b = button(glyph);
+    private Button iconButton(LessonSurfaceModel.Chrome label) {
+        Button b = button(label.text(locale));
         b.setContentDescription(label.text(locale));
         return b;
     }

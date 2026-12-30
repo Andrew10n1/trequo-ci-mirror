@@ -90,7 +90,7 @@ public class QuizDebriefTest {
         QuizDebrief.Debrief d = QuizDebrief.debrief(question(), 1,
                 ConfidenceCalibration.GUESSING, null);
         assertTrue(d.correct);
-        assertTrue(d.headline.startsWith("✓ Correct"));
+        assertTrue(d.headline.startsWith("Correct"));
         assertEquals(2, d.othersFail.size());
         assertTrue(d.othersFail.toString().contains("no authored note"));
         assertTrue(d.lines.toString().contains("recognition rather than recall"));

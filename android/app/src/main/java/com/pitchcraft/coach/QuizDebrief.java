@@ -167,7 +167,7 @@ final class QuizDebrief {
 
         if (correct) {
             Debrief d = new Debrief(true, chosen, correctIndex, level, "", "",
-                    (german ? "✓ Richtig" : "✓ Correct")
+                    (german ? "Richtig" : "Correct")
                             + (why.isEmpty() ? "." : " — " + why));
             if (level > 0 && ConfidenceCalibration.underconfidentRight(level, true)) {
                 d.lines.add(german
@@ -211,8 +211,8 @@ final class QuizDebrief {
             source = SOURCE_GENERIC;
         }
         Debrief d = new Debrief(false, chosen, correctIndex, level, misconception, source,
-                german ? "× Nicht diese. Richtig: " + correctText + "."
-                        : "× Not this one. Correct: " + correctText + ".");
+                german ? "Nicht diese. Richtig: " + correctText + "."
+                        : "Not this one. Correct: " + correctText + ".");
         if (known) {
             d.lines.add((german ? "Warum \"" : "Why \"") + optAt(opts, chosen)
                     + (german ? "\" verlockt hat: " : "\" tempted: ")

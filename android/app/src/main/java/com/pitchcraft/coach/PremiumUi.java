@@ -129,8 +129,12 @@ final class PremiumUi {
     static final int DEEP = 0xFF150A20;     // deep violet well
     static final int HAIRLINE = 0xFF4A2E68; // violet hairline, decorative only (~1.5:1)
     /** Boundary of tappable ghost controls in the legacy palette:
-     *  cream at 38% over GROUND, clears 3:1 non-text contrast (P2-02). */
-    static final int CONTROL_RIM = 0xFF706681;
+     *  clears 3:1 non-text contrast (P2-02) on every surface token,
+     *  not only GROUND -- the previous 0xFF706681 measured 2.99:1 on
+     *  SURFACE and 2.88:1 on RAISED (proof lane 2026-12-30 train66
+     *  contrast matrix); 0xFF7A6F8C measures >=3.30:1 on the
+     *  lightest surface (RAISED). Pinned by CraftGateTest. */
+    static final int CONTROL_RIM = 0xFF7A6F8C;
     static final int SURFACE = 0xFF281A3E;  // card surface on the violet page
     static final int FIELD_FILL = 0xFF241536;
     static final int FIELD_BORDER = 0xFF4A2E68;

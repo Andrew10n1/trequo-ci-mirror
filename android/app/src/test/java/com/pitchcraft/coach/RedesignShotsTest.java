@@ -686,6 +686,56 @@ public class RedesignShotsTest {
                     && ((android.widget.TextView) label)
                             .getText().length() > 3);
         }
+        // Coachk16 one reading voice, one measure, every
+        // stop named: the challenge commit row is tagged,
+        // labelled, tappable at the 56 floor; status, state
+        // and plan labels, viva/memory/connect/disclosure
+        // wall stops all present in words; worked moves and
+        // the filed-next live region named; board stop
+        // present loaded or absent.
+        View challenge = findTag(root, "coach-challenge-row");
+        org.junit.Assert.assertNotNull("challenge row", challenge);
+        org.junit.Assert.assertTrue("challenge tappable+labelled",
+                challenge.isClickable()
+                        && challenge.getContentDescription() != null
+                        && challenge.getContentDescription()
+                                .length() > 4);
+        org.junit.Assert.assertTrue("challenge 56 floor",
+                challenge.getHeight() >= 56 * density
+                        || challenge.getMinimumHeight()
+                                >= 56 * density);
+        for (String tag : new String[] {
+                "coach-state-label", "coach-plan-label",
+                "coach-ask-status", "coach-viva-body",
+                "coach-worked-label", "coach-worked-move",
+                "coach-filed-next", "coach-memory-sharing",
+                "coachk-connect-state", "coachk-connect-need",
+                "coachk-disclosure-intro"}) {
+            View stop = findTag(root, tag);
+            org.junit.Assert.assertNotNull("named stop " + tag,
+                    stop);
+            org.junit.Assert.assertTrue("stop visible " + tag,
+                    stop.getVisibility() == View.VISIBLE);
+        }
+        View status = findTag(root, "coach-ask-status");
+        org.junit.Assert.assertTrue("status in words",
+                status instanceof android.widget.TextView
+                        && ((android.widget.TextView) status)
+                                .getText().length() > 10);
+        View discIntro = findTag(root,
+                "coachk-disclosure-intro");
+        org.junit.Assert.assertTrue("disclosure intro words",
+                discIntro instanceof android.widget.TextView
+                        && ((android.widget.TextView) discIntro)
+                                .getText().length() > 20);
+        org.junit.Assert.assertTrue("board stop named",
+                findTag(root, "coach-board-absent") != null
+                        || findTag(root, "coach-board-caption")
+                                != null);
+        org.junit.Assert.assertTrue("thread stop named",
+                findTag(root, "coach-thread-empty") != null
+                        || findTag(root, "coach-thread-count")
+                                != null);
         if (askBar != null && h / density >= 800) {
             org.junit.Assert.assertTrue("ask starts above dock top="
                     + absTop(askBar) + " dockTop=" + dockTop,
@@ -1016,6 +1066,49 @@ public class RedesignShotsTest {
                 "coach-figure-room");
         scrollToRoom(de, wall);
         shootSized(de, "edit-coach-figure-320de");
+    }
+
+    // Coachk16 (2026-12-30): reading-voice frames -- the
+    // challenge column with its named commit row EN, DE,
+    // 320-XL, 320-DE. edit- prefix survives the cap.
+    @Test
+    public void editorialCoachReading() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = coachPage(); assertCoachRoom(a);
+        View wall = findTag(a.getWindow().getDecorView(),
+                "coach-ask-column");
+        scrollToRoom(a, wall);
+        shoot(a, "edit-coach-reading");
+    }
+
+    @Test @Config(sdk = 34, qualifiers = "de-w411dp-h891dp-xxhdpi")
+    public void editorialCoachReadingDe() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity de = coachPage(); assertCoachRoom(de);
+        View wall = findTag(de.getWindow().getDecorView(),
+                "coach-ask-column");
+        scrollToRoom(de, wall);
+        shootSized(de, "edit-coach-reading-de411");
+    }
+
+    @Test @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void editorialCoachReading320Xl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity xl = coachPage(); assertCoachRoom(xl);
+        View wall = findTag(xl.getWindow().getDecorView(),
+                "coach-ask-column");
+        scrollToRoom(xl, wall);
+        shootSized(xl, "edit-coach-reading-320xl");
+    }
+
+    @Test @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void editorialCoachReading320De() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity de = coachPage(); assertCoachRoom(de);
+        View wall = findTag(de.getWindow().getDecorView(),
+                "coach-ask-column");
+        scrollToRoom(de, wall);
+        shootSized(de, "edit-coach-reading-320de");
     }
 
     // Coachk4 (2026-12-30): the viva room had NO frame in any publish

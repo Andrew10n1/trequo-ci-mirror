@@ -365,6 +365,38 @@ public class CoachKExhibitRedesignTest {
     }
 
     @Test
+    public void oneReadingVoiceOneMeasureCoachk16() {
+        // Reading voice above wall text, below the stage
+        // voice's rival range: passage = BODY+4 exactly,
+        // one measure/entry/floor for the whole gallery.
+        assertEquals(TrequoTheme.TEXT_BODY + 4,
+                CoachKScreen.PASSAGE_SP);
+        assertTrue(CoachKScreen.PASSAGE_SP
+                > TrequoTheme.TEXT_BODY);
+        assertEquals(24, CoachKScreen.WALL_SIDE_DP);
+        assertEquals(14, CoachKScreen.ROW_INSET_DP);
+        assertEquals(16, CoachKScreen.ENTRY_TOP_DP);
+        assertEquals(56, CoachKScreen.TOUCH_FLOOR_DP);
+        // Warning ink only for a problem, never when ready.
+        assertFalse(CoachKScreen.statusIsWarning(true));
+        assertTrue(CoachKScreen.statusIsWarning(false));
+        // Challenge row words EN+DE, set up and not, no EN
+        // leak in DE; the row's label is its TalkBack name.
+        assertTrue(CoachKScreen.challengeLabel(false, true)
+                .contains("Challenge me"));
+        assertTrue(CoachKScreen.challengeLabel(true, true)
+                .contains("Fordere mich heraus"));
+        assertFalse(CoachKScreen.challengeLabel(true, true)
+                .contains("Challenge"));
+        assertTrue(CoachKScreen.challengeLabel(false, false)
+                .contains("not set up"));
+        assertTrue(CoachKScreen.challengeLabel(true, false)
+                .contains("nicht eingerichtet"));
+        assertFalse(CoachKScreen.challengeLabel(true, false)
+                .contains("not set up"));
+    }
+
+    @Test
     public void plaqueIndexIsNumberedAndGerman() {
         assertEquals("01  Work through this moment", MockCoach.sectionTitle(1, false));
         assertEquals("01  Diesen Moment durcharbeiten", MockCoach.sectionTitle(1, true));

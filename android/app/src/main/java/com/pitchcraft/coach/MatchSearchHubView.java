@@ -23,8 +23,8 @@ final class MatchSearchHubView {
     private MatchSearchHubView() {}
 
     static void render(Activity activity, Host host, String pickedLabel,
-                       String openQuery) {
-        host.heading("All resources — personal education");
+                       String openQuery, boolean german) {
+        host.heading(MatchLabExhibit.searchWord("hubLabel", german));
         host.caption(PersonalUsePolicy.LABEL);
         for (ResourceHub.Category c : ResourceHub.Category.values()) {
             host.category(ResourceHub.categoryTitle(c));

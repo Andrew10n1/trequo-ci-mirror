@@ -1007,4 +1007,83 @@ public class MatchLabSimulatorExhibitTest {
                 room.getMeasuredHeight() > 0);
         assertPlaqueGrammar(room, "entry-room-320xl-de");
     }
+
+    @Test public void searchWordsEnDeWhole() {
+        assertEquals("Match search \u00b7 Catalogue",
+                MatchLabExhibit.searchWord("roomLabel", false));
+        assertEquals("Spielsuche \u00b7 Katalog",
+                MatchLabExhibit.searchWord("roomLabel", true));
+        assertTrue(MatchLabExhibit.searchWord("readBody", false)
+                .contains("withheld rather than invented"));
+        assertTrue(MatchLabExhibit.searchWord("readBody", true)
+                .contains("statt erfunden"));
+        assertEquals("selected",
+                MatchLabExhibit.searchWord("selected", false));
+        assertEquals("ausgew\u00e4hlt",
+                MatchLabExhibit.searchWord("selected", true));
+        assertTrue(MatchLabExhibit.searchWord("hubLabel", true)
+                .contains("pers\u00f6nliche Bildung"));
+    }
+
+    @Test public void searchRoomReadAboveRowsSelectedVisible() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout room = MatchLabExhibit.plaque(c);
+        room.addView(MatchLabExhibit.label(c,
+                MatchLabExhibit.searchWord("roomLabel", false)));
+        room.addView(MatchLabExhibit.displayHead(c, "Find a match"));
+        LinearLayout read = MatchLabExhibit.plaque(c);
+        read.setTag("matchlab-search-read-plaque");
+        read.addView(MatchLabExhibit.label(c,
+                MatchLabExhibit.searchWord("readLabel", false)));
+        room.addView(read);
+        TextView chosen = MatchLabExhibit.choiceTab(c,
+                "Bundesliga \u00b7 " + MatchLabExhibit.searchWord(
+                        "selected", false), true, false, () -> { });
+        room.addView(chosen);
+        room.addView(MatchLabExhibit.dataRow(c,
+                MatchLabExhibit.searchWord("figuresSpoken", false),
+                "80"));
+        assertPlaqueGrammar(room, "search-room");
+        assertTrue(String.valueOf(chosen.getText())
+                .contains("selected"));
+        int readAt = -1, dataAt = -1, at = 0;
+        for (View v : all(room)) {
+            if ("matchlab-search-read-plaque".equals(v.getTag())
+                    && readAt < 0) readAt = at;
+            if ("matchlab-data-row".equals(v.getTag()) && dataAt < 0) {
+                dataAt = at;
+            }
+            at++;
+        }
+        assertTrue("read above counted rows",
+                readAt >= 0 && readAt < dataAt);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp", fontScale = 2.0f)
+    public void searchRoomSurvives320XlDe() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout room = MatchLabExhibit.plaque(c);
+        room.addView(MatchLabExhibit.label(c,
+                MatchLabExhibit.searchWord("roomLabel", true)));
+        room.addView(MatchLabExhibit.displayHead(c, "Spiel finden"));
+        room.addView(MatchLabExhibit.plaqueLine(c,
+                MatchLabExhibit.searchWord("readLabel", true),
+                MatchLabExhibit.searchWord("readBody", true)));
+        room.addView(MatchLabExhibit.choiceTab(c,
+                "Bundesliga \u00b7 " + MatchLabExhibit.searchWord(
+                        "selected", true), true, true, () -> { }));
+        room.addView(MatchLabExhibit.emptyPlaque(c,
+                MatchLabExhibit.searchWord("emptyHead", true),
+                MatchLabExhibit.searchWord("nextStep", true)));
+        room.measure(View.MeasureSpec.makeMeasureSpec(
+                        Math.round(320 * c.getResources()
+                                .getDisplayMetrics().density),
+                        View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0,
+                        View.MeasureSpec.UNSPECIFIED));
+        assertTrue("320XL DE search room has height",
+                room.getMeasuredHeight() > 0);
+        assertPlaqueGrammar(room, "search-room-320xl-de");
+    }
 }

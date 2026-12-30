@@ -2017,4 +2017,182 @@ public class SearchCatalogueRedesignTest {
         assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
         AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
     }
+
+    /** One hierarchy ceiling + one touch floor (search16): in
+        the narrow room at XL the verdict (31sp effective),
+        plaque headline, room title and featured entry title
+        (30sp) all rendered over the cover headline's 28sp
+        narrow ceiling, and the quiet entry label -- the whole
+        open surface, title only -- had no 48dp floor while
+        every exit around it held one. Pins the pure ceiling
+        and floor rules. Pure. */
+    @Test public void hierarchyRules() {
+        assertEquals(28f, GlobalSearchScreen.displayCeilingSp(320, 2f),
+                0.001f);
+        assertEquals(28f, GlobalSearchScreen.displayCeilingSp(320, 1f),
+                0.001f);
+        assertEquals(32f, GlobalSearchScreen.displayCeilingSp(411, 2f),
+                0.001f);
+        assertEquals(36f, GlobalSearchScreen.displayCeilingSp(411, 1f),
+                0.001f);
+        // Narrow XL: no display text over the cover's 28sp.
+        assertTrue("verdict narrow XL <= 28sp effective",
+                GlobalSearchScreen.displaySp(28f, 31f, 320, 2f) * 2f
+                        <= 28.001f);
+        assertTrue("plaque narrow XL <= 28sp effective",
+                GlobalSearchScreen.displaySp(28f, 30f, 320, 2f) * 2f
+                        <= 28.001f);
+        assertTrue("room narrow XL <= 28sp effective",
+                GlobalSearchScreen.displaySp(24f, 30f, 320, 2f) * 2f
+                        <= 28.001f);
+        assertTrue("featured entry narrow XL <= 28sp effective",
+                GlobalSearchScreen.displaySp(26f, 30f, 320, 2f) * 2f
+                        <= 28.001f);
+        assertTrue("question narrow XL under the ceiling",
+                GlobalSearchScreen.displaySp(24f, 27f, 320, 2f) * 2f
+                        <= 27.001f);
+        assertTrue("quiet entry narrow XL <= 22sp effective",
+                GlobalSearchScreen.displaySp(19f, 22f, 320, 2f) * 2f
+                        <= 22.001f);
+        // Resting sizes unchanged in every room.
+        assertEquals(30f, GlobalSearchScreen.displaySp(30f, 34f, 411, 1f),
+                0.001f);
+        assertEquals(28f, GlobalSearchScreen.displaySp(28f, 30f, 320, 1f),
+                0.001f);
+        assertEquals(26f, GlobalSearchScreen.displaySp(26f, 30f, 411, 1f),
+                0.001f);
+        assertEquals(24f, GlobalSearchScreen.displaySp(24f, 30f, 320, 1f),
+                0.001f);
+        // Wide XL keeps its own lower caps under the 32sp ceiling.
+        assertTrue("verdict wide XL <= 31sp effective",
+                GlobalSearchScreen.displaySp(28f, 31f, 411, 2f) * 2f
+                        <= 31.001f);
+        assertEquals(48, GlobalSearchScreen.TOUCH_MIN_DP);
+        assertTrue(GlobalSearchScreen.conceptRowMinDp(1, true)
+                >= GlobalSearchScreen.TOUCH_MIN_DP);
+        assertTrue(GlobalSearchScreen.optionRowMinDp(true)
+                >= GlobalSearchScreen.TOUCH_MIN_DP);
+        assertTrue(GlobalSearchScreen.fieldMinHeightDp(true)
+                >= GlobalSearchScreen.TOUCH_MIN_DP);
+    }
+
+    /** Render assertions (411): featured concept under its
+        cap, every entry open surface holding the touch floor,
+        room titles under the ceiling, gold once. */
+    @Test public void hierarchyRenders411() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        float density = a.getResources().getDisplayMetrics().density;
+        TextView featured = (TextView) a.body.findViewWithTag(
+                "search-concept-featured");
+        assertNotNull("featured concept", featured);
+        assertTrue("featured concept <= 28sp resting: "
+                        + featured.getTextSize() / density,
+                featured.getTextSize() / density <= 28.5f);
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        field.setText("pressing");
+        ShadowLooper.idleMainLooper();
+        assertFalse("entry open surfaces render",
+                tagged(a, "search-action-open").isEmpty());
+        for (View open : tagged(a, "search-action-open")) {
+            assertTrue("entry open touch floor: "
+                            + open.getMinimumHeight(),
+                    open.getMinimumHeight()
+                            >= GlobalSearchScreen.TOUCH_MIN_DP * density - 1);
+        }
+        assertFalse("room titles render",
+                tagged(a, "search-group-title").isEmpty());
+        for (View room : tagged(a, "search-group-title")) {
+            assertTrue("room title under ceiling resting",
+                    ((TextView) room).getTextSize() / density <= 30.5f);
+        }
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (320dp/XL): room titles and featured
+        concept at or under the narrow 28sp ceiling (room was
+        30sp effective), entry open surfaces holding the touch
+        floor in the compact room, gold once. */
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void hierarchyRenders320Xl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        float density = a.getResources().getDisplayMetrics().density;
+        TextView featured = (TextView) a.body.findViewWithTag(
+                "search-concept-featured");
+        assertNotNull("featured concept narrow", featured);
+        assertTrue("featured concept narrow XL <= 28sp effective: "
+                        + featured.getTextSize() / density,
+                featured.getTextSize() / density <= 28.5f);
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        field.setText("pressing");
+        ShadowLooper.idleMainLooper();
+        assertFalse("room titles render narrow",
+                tagged(a, "search-group-title").isEmpty());
+        for (View room : tagged(a, "search-group-title")) {
+            assertTrue("room title narrow XL <= 28sp effective: "
+                            + ((TextView) room).getTextSize() / density,
+                    ((TextView) room).getTextSize() / density <= 28.5f);
+        }
+        assertFalse("entry open surfaces render narrow",
+                tagged(a, "search-action-open").isEmpty());
+        for (View open : tagged(a, "search-action-open")) {
+            assertTrue("entry open touch floor narrow XL",
+                    open.getMinimumHeight()
+                            >= GlobalSearchScreen.TOUCH_MIN_DP * density - 1);
+        }
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (DE 320dp): German featured concept
+        and room titles under the narrow ceiling, entry open
+        surfaces holding the floor, gold once, never silent
+        English. */
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void hierarchyRendersDe320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        for (int i = 0; i < 100
+                && tagged(a, "search-concept-row").size() < 3; i++) {
+            ShadowLooper.idleMainLooper();
+            Thread.sleep(100);
+        }
+        assertTrue("DE 320 concept index settled",
+                tagged(a, "search-concept-row").size() >= 3);
+        float density = a.getResources().getDisplayMetrics().density;
+        TextView featured = (TextView) a.body.findViewWithTag(
+                "search-concept-featured");
+        assertNotNull("DE featured concept", featured);
+        assertTrue("DE featured concept <= 28sp: "
+                        + featured.getTextSize() / density,
+                featured.getTextSize() / density <= 28.5f);
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        field.setText("pressing");
+        ShadowLooper.idleMainLooper();
+        assertFalse("DE room titles render",
+                tagged(a, "search-group-title").isEmpty());
+        for (View room : tagged(a, "search-group-title")) {
+            assertTrue("DE room title <= 28sp narrow",
+                    ((TextView) room).getTextSize() / density <= 28.5f);
+        }
+        assertFalse("DE entry open surfaces render",
+                tagged(a, "search-action-open").isEmpty());
+        for (View open : tagged(a, "search-action-open")) {
+            assertTrue("DE entry open touch floor",
+                    open.getMinimumHeight()
+                            >= GlobalSearchScreen.TOUCH_MIN_DP * density - 1);
+        }
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+    }
 }
