@@ -83,7 +83,8 @@ public class BoardExhibitRedesignTest {
         for (String label : new String[]{"Scenario", "Export",
                 "Phase & template", "Danger zone", "Timeline",
                 "Save", "Undo", "Redo", "Number", "Delete",
-                "Restart"}) {
+                "Restart", "Previous phase", "Play",
+                "Next phase"}) {
             HubSmokeSupport.nonNull(label,
                     HubSmokeSupport.textButton(a.body, label) != null
                             ? HubSmokeSupport.textButton(a.body, label)
@@ -185,10 +186,10 @@ public class BoardExhibitRedesignTest {
             HubSmokeSupport.nonNull(label, findText(a, label));
         }
         // Every action room carries the sub-index on the
-        // one numeral column: 1.1-1.2 playback, 2.1
+        // one numeral column: 1.1-1.5 transport, 2.1
         // moment, 3.1-3.4 edit, 4.1-4.3, 5.1-5.6,
         // 6.1-6.3, 7.1-7.2, each exactly once, in tree
-        // order (board13 closes 01/03).
+        // order (board14: transport words, no glyphs).
         java.util.List<String> indexes = new java.util.ArrayList<>();
         for (View v : HubSmokeSupport.all(a.body)) {
             String tag = String.valueOf(v.getTag());
@@ -197,7 +198,7 @@ public class BoardExhibitRedesignTest {
             }
         }
         assertEquals(java.util.Arrays.asList("1.1", "1.2",
-                "2.1", "3.1", "3.2", "3.3", "3.4",
+                "1.3", "1.4", "1.5", "2.1", "3.1", "3.2", "3.3", "3.4",
                 "4.1", "4.2", "4.3",
                 "5.1", "5.2", "5.3", "5.4", "5.5", "5.6",
                 "6.1", "6.2", "6.3", "7.1", "7.2"), indexes);
@@ -362,15 +363,46 @@ public class BoardExhibitRedesignTest {
                 }
             }
         }
-        assertEquals(21, numerals);
+        assertEquals(24, numerals);
         HubSmokeSupport.nonNull("phase time numeral", phaseTime);
         assertEquals(1 /* AUTOSIZE_TEXT_TYPE_UNIFORM */,
                 phaseTime.getAutoSizeTextType());
         // Glyph cell centred like the formation chevron.
         HubSmokeSupport.nonNull("library glyph cell", library);
-        assertTrue("library glyph centred",
+        assertTrue("library word centred",
                 (library.getGravity()
                         & android.view.Gravity.CENTER_HORIZONTAL) != 0);
+        // No glyph-only controls (board14): library,
+        // back and transport read as words; moment row
+        // is a labelled doorway to the same sheet.
+        assertEquals("Library", String.valueOf(library.getText()));
+        TextView back = null, momentEdit = null;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            if ("board-back".equals(v.getTag())) back = (TextView) v;
+            if ("board-moment-edit".equals(v.getTag())) {
+                momentEdit = (TextView) v;
+            }
+        }
+        HubSmokeSupport.nonNull("back word", back);
+        assertTrue("back reads as a word",
+                String.valueOf(back.getText()).contains("Back"));
+        assertNotEquals("back not gold", PremiumUi.MARK_GOLD,
+                back.getCurrentTextColor());
+        HubSmokeSupport.nonNull("moment edit", momentEdit);
+        View momentRow = (View) momentEdit.getParent();
+        assertTrue("moment row doorway clickable",
+                momentRow.isClickable());
+        assertEquals("moment row spoken name",
+                String.valueOf(momentEdit.getContentDescription()),
+                String.valueOf(momentRow.getContentDescription()));
+        for (String label : new String[]{"Previous phase",
+                "Play", "Next phase", "+ Phase"}) {
+            TextView cell = HubSmokeSupport.nonNull(label,
+                    findText(a, label));
+            assertNotEquals(label + " not gold",
+                    PremiumUi.MARK_GOLD,
+                    cell.getCurrentTextColor());
+        }
         // Gold exactly once, on the selected rail tab; the
         // dead gold helpers are gone, no second gold spot.
         assertEquals("gold once", 1, gold);

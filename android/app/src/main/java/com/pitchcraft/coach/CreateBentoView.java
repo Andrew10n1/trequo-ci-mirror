@@ -50,6 +50,8 @@ final class CreateBentoView {
     static final int[] TILE_NOMINAL_DP = {176, 168, 168, 124};
     /** Plaque index below the fold: one numbered hairline row per tool. */
     static final int PLAQUE_COUNT = 5;
+    /** Hub rooms (iteration 14): tools, plan/problem, reference/week. */
+    static final int ROOM_COUNT = 3;
     static final int PLAQUE_ROW_DP = 72;
     /** Pure: plaque rows never shrink under the 48dp touch floor. */
     static int plaqueRowDp(float fontScale) {
@@ -100,10 +102,12 @@ final class CreateBentoView {
      * never sliced -- and the peek label ends whole above it.
      * Short viewports stop at the floor and scroll.
      */
-    /** Index head ("5 tools") as a serif plaque head, not a 92dp
-     *  scaled peek void: the old peek left a bold-sans label over
-     *  empty room and sliced plaque row 01 under the dock. Pure. */
-    static final int INDEX_HEAD_DP = 56;
+    /** Rooms head ("Three rooms" + itinerary + guided line) as a
+     *  serif plaque head, not a 92dp scaled peek void: the old peek
+     *  left a bold-sans label over empty room and sliced plaque
+     *  row 01 under the dock. Iteration 14 adds the itinerary line,
+     *  so the reserve grows 56 -> 76 and the hero yields it. Pure. */
+    static final int INDEX_HEAD_DP = 76;
     static int indexHeadDp(float fontScale) {
         float fs = Math.min(1.5f, Math.max(1f, fontScale));
         return Math.round(INDEX_HEAD_DP * fs);
@@ -349,10 +353,22 @@ final class CreateBentoView {
         LinearLayout peekLine = ProToolUi.column(a);
         peekLine.setGravity(Gravity.START);
         peekLine.setPadding(0, PremiumUi.dp(a, TrequoTokens.SPACE_ROW_DP), 0, 0);
-        TextView peekTitle = MockUi.disp(a, s(R.string.create_bento_tools_count),
+        TextView peekTitle = MockUi.disp(a, s(R.string.create_rooms_title),
                 28, TrequoWorld.CREATE.fg);
         peekTitle.setEllipsize(null);
         peekLine.addView(peekTitle, new LinearLayout.LayoutParams(-1, -2));
+        // Itinerary (iteration 14): the hub below is three rooms
+        // in this order, named before the coach scrolls into
+        // them -- tools here, then plan/problem, then
+        // reference/week. No numbered gold heads carry the
+        // sequence any more; the itinerary words do, EN+DE.
+        TextView peekRooms = ProToolUi.text(a,
+                s(R.string.create_bento_tools_count) + " \u00b7 "
+                        + s(R.string.create_rooms_line),
+                14, ProToolUi.muted(), false);
+        peekRooms.setEllipsize(null);
+        peekRooms.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
+        peekLine.addView(peekRooms);
         // Guided index head (iteration 13): the count names
         // the five tools below and the line under it names
         // the one next step in words, EN+DE -- no plan, the
@@ -368,9 +384,11 @@ final class CreateBentoView {
         peekPlan.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
         peekLine.addView(peekPlan);
         peek.addView(peekLine);
-        peek.setContentDescription(blocks > 0
-                ? q(R.plurals.create_bento_peek_cd_plan, blocks, blocks, minutes)
-                : s(R.string.create_bento_peek_cd));
+        peek.setContentDescription(s(R.string.create_rooms_title) + ". "
+                + s(R.string.create_rooms_line) + ". "
+                + (blocks > 0
+                        ? q(R.plurals.create_bento_peek_cd_plan, blocks, blocks, minutes)
+                        : s(R.string.create_bento_peek_cd)));
         // One reachable TalkBack stop for the index head; its
         // visible children would otherwise repeat the same line.
         peek.setFocusable(true);

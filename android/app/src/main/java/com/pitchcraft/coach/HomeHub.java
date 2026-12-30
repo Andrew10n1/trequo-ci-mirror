@@ -550,19 +550,24 @@ final class HomeHub {
                     german ? "Fortsetzen" : "Resume",
                     resume, null, german));
         }
-        String action = issue.primaryActionLabel();
-        // Decorative plaque words (redesign12): the whole
-        // room is the door, its words hang from the one
-        // plaque factory, not a hand-rolled copy.
-        block.addView(HomeExhibit.plaqueWords(a, action));
-        block.setMinimumHeight(PremiumUi.dp(a, 48));
-        block.setClickable(true);
-        TrequoA11y.buttonRole(block);
-        block.setFocusable(true);
-        block.setContentDescription((german ? "Die heutige Ausgabe Nr. "
-                : "Today's issue No. ") + issue.issueNumber + ". " + action);
-        block.setOnClickListener(v -> a.showPage("issue"));
-        TrequoTheme.pressFeedback(block);
+        String action = german
+                ? HomeExhibit.issueActionLabel(true,
+                        issue.isComplete(),
+                        issue.doneCount() > 0)
+                : issue.primaryActionLabel();
+        // Redesign15: the plaque is the door, not the whole
+        // room -- the Resume disclosure inside a clickable
+        // room was a nested TalkBack stop, and the room's
+        // spoken words hid the headline. Door words EN+DE,
+        // same destination and spoken issue line.
+        TextView door = HomeExhibit.plaqueAction(a, action,
+                () -> a.showPage("issue"));
+        door.setTag("home-daily-issue-door");
+        door.setContentDescription((german
+                ? "Die heutige Ausgabe Nr. "
+                : "Today's issue No. ")
+                + issue.issueNumber + ". " + action);
+        block.addView(door);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
         p.topMargin = PremiumUi.dp(a, HomeExhibit.ROOM_GAP_DP);
         a.body.addView(block, p);

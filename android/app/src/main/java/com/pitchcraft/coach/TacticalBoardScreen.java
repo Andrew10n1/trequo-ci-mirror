@@ -671,17 +671,18 @@ final class TacticalBoardScreen {
     private View backRow() {
         LinearLayout bar = ProToolUi.row(a);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        TextView back = ProToolUi.action(a, "\u2039",
+        // No glyph-only controls (board14): the back
+        // chevron alone was the wall row's only wordless
+        // control; it reads as a word now, same handler
+        // and spoken destination.
+        TextView back = ProToolUi.action(a,
+                "\u2039 " + BoardExhibit.word(a, "Back", "Zur\u00fcck"),
                 BoardExhibit.word(a, "Back to ", "Zur\u00fcck zu ") + ("analyse".equals(a.boardOrigin()) ? BoardExhibit.word(a, "Analyse", "Analyse") : BoardExhibit.word(a, "Create", "Erstellen")),
                 () -> a.showPageBack(a.boardOrigin()));
-        // Bare serif glyph at a DIP cap (board8): SP
-        // doubled the chevron at XL and taxed the wall
-        // row; same grammar as the transport glyphs.
-        BoardExhibit.restyleBareGlyph(back);
-        back.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 28);
+        BoardExhibit.wordAction(back);
+        back.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
         back.setTag("board-back");
-        bar.addView(back, new LinearLayout.LayoutParams(
-                PremiumUi.dp(a, BoardLayout.widthDp(a) <= 340 ? 48 : 60), -2));
+        bar.addView(back, new LinearLayout.LayoutParams(-2, -2));
         kicker = BoardActionRail.quietLabel(a, "", ProToolUi.muted());
         kicker.setGravity(Gravity.START);
         // One quiet line: autosize shrinks whole; end padding
@@ -859,6 +860,16 @@ final class TacticalBoardScreen {
             }, BoardExhibit.word(a, "Cancel", "Abbrechen"));
         });
         row.addView(edit);
+        // Doorway row (board14): the moment label read as
+        // the action but only the Edit word answered; the
+        // whole plaque row now opens the same sheet, with
+        // the same spoken name. Edit word stays.
+        row.setClickable(true);
+        row.setFocusable(true);
+        TrequoTheme.pressFeedback(row);
+        TrequoA11y.buttonRole(row);
+        row.setContentDescription(edit.getContentDescription());
+        row.setOnClickListener(v -> edit.performClick());
         room.addView(row);
         return room;
     }
@@ -870,37 +881,21 @@ final class TacticalBoardScreen {
         rule.setBackgroundColor(ProToolUi.hairline());
         rule.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         panel.addView(rule, ProToolUi.lp(-1, Math.max(1, PremiumUi.dp(a, 1)), a, 0, 12, 0, 12));
-        boolean stacked = BoardLayout.timelineStacked(BoardLayout.widthDp(a), BoardLayout.fontScale(a));
-        LinearLayout head = stacked ? ProToolUi.column(a) : ProToolUi.row(a);
-        LinearLayout titleRow = stacked ? ProToolUi.row(a) : head;
-        titleRow.addView(BoardExhibit.sectionHead(a, "01", BoardExhibit.word(a, "Timeline", "Ablauf")), new LinearLayout.LayoutParams(0, -2, 1));
+        // Transport joins the index (board14): previous/
+        // play/next were glyph-only cockpit controls in
+        // the room head, outside the sub-index restart/
+        // speed already spoke. The head is now only the
+        // room name + phase readout; every transport
+        // action is a named plaque row 1.1-1.5 below the
+        // pose caption, DE words whole at 320.
+        LinearLayout head = ProToolUi.row(a);
+        head.addView(BoardExhibit.sectionHead(a, "01", BoardExhibit.word(a, "Timeline", "Ablauf")), new LinearLayout.LayoutParams(0, -2, 1));
         // Phase readout in the one numeral grammar
         // (board9): DIP-capped mono, silent -- the pose
         // caption below it is the spoken phase line.
         timeText = BoardExhibit.numeral(a, "");
         timeText.setTag("board-phase-time");
-        titleRow.addView(timeText);
-        LinearLayout controls = stacked ? ProToolUi.row(a) : head;
-        if (stacked) {
-            head.addView(titleRow);
-            head.addView(controls, ProToolUi.lp(-1, -2, a, 0, 6, 0, 0));
-        }
-        prevPhaseButton = ProToolUi.action(a, "\u2190", BoardExhibit.word(a, "Previous phase", "Vorherige Phase"), () -> stepPhase(-1));
-        prevPhaseButton.setMinWidth(PremiumUi.dp(a, 48)); // 48dp touch floor (was 40x32)
-        controls.addView(prevPhaseButton, ProToolUi.lp(-2, PremiumUi.dp(a, 48), a, 8, 0, 0, 0));
-        nextPhaseButton = ProToolUi.action(a, "\u2192", BoardExhibit.word(a, "Next phase", "N\u00e4chste Phase"), () -> stepPhase(1));
-        nextPhaseButton.setMinWidth(PremiumUi.dp(a, 48)); // 48dp touch floor (was 40x32)
-        controls.addView(nextPhaseButton, ProToolUi.lp(-2, PremiumUi.dp(a, 48), a, 8, 0, 0, 0));
-        playButton = ProToolUi.action(a, "\u25B6", BoardExhibit.word(a, "Play the phases in order", "Die Phasen der Reihe nach abspielen"), () -> {
-            if (board.isPlaying()) board.pausePlayback();
-            else if (!board.play()) a.toast(BoardExhibit.word(a, "Add a second phase to play the sequence.", "Eine zweite Phase hinzuf\u00fcgen, um die Abfolge abzuspielen."));
-            sync();
-        });
-        playButton.setMinWidth(PremiumUi.dp(a, 48)); // 48dp touch floor (was 40x32)
-        controls.addView(playButton, ProToolUi.lp(-2, PremiumUi.dp(a, 48), a, 8, 0, 0, 0));
-        for (TextView b : new TextView[]{prevPhaseButton, nextPhaseButton, playButton}) {
-            BoardExhibit.restyleBareGlyph(b); // bare transport glyphs, no boxed buttons
-        }
+        head.addView(timeText);
         panel.addView(head);
         timeline = ProToolUi.row(a);
         // Phase chips sliced at 320dp must read "scrolls", not broken: fading edge + end padding, as formations.
@@ -925,6 +920,16 @@ final class TacticalBoardScreen {
         phaseCaption.setAccessibilityLiveRegion(
                 View.ACCESSIBILITY_LIVE_REGION_POLITE);
         panel.addView(phaseCaption, ProToolUi.lp(-1, -2, a, 0, 2, 0, 0));
+        prevPhaseButton = ProToolUi.action(a, BoardExhibit.word(a, "Previous phase", "Vorherige Phase"), BoardExhibit.word(a, "Previous phase", "Vorherige Phase"), () -> stepPhase(-1));
+        BoardLayout.wrapWhole(a, prevPhaseButton, 3);
+        playButton = ProToolUi.action(a, BoardExhibit.word(a, "Play", "Abspielen"), BoardExhibit.word(a, "Play the phases in order", "Die Phasen der Reihe nach abspielen"), () -> {
+            if (board.isPlaying()) board.pausePlayback();
+            else if (!board.play()) a.toast(BoardExhibit.word(a, "Add a second phase to play the sequence.", "Eine zweite Phase hinzuf\u00fcgen, um die Abfolge abzuspielen."));
+            sync();
+        });
+        BoardLayout.wrapWhole(a, playButton, 3);
+        nextPhaseButton = ProToolUi.action(a, BoardExhibit.word(a, "Next phase", "N\u00e4chste Phase"), BoardExhibit.word(a, "Next phase", "N\u00e4chste Phase"), () -> stepPhase(1));
+        BoardLayout.wrapWhole(a, nextPhaseButton, 3);
         restartButton = ProToolUi.action(a, BoardExhibit.word(a, "Restart", "Neustart"), BoardExhibit.word(a, "Restart playback from the first phase", "Wiedergabe ab der ersten Phase neu starten"), () -> {
             board.pausePlayback();
             board.seekPlayback(0f);
@@ -938,21 +943,35 @@ final class TacticalBoardScreen {
             sync();
         });
         BoardLayout.wrapWhole(a, speedButton, 3);
-        for (TextView b : new TextView[]{restartButton, speedButton}) {
+        for (TextView b : new TextView[]{prevPhaseButton,
+                playButton, nextPhaseButton, restartButton,
+                speedButton}) {
             BoardExhibit.restylePlaque(b);
         }
-        // Playback joins the sub-index (board13): 1.1
-        // Restart, 1.2 Speed as full-width plaque rows
-        // like the sheet below, not a two-cell row whose
-        // DE words shared a half-width cell. Words,
-        // handlers and state grammar unchanged.
+        // One transport index (board14): 1.1 Previous,
+        // 1.2 Play/Pause, 1.3 Next, 1.4 Restart, 1.5
+        // Speed -- full-width named plaque rows, same
+        // handlers, spoken names and state grammar as
+        // the glyphs and rows they replace.
         panel.addView(BoardExhibit.indexedRow(a, "1.1",
-                restartButton), ProToolUi.lp(-1, -2, a, 0, 6, 0, 0));
+                prevPhaseButton), ProToolUi.lp(-1, -2, a, 0, 6, 0, 0));
         panel.addView(BoardExhibit.indexedRow(a, "1.2",
+                playButton));
+        panel.addView(BoardExhibit.indexedRow(a, "1.3",
+                nextPhaseButton));
+        panel.addView(BoardExhibit.indexedRow(a, "1.4",
+                restartButton));
+        panel.addView(BoardExhibit.indexedRow(a, "1.5",
                 speedButton));
         board.setOnPlaybackListener((position, playing) -> {
-            playButton.setText(playButton.getContext().getString(
-                    playing ? R.string.lint_b_pause_glyph : R.string.lint_b_play_glyph));
+            playButton.setText(BoardExhibit.word(a,
+                    playing ? "Pause" : "Play",
+                    playing ? "Pause" : "Abspielen"));
+            playButton.setContentDescription(BoardExhibit.word(a,
+                    playing ? "Pause playback"
+                            : "Play the phases in order",
+                    playing ? "Wiedergabe anhalten"
+                            : "Die Phasen der Reihe nach abspielen"));
             if (!playing) sync();
         });
         panel.setLayoutParams(ProToolUi.lp(-1, -2, a, 0, 0, 0, 8));
@@ -992,7 +1011,8 @@ final class TacticalBoardScreen {
                     + " / " + board.phaseCount());
             timeline.addView(phase, ProToolUi.lp(-2, -2, a, 0, 0, 6, 0));
         }
-        TextView addPhase = ProToolUi.chip(a, "+", false, () -> {
+        // Word cell, not a bare + glyph (board14).
+        TextView addPhase = ProToolUi.chip(a, "+ Phase", false, () -> {
             board.addPhase();
             sync();
         });
@@ -1092,8 +1112,14 @@ final class TacticalBoardScreen {
         String kind = board.selectedKind();
         BoardExhibit.stateEnabled(labelButton, "player".equals(kind) || "them".equals(kind) || "note".equals(kind));
         BoardExhibit.stateEnabled(deleteButton, !kind.isEmpty());
-        playButton.setText(playButton.getContext().getString(board.isPlaying()
-                ? R.string.lint_b_pause_glyph : R.string.lint_b_play_glyph));
+        playButton.setText(BoardExhibit.word(a,
+                board.isPlaying() ? "Pause" : "Play",
+                board.isPlaying() ? "Pause" : "Abspielen"));
+        playButton.setContentDescription(BoardExhibit.word(a,
+                board.isPlaying() ? "Pause playback"
+                        : "Play the phases in order",
+                board.isPlaying() ? "Wiedergabe anhalten"
+                        : "Die Phasen der Reihe nach abspielen"));
         // Audit F-14: real playback position, not an invented 2s-per-phase clock.
         if (timeText != null) timeText.setText(timeText.getContext().getString(R.string.lint_b_phase_of,
                 Math.round(board.playbackPosition()) + 1, board.phaseCount()));

@@ -1919,4 +1919,167 @@ public class CoachSearchMatchLabTalkBackTest {
             AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
         }
     }
+
+    /* Train61 states, one cell: train61 redesigned CoachK13/
+     * Lesson8/MatchLab13/Search13 and shipped states the
+     * shown-page clickable audit never reaches -- Coach K's
+     * disclosure became three labelled plaque entries (always /
+     * only-with-sharing / never) plus warning under its head,
+     * Search's route became one full-measure spoken line
+     * (three squeezed columns before), Lesson's step index
+     * names the step in full words EN+DE over decorative
+     * segments with disclosure plaques whose spoken contract
+     * flips expand/collapse, and MatchLab's live decision
+     * room gained play-surface words with kind/selection as
+     * visible words. Each state is asserted actually in that
+     * state before the audit: 4 states x 411/320/XL/320-DE
+     * = 16/16 state-cells, was 0/16. */
+    private static void auditTrain61States(MainActivity a,
+            String cell) throws Exception {
+        a.showPage("coach");
+        ShadowLooper.idleMainLooper();
+        assertEquals("coach", a.page);
+        for (String tag : new String[]{"coachk-disclosure-always",
+                "coachk-disclosure-sharing",
+                "coachk-disclosure-never",
+                "coachk-disclosure-warning"}) {
+            View entry = findByTag(a, tag);
+            assertTrue("coach disclosure entry " + tag + " " + cell,
+                    entry != null
+                            && entry.getVisibility() == View.VISIBLE);
+            assertTrue("coach disclosure text " + tag + " " + cell,
+                    entry instanceof TextView
+                            && ((TextView) entry).getText() != null
+                            && ((TextView) entry).getText().toString()
+                                    .trim().length() > 0);
+        }
+        View share = findByTag(a, "coachk-share-toggle");
+        assertTrue("coach share toggle exists " + cell, share != null);
+        CharSequence shareCd = share.getContentDescription();
+        assertTrue("coach share toggle spoken " + cell,
+                shareCd != null && shareCd.toString().trim().length() > 0);
+        auditShown(a, "coach/disclosure-entries");
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        assertEquals("search", a.page);
+        awaitSearchIndex(a);
+        View sequence = findByTag(a, "search-sequence");
+        assertTrue("search route line exists " + cell, sequence != null);
+        assertEquals("search route line spoken " + cell,
+                View.IMPORTANT_FOR_ACCESSIBILITY_YES,
+                sequence.getImportantForAccessibility());
+        CharSequence seqCd = sequence.getContentDescription();
+        assertTrue("search route line description " + cell,
+                seqCd != null && seqCd.toString().trim().length() > 0);
+        assertTrue("search route line one line " + cell,
+                sequence instanceof TextView
+                        && ((TextView) sequence).getText() != null
+                        && ((TextView) sequence).getText().toString()
+                                .contains(" \u2014 "));
+        auditShown(a, "search/route-line");
+        a.learn.openLesson("l1-2");
+        ShadowLooper.idleMainLooper();
+        a.lessonStep = 0;
+        a.showPage("lesson");
+        ShadowLooper.idleMainLooper();
+        assertEquals("lesson", a.page);
+        View stepIndex = findByTag(a, "lesson-step-index");
+        assertTrue("lesson step index exists " + cell,
+                stepIndex != null);
+        CharSequence stepCd = stepIndex.getContentDescription();
+        assertTrue("lesson step index spoken " + cell,
+                stepCd != null && (stepCd.toString().startsWith("Step ")
+                        || stepCd.toString().startsWith("Schritt ")));
+        List<View> lessonAll = new ArrayList<>();
+        collect(a.getWindow().getDecorView(), lessonAll);
+        int disclosures = 0;
+        for (View v : lessonAll) {
+            CharSequence cd = v.getContentDescription();
+            if (cd != null && (cd.toString().endsWith(
+                    ". Tap to expand.")
+                    || cd.toString().endsWith(
+                            ". Tippen zum Ausklappen."))
+                    && v.getVisibility() == View.VISIBLE) {
+                v.performClick();
+                ShadowLooper.idleMainLooper();
+                CharSequence openCd = v.getContentDescription();
+                assertTrue("lesson disclosure flips " + cell,
+                        openCd != null && (openCd.toString().endsWith(
+                                ". Tap to collapse.")
+                                || openCd.toString().endsWith(
+                                        ". Tippen zum Einklappen.")));
+                disclosures++;
+            }
+        }
+        assertTrue("lesson disclosures opened " + cell,
+                disclosures > 0);
+        auditShown(a, "lesson/step-index-disclosures-open");
+        MatchSimulatorEngine engine = new MatchSimulatorEngine();
+        MatchSetup setup = new MatchSetup(new GameLabEngine.Model(),
+                "counter", "", MatchSetup.GAME_STATE_LEVEL, 42L, 3);
+        MatchSimulatorScreen screen = new MatchSimulatorScreen(a, a.body,
+                engine, engine.moments(setup), engine.initial(setup, 3),
+                () -> { }, (state, log, decisions) -> { });
+        screen.render();
+        ShadowLooper.idleMainLooper();
+        View optionsRoom = findByTag(a, "sim.options.room");
+        assertTrue("matchsim options room exists " + cell,
+                optionsRoom != null
+                        && optionsRoom.getVisibility() == View.VISIBLE);
+        List<View> simAll = new ArrayList<>();
+        collect(a.getWindow().getDecorView(), simAll);
+        int kinds = 0;
+        for (View v : simAll) {
+            if ("sim.option.kind".equals(v.getTag())
+                    && v.getVisibility() == View.VISIBLE) {
+                kinds++;
+                assertTrue("matchsim option kind words " + cell,
+                        v instanceof TextView
+                                && ((TextView) v).getText() != null
+                                && ((TextView) v).getText().toString()
+                                        .trim().length() > 0);
+            }
+        }
+        assertTrue("matchsim option kinds " + cell, kinds > 0);
+        auditShown(a, "matchsim/options-room");
+        System.out.println("TALKBACK-AUDIT train61-states cell=" + cell
+                + " states=coach/disclosure-entries,search/route-line,"
+                + "lesson/step-index-disclosures-open,"
+                + "matchsim/options-room");
+    }
+
+    @Test
+    public void train61StatesClickablesAreLabelled()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        auditTrain61States(HubSmokeSupport.boot(), "411");
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi")
+    public void train61StatesClickablesAreLabelledAt320()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        auditTrain61States(HubSmokeSupport.boot(), "320");
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void train61StatesClickablesAreLabelledAtXl()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        auditTrain61States(HubSmokeSupport.boot(), "XL");
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void train61StatesClickablesAreLabelledAt320De()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        try {
+            auditTrain61States(HubSmokeSupport.boot(), "320-DE");
+        } finally {
+            AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        }
+    }
 }

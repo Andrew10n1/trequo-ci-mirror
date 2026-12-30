@@ -1,5 +1,6 @@
 package com.pitchcraft.coach;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -465,6 +466,36 @@ public class ProfileDeepExhibitTest {
         assertFalse(ProfileDeepExhibit.drawerSpoken(
                 "Sechs Bereiche", "Nachweise", false, true)
                 .contains("Show detail"));
+        assertEquals(0, ProfileDeepExhibit.GOLD_BELOW_FIRST_ROOM);
+    }
+
+    @Test public void plaqueDisclosuresSummariseOwnRecord() {
+        // Profile15: four addDisclosure records + earlier
+        // cycles leave the shared disclosure / CompactSection
+        // chrome; summary is the record's own first line,
+        // body paragraphs read whole, empty says so EN+DE.
+        assertEquals("Stored evidence line",
+                ProfileDeepExhibit.disclosureSummary(
+                        "\nStored evidence line\nStage: x", false));
+        assertEquals("Nothing stored yet",
+                ProfileDeepExhibit.disclosureSummary("", false));
+        assertEquals("Noch nichts gespeichert",
+                ProfileDeepExhibit.disclosureSummary(null, true));
+        StringBuilder longLine = new StringBuilder();
+        for (int i = 0; i < 30; i++) longLine.append("evidence ");
+        String cut = ProfileDeepExhibit.disclosureSummary(
+                longLine.toString(), false);
+        assertTrue("summary capped: " + cut.length(),
+                cut.length() <= ProfileDeepExhibit
+                        .DISCLOSURE_SUMMARY_MAX + 1);
+        assertTrue("word-boundary ellipsis", cut.endsWith("\u2026")
+                && !cut.endsWith(" \u2026"));
+        assertArrayEquals(
+                new String[]{"First\nStage: x", "Second"},
+                ProfileDeepExhibit.disclosureParagraphs(
+                        "First\nStage: x\n\n  Second  \n\n"));
+        assertEquals(0, ProfileDeepExhibit
+                .disclosureParagraphs("  ").length);
         assertEquals(0, ProfileDeepExhibit.GOLD_BELOW_FIRST_ROOM);
     }
 }

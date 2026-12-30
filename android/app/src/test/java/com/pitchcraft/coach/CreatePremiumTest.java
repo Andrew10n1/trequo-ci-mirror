@@ -67,11 +67,11 @@ public class CreatePremiumTest {
     public void indexHeadAndFirstPlaquePeekWholeAboveDock() {
         // Whole-family redesign: compact serif index head (not the
         // 92dp scaled peek void) + plaque row 01 reserved whole.
-        assertEquals(56, CreateBentoView.indexHeadDp(1f));
-        assertEquals(84, CreateBentoView.indexHeadDp(2f));
+        assertEquals(76, CreateBentoView.indexHeadDp(1f));
+        assertEquals(114, CreateBentoView.indexHeadDp(2f));
         assertEquals(72, CreateBentoView.indexPeekDp(1f));
         assertEquals(94, CreateBentoView.indexPeekDp(2f));
-        assertEquals(467, CreateBentoView.heroHeightDp(891, 0, 1f));
+        assertEquals(447, CreateBentoView.heroHeightDp(891, 0, 1f));
         assertTrue("XL hero keeps artwork",
                 CreateBentoView.heroHeightDp(891, 0, 2f) >= 300);
     }

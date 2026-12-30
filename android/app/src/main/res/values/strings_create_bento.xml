@@ -12,6 +12,10 @@
     <string name="create_bento_primary_cd_start">Session. Start a session</string>
     <string name="create_bento_primary_cd_continue">Session. Continue the plan</string>
     <string name="create_bento_tools_count">5 tools</string>
+    <string name="create_rooms_title">Three rooms</string>
+    <string name="create_rooms_line">Plan and problem · Reference and week</string>
+    <string name="create_room_plan_problem">Plan and problem</string>
+    <string name="create_room_reference_week">Reference and week</string>
     <string name="create_bento_peek_cd">Workshop. 5 tools below.</string>
     <plurals name="create_bento_peek_plan">
         <item quantity="one">%1$d block · %2$d minutes planned</item>
@@ -378,10 +382,10 @@
     <string name="create_week_commit_3">Commit: what will you cut if legs look heavy today?</string>
     <string name="create_week_commit_4">Commit before kick-off: predict our first scoring chance route.</string>
     <string name="create_week_commit_5">Commit: what one thing changes in next week\'s plan, and why?</string>
-    <string name="create_week_warning_rise">Rise capped at +10% (assumed cap).</string>
+    <string name="create_week_warning_rise" formatted="false">Rise capped at +10% (assumed cap).</string>
     <string name="create_week_warning_monotony">High monotony (assumed flag over 2.0): vary hard and easy days more.</string>
     <string name="create_week_warning_taper">MD-1 load above MD-2: taper broken.</string>
-    <string name="create_week_warning_deload">Deload deeper than -30%: check it is planned, not drift.</string>
+    <string name="create_week_warning_deload" formatted="false">Deload deeper than -30%: check it is planned, not drift.</string>
     <string name="create_week_evidence">Unreviewed</string>
     <string name="create_week_model_label">Assumed heuristic — not medical or performance advice</string>
     <string name="create_routine_trigger">Use it when: %1$s</string>

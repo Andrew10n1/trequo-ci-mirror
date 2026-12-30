@@ -143,6 +143,40 @@ public class HubSmokeProfileTest {
             }
         }
         assertEquals("five plaque drawers", 5, plaqueDrawers);
+        // Profile15: evidence-by-track disclosures are plaque
+        // fold doors (own tag, five drawers stay five), each
+        // >=72dp with a spoken Show state and no old
+        // disclosure chrome; first door opens its record.
+        int disclosureDoors = 0;
+        View firstDisclosure = null;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            if ("profile-plaque-disclosure-door".equals(v.getTag())) {
+                disclosureDoors++;
+                if (firstDisclosure == null) firstDisclosure = v;
+                assertTrue("disclosure door below 72dp floor",
+                        v.getMinimumHeight()
+                                >= Math.round(72 * density) - 1);
+                assertTrue("disclosure door spoken state",
+                        v.getContentDescription() != null
+                                && v.getContentDescription().toString()
+                                        .startsWith("Show: ")
+                                && !v.getContentDescription().toString()
+                                        .contains("Show detail"));
+            }
+        }
+        assertTrue("plaque disclosure doors present: "
+                + disclosureDoors, disclosureDoors >= 6);
+        View disclosureRoot = HubSmokeSupport.nonNull(
+                "plaque disclosure",
+                a.body.findViewWithTag("profile-plaque-disclosure"));
+        View disclosureBody = disclosureRoot.findViewWithTag(
+                "dashboard-drawer-content");
+        HubSmokeSupport.nonNull("disclosure body", disclosureBody);
+        assertEquals("disclosure closed by default",
+                View.GONE, disclosureBody.getVisibility());
+        firstDisclosure.performClick();
+        assertEquals("disclosure door opens record",
+                View.VISIBLE, disclosureBody.getVisibility());
         View sixDomains = HubSmokeSupport.nonNull("six domains",
                 a.body.findViewWithTag("dashboard-competency-drawer"));
         View sixContent = sixDomains.findViewWithTag(

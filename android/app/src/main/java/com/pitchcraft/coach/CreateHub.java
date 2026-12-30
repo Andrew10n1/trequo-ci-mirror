@@ -99,9 +99,19 @@ final class CreateHub {
         // plaque index already opened. One door per
         // destination; this plaque stands as the framed plan
         // summary, one TalkBack stop, no click.
+        // Room 02 of three (iteration 14): plan plaque and the
+        // problem door stand in one room under one unnumbered
+        // serif head. The old hub counted 06/07/08/09 in gold
+        // numerals -- gold spent four times on section numbers
+        // alone, and the session page counted a different,
+        // incoherent sequence. Gold is spent once, on the
+        // primary arrow; room order is carried by the
+        // itinerary head above the tools, in words, EN+DE.
+        LinearLayout roomPlan = PremiumUi.sectionHead(a,
+                a.getString(R.string.create_room_plan_problem));
+        roomPlan.setTag("create-room-plan");
+        a.body.addView(roomPlan);
         a.body.addView(new CreateHubArt.Focal(a, planBlocks, null), tileParams(0, 16, 0, 16));
-
-        a.body.addView(PremiumUi.sectionHead(a, "06", a.getString(R.string.create_hub_work_on_game)));
         // The same one door as Heute (audit 14 Dec 2026): problem first,
         // brief prefilled from last use. Session Builder stays in session
         // context; this is its door, not a second builder.
@@ -166,7 +176,13 @@ final class CreateHub {
         // framed board artwork and its tap target. A second photo
         // tile of the same board was template repetition, not a room.
 
-        a.body.addView(PremiumUi.sectionHead(a, "07", a.getString(R.string.create_hub_reference)));
+        // Room 03 of three: reference, teaching week and the
+        // set-piece shelf under one room head; week and shelf
+        // keep their own unnumbered subheads inside it.
+        LinearLayout roomReference = PremiumUi.sectionHead(a,
+                a.getString(R.string.create_room_reference_week));
+        roomReference.setTag("create-room-reference-week");
+        a.body.addView(roomReference);
         a.body.addView(referencePlate("1", a.getString(R.string.deep_create_drill_library), a.getResources().getQuantityString(R.plurals.deep_create_drill_library_sub, DrillLibraryData.all().size(), DrillLibraryData.all().size()),
                 SessionIcons.Kind.DRILL,
                 () -> TrequoTheme.startScreen(a, new android.content.Intent(a, DrillLibraryActivity.class))));
@@ -212,7 +228,7 @@ final class CreateHub {
         }
         PeriodisationWeekBuilder.WeekPlan w =
                 PeriodisationWeekBuilder.build((int) previous, 20, false);
-        p.addView(PremiumUi.sectionHead(a, "08", a.getString(R.string.create_hub_teaching_week)));
+        p.addView(PremiumUi.sectionHead(a, a.getString(R.string.create_hub_teaching_week)));
         LinearLayout load = CreateStudiosUi.plate(a, false);
         load.setTag("create-week-load");
         TextView loadLine = a.text(a.getString(R.string.create_hub_load_line,
@@ -269,7 +285,7 @@ final class CreateHub {
         p.addView(CreateStudiosUi.caption(a,
                 a.getString(R.string.create_hub_teaching_tradeoff)));
 
-        p.addView(PremiumUi.sectionHead(a, "09", a.getString(R.string.create_hub_set_piece_shelf)));
+        p.addView(PremiumUi.sectionHead(a, a.getString(R.string.create_hub_set_piece_shelf)));
         int i = 0;
         for (SetPieceRoutines.Routine r : SetPieceRoutines.library()) {
             LinearLayout routine = CreateStudiosUi.plate(a, false);
@@ -611,14 +627,14 @@ final class CreateHub {
             a.store.put("session.date", sessionDate);
         }
         // A session design for a date, not the daily issue (that one is on Home): renamed so the two cannot be confused.
-        a.body.addView(PremiumUi.sectionHead(a, "01", a.getString(R.string.create_hub_session_design)));
+        a.body.addView(PremiumUi.sectionHead(a, a.getString(R.string.create_hub_session_design)));
         a.body.addView(CreateStudiosUi.label(a,
                 SessionDesignEngine.displayDate(sessionDate), TrequoTheme.TEXT_MUTED));
         a.body.addView(new CreateJourneyMap(a).journeyMap());
 
         // THE SESSION ROUTE: proportional segments, then the drag sequence
         // rail in its pitch mount (tap to open, drag to reorder — unchanged).
-        a.body.addView(PremiumUi.sectionHead(a, "02", a.getString(R.string.create_hub_the_session)));
+        a.body.addView(PremiumUi.sectionHead(a, a.getString(R.string.create_hub_the_session)));
         // One complete index (iteration 11): named route rows
         // with focus; chapter plates below are the open
         // chapter's detail only, never a second listing of
@@ -854,7 +870,7 @@ final class CreateHub {
         CreateLadderView.render(a, this::renderSessionRefresh);
 
         // ADD A CHAPTER — labelled just-create escape hatch, icon-first.
-        a.body.addView(PremiumUi.sectionHead(a, "04", a.getString(R.string.create_hub_just_create)));
+        a.body.addView(PremiumUi.sectionHead(a, a.getString(R.string.create_hub_just_create)));
         LinearLayout addRow = a.column(a);
         addRow.addView(CreateStudiosUi.iconAction(a,
                 addChapterOpen ? SessionIcons.Kind.CLOSE : SessionIcons.Kind.PLUS,
@@ -922,7 +938,7 @@ final class CreateHub {
                 objective.trim().isEmpty() || setup.trim().isEmpty(), detailsBody));
 
         // THE ISSUE ENDS IN DOING: icon plates out of the app.
-        a.body.addView(PremiumUi.sectionHead(a, "07", a.getString(R.string.create_hub_to_pitch)));
+        a.body.addView(PremiumUi.sectionHead(a, a.getString(R.string.create_hub_to_pitch)));
         LinearLayout waysOut = a.column(a); // plaque rows stack, never tile sideways
         waysOut.addView(CreateStudiosUi.iconAction(a, SessionIcons.Kind.SHARE, "PDF",
                 a.getString(R.string.create_act_pdf_cd),
@@ -1047,7 +1063,7 @@ final class CreateHub {
     void renderSessionWorkflow(JSONArray blocks) {
         JSONObject cycle = a.analyse.activeWorkflow();
         if (cycle == null) return;
-        a.body.addView(PremiumUi.sectionHead(a, "05", a.getString(R.string.create_hub_coaching_cycle)));
+        a.body.addView(PremiumUi.sectionHead(a, a.getString(R.string.create_hub_coaching_cycle)));
         a.body.addView(CreateStudiosUi.label(a, a.getString(R.string.create_hub_session_plan), TrequoTheme.TEXT_MUTED));
         // Signature: the problem stands as a serif pull-quote — the words the
         // plan is answering, not a caption under the section title.
@@ -1098,7 +1114,7 @@ final class CreateHub {
 
     /** Drill Library drills for a coaching idea the coach picks from a fixed list. Nothing is guessed from typed text. */
     void addRelatedDrills(JSONObject cycle, JSONArray blocks) {
-        a.body.addView(PremiumUi.sectionHead(a, "06", a.getString(R.string.create_hub_drills_for_plan)));
+        a.body.addView(PremiumUi.sectionHead(a, a.getString(R.string.create_hub_drills_for_plan)));
         a.body.addView(CreateStudiosUi.proseDrawer(a, openDrawers, "related-drills-how",
                 a.getString(R.string.create_hub_related_how), a.getString(R.string.create_hub_related_summary),
                 false, java.util.Collections.singletonList(a.getString(R.string.create_hub_related_body))));
@@ -1269,7 +1285,7 @@ final class CreateHub {
                 printDocument(a.getString(R.string.create_hub_my_model), GameModelStore.open(a.store).unified(
                         "de".equals(java.util.Locale.getDefault().getLanguage())))));
         JSONArray snapshots = GameModelStore.open(a.store).snapshots();
-        a.body.addView(PremiumUi.sectionHead(a, "08", a.getString(R.string.create_hub_saved_scenarios)));
+        a.body.addView(PremiumUi.sectionHead(a, a.getString(R.string.create_hub_saved_scenarios)));
         // Every scenario stands as its own numbered plaque
         // (iteration 11): only the last three were plaques and
         // the rest hid in a disclosure text blob, while zero
@@ -1474,7 +1490,7 @@ final class CreateHub {
     void renderGameModelWorkflow() {
         JSONObject cycle = a.analyse.activeWorkflow();
         if (cycle == null) return;
-        a.body.addView(PremiumUi.sectionHead(a, "06", a.getString(R.string.create_hub_coaching_cycle)));
+        a.body.addView(PremiumUi.sectionHead(a, a.getString(R.string.create_hub_coaching_cycle)));
         a.body.addView(CreateStudiosUi.label(a, a.getString(R.string.create_hub_model_link), TrequoTheme.TEXT_MUTED));
         // Signature (coordinator): the problem stands as a serif pull-quote,
         // same treatment as the session-plan workflow above — the words the

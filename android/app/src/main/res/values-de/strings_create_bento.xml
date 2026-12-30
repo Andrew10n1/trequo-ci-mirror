@@ -11,6 +11,10 @@
     <string name="create_bento_primary_cd_start">Einheit starten.</string>
     <string name="create_bento_primary_cd_continue">Einheitenplan fortsetzen.</string>
     <string name="create_bento_tools_count">5 Werkzeuge</string>
+    <string name="create_rooms_title">Drei Räume</string>
+    <string name="create_rooms_line">Plan und Problem · Referenz und Woche</string>
+    <string name="create_room_plan_problem">Plan und Problem</string>
+    <string name="create_room_reference_week">Referenz und Woche</string>
     <string name="create_bento_peek_cd">Werkstatt. 5 Werkzeuge unten.</string>
     <plurals name="create_bento_peek_plan">
         <item quantity="one">%1$d Block · %2$d Minuten geplant</item>
@@ -374,10 +378,10 @@
     <string name="create_week_commit_3">Festlegen: Was streichst du, wenn die Beine heute schwer wirken?</string>
     <string name="create_week_commit_4">Vor Anpfiff festlegen: Sage den Weg zu unserer ersten Torchance voraus.</string>
     <string name="create_week_commit_5">Festlegen: Was ändert sich nächste Woche im Plan — und warum?</string>
-    <string name="create_week_warning_rise">Steigerung bei +10% gedeckelt (angenommene Grenze).</string>
+    <string name="create_week_warning_rise" formatted="false">Steigerung bei +10% gedeckelt (angenommene Grenze).</string>
     <string name="create_week_warning_monotony">Hohe Monotonie (angenommene Marke über 2,0): harte und leichte Tage stärker wechseln.</string>
     <string name="create_week_warning_taper">Belastung MD-1 über MD-2: Reduzierung gebrochen.</string>
-    <string name="create_week_warning_deload">Entlastung tiefer als -30%: Prüfe, ob sie geplant ist und kein Abdriften.</string>
+    <string name="create_week_warning_deload" formatted="false">Entlastung tiefer als -30%: Prüfe, ob sie geplant ist und kein Abdriften.</string>
     <string name="create_week_evidence">Nicht geprüft</string>
     <string name="create_week_model_label">Angenommene Heuristik — keine medizinische oder Leistungsberatung</string>
     <string name="create_routine_trigger">Einsetzen, wenn: %1$s</string>

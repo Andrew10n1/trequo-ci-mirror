@@ -228,12 +228,27 @@ final class TacticalBoardLibrary {
             openAction.setGravity(android.view.Gravity.CENTER_VERTICAL
                     | android.view.Gravity.START);
             actions.addView(openAction, new LinearLayout.LayoutParams(0, -2, 1));
-            TextView moreAction = ProToolUi.action(a, "\u22ef", BoardExhibit.word(a, "More actions for ", "Weitere Aktionen f\u00fcr ") + entry.optString("name"),
+            // Word action, not a bare ellipsis glyph
+            // (board14); same menu, spoken name, handler.
+            TextView moreAction = ProToolUi.action(a, BoardExhibit.word(a, "More", "Mehr"), BoardExhibit.word(a, "More actions for ", "Weitere Aktionen f\u00fcr ") + entry.optString("name"),
                     () -> libraryMenu(dialog, box, index, entry.optString("name")));
             moreAction.setTag("board-library-more");
-            BoardExhibit.restyleBareGlyph(moreAction);
-            actions.addView(moreAction, new LinearLayout.LayoutParams(PremiumUi.dp(a, 48), -2));
+            BoardExhibit.wordAction(moreAction);
+            moreAction.setGravity(android.view.Gravity.CENTER_VERTICAL
+                    | android.view.Gravity.END);
+            actions.addView(moreAction, new LinearLayout.LayoutParams(-2, -2));
             cell.addView(actions, ProToolUi.lp(-1, -2, a, 0, 6, 0, 0));
+            // Doorway cell (board14): thumb and name read
+            // as the scenario; tapping them opens it via
+            // the same Open action (confirm included),
+            // instead of only the Open word answering.
+            cell.setClickable(true);
+            cell.setFocusable(true);
+            TrequoTheme.pressFeedback(cell);
+            TrequoA11y.buttonRole(cell);
+            cell.setContentDescription(
+                    openAction.getContentDescription());
+            cell.setOnClickListener(v -> openAction.performClick());
             GridLayout.LayoutParams gp = new GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED, 1f), GridLayout.spec(GridLayout.UNDEFINED, 1f));
             gp.width = 0;
             gp.setMargins(PremiumUi.dp(a, 4), PremiumUi.dp(a, 4), PremiumUi.dp(a, 4), PremiumUi.dp(a, 4));

@@ -161,15 +161,14 @@ final class BoardActionRail {
 
     /** Scenario-library glyph cell, shared by strip and grid. */
     private static TextView libraryCell(Context c, Runnable onLibrary) {
-        TextView layers = ProToolUi.action(c, "\u29C9", BoardExhibit.word(c, "Open the scenario library", "Szenario-Bibliothek \u00f6ffnen"), onLibrary);
+        // Word cell, not a glyph disc (board14): the
+        // library entry reads as what it opens.
+        TextView layers = ProToolUi.action(c, BoardExhibit.word(c, "Library", "Bibliothek"), BoardExhibit.word(c, "Open the scenario library", "Szenario-Bibliothek \u00f6ffnen"), onLibrary);
         layers.setTag("board-library");
         // Plaque index cell like the formation words beside
         // it: hairline on top, muted serif glyph at the
         // cell cap, no box/disc/gold/bright override.
         BoardExhibit.indexCell(layers, false);
-        // Glyph cell, centred like the formation chevron
-        // (board9): a lone glyph start-aligned in its cell
-        // read as a mis-set word beside the formation index.
         layers.setGravity(Gravity.CENTER);
         layers.setEllipsize(null);
         layers.setSingleLine(false);
@@ -224,7 +223,7 @@ final class BoardActionRail {
         scroll.setHorizontalFadingEdgeEnabled(true); scroll.setFadingEdgeLength(PremiumUi.dp(c, 48));
         TextView layers = libraryCell(c, onLibrary);
         LinearLayout row = ProToolUi.row(c);
-        LinearLayout.LayoutParams layersLp = new LinearLayout.LayoutParams(PremiumUi.dp(c, 48), -2);
+        LinearLayout.LayoutParams layersLp = new LinearLayout.LayoutParams(-2, -2);
         layersLp.setMargins(0, 0, PremiumUi.dp(c, 6), 0);
         row.addView(layers, layersLp);
         android.widget.FrameLayout strip = new android.widget.FrameLayout(c);
@@ -242,11 +241,9 @@ final class BoardActionRail {
         strip.addView(fade, fadeLp);
         TextView more = new TextView(c);
         more.setTag("board-formation-more");
-        more.setText("\u203A");
-        // Scroll cue in the same index cell as the words it
-        // scrolls (board8): hairline, muted serif glyph,
-        // DIP cap -- was a bare 22sp sans chevron, the
-        // deck's last foreign glyph. Handler/CD unchanged.
+        // Scroll cue as a word (board14), same index cell
+        // as the words it scrolls. Handler/CD unchanged.
+        more.setText(BoardExhibit.word(c, "More", "Mehr"));
         BoardExhibit.indexCell(more, false, 19);
         more.setGravity(Gravity.CENTER);
         more.setContentDescription(AppLanguage.german(c)
@@ -257,7 +254,7 @@ final class BoardActionRail {
         TrequoTheme.pressFeedback(more); // same press state as every cell (board9)
         more.setOnClickListener(v -> scroll.fullScroll(View.FOCUS_RIGHT));
         strip.addView(more, new android.widget.FrameLayout.LayoutParams(
-                PremiumUi.dp(c, 48), -1, Gravity.END));
+                PremiumUi.dp(c, 64), -1, Gravity.END));
         row.addView(strip, new LinearLayout.LayoutParams(0, -2, 1));
         return row;
     }

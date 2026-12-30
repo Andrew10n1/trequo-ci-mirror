@@ -136,11 +136,17 @@ final class ProfileHub {
      *  their dashboard-*-drawer tag on the returned root and
      *  the content keeps dashboard-drawer-content. */
     private View plaqueDrawer(String title, String summary, View content) {
+        return plaqueDrawer(title, summary, content,
+                "profile-plaque-drawer-door");
+    }
+
+    private View plaqueDrawer(String title, String summary, View content,
+            String doorTag) {
         final boolean german = german();
         LinearLayout box = a.column(a);
         box.addView(AnalyseHubArt.rule(a));
         LinearLayout door = a.row(a);
-        door.setTag("profile-plaque-drawer-door");
+        door.setTag(doorTag);
         door.setGravity(Gravity.CENTER_VERTICAL);
         door.setPadding(0, PremiumUi.dp(a, 12), 0, PremiumUi.dp(a, 12));
         float scale = a.getResources().getConfiguration().fontScale;
@@ -193,6 +199,35 @@ final class ProfileHub {
         };
         door.setOnClickListener(toggle);
         return box;
+    }
+
+    /** Plaque disclosure (profile15): a stored record behind
+     *  a plaque fold door, replacing the shared addDisclosure
+     *  chrome. Serif title, italic summary from the record's
+     *  own first line, visible state word, quiet glyph,
+     *  hairline; the body reads as numbered plaque lines,
+     *  paragraph by paragraph, whole and closed by default.
+     *  The door carries its own tag so the five profile14
+     *  drawer doors stay countable as five. No box, no
+     *  chevron pair, no gold. */
+    private View plaqueDisclosure(String title, String bodyText) {
+        LinearLayout body = plaqueBody();
+        String[] paragraphs =
+                ProfileDeepExhibit.disclosureParagraphs(bodyText);
+        if (paragraphs.length == 0) {
+            body.addView(evidenceRow(1,
+                    ProfileDeepExhibit.disclosureSummary(
+                            bodyText, german())));
+        } else {
+            for (int i = 0; i < paragraphs.length; i++) {
+                body.addView(evidenceRow(i + 1, paragraphs[i]));
+            }
+        }
+        View door = plaqueDrawer(title,
+                ProfileDeepExhibit.disclosureSummary(bodyText, german()),
+                body, "profile-plaque-disclosure-door");
+        door.setTag("profile-plaque-disclosure");
+        return door;
     }
 
     /** Numbered evidence line on the plaque: muted numeral, italic record line, hairline below. */
@@ -1061,7 +1096,7 @@ final class ProfileHub {
             // Demoted in this lane: the "What this track builds / How mastery is shown / Capstone /
             // Evidence basis" appendix duplicated the lesson content itself. The disclosure keeps
             // the evidence lines above; the curriculum detail stays where it belongs, in the lessons.
-            a.addDisclosure(a.body, lab("Track ", "Weg ") + (i + 1) + " \u00B7 " + track.name, detail.toString());
+            a.body.addView(plaqueDisclosure(lab("Track ", "Weg ") + (i + 1) + " \u00B7 " + track.name, detail.toString()));
         }
     }
 
@@ -1276,8 +1311,8 @@ final class ProfileHub {
                 if (rest.length() > 0) rest.append("\n\n");
                 rest.append(evidenceLines.get(i));
             }
-            a.addDisclosure(a.body, ProfileDeepExhibit.showMoreLine(
-                    evidenceLines.size() - evidenceShown, true, german()), rest.toString());
+            a.body.addView(plaqueDisclosure(ProfileDeepExhibit.showMoreLine(
+                    evidenceLines.size() - evidenceShown, true, german()), rest.toString()));
         }
     }
 
@@ -1303,8 +1338,10 @@ final class ProfileHub {
                 rest.append(line);
             }
         }
-        if (entries.size() > shown) a.addDisclosure(a.body, ProfileDeepExhibit.showMoreLine(
-                entries.size() - shown, false, german()), rest.toString());
+        if (entries.size() > shown) a.body.addView(plaqueDisclosure(
+                ProfileDeepExhibit.showMoreLine(
+                        entries.size() - shown, false, german()),
+                rest.toString()));
     }
 
     private String historyLine(AssessmentHistory.Entry entry) {
@@ -1332,10 +1369,11 @@ final class ProfileHub {
                     stages != null && stages.has("match"), stages != null && stages.has("board"),
                     stages != null && stages.has("session"), stages != null && stages.has("gameModel")
             }), new LinearLayout.LayoutParams(-1, PremiumVisuals.cycleHeight(a)));
-            a.addDisclosure(a.body, lab("Current coaching challenge", "Aktuelle Coaching-Herausforderung"),
+            a.body.addView(plaqueDisclosure(
+                    lab("Current coaching challenge", "Aktuelle Coaching-Herausforderung"),
                     cycle.optString("problem")
                     + lab("\n\nSaved artifacts and reflection are practice evidence, not an AI-graded mastery score.",
-                            "\n\nGespeicherte Artefakte und Reflexion sind Praxis-Nachweise, keine KI-bewertete Meisterschaftsnote."));
+                            "\n\nGespeicherte Artefakte und Reflexion sind Praxis-Nachweise, keine KI-bewertete Meisterschaftsnote.")));
             a.analyse.renderCycleEvidence(cycle, 4);
             String next = a.analyse.workflowNextPage(cycle);
             if ("growth".equals(next)) {
@@ -1359,27 +1397,50 @@ final class ProfileHub {
         for (int i = history.length() - 1; i >= 0 && shown < 5; i--) {
             JSONObject saved = history.optJSONObject(i);
             if (saved == null) continue;
-            CompactSection cycleSection = shown == 0 ? null
-                    : new CompactSection(a, clip(saved.optString("problem"), 70),
-                            lab("Earlier coaching cycle", "Fr\u00FCherer Coaching-Zyklus"), false);
-            LinearLayout cycleCard = cycleSection == null ? plaqueBody() : cycleSection.content();
-            a.addTextTo(cycleCard, saved.optString("problem"), 16, TrequoTheme.TEXT, true);
-            a.addTextTo(cycleCard, lab("Reflection: ", "Reflexion: ") + saved.optString("reflection"), 13, TrequoTheme.TEXT_MUTED, false);
+            // Profile15: earlier cycles fold behind a plaque
+            // door (serif room name, the stored problem as its
+            // italic summary), not CompactSection chrome; the
+            // latest cycle stays open under a serif headline.
+            // Same stored text, fields and assess door below.
+            LinearLayout cycleCard = plaqueBody();
+            TextView problem = TrequoUi.text(a,
+                    saved.optString("problem"), 24, TrequoTheme.TEXT, true);
+            ExhibitRoom.exhibitHeadline(problem, 24);
+            TrequoA11y.heading(problem);
+            cycleCard.addView(problem);
+            TextView reflectionLine = EditorialUi.italic(a,
+                    lab("Reflection: ", "Reflexion: ")
+                            + saved.optString("reflection"),
+                    15, TrequoTheme.TEXT_SECONDARY);
+            reflectionLine.setPadding(0, PremiumUi.dp(a, 8), 0, 0);
+            cycleCard.addView(reflectionLine);
             JSONObject assessment = saved.optJSONObject("assessment");
             if (assessment != null) {
                 JSONObject rubric = assessment.optJSONObject("rubric");
                 if (rubric != null) {
-                    a.addTextTo(cycleCard, lab("AI estimate from the saved evidence, not a validated score. Application ",
+                    TextView rubricLine = EditorialUi.italic(a,
+                        lab("AI estimate from the saved evidence, not a validated score. Application ",
                             "KI-Sch\u00E4tzung aus den gespeicherten Nachweisen, keine gepr\u00FCfte Note. Anwendung ")
                             + rubric.optString("application") + lab("/10 \u00B7 Reasoning ", "/10 \u00B7 Begr\u00FCndung ")
                             + rubric.optString("reasoning") + lab("/10 \u00B7 Evidence ", "/10 \u00B7 Nachweise ")
                             + rubric.optString("evidence")
                             + lab("/10 \u00B7 Transfer ", "/10 \u00B7 Transfer-Leistung ")
-                            + rubric.optString("transfer") + "/10", 13, TrequoTheme.TEXT_MUTED, true);
+                            + rubric.optString("transfer") + "/10",
+                        15, TrequoTheme.TEXT);
+                    rubricLine.setPadding(0, PremiumUi.dp(a, 8), 0, 0);
+                    cycleCard.addView(rubricLine);
                 }
-                a.addTextTo(cycleCard, assessment.optString("feedback"), 13, TrequoTheme.TEXT_SECONDARY, false);
-                a.addTextTo(cycleCard, lab("Coaching feedback only; not a mastery score or pass/fail decision.",
-                        "Nur Coaching-Feedback; keine Meisterschaftsnote und keine Bestehen/Nicht-bestehen-Entscheidung."), 12, TrequoTheme.TEXT_MUTED, false);
+                TextView feedbackLine = EditorialUi.italic(a,
+                        assessment.optString("feedback"),
+                        15, TrequoTheme.TEXT_SECONDARY);
+                feedbackLine.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
+                cycleCard.addView(feedbackLine);
+                TextView honestyLine = EditorialUi.italic(a,
+                        lab("Coaching feedback only; not a mastery score or pass/fail decision.",
+                        "Nur Coaching-Feedback; keine Meisterschaftsnote und keine Bestehen/Nicht-bestehen-Entscheidung."),
+                        14, TrequoTheme.TEXT_MUTED);
+                honestyLine.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
+                cycleCard.addView(honestyLine);
             }
             EditText scenario = a.edit(lab("Changed-condition scenario (opponent, space or player numbers)", "Szenario mit ge\u00E4nderten Bedingungen (Gegner, Raum oder Spielerzahlen)"));
             scenario.setMinLines(2);
@@ -1408,8 +1469,18 @@ final class ProfileHub {
                 status.setText(status.getContext().getString(R.string.lint_profile_coachk_assessing));
                 assessWorkflowCycle(saved, scenario.getText().toString(), adaptation.getText().toString(), status, assess);
             });
+            cycleCard.addView(AnalyseHubArt.rule(a));
             cycleCard.addView(assess);
-            a.body.addView(cycleSection == null ? cycleCard : cycleSection.root());
+            if (shown == 0) {
+                a.body.addView(cycleCard);
+            } else {
+                View earlier = plaqueDrawer(
+                        lab("Earlier coaching cycle", "Fr\u00FCherer Coaching-Zyklus"),
+                        clip(saved.optString("problem"), 70),
+                        cycleCard, "profile-plaque-disclosure-door");
+                earlier.setTag("profile-earlier-cycle");
+                a.body.addView(earlier);
+            }
             shown++;
         }
     }

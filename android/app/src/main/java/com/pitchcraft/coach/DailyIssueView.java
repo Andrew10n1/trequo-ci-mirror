@@ -27,8 +27,11 @@ package com.pitchcraft.coach;
    ticked the primary action becomes the closing step to the debrief page,
    so no screen in the journey ends in a bare "Finish → close".
 
-   SKIN IS DEFERRED: current theme tokens only; the Royal Purple re-skin
-   lands when PR #13 merges. */
+   Redesign15: the front page is room 08 continued -- the
+   HomeExhibit room head, statement, index entries and
+   plaque doors, state as words EN+DE. No tracked kicker,
+   stat row, boxed card, tick glyph, accent chip or gold
+   pill; gold stays the Home hero frame hairline only. */
 import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -36,6 +39,8 @@ import android.widget.TextView;
 
 
 import java.util.HashSet;
+import java.util.Locale;
+import java.util.Map;
 import java.util.List;
 import java.util.Set;
 
@@ -83,23 +88,28 @@ final class DailyIssueView {
         return done;
     }
 
-    /** A pin or skip chip for one part. Tapping the active chip again clears it. */
-    private static TextView controlChip(final MainActivity a, String label, final String partId,
+    /** A pin or skip control for one part, as a half-width
+        exhibit control cell with its state as a word.
+        Tapping the active control again clears it. */
+    private static TextView controlCell(final MainActivity a,
+                                        boolean german,
+                                        boolean skip,
+                                        boolean active,
+                                        final String partId,
                                         final String control) {
-        TextView chip = a.text(label, TrequoTheme.TEXT_CAPTION, TrequoTheme.accent(), true);
-        chip.setMinHeight(PremiumUi.dp(a, 48));
-        chip.setGravity(Gravity.CENTER_VERTICAL);
-        chip.setPadding(0, 0, PremiumUi.dp(a, 18), 0);
-        chip.setContentDescription(label + ": " + partId);
-        TrequoA11y.buttonRole(chip);
-        chip.setOnClickListener(v -> {
+        String label = HomeExhibit.issueControlLabel(
+                german, skip, active);
+        return HomeExhibit.controlCell(a, label,
+                label + ": " + partId, active, () -> {
             if (a.dailyStore == null) return;
-            String today = DailySessionStore.dateString(System.currentTimeMillis());
-            String current = a.dailyStore.partControls(today).get(partId);
-            a.dailyStore.setPartControl(today, partId, control.equals(current) ? "" : control);
+            String today = DailySessionStore.dateString(
+                    System.currentTimeMillis());
+            String current = a.dailyStore.partControls(today)
+                    .get(partId);
+            a.dailyStore.setPartControl(today, partId,
+                    control.equals(current) ? "" : control);
             a.showPage("home");
         });
-        return chip;
     }
 
     /** Renders the front page into a.body (the caller keeps the hero photo
@@ -113,47 +123,70 @@ final class DailyIssueView {
      * the wording and behaviour of the card it replaces (a resumed coaching cycle, else the next
      * lesson), so Heute keeps one primary action whichever frame renders it. The issue flow
      * (next part, then the debrief) still runs the action when no cycle is active.
+     *
+     * Redesign15: room 08 continued. Room head (number, date,
+     * minutes, parts done with denominator as one meta line),
+     * statement headline, contents as numbered index entries
+     * with state as a word, pin/skip as control cells, one
+     * plaque door. Routes, tags and spoken EN words preserved;
+     * chrome words EN+DE.
      */
     static void renderFrontPage(final MainActivity a, final DailyIssue issue,
                                 final String homeLabel, final Runnable homeAction,
                                 final boolean activeCycle) {
         if (a == null || issue == null) return;
-
-        // Masthead: tracked kicker + giant issue numeral + date — a front page, not a form.
-        a.body.addView(PremiumUi.kicker(a, "TREQUO · DAILY ISSUE"));
+        boolean german = "de".equals(
+                Locale.getDefault().getLanguage());
         int totalMin = 0, done = 0;
-        for (DailyIssue.Part p : issue.parts) { totalMin += (int) Math.round(p.estMinutes); if (p.done) done++; }
-        a.body.addView(PremiumUi.statRow(a, new String[][]{
-                {String.valueOf(issue.issueNumber), "ISSUE NO."},
-                {String.valueOf(totalMin), "MIN PLANNED"},
-                {done + " / " + issue.parts.size(), "PARTS DONE"}}));
-        String dateLine = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM)
-                .format(new java.util.Date(System.currentTimeMillis()));
-        TextView date = a.text(dateLine, TrequoTheme.TEXT_CAPTION, MainActivity.MUTED, false);
-        date.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
-        a.body.addView(date, new LinearLayout.LayoutParams(-1, -2));
+        for (DailyIssue.Part part : issue.parts) {
+            totalMin += (int) Math.round(part.estMinutes);
+            if (part.done) done++;
+        }
+        String dateLine = java.text.DateFormat.getDateInstance(
+                        java.text.DateFormat.MEDIUM,
+                        Locale.getDefault())
+                .format(new java.util.Date(
+                        System.currentTimeMillis()));
+        a.body.addView(HomeExhibit.roomHead(a, "08",
+                HomeExhibit.issueTitle(german),
+                HomeExhibit.issueMeta(german, issue.issueNumber,
+                        dateLine, totalMin, done,
+                        issue.parts.size())));
 
-        // One purpose headline, from the plan's first lesson title.
-        String headline = issue.purposeHeadline.isEmpty() ? "Today's issue" : issue.purposeHeadline;
-        TextView purpose = a.text(headline, PremiumUi.TYPE_HEADLINE_SP,
-                TrequoTheme.TEXT, true);
-        purpose.setTypeface(EditorialUi.display(a));
-        purpose.setLineSpacing(0, 0.98f);
-        purpose.setPadding(0, PremiumUi.dp(a, 12), 0, PremiumUi.dp(a, 2));
-        a.body.addView(purpose, new LinearLayout.LayoutParams(-1, -2));
+        // One purpose headline, from the plan's first lesson
+        // title, as the room statement.
+        String headline = issue.purposeHeadline.isEmpty()
+                ? HomeExhibit.issueTitle(german)
+                : issue.purposeHeadline;
+        TextView purpose = HomeExhibit.statement(a, headline);
+        purpose.setTag("page-title");
+        purpose.setPadding(PremiumUi.dp(a,
+                        HomeExhibit.COPY_COL_DP),
+                PremiumUi.dp(a, HomeExhibit.COPY_GAP_DP),
+                PremiumUi.dp(a, HomeExhibit.MEASURE_DP), 0);
+        a.body.addView(purpose);
         if (!issue.summaryLine.isEmpty()) {
-            a.body.addView(EditorialUi.label(a, issue.summaryLine, EditorialUi.CREAM_MUTED),
-                    new LinearLayout.LayoutParams(-1, -2));
+            TextView summary = HomeExhibit.bodyText(a,
+                    issue.summaryLine);
+            summary.setPadding(PremiumUi.dp(a,
+                            HomeExhibit.COPY_COL_DP),
+                    PremiumUi.dp(a, HomeExhibit.COPY_GAP_DP),
+                    PremiumUi.dp(a, HomeExhibit.MEASURE_DP), 0);
+            a.body.addView(summary);
         }
 
         // Yesterday's debrief focus, printed on the front page — the
         // feed-forward: tomorrow's front page carries what yesterday's
         // debrief named. Shown only when a recent debrief set one.
         if (!issue.yesterdayFocus.isEmpty()) {
-            TextView focusLine = a.text("Yesterday's focus: " + issue.yesterdayFocus,
-                    TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false);
-            focusLine.setPadding(0, PremiumUi.dp(a, 8), 0, 0);
-            a.body.addView(focusLine, new LinearLayout.LayoutParams(-1, -2));
+            TextView focusLine = HomeExhibit.italicLine(a,
+                    HomeExhibit.issueFocus(german,
+                            issue.yesterdayFocus), true);
+            LinearLayout.LayoutParams fp =
+                    new LinearLayout.LayoutParams(-1, -2);
+            fp.topMargin = PremiumUi.dp(a,
+                    HomeExhibit.BLOCK_GAP_DP);
+            a.body.addView(focusLine, fp);
         }
 
         // Mistake pattern over the last week of debriefs: a lesson named on two or more days.
@@ -167,69 +200,88 @@ final class DailyIssueView {
                     a.curriculum.tracks(), a.lessonsView(), patterns.get(0).lessonId);
             String pattern = MistakePatterns.summaryLine(patterns, label);
             if (!pattern.isEmpty()) {
-                TextView patternLine = a.text(pattern, TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false);
-                patternLine.setPadding(0, PremiumUi.dp(a, 8), 0, 0);
-                a.body.addView(patternLine, new LinearLayout.LayoutParams(-1, -2));
+                TextView patternLine = HomeExhibit.bodyText(a,
+                        pattern);
+                patternLine.setPadding(PremiumUi.dp(a,
+                                HomeExhibit.COPY_COL_DP),
+                        PremiumUi.dp(a,
+                                HomeExhibit.COPY_GAP_DP),
+                        PremiumUi.dp(a,
+                                HomeExhibit.MEASURE_DP), 0);
+                a.body.addView(patternLine);
             }
         }
 
-        // Contents: every part with its time cost, ticked when done.
-        LinearLayout contents = EditorialUi.card(a);
-        contents.addView(EditorialUi.label(a, "In this issue", EditorialUi.CREAM_MUTED));
+        // Contents: numbered index entries, time cost and
+        // state as words; done parts sit in state-off ink.
+        TextView contents = HomeExhibit.wallLabel(a,
+                HomeExhibit.issueContents(german));
+        LinearLayout.LayoutParams contentsLp =
+                new LinearLayout.LayoutParams(-1, -2);
+        contentsLp.topMargin = PremiumUi.dp(a,
+                HomeExhibit.BLOCK_GAP_DP);
+        a.body.addView(contents, contentsLp);
+        Map<String, String> controls = a.dailyStore == null
+                ? java.util.Collections.emptyMap()
+                : a.dailyStore.partControls(
+                        DailySessionStore.dateString(
+                                System.currentTimeMillis()));
         for (int i = 0; i < issue.parts.size(); i++) {
             final DailyIssue.Part part = issue.parts.get(i);
-            LinearLayout row = a.row(a);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(0, PremiumUi.dp(a, 8), 0, PremiumUi.dp(a, 2));
-            TextView tick = a.text(part.done ? "✓ " : "○ ", TrequoTheme.TEXT_BODY,
-                    part.done ? TrequoTheme.accent() : MainActivity.MUTED, true);
-            row.addView(tick);
-            LinearLayout copy = a.column(a);
-            copy.addView(a.text(part.title, TrequoTheme.TEXT_BODY,
-                    part.done ? MainActivity.MUTED : TrequoTheme.TEXT_SECONDARY, false));
-            String kindLabel = DailyIssue.KIND_DECISION.equals(part.kind) ? "Decision"
-                    : DailyIssue.KIND_REVIEW.equals(part.kind) ? "Review"
-                    : DailyIssue.KIND_TACTICS.equals(part.kind) ? "Tactics" : "Lesson";
-            copy.addView(EditorialUi.label(a, kindLabel + "  ·  ~"
-                    + (int) Math.round(part.estMinutes) + " min", EditorialUi.CREAM_MUTED));
-            row.addView(copy, new LinearLayout.LayoutParams(0, -2, 1));
-            row.setContentDescription("Issue part " + (i + 1) + " of " + issue.parts.size()
-                    + ": " + part.title + (part.done ? ", done" : ""));
-            TrequoA11y.buttonRole(row);
-            row.setOnClickListener(v -> openPart(a, part));
-            contents.addView(row);
+            LinearLayout entry = HomeExhibit.indexEntry(a,
+                    String.format(Locale.ROOT, "%02d", i + 1),
+                    part.title,
+                    HomeExhibit.issueDetail(german, part.kind,
+                            (int) Math.round(part.estMinutes),
+                            part.done),
+                    !part.done,
+                    HomeExhibit.issuePartCd(german, i + 1,
+                            issue.parts.size(), part.title,
+                            part.done),
+                    () -> openPart(a, part));
+            a.body.addView(entry);
             if (!part.done) {
-                // Learner authority: pin moves this part to the top of today, skip drops it for today.
-                LinearLayout controls = a.row(a);
-                controls.setPadding(0, 0, 0, PremiumUi.dp(a, 4));
-                controls.addView(controlChip(a, "Pin", part.id, DailySessionControls.PIN));
-                controls.addView(controlChip(a, "Skip today", part.id, DailySessionControls.SKIP));
-                contents.addView(controls);
+                // Learner authority: pin moves this part to the
+                // top of today, skip drops it for today. State
+                // is a word + selected flag, never ink alone.
+                String current = controls.get(part.id);
+                LinearLayout row = a.row(a);
+                row.setGravity(Gravity.TOP);
+                row.addView(controlCell(a, german, false,
+                        DailySessionControls.PIN.equals(current),
+                        part.id, DailySessionControls.PIN),
+                        new LinearLayout.LayoutParams(0, -2, 1));
+                row.addView(controlCell(a, german, true,
+                        DailySessionControls.SKIP.equals(current),
+                        part.id, DailySessionControls.SKIP),
+                        new LinearLayout.LayoutParams(0, -2, 1));
+                LinearLayout.LayoutParams rowLp =
+                        new LinearLayout.LayoutParams(-1, -2);
+                rowLp.leftMargin = PremiumUi.dp(a,
+                        HomeExhibit.COPY_COL_DP);
+                a.body.addView(row, rowLp);
             }
         }
-        EditorialUi.addSpaced(a, a.body, contents, 14, 0);
 
-        // The resume line, then the one primary action.
-        String resume = issue.resumeLine();
-        if (!resume.isEmpty()) {
-            TextView resumeLine = a.text(resume, TrequoTheme.TEXT_CAPTION,
-                    TrequoTheme.TEXT_MUTED, false);
-            resumeLine.setPadding(0, PremiumUi.dp(a, 10), 0, 0);
-            a.body.addView(resumeLine, new LinearLayout.LayoutParams(-1, -2));
+        // The resume line, then the one plaque door.
+        if (!issue.resumeLine().isEmpty()
+                && issue.nextPart() != null) {
+            TextView resumeLine = HomeExhibit.wallLabel(a,
+                    HomeExhibit.issueResume(german,
+                            issue.nextPart().title,
+                            issue.resumeIndex() + 1,
+                            issue.parts.size()));
+            LinearLayout.LayoutParams resumeLp =
+                    new LinearLayout.LayoutParams(-1, -2);
+            resumeLp.topMargin = PremiumUi.dp(a,
+                    HomeExhibit.BLOCK_GAP_DP);
+            a.body.addView(resumeLine, resumeLp);
         }
-        String actionLabel = homeLabel != null ? homeLabel : issue.primaryActionLabel();
-        // One gold primary (UX-4), but the view type distinction stays: the active-cycle
-        // home start is a real Button (tests/screen readers), the issue action a TextView
-        // carrying the arrow the old pill appended. Tags below are unchanged.
-        android.widget.Button cycleStart = activeCycle
-                ? TrequoUi.actionButton(new android.widget.Button(a), actionLabel, true, MainActivity.NAVY, () -> { })
-                : null;
-        TextView action = cycleStart != null ? null
-                : TrequoUi.primaryButton(a, actionLabel + "   \u2192", () -> { });
-        View primary = cycleStart != null ? cycleStart : action;
-        primary.setTag(cycleStart != null ? "home-start" : "issue-primary-action");
-        primary.setContentDescription(actionLabel);
-        primary.setOnClickListener(v -> {
+        String actionLabel = homeLabel != null ? homeLabel
+                : HomeExhibit.issueActionLabel(german,
+                        issue.isComplete(), done > 0);
+        TextView primary = HomeExhibit.plaqueAction(a,
+                actionLabel, () -> {
             if (activeCycle && homeAction != null) {
                 homeAction.run();
             } else if (issue.isComplete()) {
@@ -238,8 +290,13 @@ final class DailyIssueView {
                 openNextPart(a, issue);
             }
         });
-        LinearLayout.LayoutParams actionParams = new LinearLayout.LayoutParams(-1, -2);
-        actionParams.topMargin = PremiumUi.dp(a, 12);
+        primary.setTag(activeCycle ? "home-start"
+                : "issue-primary-action");
+        primary.setContentDescription(actionLabel);
+        LinearLayout.LayoutParams actionParams =
+                new LinearLayout.LayoutParams(-1, -2);
+        actionParams.topMargin = PremiumUi.dp(a,
+                HomeExhibit.BLOCK_GAP_DP);
         a.body.addView(primary, actionParams);
     }
 

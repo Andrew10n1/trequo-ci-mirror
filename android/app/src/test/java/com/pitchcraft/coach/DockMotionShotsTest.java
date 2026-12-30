@@ -1852,4 +1852,156 @@ public class DockMotionShotsTest {
             AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
         }
     }
+
+    /* Train61 state-open switch settle, one cell: switches
+     * were audited from default states and train60 states,
+     * never after entering the states train61 renders --
+     * coach share toggle flipped, search writing line filled
+     * (route line lit), lesson disclosure plaque opened,
+     * matchlab hub entered -- then switching family and
+     * returning: 4 switches x 411/320/XL/320-DE = 16/16
+     * route-cells, was 0/16. Dock visible, height > 0,
+     * labels/order equal and non-empty on every leg. 411
+     * shoots capture-*-state61 opened-state settle frames;
+     * narrow cells geometry+labels only. Pacing/jank stays
+     * emulator/device tier. */
+    private static java.util.List<String> train61DockSettled(
+            MainActivity a, String cell, String page,
+            java.util.List<String> labels) {
+        ShadowLooper.idleMainLooper();
+        Assert.assertEquals("dock visible " + cell + " " + page,
+                View.VISIBLE, a.navigation.getVisibility());
+        Assert.assertTrue("dock height settled >0 " + cell
+                + " on " + page, a.navigation.getHeight() > 0);
+        java.util.List<String> now = dockLabels(a);
+        if (labels != null) {
+            Assert.assertEquals("state switch to " + page + " at "
+                    + cell + " must not change dock labels/order",
+                    labels, now);
+        }
+        for (String label : now) {
+            Assert.assertTrue("dock item unlabelled at " + cell
+                    + " on " + page, label.trim().length() > 0);
+        }
+        return now;
+    }
+
+    private static void train61StateSwitch(String cell,
+            boolean shootFrames) throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        java.util.List<String> labels = null;
+        a.showPage("coach");
+        labels = train61DockSettled(a, cell, "coach", labels);
+        Assert.assertEquals("coach", a.page);
+        View share = a.getWindow().getDecorView()
+                .findViewWithTag("coachk-share-toggle");
+        Assert.assertNotNull("coach share toggle exists " + cell, share);
+        CharSequence before = share.getContentDescription();
+        share.performClick();
+        ShadowLooper.idleMainLooper();
+        Assert.assertTrue("coach share toggle flips " + cell,
+                share.getContentDescription() != null
+                        && !share.getContentDescription().equals(before));
+        if (shootFrames) shoot(a, "capture-coach-state61");
+        a.showPage("search");
+        labels = train61DockSettled(a, cell, "search", labels);
+        Assert.assertEquals("search", a.page);
+        View field = a.getWindow().getDecorView()
+                .findViewWithTag("search-field");
+        Assert.assertNotNull("search field exists " + cell, field);
+        Assert.assertTrue("search field is EditText " + cell,
+                field instanceof android.widget.EditText);
+        ((android.widget.EditText) field).setText("pressing");
+        ShadowLooper.idleMainLooper();
+        View sequence = a.getWindow().getDecorView()
+                .findViewWithTag("search-sequence");
+        Assert.assertNotNull("search route line exists " + cell,
+                sequence);
+        if (shootFrames) shoot(a, "capture-search-state61");
+        a.learn.openLesson("l1-2");
+        ShadowLooper.idleMainLooper();
+        a.lessonStep = 0;
+        a.showPage("lesson");
+        labels = train61DockSettled(a, cell, "lesson", labels);
+        Assert.assertEquals("lesson", a.page);
+        View stepIndex = a.getWindow().getDecorView()
+                .findViewWithTag("lesson-step-index");
+        Assert.assertNotNull("lesson step index exists " + cell,
+                stepIndex);
+        java.util.List<View> lessonAll = new java.util.ArrayList<>();
+        java.util.Deque<View> stack = new java.util.ArrayDeque<>();
+        stack.push(a.getWindow().getDecorView());
+        while (!stack.isEmpty()) {
+            View v = stack.pop();
+            lessonAll.add(v);
+            if (v instanceof android.view.ViewGroup) {
+                android.view.ViewGroup g =
+                        (android.view.ViewGroup) v;
+                for (int i = 0; i < g.getChildCount(); i++) {
+                    stack.push(g.getChildAt(i));
+                }
+            }
+        }
+        int opened = 0;
+        for (View v : lessonAll) {
+            CharSequence cd = v.getContentDescription();
+            if (cd != null && (cd.toString().endsWith(
+                    ". Tap to expand.")
+                    || cd.toString().endsWith(
+                            ". Tippen zum Ausklappen."))
+                    && v.getVisibility() == View.VISIBLE) {
+                v.performClick();
+                ShadowLooper.idleMainLooper();
+                opened++;
+                break;
+            }
+        }
+        Assert.assertTrue("lesson disclosure opened " + cell,
+                opened > 0);
+        if (shootFrames) shoot(a, "capture-lesson-state61");
+        a.showPage("matchlab");
+        labels = train61DockSettled(a, cell, "matchlab", labels);
+        Assert.assertEquals("matchlab", a.page);
+        if (shootFrames) shoot(a, "capture-matchlab-state61");
+        a.showPage("coach");
+        labels = train61DockSettled(a, cell, "coach", labels);
+        Assert.assertEquals("coach", a.page);
+        System.out.println("MOTION train61 state-switch settle cell="
+                + cell + " switches=coach-share->search,"
+                + "search-writing->lesson,lesson-disclosure->matchlab,"
+                + "matchlab->coach");
+    }
+
+    @Test
+    public void train61StateSwitchSettleFramesKeepDock()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train61StateSwitch("411", true);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi")
+    public void train61StateSwitchSettlesAt320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train61StateSwitch("320", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi",
+            fontScale = 2.0f)
+    public void train61StateSwitchSettlesAtXl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train61StateSwitch("XL", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void train61StateSwitchSettlesAt320De() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        try {
+            train61StateSwitch("320-DE", false);
+        } finally {
+            AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        }
+    }
 }

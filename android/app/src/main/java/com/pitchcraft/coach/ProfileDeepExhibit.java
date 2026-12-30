@@ -126,6 +126,21 @@ package com.pitchcraft.coach;
  * hairline, one TalkBack stop in the room's language.
  * Same titles, summaries, content, tags and closed-by-
  * default state; no accent label, no chevron, no gold.
+ *
+ * Profile15 (2026-12-30): the disclosures join the plaque
+ * index. Four records still opened through the shared
+ * addDisclosure chrome (evidence by track, the folded
+ * lesson-evidence and practice-history remainders, the
+ * current coaching challenge) and earlier coaching cycles
+ * through CompactSection -- the last old-menu grammar
+ * mounted in the family, plain small-sans bodies under
+ * exhibit plates. They are now plaque fold doors in the
+ * profile14 grammar: serif title, italic summary taken
+ * from the record's own first line (never invented),
+ * visible state word, quiet glyph, hairline, one TalkBack
+ * stop; the body reads as numbered plaque lines, paragraph
+ * by paragraph, whole. Same titles, same record text,
+ * closed by default; no box, no chevron pair, no gold.
  */
 final class ProfileDeepExhibit {
     private ProfileDeepExhibit() {
@@ -268,6 +283,49 @@ final class ProfileDeepExhibit {
         String s = summary == null ? "" : summary.trim();
         return foldSpoken(title, open, german)
                 + (s.isEmpty() ? "" : ". " + s);
+    }
+
+    /** Plaque-disclosure summary cap: one italic line under
+     *  the serif title at 320dp, cut at a word boundary. */
+    static final int DISCLOSURE_SUMMARY_MAX = 90;
+
+    /** Plaque-disclosure summary: the record's own first
+     *  non-empty line, whole when short, cut at a word
+     *  boundary with an ellipsis when long; an empty record
+     *  says so in the room's language instead of inventing
+     *  a summary. Pure. */
+    static String disclosureSummary(String body, boolean german) {
+        if (body != null) {
+            for (String line : body.split("\\n")) {
+                String s = line.trim();
+                if (s.isEmpty()) continue;
+                if (s.length() <= DISCLOSURE_SUMMARY_MAX) return s;
+                int cut = s.lastIndexOf(' ', DISCLOSURE_SUMMARY_MAX);
+                if (cut < DISCLOSURE_SUMMARY_MAX / 2) {
+                    cut = DISCLOSURE_SUMMARY_MAX;
+                }
+                return s.substring(0, cut).trim() + "\u2026";
+            }
+        }
+        return label("Nothing stored yet", "Noch nichts gespeichert",
+                german);
+    }
+
+    /** Plaque-disclosure body paragraphs: blank-line blocks,
+     *  trimmed, empties dropped, single line breaks inside a
+     *  block kept (track detail carries Stage on its own
+     *  line). No paragraph is merged, split or reworded, so
+     *  the record reads whole under its door. Pure. */
+    static String[] disclosureParagraphs(String body) {
+        if (body == null || body.trim().isEmpty()) {
+            return new String[0];
+        }
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (String block : body.split("\\n\\s*\\n")) {
+            String s = block.trim();
+            if (!s.isEmpty()) out.add(s);
+        }
+        return out.toArray(new String[0]);
     }
 
     /** Fold-door glyph: down when open, right when closed.

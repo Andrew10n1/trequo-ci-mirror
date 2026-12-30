@@ -282,6 +282,115 @@ final class HomeExhibit {
         return spoken.toString();
     }
 
+    // Redesign15 (whole family): room 08's door led to the
+    // one foreign page left in the Home family -- the daily
+    // issue front page (tracked kicker, stat row, boxed
+    // contents card, tick/circle glyphs, accent pin/skip
+    // chips with no state word, gold pill + arrow, EN-only
+    // chrome). The issue is now room 08 continued: same
+    // room head, statement, index entries and plaque doors
+    // as every other room, state as words EN+DE. Gold stays
+    // the hero frame hairline only; no tick glyph, no card.
+    /** Daily-issue room title, EN+DE. Pure. */
+    static String issueTitle(boolean german) {
+        return german ? "Die heutige Ausgabe"
+                : "Today's issue";
+    }
+
+    /** Daily-issue meta: number, date, minutes and parts
+     *  with denominators, as one wall-label line. Pure. */
+    static String issueMeta(boolean german, int number,
+                            String date, int totalMin,
+                            int done, int parts) {
+        if (german) return "Nr. " + number + " \u00B7 " + date
+                + " \u00B7 " + totalMin + " Min. geplant \u00B7 "
+                + done + " von " + parts + " Teilen erledigt";
+        return "No. " + number + " \u00B7 " + date + " \u00B7 "
+                + totalMin + " min planned \u00B7 " + done
+                + " of " + parts + " parts done";
+    }
+
+    /** Daily-issue contents label, EN+DE. Pure. */
+    static String issueContents(boolean german) {
+        return german ? "In dieser Ausgabe" : "In this issue";
+    }
+
+    /** Daily-issue part kind word, EN+DE. Pure. */
+    static String issueKind(boolean german, String kind) {
+        if ("decision".equals(kind))
+            return german ? "Entscheidung" : "Decision";
+        if ("review".equals(kind))
+            return german ? "Wiederholung" : "Review";
+        if ("tactics".equals(kind))
+            return german ? "Taktik" : "Tactics";
+        return german ? "Lektion" : "Lesson";
+    }
+
+    /** Daily-issue part detail: kind, time cost and state
+     *  as a word (never a tick glyph or ink alone). Pure. */
+    static String issueDetail(boolean german, String kind,
+                              int minutes, boolean done) {
+        if (german) return issueKind(true, kind) + " \u00B7 ca. "
+                + minutes + " Min. \u00B7 "
+                + (done ? "erledigt" : "offen");
+        return issueKind(false, kind) + " \u00B7 ~" + minutes
+                + " min \u00B7 " + (done ? "done" : "open");
+    }
+
+    /** Daily-issue part spoken words, EN+DE. Pure. */
+    static String issuePartCd(boolean german, int index,
+                              int parts, String title,
+                              boolean done) {
+        if (german) return "Ausgabenteil " + index + " von "
+                + parts + ": " + title + ", "
+                + (done ? "erledigt" : "offen");
+        return "Issue part " + index + " of " + parts + ": "
+                + title + (done ? ", done" : ", open");
+    }
+
+    /** Pin/skip control words with state, EN+DE. Pure. */
+    static String issueControlLabel(boolean german,
+                                    boolean skip,
+                                    boolean active) {
+        if (german) return skip
+                ? (active ? "Heute \u00FCbersprungen"
+                        : "Heute \u00FCberspringen")
+                : (active ? "Angeheftet" : "Anheften");
+        return skip ? (active ? "Skipped today" : "Skip today")
+                : (active ? "Pinned" : "Pin");
+    }
+
+    /** Daily-issue primary door words, EN+DE; EN verbatim
+     *  from the model label it replaces. Pure. */
+    static String issueActionLabel(boolean german,
+                                   boolean complete,
+                                   boolean started) {
+        if (german) return complete
+                ? "Heutige Ausgabe schlie\u00DFen"
+                        + " \u2014 Nachbesprechung"
+                : started ? "Heutige Ausgabe fortsetzen"
+                        : "Heutige Ausgabe beginnen";
+        return complete ? "Close today's issue \u2014 debrief"
+                : started ? "Continue today's issue"
+                        : "Begin today's issue";
+    }
+
+    /** Daily-issue resume line, EN+DE. Pure. */
+    static String issueResume(boolean german, String title,
+                              int index, int parts) {
+        return german
+                ? "Weiter \u2014 " + title + ", Teil " + index
+                        + " von " + parts
+                : "Continuing \u2014 " + title + ", part "
+                        + index + " of " + parts;
+    }
+
+    /** Yesterday-focus line, EN+DE. Pure. */
+    static String issueFocus(boolean german, String focus) {
+        return (german ? "Fokus von gestern: "
+                : "Yesterday's focus: ") + focus;
+    }
+
     /** Visible detail of an index entry: the description
      *  minus its spoken kicker prefix. Pure, EN+DE. */
     static String entryDetail(String description,
@@ -646,6 +755,38 @@ final class HomeExhibit {
                 PremiumUi.dp(c, PLAQUE_PAD_DP));
         t.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.TOP);
         t.setSelected(selected);
+        return t;
+    }
+
+    /** Half-width control cell (issue pin/skip): hairline
+     *  top, serif words whole, ink + selected flag by state
+     *  (state is also a word in the label), plaque touch
+     *  floor. Replaces the accent text chips (redesign15). */
+    static TextView controlCell(Context c, String label,
+                                String cd, boolean selected,
+                                Runnable action) {
+        TextView t = new TextView(c);
+        t.setTag("home-control-cell");
+        t.setText(label);
+        t.setTextSize(BODY_SP);
+        voice(t);
+        t.setTextColor(selected ? INK_TITLE : INK_STATE_OFF);
+        t.setGravity(hangGravity());
+        t.setMinHeight(PremiumUi.dp(c, PLAQUE_MIN_DP));
+        t.setMinimumHeight(PremiumUi.dp(c, PLAQUE_MIN_DP));
+        wholeWords(t);
+        leading(t, BODY_SP);
+        t.setPadding(0, PremiumUi.dp(c, PLAQUE_PAD_DP),
+                PremiumUi.dp(c, MEASURE_DP),
+                PremiumUi.dp(c, PLAQUE_PAD_DP));
+        t.setBackground(hairlineTop(c));
+        t.setSelected(selected);
+        t.setClickable(true);
+        TrequoA11y.buttonRole(t);
+        t.setFocusable(true);
+        t.setContentDescription(cd);
+        t.setOnClickListener(v -> action.run());
+        TrequoTheme.pressFeedback(t);
         return t;
     }
 

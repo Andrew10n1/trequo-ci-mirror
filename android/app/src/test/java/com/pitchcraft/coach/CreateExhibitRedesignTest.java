@@ -32,13 +32,13 @@ public class CreateExhibitRedesignTest {
 
     @Test
     public void indexGeometryPeeksFirstPlaqueWhole() {
-        assertEquals(56, CreateBentoView.INDEX_HEAD_DP);
+        assertEquals(76, CreateBentoView.INDEX_HEAD_DP);
         assertEquals(72, CreateBentoView.indexPeekDp(1f));
         // Below-hero reserve = row + primary + row + head + section
         // + first plaque row, so row 01 ends above the dock band.
-        assertEquals(16 + 56 + 16 + 56 + 40 + 72,
+        assertEquals(16 + 56 + 16 + 76 + 40 + 72,
                 CreateBentoView.belowHeroDp(1f));
-        assertEquals(467, CreateBentoView.heroHeightDp(891, 0, 1f));
+        assertEquals(447, CreateBentoView.heroHeightDp(891, 0, 1f));
         assertTrue(CreateBentoView.heroHeightDp(891, 0, 2f) >= 300);
         assertTrue(CreateBentoView.plaqueRowDp(1f) >= 48);
     }
@@ -519,5 +519,24 @@ public class CreateExhibitRedesignTest {
         assertEquals("n\u00e4chster Schritt: Plan oben fortsetzen",
                 deCtx.getString(R.string.create_index_next_plan));
         assertTrue(CreateBentoView.plaqueRowDp(1f) >= 72);
+    }
+
+    @Test
+    public void threeRoomsItineraryEnDe() {
+        Context c = RuntimeEnvironment.getApplication();
+        android.content.res.Configuration de =
+                new android.content.res.Configuration(c.getResources().getConfiguration());
+        de.setLocale(java.util.Locale.GERMAN);
+        Context deCtx = c.createConfigurationContext(de);
+        // Iteration 14: hub is three rooms named in the
+        // itinerary head; no gold numbered section heads.
+        assertEquals(3, CreateBentoView.ROOM_COUNT);
+        assertEquals("Three rooms", c.getString(R.string.create_rooms_title));
+        assertEquals("Drei R\u00e4ume", deCtx.getString(R.string.create_rooms_title));
+        assertEquals("Plan and problem", c.getString(R.string.create_room_plan_problem));
+        assertEquals("Plan und Problem", deCtx.getString(R.string.create_room_plan_problem));
+        assertEquals("Reference and week", c.getString(R.string.create_room_reference_week));
+        assertEquals("Referenz und Woche", deCtx.getString(R.string.create_room_reference_week));
+        assertTrue(deCtx.getString(R.string.create_rooms_line).contains("Woche"));
     }
 }

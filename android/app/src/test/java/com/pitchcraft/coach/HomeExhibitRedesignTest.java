@@ -1,6 +1,7 @@
 package com.pitchcraft.coach;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -326,5 +327,64 @@ public class HomeExhibitRedesignTest {
                         java.util.Arrays.asList("One", "Two")));
         assertEquals("Axes. ",
                 HomeExhibit.ledgerCd("Axes", null));
+    }
+
+    @Test public void redesign15IssueRoomPins() {
+        // Room 08 continued: title/meta/contents EN+DE,
+        // denominators in the meta line.
+        assertEquals("Today's issue",
+                HomeExhibit.issueTitle(false));
+        assertEquals("Die heutige Ausgabe",
+                HomeExhibit.issueTitle(true));
+        assertTrue(HomeExhibit.issueMeta(false, 3, "1 Jan",
+                25, 1, 4).contains("1 of 4 parts done"));
+        assertTrue(HomeExhibit.issueMeta(true, 3, "1. Jan.",
+                25, 1, 4).contains("1 von 4 Teilen erledigt"));
+        assertEquals("In this issue",
+                HomeExhibit.issueContents(false));
+        assertTrue(HomeExhibit.issueContents(true)
+                .contains("Ausgabe"));
+        // State as a word, never tick glyph/ink alone.
+        assertEquals("Lesson \u00B7 ~8 min \u00B7 open",
+                HomeExhibit.issueDetail(false, "lesson", 8,
+                        false));
+        assertTrue(HomeExhibit.issueDetail(true, "decision",
+                5, true).contains("erledigt"));
+        assertTrue(HomeExhibit.issuePartCd(false, 2, 4,
+                "Pressing", true).contains(", done"));
+        assertTrue(HomeExhibit.issuePartCd(true, 2, 4,
+                "Pressen", false).contains("offen"));
+        // Pin/skip state words EN+DE.
+        assertEquals("Pin", HomeExhibit.issueControlLabel(
+                false, false, false));
+        assertEquals("Pinned", HomeExhibit.issueControlLabel(
+                false, false, true));
+        assertEquals("Skip today",
+                HomeExhibit.issueControlLabel(false, true,
+                        false));
+        assertTrue(HomeExhibit.issueControlLabel(true, true,
+                true).contains("bersprungen"));
+        // Primary door EN verbatim, DE whole, no arrow.
+        assertEquals("Begin today's issue",
+                HomeExhibit.issueActionLabel(false, false,
+                        false));
+        assertEquals("Continue today's issue",
+                HomeExhibit.issueActionLabel(false, false,
+                        true));
+        assertTrue(HomeExhibit.issueActionLabel(false, true,
+                true).startsWith("Close today's issue"));
+        assertTrue(HomeExhibit.issueActionLabel(true, false,
+                false).contains("beginnen"));
+        assertFalse(HomeExhibit.issueActionLabel(true, true,
+                true).contains("\u2192"));
+        // Resume/focus lines EN+DE.
+        assertTrue(HomeExhibit.issueResume(false, "Pressing",
+                2, 4).contains("part 2 of 4"));
+        assertTrue(HomeExhibit.issueResume(true, "Pressen",
+                2, 4).contains("Teil 2 von 4"));
+        assertTrue(HomeExhibit.issueFocus(true, "Scanning")
+                .startsWith("Fokus von gestern:"));
+        // Control cells keep the plaque touch floor.
+        assertTrue(HomeExhibit.PLAQUE_MIN_DP >= 48);
     }
 }
