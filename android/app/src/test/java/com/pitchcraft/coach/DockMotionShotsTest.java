@@ -152,11 +152,14 @@ public class DockMotionShotsTest {
         for (int i = 0; i < a.navigation.getChildCount(); i++) {
             CharSequence cd = a.navigation.getChildAt(i).getContentDescription();
             String label = cd == null ? "" : cd.toString();
-            if ("selected".equals(label) || "ausgew\u00e4hlt".equals(label)) {
+            if (label.endsWith(", selected")) {
                 selected++;
-            } else {
-                labels.add(label);
+                label = label.substring(0, label.length() - 10);
+            } else if (label.endsWith(", ausgew\u00e4hlt")) {
+                selected++;
+                label = label.substring(0, label.length() - 12);
             }
+            labels.add(label);
         }
         Assert.assertTrue("at most one dock tab selected, was " + selected,
                 selected <= 1);
