@@ -143,7 +143,8 @@ public class CreateExhibitRedesignTest {
         assertEquals("← Erstellen",
                 deCtx.getString(R.string.create_door_back));
         assertEquals("Kapitel 1: Rondo, 12 Minuten, ab Minute 0",
-                deCtx.getString(R.string.create_hub_chapter_cd, 1, "Rondo", 12, 0));
+                deCtx.getResources().getQuantityString(
+                        R.plurals.create_hub_chapter_cd, 12, 1, "Rondo", 12, 0));
         assertEquals("Noch keine Kapitel",
                 CreateStudiosUi.routeCaption(deCtx, 0, 0));
         assertEquals("Show Worked example · 4 lines",
@@ -284,7 +285,8 @@ public class CreateExhibitRedesignTest {
         assertEquals("Aktuelle Stufe", deCtx.getString(R.string.create_state_current));
         assertEquals("Offen", deCtx.getString(R.string.create_state_upcoming));
         assertEquals("2 von 4 Schritten erledigt",
-                deCtx.getString(R.string.create_journey_progress, 2, 4));
+                deCtx.getResources().getQuantityString(
+                        R.plurals.create_journey_progress, 4, 2, 4));
         // Lead rows: 56dp plaque floor, name over minutes.
         JSONArray blocks = new JSONArray(
                 "[{\"name\":\"Aufwärmen mit Ball\",\"minutes\":15}]");
@@ -323,7 +325,8 @@ public class CreateExhibitRedesignTest {
         assertEquals("Geschlossen", deCtx.getString(R.string.create_state_closed));
         assertEquals("Über dem Ziel", deCtx.getString(R.string.create_state_over));
         assertEquals("15 Minuten · ab Minute 0",
-                deCtx.getString(R.string.create_route_chapter_line, 15, 0));
+                deCtx.getResources().getQuantityString(
+                        R.plurals.create_route_chapter_line, 15, 15, 0));
         assertEquals("Noch nicht", deCtx.getString(R.string.create_rubric_score_0));
         assertEquals("Teilweise", deCtx.getString(R.string.create_rubric_score_1));
         assertEquals("Stark", deCtx.getString(R.string.create_rubric_score_2));
@@ -375,7 +378,8 @@ public class CreateExhibitRedesignTest {
         assertTrue(deCtx.getString(R.string.create_week_cue_0).contains("Zweik\u00e4mpfe"));
         assertTrue(deCtx.getString(R.string.create_week_commit_5).startsWith("Festlegen"));
         assertEquals("12 Belastungseinheiten \u00b7 Intensit\u00e4tsgrenze 85%",
-                deCtx.getString(R.string.create_week_load_units, 12, 85));
+                deCtx.getResources().getQuantityString(
+                        R.plurals.create_week_load_units, 12, 12, 85));
         assertTrue(deCtx.getString(R.string.create_routine_near_trigger)
                 .contains("kurzen Pfosten"));
         assertTrue(deCtx.getString(R.string.create_routine_basis)

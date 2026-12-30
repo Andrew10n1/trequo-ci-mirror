@@ -156,7 +156,9 @@ final class AnalysisConfidence {
     static final class XgSum {
         /** Shots that carried a usable provider xG value. */
         final int shots;
-        /** Values dropped as missing or malformed (NaN / infinite). */
+        /** Values dropped as missing or unusable (NaN / infinite / outside
+         *  [0,1]): counted here and stated in the reading, never clamped
+         *  to 0 or 1. A recorded 0.00 stays a usable shot. */
         final int excluded;
         final double sum;
         final double sd;
@@ -182,13 +184,22 @@ final class AnalysisConfidence {
 
         String reading(String label, boolean german) {
             String name = label == null || label.isEmpty() ? "xG" : label;
+            String excludedNote = excluded == 0 ? "" : german
+                    ? " " + excluded + " Wert(e) waren unverwertbar (au\u00dferhalb "
+                            + "[0,1] oder nicht endlich), als unbekannt ausgeschlossen, "
+                            + "nie auf 0 oder 1 geklemmt."
+                    : " " + excluded + " value(s) were unusable (outside [0,1] "
+                            + "or non-finite), excluded as unknown, never clamped "
+                            + "to 0 or 1.";
             if (!defined()) {
-                return AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_XG_NONE, name);
+                return AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_XG_NONE, name)
+                        + excludedNote;
             }
             return AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_XG_READING, name, fmt(sum, german), shots,
                     AnalysisConfidenceCopy.copy(german, shots == 1 ? AnalysisConfidenceCopy.C_SHOT_ONE
                             : AnalysisConfidenceCopy.C_SHOT_MANY),
-                    fmt(low, german), fmt(high, german), fmt(sd, german));
+                    fmt(low, german), fmt(high, german), fmt(sd, german))
+                    + excludedNote;
         }
     }
 
@@ -199,14 +210,13 @@ final class AnalysisConfidence {
         double variance = 0.0;
         if (values != null) {
             for (double v : values) {
-                if (Double.isNaN(v) || Double.isInfinite(v)) {
+                if (!Double.isFinite(v) || v < 0.0 || v > 1.0) {
                     excluded++;
                     continue;
                 }
-                double p = clamp01(v);
                 shots++;
-                sum += p;
-                variance += p * (1.0 - p);
+                sum += v;
+                variance += v * (1.0 - v);
             }
         }
         double sd = Math.sqrt(variance);

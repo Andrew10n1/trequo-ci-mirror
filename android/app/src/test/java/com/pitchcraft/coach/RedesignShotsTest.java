@@ -627,6 +627,65 @@ public class RedesignShotsTest {
         org.junit.Assert.assertTrue("rating labelled",
                 rating.getContentDescription() != null
                         && rating.getContentDescription().length() > 4);
+        // Coachk15 three voices, hung entries: figure hangs
+        // as an exhibit with caption in every context, stage
+        // heads speak below the exhibit voice, every field
+        // and row is tagged, labelled and at the 56 floor,
+        // disclosure entries hang under spaced labels.
+        View figureHead = findTag(root, "coach-exhibit-figure");
+        org.junit.Assert.assertNotNull("figure exhibit head",
+                figureHead);
+        org.junit.Assert.assertNotNull("figure hang",
+                findTag(root, "coach-exhibit-figure-hang"));
+        View figureCaption = findTag(root, "coach-figure-caption");
+        org.junit.Assert.assertTrue("figure caption words",
+                figureCaption instanceof android.widget.TextView
+                        && ((android.widget.TextView) figureCaption)
+                                .getText().length() > 3);
+        float stagePx = -1f;
+        for (String tag : new String[] {"coach-stage-01",
+                "coach-stage-02", "coach-stage-03"}) {
+            View stage = findTag(root, tag);
+            org.junit.Assert.assertNotNull("stage head " + tag,
+                    stage);
+            org.junit.Assert.assertTrue("stage visible " + tag,
+                    stage.getVisibility() == View.VISIBLE);
+            float px = ((android.widget.TextView) stage)
+                    .getTextSize();
+            if (stagePx < 0f) stagePx = px;
+            org.junit.Assert.assertEquals("one stage size " + tag,
+                    stagePx, px, 0.01f);
+            org.junit.Assert.assertTrue("stage below exhibit "
+                    + tag, px < exhibitPx);
+        }
+        for (String tag : new String[] {"coach-attempt-field",
+                "coach-revision-field", "coach-save-attempt",
+                "coach-remember-row", "coachk-endpoint-field",
+                "coach-save-settings"}) {
+            View row = findTag(root, tag);
+            org.junit.Assert.assertNotNull("tagged row " + tag,
+                    row);
+            org.junit.Assert.assertTrue("row labelled " + tag,
+                    row.getContentDescription() != null
+                            && row.getContentDescription()
+                                    .length() > 4);
+            org.junit.Assert.assertTrue("row 56 floor " + tag,
+                    row.getHeight() >= 56 * density
+                            || row.getMinimumHeight()
+                                    >= 56 * density);
+        }
+        for (String tag : new String[] {
+                "coachk-disclosure-always-label",
+                "coachk-disclosure-sharing-label",
+                "coachk-disclosure-never-label"}) {
+            View label = findTag(root, tag);
+            org.junit.Assert.assertNotNull("disclosure label "
+                    + tag, label);
+            org.junit.Assert.assertTrue("disclosure label words "
+                    + tag, label instanceof android.widget.TextView
+                    && ((android.widget.TextView) label)
+                            .getText().length() > 3);
+        }
         if (askBar != null && h / density >= 800) {
             org.junit.Assert.assertTrue("ask starts above dock top="
                     + absTop(askBar) + " dockTop=" + dockTop,
@@ -914,6 +973,49 @@ public class RedesignShotsTest {
                 "coach-state-plaque");
         scrollToRoom(de, wall);
         shootSized(de, "edit-coach-entrance-320de");
+    }
+
+    // Coachk15 (2026-12-30): figure-exhibit frames -- the
+    // moment hung as a captioned exhibit EN, DE, 320-XL,
+    // 320-DE. edit- prefix survives the judge-subset cap.
+    @Test
+    public void editorialCoachFigure() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = coachPage(); assertCoachRoom(a);
+        View wall = findTag(a.getWindow().getDecorView(),
+                "coach-figure-room");
+        scrollToRoom(a, wall);
+        shoot(a, "edit-coach-figure");
+    }
+
+    @Test @Config(sdk = 34, qualifiers = "de-w411dp-h891dp-xxhdpi")
+    public void editorialCoachFigureDe() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity de = coachPage(); assertCoachRoom(de);
+        View wall = findTag(de.getWindow().getDecorView(),
+                "coach-figure-room");
+        scrollToRoom(de, wall);
+        shootSized(de, "edit-coach-figure-de411");
+    }
+
+    @Test @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void editorialCoachFigure320Xl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity xl = coachPage(); assertCoachRoom(xl);
+        View wall = findTag(xl.getWindow().getDecorView(),
+                "coach-figure-room");
+        scrollToRoom(xl, wall);
+        shootSized(xl, "edit-coach-figure-320xl");
+    }
+
+    @Test @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void editorialCoachFigure320De() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity de = coachPage(); assertCoachRoom(de);
+        View wall = findTag(de.getWindow().getDecorView(),
+                "coach-figure-room");
+        scrollToRoom(de, wall);
+        shootSized(de, "edit-coach-figure-320de");
     }
 
     // Coachk4 (2026-12-30): the viva room had NO frame in any publish

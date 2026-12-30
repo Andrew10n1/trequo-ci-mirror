@@ -328,4 +328,48 @@ public class LessonExhibitRedesignTest {
                             || railCell.getContentDescription().toString()
                                 .startsWith("Szene 1")));
     }
+
+    @Test public void instrumentSurfaceIsExhibitIndexInWords() {
+        MainActivity a = HubSmokeSupport.boot();
+        a.learn.openLesson("f-13");
+        ShadowLooper.idleMainLooper();
+        assertNotNull("transport index plaque",
+                tagged(a.body, "lesson-transport-index"));
+        String[] cells = {"lesson-transport-start", "lesson-transport-play",
+                "lesson-transport-replay", "lesson-transport-end",
+                "lesson-transport-speed"};
+        for (String tag : cells) {
+            View cell = tagged(a.body, tag);
+            assertNotNull(tag + " cell kept", cell);
+            assertTrue(tag + " clickable", cell.isClickable());
+            assertTrue(tag + " 64dp floor",
+                    cell.getMinimumHeight() >= PremiumUi.dp(a, 64));
+            assertTrue(tag + " named in words for TalkBack",
+                    cell.getContentDescription() != null
+                            && cell.getContentDescription().length() > 0);
+            View label = tagged(a.body, tag + "-label");
+            assertNotNull(tag + " word label", label);
+            assertTrue(tag + " label in words, never icon-only",
+                    label instanceof TextView
+                            && ((TextView) label).getText().length() > 0);
+        }
+        View log = tagged(a.body, "scene.log");
+        assertNotNull("log plaque kept", log);
+        assertTrue("log plaque 64dp floor",
+                log.getMinimumHeight() >= PremiumUi.dp(a, 64));
+        assertNotNull("log caption names the scene in words",
+                tagged(a.body, "scene.log.caption"));
+        View term = tagged(a.body, "lesson-glossary-term");
+        if (term != null) {
+            term.performClick();
+            ShadowLooper.idleMainLooper();
+            assertTrue("glossary term selected", term.isSelected());
+            assertTrue("selected state named in words",
+                    term.getContentDescription() != null
+                            && (term.getContentDescription().toString()
+                                    .contains("selected")
+                                || term.getContentDescription().toString()
+                                    .contains("ausgew")));
+        }
+    }
 }

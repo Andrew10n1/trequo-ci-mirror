@@ -108,8 +108,8 @@ final class CreateHubArt {
             JSONObject b = blocks.optJSONObject(i);
             if (b == null) continue;
             String name = b.optString("name").trim();
-            out.append(" ").append(c.getString(
-                    R.string.create_lead_block_spoken, i + 1,
+            out.append(" ").append(c.getResources().getQuantityString(
+                    R.plurals.create_lead_block_spoken, b.optInt("minutes"), i + 1,
                     name.isEmpty() ? c.getString(
                             R.string.create_lead_block_fallback, i + 1)
                             : name,

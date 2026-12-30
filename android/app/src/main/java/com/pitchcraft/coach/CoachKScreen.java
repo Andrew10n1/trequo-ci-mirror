@@ -178,6 +178,18 @@ final class CoachKScreen {
         // serif title, programmes read as wall text, every
         // exhibit hangs under its own hairline, gold is once
         // per room, and the board keeps its head loaded or not.
+        // Coachk15 whole-family (three voices, hung entries):
+        // the threshold (38) and exhibit caption (22) had a
+        // third rival voice -- thread stage heads at 22 serif
+        // under their own hairlines, guided steps at a stray
+        // 17, the figure exhibit headless in decision context
+        // and double-headed elsewhere, thread messages and
+        // disclosure entries running together unhung, and
+        // fields/rows at three touch floors (48/56/TOUCH_MIN).
+        // Now one stage voice (17) under the exhibit voice,
+        // the figure hangs as an exhibit in every context,
+        // every entry hangs under its hairline or its spaced
+        // label, and every field/row stands at one 56 floor.
         paintEntrance(german);
         // Coachk10 whole-family (gallery plan, one wall per
         // room): the open gallery was a long undifferentiated
@@ -492,6 +504,34 @@ final class CoachKScreen {
      *  never a second headline competing with it. */
     static final int EXHIBIT_HEAD_SP = 22;
 
+    /** The stage voice (coachk15): subdivisions of an exhibit
+     *  (thread stages, guided steps) speak below the exhibit
+     *  caption, never at its size -- three voices on a wall:
+     *  threshold 38, exhibit 22, stage 17, then wall text. */
+    static final int STAGE_HEAD_SP = 17;
+
+    /** Figure exhibit head (coachk15): the moment hangs as a
+     *  captioned exhibit in every context, decision or not.
+     *  Pure pin. */
+    static String figureHeadLine(boolean german) {
+        return german ? "Der Moment." : "The moment.";
+    }
+
+    /** Figure caption under its head (coachk15): which moment,
+     *  of what kind -- the title the pitch mount used to carry
+     *  alone. Pure pin. */
+    static String figureCaptionLine(String title, String kind) {
+        return title + " \u00b7 " + kind;
+    }
+
+    /** Pitch legend as one caption line (coachk15), never two
+     *  stacked lines under the framed work. Pure pin. */
+    static String figureLegendLine(boolean german) {
+        return german
+                ? "\u25cf Dein Team \u00b7 \u25cb Gegner"
+                : "\u25cf Your team \u00b7 \u25cb Opponent";
+    }
+
     /** Exhibit captions that earn their place (coachk13):
      *  rooms 03/04 no longer repeat their room title as the
      *  interior head -- the caption says what the room title
@@ -730,21 +770,23 @@ final class CoachKScreen {
         return button;
     }
 
-    /** Numbered stage head inside a plaque room: hairline rule
-     *  plus serif heading, never a bold sans slab label. */
-    private void addStage(LinearLayout room, String title) { addStage(a, room, title); }
-
-    static void addStage(Activity a, LinearLayout room, String title) {
-        View rule = new View(a);
-        rule.setBackgroundColor(PremiumUi.LABEL_MUTED_LAVENDER);
-        LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(-1,
-                Math.max(1, PremiumUi.dp(a, 1)));
-        rp.topMargin = PremiumUi.dp(a, 18);
-        room.addView(rule, rp);
+    /** Numbered stage head inside an exhibit (coachk15): the
+     *  stage voice (17 serif) under the exhibit caption (22),
+     *  spaced from the work above it, no hairline of its own
+     *  -- a stage subdivides its exhibit, it is not a second
+     *  exhibit rivalling it. Words and heading role unchanged. */
+    private void addStage(LinearLayout room, String title, String tag) {
         TextView head = TrequoA11y.heading(
-                TrequoUi.text(a, title, EXHIBIT_HEAD_SP, TrequoTheme.TEXT, true));
+                TrequoUi.text(a, title, STAGE_HEAD_SP,
+                        TrequoTheme.TEXT, true));
         head.setTypeface(TrequoType.headlineUpright(a));
-        room.addView(head);
+        head.setIncludeFontPadding(false);
+        head.setTag(tag);
+        LinearLayout.LayoutParams hp =
+                new LinearLayout.LayoutParams(-1, -2);
+        hp.topMargin = PremiumUi.dp(a, 22);
+        hp.bottomMargin = PremiumUi.dp(a, 6);
+        room.addView(head, hp);
     }
 
     private void paintVivaEntry() {
@@ -791,28 +833,44 @@ final class CoachKScreen {
         // Plaque room, not a loose column (coachk3).
         LinearLayout figure = wallBlock();
         figure.setTag("coach-figure-room");
-        // BroadcastUi.label uppercases + tracks; set the quiet label directly.
-        figure.addView(TrequoUi.text(a, tr("The moment", "Der Moment") + " · " + context.kindLabel, TrequoTheme.TEXT_LABEL, labelInk(), true));
-        figure.addView(BroadcastUi.spacer(a, 8));
+        // Coachk15: the figure hangs as an exhibit in every
+        // context -- captioned head, then which moment of what
+        // kind as its caption. It was headless over the pitch
+        // in decision context and double-headed (micro-label
+        // over a title head) everywhere else.
+        figure.addView(exhibitHead(
+                figureHeadLine(AppLanguage.german(a)),
+                "coach-exhibit-figure"));
+        TextView figureCaption = TrequoUi.text(a,
+                figureCaptionLine(context.title, context.kindLabel),
+                TrequoTheme.TEXT_LABEL, labelInk(), true);
+        figureCaption.setTag("coach-figure-caption");
+        figure.addView(figureCaption);
         if (context.kind == CoachKContext.Kind.DECISION && context.scenarioJson != null) {
             try {
                 JSONObject scenario = new JSONObject(context.scenarioJson);
                 LinearLayout panel = ChalkUi.pitchPanel(a);
                 panel.addView(new DecisionTrainerScreen.PitchView(a, scenario),
                         new LinearLayout.LayoutParams(-1, -2));
-                figure.addView(PremiumUi.pitchMount(a, panel, context.title));
-                // Legend as quiet plaque lines, never chips.
-                figure.addView(text(a, tr("● Your team", "● Dein Team"),
-                        TrequoTheme.TEXT_CAPTION, MUTED, false));
-                figure.addView(text(a, tr("● Opponent", "● Gegner"),
-                        TrequoTheme.TEXT_CAPTION, MUTED, false));
+                // Caption stands over the work; the mount carries
+                // no second caption under it.
+                figure.addView(PremiumUi.pitchMount(a, panel, ""));
+                // Legend as one quiet caption line, never chips,
+                // never two stacked lines.
+                TextView legend = text(a,
+                        figureLegendLine(AppLanguage.german(a)),
+                        TrequoTheme.TEXT_CAPTION, MUTED, false);
+                legend.setTag("coach-figure-legend");
+                figure.addView(legend);
             } catch (Exception ignored) {
-                figure.addView(exhibitHead(context.title,
-                        "coach-exhibit-figure"));
+                // The diagram could not be drawn: say so under
+                // the caption, never a silent gap on the wall.
+                figure.addView(text(a, tr(
+                        "The diagram for this moment could not be drawn on this visit.",
+                        "Das Diagramm zu diesem Moment konnte bei diesem Besuch nicht gezeichnet werden."),
+                        TrequoTheme.TEXT_BODY,
+                        TrequoTheme.TEXT_SECONDARY, false));
             }
-        } else {
-            figure.addView(exhibitHead(context.title,
-                    "coach-exhibit-figure"));
         }
         if (!context.contextLines.isEmpty() || !context.deterministicNote.isEmpty()) {
             LinearLayout detail = new LinearLayout(a);
@@ -875,7 +933,7 @@ final class CoachKScreen {
             row.addView(num, new LinearLayout.LayoutParams(PremiumUi.dp(a, 26), -2));
             LinearLayout col = new LinearLayout(a);
             col.setOrientation(LinearLayout.VERTICAL);
-            TextView stepTitle = TrequoUi.text(a, step.title, 17,
+            TextView stepTitle = TrequoUi.text(a, step.title, STAGE_HEAD_SP,
                     TrequoTheme.TEXT, true);
             stepTitle.setTypeface(TrequoType.headlineUpright(a));
             col.addView(stepTitle);
@@ -1042,8 +1100,9 @@ final class CoachKScreen {
         if (!context.suggestedQuestion.isEmpty()) {
             TextView suggestion = EditorialUi.italic(a, "“" + context.suggestedQuestion + "”",
                     TrequoTheme.TEXT_BODY + 1, TrequoTheme.TEXT);
-            suggestion.setPadding(PremiumUi.dp(a, 12), PremiumUi.dp(a, 8), PremiumUi.dp(a, 12), PremiumUi.dp(a, 8));
-            suggestion.setMinHeight(PremiumUi.dp(a, TrequoTokens.TOUCH_MIN_DP));
+            suggestion.setTag("coach-suggestion");
+            suggestion.setPadding(PremiumUi.dp(a, 14), PremiumUi.dp(a, 12), PremiumUi.dp(a, 14), PremiumUi.dp(a, 12));
+            suggestion.setMinHeight(PremiumUi.dp(a, 56));
             suggestion.setGravity(android.view.Gravity.CENTER_VERTICAL);
             suggestion.setBackground(plaqueGround(a, false, false));
             suggestion.setClickable(true);
@@ -1271,7 +1330,9 @@ final class CoachKScreen {
                 continue;
             }
             TextView tag = TrequoUi.text(a, workedLabel(label), TrequoTheme.TEXT_LABEL, labelInk(), true);
-            tag.setPadding(0, a.getResources().getDisplayMetrics().densityDpi / 40, 0, 0);
+            // Coachk15: each move hangs under its label with
+            // real space over it, not a densityDpi/40 sliver.
+            tag.setPadding(0, PremiumUi.dp(a, 14), 0, PremiumUi.dp(a, 2));
             card.addView(tag);
             card.addView(text(a, line.substring(label.length() + 1).trim(), TrequoTheme.TEXT_BODY,
                     TrequoTheme.TEXT, false));
@@ -1304,18 +1365,21 @@ final class CoachKScreen {
                     TrequoTheme.TEXT_CAPTION, TrequoTheme.WARNING, false));
         }
         addStage(card, tr("01 · Guided — worked example",
-                "01 · Geführt — durchgearbeitetes Beispiel"));
+                "01 · Geführt — durchgearbeitetes Beispiel"),
+                "coach-stage-01");
         addWorkedExample(card, threadStore.workedExample());
 
         addStage(card, tr("02 · Try your own — attempt first, unaided",
-                "02 · Selbst versuchen — erst der Versuch, ohne Hilfe"));
+                "02 · Selbst versuchen — erst der Versuch, ohne Hilfe"),
+                "coach-stage-02");
         final EditText attempt = plaqueField(edit(a, tr(
                 "Your attempt: cue → claim → rival → what would change it…",
                 "Dein Versuch: Hinweis → Behauptung → Gegenlesart → was sie ändern würde…"),
                 thread.attempt, 3));
+        attempt.setTag("coach-attempt-field");
         attempt.setContentDescription(attempt.getContext().getString(R.string.cd_your_attempt));
         card.addView(attempt);
-        card.addView(plaqueButton(button(a,
+        Button saveAttempt = plaqueButton(button(a,
                 tr("Save attempt", "Versuch speichern"), false, () -> {
             String written = attempt.getText().toString().trim();
             if (written.isEmpty()) {
@@ -1334,7 +1398,11 @@ final class CoachKScreen {
                     + "above, then revise in step 3 below.",
                     "Versuch auf diesem Gerät gespeichert. Weiter: Frage Coach K "
                     + "oben und revidiere dann in Schritt 3 unten."));
-        }), false));
+        }), false);
+        saveAttempt.setTag("coach-save-attempt");
+        saveAttempt.setContentDescription(tr("Save attempt",
+                "Versuch speichern"));
+        card.addView(saveAttempt);
 
         if (thread.messages.isEmpty()) {
             card.addView(text(a, tr("No thread yet — your attempt above is step one, and it saves "
@@ -1361,9 +1429,22 @@ final class CoachKScreen {
                 // same rows, order, collapse and copy.
                 LinearLayout entry = new LinearLayout(a);
                 entry.setOrientation(LinearLayout.VERTICAL);
-                entry.setPadding(0, PremiumUi.dp(a, 12), 0,
+                entry.setPadding(0, PremiumUi.dp(a, 4), 0,
                         PremiumUi.dp(a, 4));
                 entry.setTag("coach-thread-entry");
+                // Coachk15: the hairline the coachk8 comment
+                // promised -- each message hangs under its own
+                // rule, like a memory entry, never one run-on
+                // column of voices.
+                View entryRule = new View(a);
+                entryRule.setBackgroundColor(
+                        PremiumUi.LABEL_MUTED_LAVENDER);
+                LinearLayout.LayoutParams entryRuleParams =
+                        new LinearLayout.LayoutParams(-1,
+                                Math.max(1, PremiumUi.dp(a, 1)));
+                entryRuleParams.topMargin = PremiumUi.dp(a, 12);
+                entryRuleParams.bottomMargin = PremiumUi.dp(a, 8);
+                entry.addView(entryRule, entryRuleParams);
                 entry.addView(text(a, line, TrequoTheme.TEXT_BODY,
                         TrequoTheme.TEXT_SECONDARY, false));
                 entry.setContentDescription(line);
@@ -1372,10 +1453,12 @@ final class CoachKScreen {
         }
 
         addStage(card, tr("03 · Feedback — revise after the challenge, then file it",
-                "03 · Rückmeldung — nach der Herausforderung revidieren, dann ablegen"));
+                "03 · Rückmeldung — nach der Herausforderung revidieren, dann ablegen"),
+                "coach-stage-03");
         final EditText revision = plaqueField(edit(a, tr(
                 "Your revision after Coach K's challenge…",
                 "Deine Revision nach Coach Ks Herausforderung…"), thread.revision, 3));
+        revision.setTag("coach-revision-field");
         revision.setContentDescription(revision.getContext().getString(R.string.cd_your_revision));
         card.addView(revision);
         final int[] rating = {thread.selfRating};
@@ -1435,7 +1518,7 @@ final class CoachKScreen {
                 "Revision als Beleg ablegen"));
         card.addView(fileRow);
         card.addView(filed);
-        card.addView(plaqueButton(button(a, tr(
+        Button rememberRow = plaqueButton(button(a, tr(
                 "Remember this conclusion (verbatim)",
                 "Diese Schlussfolgerung merken (wortwörtlich)"), false, () -> {
             String conclusion = revision.getText().toString().trim();
@@ -1453,11 +1536,21 @@ final class CoachKScreen {
             ActivityStage.banner(a, tr("Saved under \u201cWhat Coach K remembers\u201d below — editable and deletable there.", "Gespeichert unter \u201eWas Coach K sich merkt\u201c unten — dort bearbeitbar und löschbar."));
             reopenSection = "What Coach K remembers";
             paint();
-        }), false));
+        }), false);
+        rememberRow.setTag("coach-remember-row");
+        rememberRow.setContentDescription(tr(
+                "Remember this conclusion (verbatim)",
+                "Diese Schlussfolgerung merken (wortwörtlich)"));
+        card.addView(rememberRow);
         if (onTestMe != null) {
-            card.addView(plaqueButton(button(a, tr(
+            Button testMeRow = plaqueButton(button(a, tr(
                     "Test me on it → Decision Trainer",
-                    "Prüfe mich dazu → Entscheidungstrainer"), false, onTestMe), false));
+                    "Prüfe mich dazu → Entscheidungstrainer"), false, onTestMe), false);
+            testMeRow.setTag("coach-test-me-row");
+            testMeRow.setContentDescription(tr(
+                    "Test me on it, Decision Trainer",
+                    "Prüfe mich dazu, Entscheidungstrainer"));
+            card.addView(testMeRow);
         }
         addToRoom(card);
     }
@@ -1521,6 +1614,7 @@ final class CoachKScreen {
             // stops; name the entry in each label so TalkBack can tell them apart.
             final String snippet = entry.text.length() > 40
                     ? entry.text.substring(0, 40) + "…" : entry.text;
+            editBox.setTag("coach-memory-edit");
             editBox.setContentDescription(tr("Edit memory: ", "Erinnerung bearbeiten: ") + snippet);
             card.addView(editBox);
             final String id = entry.id;
@@ -1538,6 +1632,7 @@ final class CoachKScreen {
                     editBox.requestFocus();
                 }
             }), false);
+            saveEdit.setTag("coach-memory-save");
             saveEdit.setContentDescription(tr("Save edit to memory: ", "Änderung an Erinnerung speichern: ") + snippet);
             card.addView(saveEdit);
             Button deleteMemory = plaqueButton(button(a,
@@ -1556,6 +1651,7 @@ final class CoachKScreen {
                             reopenSection = "What Coach K remembers";
                             paint();
                         })), false);
+            deleteMemory.setTag("coach-memory-delete");
             deleteMemory.setContentDescription(tr("Delete memory: ", "Erinnerung löschen: ") + snippet);
             card.addView(deleteMemory);
         }
@@ -1637,17 +1733,21 @@ final class CoachKScreen {
                 kv.get("coach.endpoint", ""), 1));
         endpoint.setTag("coachk-endpoint-field");
         endpoint.setContentDescription(endpoint.getContext().getString(R.string.cd_coach_k_endpoint));
-        endpoint.setMinHeight(PremiumUi.dp(a, 48));
-        endpoint.setMinimumHeight(PremiumUi.dp(a, 48));
+        // Coachk15: one 56 touch floor for every field/row in
+        // the family -- endpoint/token stood at 48 under
+        // plaque rows at 56.
+        endpoint.setMinHeight(PremiumUi.dp(a, 56));
+        endpoint.setMinimumHeight(PremiumUi.dp(a, 56));
         connect.addView(endpoint);
         final EditText token;
         if (tokens != null) {
             token = plaqueField(edit(a, tr("Token (optional, encrypted)",
                         "Token (optional, verschlüsselt)"), "", 1));
+            token.setTag("coachk-token-field");
             token.setContentDescription(token.getContext().getString(R.string.cd_coach_k_token));
             token.setInputType(129);
-            token.setMinHeight(PremiumUi.dp(a, TrequoTokens.TOUCH_MIN_DP));
-            token.setMinimumHeight(PremiumUi.dp(a, TrequoTokens.TOUCH_MIN_DP));
+            token.setMinHeight(PremiumUi.dp(a, 56));
+            token.setMinimumHeight(PremiumUi.dp(a, 56));
             try {
                 token.setText(tokens.get());
             } catch (Exception e) {
@@ -1690,6 +1790,7 @@ final class CoachKScreen {
                         "Coach-K-Einstellungen konnten nicht gespeichert werden. Pr\u00fcfe den Endpunkt und tippe erneut auf Speichern."));
             }
         }), true);
+        saveSettings.setTag("coach-save-settings");
         saveSettings.setMinHeight(PremiumUi.dp(a, 56));
         saveSettings.setContentDescription(saveSettings.getContext().getString(R.string.cd_save_coach_k_settings));
         connect.addView(saveSettings);
@@ -1739,14 +1840,26 @@ final class CoachKScreen {
             TextView entry = text(a, disclosureLine(german, i + 1),
                     TrequoTheme.TEXT_BODY, MUTED, false);
             entry.setTag(discTags[i]);
-            disc.addView(TrequoUi.text(a, discLabels[i],
-                    TrequoTheme.TEXT_LABEL, labelInk(), true));
+            TextView discLabel = TrequoUi.text(a, discLabels[i],
+                    TrequoTheme.TEXT_LABEL, labelInk(), true);
+            discLabel.setTag(discTags[i] + "-label");
+            // Coachk15: each disclosure entry hangs under its
+            // label with space over it -- three boundaries,
+            // never one run-on wall of small print.
+            LinearLayout.LayoutParams discLabelParams =
+                    new LinearLayout.LayoutParams(-1, -2);
+            discLabelParams.topMargin = PremiumUi.dp(a, 16);
+            discLabelParams.bottomMargin = PremiumUi.dp(a, 2);
+            disc.addView(discLabel, discLabelParams);
             disc.addView(entry);
         }
         TextView warning = text(a, disclosureLine(german, 4),
                 TrequoTheme.TEXT_BODY, MUTED, false);
         warning.setTag("coachk-disclosure-warning");
-        disc.addView(warning);
+        LinearLayout.LayoutParams warningParams =
+                new LinearLayout.LayoutParams(-1, -2);
+        warningParams.topMargin = PremiumUi.dp(a, 16);
+        disc.addView(warning, warningParams);
         disclosure.addView(disc);
         addToRoom(disclosure);
     }

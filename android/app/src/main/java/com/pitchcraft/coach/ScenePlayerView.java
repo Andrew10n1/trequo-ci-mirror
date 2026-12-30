@@ -33,7 +33,7 @@ import java.util.Set;
  * (stage + transport + rail + log row) to put where the stage, the
  * transport bar and the rail used to be added one by one.
  *
- * Gold appears exactly once: the current scene's numeral on the rail.
+ * Gold 0 in this surface: cream marks state, gold stays on the way on.
  */
 // Programmatic-only view (this app inflates no XML layouts); the activity-bound constructor is the
 // only entry point, so a tools constructor would need invented data.
@@ -91,7 +91,7 @@ final class ScenePlayerView extends LinearLayout {
         LinearLayout log = new LinearLayout(activity);
         log.setTag(TAG_LOG);
         log.setGravity(Gravity.CENTER_VERTICAL);
-        log.setMinimumHeight(PremiumUi.dp(activity, 56));
+        log.setMinimumHeight(PremiumUi.dp(activity, 64));
         android.graphics.drawable.GradientDrawable logBg =
                 new android.graphics.drawable.GradientDrawable();
         logBg.setColor(android.graphics.Color.TRANSPARENT);
@@ -100,10 +100,20 @@ final class ScenePlayerView extends LinearLayout {
         log.setBackground(logBg);
         log.setPadding(PremiumUi.dp(activity, 8), 0,
                 PremiumUi.dp(activity, 8), 0);
-        SessionIcons.IconView magnet = new SessionIcons.IconView(activity, SessionIcons.Kind.LOG, "Log what you see in this scene");
+        SessionIcons.IconView magnet = new SessionIcons.IconView(activity, SessionIcons.Kind.LOG, a.chrome("Log what you see in this scene", "Festhalten, was du in dieser Szene siehst"));
         log.addView(magnet, new LayoutParams(PremiumUi.dp(activity, 48), PremiumUi.dp(activity, 48)));
-        TextView logLabel = TrequoUi.text(activity, activity.getString(R.string.log_what_you_see), TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_SECONDARY, false);
-        log.addView(logLabel, new LayoutParams(0, -2, 1));
+        LinearLayout logWords = new LinearLayout(activity);
+        logWords.setOrientation(VERTICAL);
+        logWords.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        TextView logLabel = TrequoUi.text(activity, activity.getString(R.string.log_what_you_see), TrequoTheme.TEXT_BODY, TrequoTheme.TEXT, true);
+        logWords.addView(logLabel, new LayoutParams(-1, -2));
+        TextView logCaption = TrequoUi.text(activity,
+                a.chrome("Scene " + (current + 1) + " \u00b7 a magnet marks it on the rail",
+                        "Szene " + (current + 1) + " \u00b7 ein Magnet markiert sie auf der Schiene"),
+                TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false);
+        logCaption.setTag("scene.log.caption");
+        logWords.addView(logCaption, new LayoutParams(-1, -2));
+        log.addView(logWords, new LayoutParams(0, -2, 1));
         log.setContentDescription(log.getContext().getString(R.string.cd_log_scene));
         log.setClickable(true);
         TrequoA11y.buttonRole(log);
@@ -133,7 +143,7 @@ final class ScenePlayerView extends LinearLayout {
         spotBg.setStroke(Math.max(1, PremiumUi.dp(a, 1)),
                 PremiumUi.HAIRLINE);
         card.setBackground(spotBg);
-        TextView eyebrow = EditorialUi.label(a, "Find it on the pitch", TrequoTheme.TEXT_MUTED);
+        TextView eyebrow = EditorialUi.label(a, a.chrome("Find it on the pitch", "Finde es auf dem Platz"), TrequoTheme.TEXT_MUTED);
         card.addView(eyebrow, new LayoutParams(-1, -2));
         TextView ask = TrequoA11y.heading(TrequoUi.text(a, spot.ask, TrequoTheme.TEXT_HEADING, TrequoTheme.TEXT, true));
         ask.setTypeface(TrequoType.headlineUpright(a));
@@ -159,13 +169,13 @@ final class ScenePlayerView extends LinearLayout {
         actions.setGravity(Gravity.CENTER_VERTICAL);
         // The spot card's one primary action (UX-4): "Show me" beside it stays the quiet link.
         final TextView start = TrequoUi.primaryButton(a,
-                spot.isDrag() ? "\u25CE  Drag on the pitch" : "\u25CE  Tap the pitch", () -> { });
+                spot.isDrag() ? a.chrome("Drag on the pitch", "Auf dem Platz ziehen") : a.chrome("Tap the pitch", "Auf den Platz tippen"), () -> { });
         ExhibitRoom.exhibitCta(start, TrequoTheme.TEXT,
                 PremiumUi.HAIRLINE, false);
         start.setTag("scene.spot.start");
         start.setContentDescription(spot.isDrag() ? start.getContext().getString(R.string.cd_answer_drag_player) : start.getContext().getString(R.string.cd_answer_tap_place));
         actions.addView(start, new LayoutParams(0, -2, 1));
-        final TextView reveal = TrequoUi.text(a, "Show me", TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_SECONDARY, true);
+        final TextView reveal = TrequoUi.text(a, a.chrome("Show me", "Zeig es mir"), TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_SECONDARY, true);
         reveal.setTag("scene.spot.reveal");
         reveal.setGravity(Gravity.CENTER);
         reveal.setMinHeight(PremiumUi.dp(a, 48));
@@ -184,10 +194,10 @@ final class ScenePlayerView extends LinearLayout {
             String line;
             int color;
             boolean answered = state == AnimatedSceneView.SPOT_SOLVED || state == AnimatedSceneView.SPOT_REVEALED;
-            if (state == AnimatedSceneView.SPOT_ASKING) { line = spot.isDrag() ? "Drag the player to the right place." : "Tap the place on the pitch."; color = TrequoTheme.TEXT_SECONDARY; }
-            else if (state == AnimatedSceneView.SPOT_MISSED) { line = "Not there. Look again: one more try."; color = TrequoTheme.WARNING; }
-            else if (state == AnimatedSceneView.SPOT_SOLVED) { line = "\u2713  Right."; color = TrequoTheme.SUCCESS; }
-            else { line = "Here it is, ringed on the pitch."; color = TrequoTheme.WARNING; }
+            if (state == AnimatedSceneView.SPOT_ASKING) { line = spot.isDrag() ? a.chrome("Drag the player to the right place.", "Ziehe den Spieler an die richtige Stelle.") : a.chrome("Tap the place on the pitch.", "Tippe auf die Stelle auf dem Platz."); color = TrequoTheme.TEXT_SECONDARY; }
+            else if (state == AnimatedSceneView.SPOT_MISSED) { line = a.chrome("Not there. Look again: one more try.", "Nicht dort. Schau noch einmal: ein Versuch bleibt."); color = TrequoTheme.WARNING; }
+            else if (state == AnimatedSceneView.SPOT_SOLVED) { line = a.chrome("Right.", "Richtig."); color = TrequoTheme.SUCCESS; }
+            else { line = a.chrome("Here it is, ringed on the pitch.", "Hier ist es, auf dem Platz eingekreist."); color = TrequoTheme.WARNING; }
             status.setText(line);
             status.setTextColor(color);
             status.setVisibility(VISIBLE);
@@ -227,15 +237,15 @@ final class ScenePlayerView extends LinearLayout {
         ActivityStage.styleInput(in);
         in.setTag("scene.log.input");
         in.setSingleLine(true);
-        in.setHint("What did you see? e.g. Restverteidigung missing");
+        in.setHint(a.chrome("What did you see? e.g. Rest defence missing", "Was hast du gesehen? z. B. Restverteidigung fehlt"));
         in.setFilters(new InputFilter[]{new InputFilter.LengthFilter(ScenePlayerLog.MAX_NOTE)});
-        ActivityStage.formSheet(c, "Log this moment — scene " + (current + 1), in, "Log it", () -> {
+        ActivityStage.formSheet(c, a.chrome("Log this moment \u2014 scene ", "Diesen Moment festhalten \u2014 Szene ") + (current + 1), in, a.chrome("Log it", "Festhalten"), () -> {
                     String note = in.getText() == null ? "" : in.getText().toString();
                     JSONArray log = ScenePlayerLog.add(storeLog(), current, stepName(), note);
                     if (a.lessonId != null) a.store.put(ScenePlayerLog.key(a.lessonId), log.toString());
-                    ActivityStage.banner(c, "Logged on scene " + (current + 1) + " — a magnet marks it on the rail.");
+                    ActivityStage.banner(c, a.chrome("Logged on scene ", "Festgehalten bei Szene ") + (current + 1) + a.chrome(" \u2014 a magnet marks it on the rail.", " \u2014 ein Magnet markiert sie auf der Schiene."));
                     a.learn.renderLesson();
-                }, "Cancel");
+                }, a.chrome("Cancel", "Abbrechen"));
     }
 
     /** The lesson step this scene belongs to (SEHEN … ÜBERTRAGEN), for the log entry. */

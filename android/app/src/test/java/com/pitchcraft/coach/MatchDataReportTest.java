@@ -245,6 +245,26 @@ public class MatchDataReportTest {
     }
 
     @Test
+    public void unusableXgIsNeverCountedOrClamped() {
+        // 1.5 must not enter the total (nor clamp to 1.00 in the range),
+        // Infinity must not poison it; both join the no-xG bucket that
+        // the reading counts outside the totals. Only 0.25 is usable.
+        List<MatchDataReport.Event> events = new ArrayList<>();
+        events.add(new MatchDataReport.Event("shot", "us", "attacking third", 20, 1.5));
+        events.add(new MatchDataReport.Event("shot", "us", "attacking third", 30,
+                Double.POSITIVE_INFINITY));
+        events.add(new MatchDataReport.Event("goal", "us", "attacking third", 40, 0.25));
+        MatchDataReport r = MatchDataReport.of(events);
+        assertEquals(0.25, r.xg("us"), 0.001);
+        assertEquals(1, r.cumulativeXgByMinute().size());
+        assertEquals(2, r.shotsWithoutXgUs);
+        AnalysisConfidence.XgSum sum = r.xgUncertainty("us");
+        assertEquals(1, sum.shots);
+        assertEquals(0.25, sum.sum, 1e-9);
+        assertEquals(1, r.xgCalibration().n);
+    }
+
+    @Test
     public void zoneDerivedFromXWhenMissing() throws Exception {
         JSONArray arr = new JSONArray();
         arr.put(new JSONObject().put("type", "pass").put("team", "us").put("x", 90).put("minute", 10));

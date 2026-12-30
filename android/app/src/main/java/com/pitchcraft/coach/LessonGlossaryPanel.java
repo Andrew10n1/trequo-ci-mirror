@@ -9,13 +9,13 @@ import java.util.Locale;
 
 /**
  * Lesson-UI wiring for {@link LessonGlossary} (fix-all lane 3): term
- * chips on the lesson surface (tap -> explainer card in place, gold
- * selected state, TalkBack label naming term + action) and the
+ * chips on the lesson surface (tap -> explainer card in place, cream
+ * selected state named in words, TalkBack label naming term + action) and the
  * next-step card on the assessment result (next lesson / next stage /
  * terminal artefact, with artefact + feedback prompt and a route on —
  * never a dead end). Exhibit room (Lesson5): square hairline plaque
- * on the room ground, square term rows (selected = gold hairline +
- * gold words, never a gold slab), muted heads; visible text stays
+ * on the room ground, square term rows (selected = cream frame +
+ * cream words, gold 0 here, never a slab), muted heads; visible text stays
  * short, full explainer is the plaque's content description.
  */
 final class LessonGlossaryPanel {
@@ -36,7 +36,7 @@ final class LessonGlossaryPanel {
         if (terms.isEmpty()) return;
         boolean german = german(a);
         // Exhibit plaque, not a glass card: square hairline frame
-        // on the room ground, muted head (gold stays on selection).
+        // on the room ground, muted head (cream marks selection).
         LinearLayout card = MockUi.col(a);
         card.setTag("lesson-glossary-plaque");
         android.graphics.drawable.GradientDrawable plaqueBg =
@@ -82,15 +82,18 @@ final class LessonGlossaryPanel {
                     R.string.glossary_term_talkback, term.termLabel(german)));
             TrequoA11y.buttonRole(chip);
             chip.setOnClickListener(v -> {
-                // Doc promised a gold selected state; none was ever applied.
                 for (TextView other : chips) {
                     boolean on = other == chip;
                     other.setSelected(on);
-                    // Selected term: gold hairline + gold words on
-                    // the room ground -- gold once, never a slab.
+                    // Selected term: cream frame + cream words on
+                    // the room ground, state named for TalkBack.
                     other.setBackground(termBackground(a, on));
-                    other.setTextColor(on ? PremiumUi.TIFO_GOLD
-                            : TrequoTheme.TEXT);
+                    other.setTextColor(on ? PremiumUi.CREAM
+                            : TrequoTheme.TEXT_SECONDARY);
+                    String label = other.getText().toString();
+                    other.setContentDescription(on
+                            ? label + (german ? ", ausgew\u00e4hlt" : ", selected")
+                            : a.getString(R.string.glossary_term_talkback, label));
                 }
                 explainer.removeAllViews();
                 List<String> lines = term.explainerLines(german, lessonId);
@@ -120,14 +123,14 @@ final class LessonGlossaryPanel {
     }
 
     /** Square term row frame: hairline on the room ground; the
-     *  selected term's frame and words carry the screen's gold. */
+     *  selected term's frame and words are cream, gold 0. */
     private static android.graphics.drawable.GradientDrawable
             termBackground(MainActivity a, boolean selected) {
         android.graphics.drawable.GradientDrawable bg =
                 new android.graphics.drawable.GradientDrawable();
         bg.setColor(ExhibitRoom.GROUND);
         bg.setStroke(Math.max(1, PremiumUi.dp(a, selected ? 2 : 1)),
-                selected ? PremiumUi.TIFO_GOLD : PremiumUi.HAIRLINE);
+                selected ? PremiumUi.CREAM : PremiumUi.HAIRLINE);
         return bg;
     }
 

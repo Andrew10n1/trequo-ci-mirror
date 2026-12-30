@@ -92,21 +92,25 @@ public class LearnCatalogueGermanStringsTest {
                 de.getResources().getQuantityString(
                         R.plurals.learn_catalogue_browse_tracks, 12, 12));
         // Track spoken row keeps the EN shape hub tests match on.
-        String cd = en.getString(R.string.learn_catalogue_track_cd,
+        String cd = en.getResources().getQuantityString(
+                R.plurals.learn_catalogue_track_cd, 40,
                 1, "Foundations", "Purpose", 2, 40,
                 en.getString(R.string.learn_catalogue_track_cd_next, "Scanning"));
         assertTrue(cd.startsWith("Track 1, Foundations."));
         assertTrue(cd.endsWith("Tap to expand or collapse."));
-        String cdDe = de.getString(R.string.learn_catalogue_track_cd,
+        String cdDe = de.getResources().getQuantityString(
+                R.plurals.learn_catalogue_track_cd, 40,
                 1, "Foundations", "Purpose", 2, 40, "");
         assertTrue(cdDe.startsWith("Lernpfad 1,"));
         // Learn3 cover + panel copy resolves EN+DE first frame.
         assertEquals("Track", en.getString(R.string.learn_cover_track));
         assertEquals("Lernpfad", de.getString(R.string.learn_cover_track));
-        String coverCd = en.getString(R.string.learn_cover_cd,
+        String coverCd = en.getResources().getQuantityString(
+                R.plurals.learn_cover_cd, 40,
                 1, "Foundations", 2, 40, "Next · Scanning");
         assertTrue(coverCd.startsWith("Track 1, Foundations."));
-        String coverCdDe = de.getString(R.string.learn_cover_cd,
+        String coverCdDe = de.getResources().getQuantityString(
+                R.plurals.learn_cover_cd, 40,
                 1, "Foundations", 2, 40, "Weiter · Scanning");
         assertTrue(coverCdDe.startsWith("Lernpfad 1,"));
         // Learn4 artefact next-step resolves EN+DE first frame.

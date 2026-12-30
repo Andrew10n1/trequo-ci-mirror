@@ -434,7 +434,6 @@
     <string name="djugend_open_players">Spielerakten öffnen</string>
     <string name="djugend_open_board">Taktiktafel</string>
     <string name="djugend_open_model">Spielmodell</string>
-    <string name="djugend_door_subtitle">Training, Übungen, Spieler</string>
     <string name="djugend_draft_status">Aus DFB-Quellen — vom Eigentümer am 21.12.2026 für persönliche DE-Nutzung freigegeben. Jede Aussage zeigt Art und Quelle. Sicherheit und Alter vor Ort prüfen.</string>
     <string name="djugend_draft_missing">Der Quellentext ist nicht verfügbar.</string>
     <string name="djugend_ev_quelle">Quelle</string>
@@ -788,7 +787,6 @@
     <string name="coaching_board_export_corrupt">Unlesbare Taktiktafel-Kopie exportieren</string>
     <string name="coaching_favourites_only">Nur Favoriten</string>
     <string name="coaching_recents">Zuletzt geöffnet</string>
-    <string name="coaching_notebook_title">Fußball-Notizbuch</string>
     <string name="coaching_notebook_search">Notizen und Lektionsantworten suchen</string>
     <string name="coaching_notebook_new">Neue Notiz</string>
     <string name="coaching_notebook_tags">Tags (z. B. Pressing, U15)</string>

@@ -32,10 +32,6 @@
     <string name="create_week_detail_hide">Hide load, cues and commitments</string>
     <string name="create_routine_detail_show">Show routine detail</string>
     <string name="create_routine_detail_hide">Hide routine detail</string>
-    <plurals name="create_bento_plan_sub">
-        <item quantity="one">%1$d block · %2$d min</item>
-        <item quantity="other">%1$d blocks · %2$d min</item>
-    </plurals>
     <string name="create_bento_analyse_clip">Analyse a clip</string>
     <string name="create_bento_matches_footage">Matches and your footage</string>
     <string name="create_bento_youth_kicker">Youth</string>
@@ -69,12 +65,13 @@
     <!-- Create hub below the fold + session (whole-family redesign
          2026-12-30 iteration 3): formerly hardcoded English under
          the exhibit shell, so DE frames broke genre below fold. -->
-    <string name="create_hub_work_on_game">Work on the game</string>
-    <string name="create_hub_reference">Reference</string>
     <string name="create_hub_teaching_week">Teaching week</string>
     <string name="create_hub_set_piece_shelf">Set-piece shelf</string>
     <string name="create_hub_door_ready">%1$s · ready when you are</string>
-    <string name="create_hub_load_line">%1$d load units · %2$s · monotony %3$s</string>
+    <plurals name="create_hub_load_line">
+        <item quantity="one">%1$d load unit · %2$s · monotony %3$s</item>
+        <item quantity="other">%1$d load units · %2$s · monotony %3$s</item>
+    </plurals>
     <string name="create_hub_match_day">Match day</string>
     <string name="create_hub_model">Model</string>
     <string name="create_hub_teaching_tradeoff">A teaching trade-off, not a prescription. Your staff override it.</string>
@@ -97,7 +94,6 @@
     <string name="create_hub_journey_match">Match</string>
     <string name="create_hub_journey_decision">Decision</string>
     <string name="create_hub_journey_debrief">Debrief</string>
-    <string name="create_hub_next">next</string>
     <string name="create_hub_chapter_ladder">Chapter ladder</string>
     <string name="create_hub_feedback">Feedback</string>
     <string name="create_hub_rubric_line">Rubric %1$d/%2$d · deterministic, labelled as such · not a coaching grade</string>
@@ -105,13 +101,14 @@
     <string name="create_door_back">← Create</string>
     <string name="create_door_back_cap">Back to the workshop</string>
     <string name="create_hub_training_session">Training session</string>
-    <string name="create_hub_objective_full">Objective in full</string>
     <string name="create_hub_tap_chapter">Tap a chapter to open · drag to reorder</string>
     <string name="create_hub_from_chapter">From %1$d′ · Chapter</string>
     <string name="create_hub_from_cat">From %1$d′ · %2$s</string>
     <string name="create_hub_drill_name">Drill: %1$s</string>
-    <string name="create_hub_drill_type">Drill type: %1$s</string>
-    <string name="create_hub_chapter_cd">Chapter %1$d: %2$s, %3$d minutes, from minute %4$d</string>
+    <plurals name="create_hub_chapter_cd">
+        <item quantity="one">Chapter %1$d: %2$s, %3$d minute, from minute %4$d</item>
+        <item quantity="other">Chapter %1$d: %2$s, %3$d minutes, from minute %4$d</item>
+    </plurals>
     <string name="create_hub_chapter_open">, open</string>
     <string name="create_hub_focus_full">Coaching focus in full</string>
     <string name="create_hub_drill_dot">Drill · %1$s</string>
@@ -183,7 +180,10 @@
     <string name="create_hub_choose_idea">Choose a coaching idea</string>
     <string name="create_hub_coaching_idea">Coaching idea</string>
     <string name="create_hub_no_drill_idea">No drill in the library is built for this idea yet. Browse the library to pick one yourself.</string>
-    <string name="create_hub_drill_meta">%1$s · %2$d min · %3$d players</string>
+    <plurals name="create_hub_drill_meta">
+        <item quantity="one">%1$s · %2$d min · %3$d player</item>
+        <item quantity="other">%1$s · %2$d min · %3$d players</item>
+    </plurals>
     <string name="create_hub_drill_reason">It %1$s.</string>
     <string name="create_door_open_library">Open Drill Library</string>
     <string name="create_door_open_library_cap">Every drill, searchable</string>
@@ -199,7 +199,6 @@
     <string name="create_hub_my_model">My Game Model</string>
     <string name="create_door_unified">One game model — all stores together</string>
     <string name="create_door_unified_cap">The canonical document, exported whole</string>
-    <string name="create_hub_earlier_scenarios">Earlier scenarios (%1$d)</string>
     <string name="create_door_done_lesson">Done · return to lesson</string>
     <string name="create_door_done_lesson_cap">The model stays saved here</string>
     <string name="create_hub_critique_empty_title">Nothing to critique yet</string>
@@ -232,9 +231,6 @@
     <string name="create_ladder_guided">Guided</string>
     <string name="create_ladder_constrained">Constrained</string>
     <string name="create_ladder_free">Free</string>
-    <string name="create_ladder_stage_cd">Stage %1$d %2$s</string>
-    <string name="create_ladder_current_stage">, current stage</string>
-    <string name="create_ladder_route_cd">%1$s. %2$s chapters committed: %3$d (scaffolding fades per chapter type on evidence)</string>
     <string name="create_ladder_honesty_title">What is real here</string>
     <string name="create_ladder_honesty_summary">Worked examples are hypothetical · rubric is deterministic</string>
     <string name="create_ladder_type_cd">%1$s chapter type</string>
@@ -265,8 +261,6 @@
     <string name="create_ladder_toast_name_minutes">Give the chapter a name and minutes from 1 to 120.</string>
     <string name="create_ladder_next_step">Next step: %1$s</string>
     <string name="create_ladder_saved">Chapter saved into the session above. Review the whole plan after building it — the ladder builds chapters, plan review judges the session.</string>
-    <string name="create_ladder_citations">Rubric citations</string>
-    <string name="create_ladder_citations_summary">Your own words, quoted back</string>
     <string name="create_door_coach_challenge">Coach K challenge on this chapter (AI mentor)</string>
     <string name="create_door_coach_challenge_cap">Only when you tap</string>
     <string name="create_ladder_asking">Asking Coach K…</string>
@@ -287,14 +281,29 @@
     <string name="create_state_over">Over target</string>
     <string name="create_drawer_state_open">Open — tap to hide</string>
     <string name="create_drawer_state_closed">Closed — tap to show</string>
-    <string name="create_route_chapter_line">%1$d minutes · from minute %2$d</string>
-    <string name="create_route_gap_line">%1$d minutes still open</string>
-    <string name="create_route_over_line">%1$d minutes over target</string>
+    <plurals name="create_route_chapter_line">
+        <item quantity="one">%1$d minute · from minute %2$d</item>
+        <item quantity="other">%1$d minutes · from minute %2$d</item>
+    </plurals>
+    <plurals name="create_route_gap_line">
+        <item quantity="one">%1$d minute still open</item>
+        <item quantity="other">%1$d minutes still open</item>
+    </plurals>
+    <plurals name="create_route_over_line">
+        <item quantity="one">%1$d minute over target</item>
+        <item quantity="other">%1$d minutes over target</item>
+    </plurals>
     <string name="create_rubric_score_0">Not yet</string>
     <string name="create_rubric_score_1">Partly</string>
     <string name="create_rubric_score_2">Strong</string>
-    <string name="create_hub_chapter_minutes">%1$d minutes</string>
-    <string name="create_journey_progress">%1$d of %2$d stops done</string>
+    <plurals name="create_hub_chapter_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="create_journey_progress">
+        <item quantity="one">%1$d of %2$d stop done</item>
+        <item quantity="other">%1$d of %2$d stops done</item>
+    </plurals>
     <string name="create_journey_lesson_status">Lesson %1$s</string>
     <string name="create_journey_open_lesson">Open the lesson</string>
     <string name="create_journey_no_lesson">No lesson linked yet</string>
@@ -307,15 +316,31 @@
     <string name="create_field_debrief_hint">Debrief — what worked, what changes?</string>
     <string name="create_journey_complete">"The issue is complete — tomorrow's issue is next."</string>
     <string name="create_route_no_chapters">No chapters yet</string>
-    <string name="create_route_open">+%1$d′ open</string>
-    <string name="create_route_over">+%1$d′ over</string>
-    <string name="create_route_unallocated_cd">%1$d minutes unallocated of the %2$d minute target</string>
-    <string name="create_route_over_cd">%1$d minutes over the %2$d minute target</string>
-    <string name="create_route_chapter_cd">Chapter %1$d, %2$d minutes, from minute %3$d</string>
-    <string name="create_route_target_caption">%1$d of %2$d minutes</string>
+    <plurals name="create_route_unallocated_cd">
+        <item quantity="one">%1$d minute unallocated of the %2$d minute target</item>
+        <item quantity="other">%1$d minutes unallocated of the %2$d minute target</item>
+    </plurals>
+    <plurals name="create_route_over_cd">
+        <item quantity="one">%1$d minute over the %2$d minute target</item>
+        <item quantity="other">%1$d minutes over the %2$d minute target</item>
+    </plurals>
+    <plurals name="create_route_chapter_cd">
+        <item quantity="one">Chapter %1$d, %2$d minute, from minute %3$d</item>
+        <item quantity="other">Chapter %1$d, %2$d minutes, from minute %3$d</item>
+    </plurals>
+    <plurals name="create_route_target_caption">
+        <item quantity="one">%1$d of %2$d minute</item>
+        <item quantity="other">%1$d of %2$d minutes</item>
+    </plurals>
     <string name="create_route_cd">Session route. %1$s.</string>
-    <string name="create_route_unallocated_suffix">" %1$d minutes unallocated."</string>
-    <string name="create_route_over_suffix">" %1$d minutes over target."</string>
+    <plurals name="create_route_unallocated_suffix">
+        <item quantity="one">" %1$d minute unallocated."</item>
+        <item quantity="other">" %1$d minutes unallocated."</item>
+    </plurals>
+    <plurals name="create_route_over_suffix">
+        <item quantity="one">" %1$d minute over target."</item>
+        <item quantity="other">" %1$d minutes over target."</item>
+    </plurals>
     <string name="create_drawer_show">Show %1$s</string>
     <string name="create_drawer_hide">Hide %1$s</string>
     <plurals name="create_hub_scenarios_count">
@@ -336,7 +361,10 @@
     </plurals>
     <string name="create_report_objective">Objective: %1$s</string>
     <string name="create_report_setup">Setup: %1$s</string>
-    <string name="create_report_total">Total: %1$d minutes</string>
+    <plurals name="create_report_total">
+        <item quantity="one">Total: %1$d minute</item>
+        <item quantity="other">Total: %1$d minutes</item>
+    </plurals>
     <string name="create_report_not_specified">Not specified</string>
     <string name="create_report_focus">Focus: %1$s</string>
     <string name="create_report_observed">Observed events</string>
@@ -354,10 +382,6 @@
     </plurals>
     <string name="create_lead_block_fallback">Block %1$d</string>
     <string name="create_lead_from_min">"from %1$d\'  ·  %2$d min"</string>
-    <plurals name="create_lead_more">
-        <item quantity="one">+ %1$d more block in the session</item>
-        <item quantity="other">+ %1$d more blocks in the session</item>
-    </plurals>
     <string name="create_lead_summary_empty">No session planned yet. Your blocks appear here as rows.</string>
     <plurals name="create_lead_summary">
         <item quantity="one">%1$d block, %2$d minutes in total. Each row is sized by its minutes.</item>
@@ -367,7 +391,10 @@
     <string name="create_ladder_feedback_head">"3 · Feedback — deterministic rubric (labelled as such): "</string>
     <string name="create_index_no_plan">No plan yet — next step: start a session above</string>
     <string name="create_index_next_plan">next step: continue the plan above</string>
-    <string name="create_week_load_units">%1$d load units · intensity cap %2$d%%</string>
+    <plurals name="create_week_load_units">
+        <item quantity="one">%1$d load unit · intensity cap %2$d%%</item>
+        <item quantity="other">%1$d load units · intensity cap %2$d%%</item>
+    </plurals>
     <string name="create_week_focus_strength">Strength and duels</string>
     <string name="create_week_focus_endurance">Endurance game</string>
     <string name="create_week_focus_speed">Speed and tactics</string>
@@ -427,7 +454,10 @@
     <string name="create_ladder_type_tactical">Tactical</string>
     <string name="create_ladder_type_game">Game / conditioned game</string>
     <string name="create_ladder_type_finishing">Finishing</string>
-    <string name="create_lead_block_spoken">Block %1$d: %2$s, %3$d minutes, from minute %4$d.</string>
+    <plurals name="create_lead_block_spoken">
+        <item quantity="one">Block %1$d: %2$s, %3$d minute, from minute %4$d.</item>
+        <item quantity="other">Block %1$d: %2$s, %3$d minutes, from minute %4$d.</item>
+    </plurals>
     <string name="create_session_empty_next">No chapters yet. Build the first one in the chapter ladder below, or add it directly under Just create.</string>
     <string name="create_scenarios_empty">No saved scenarios yet</string>
     <string name="create_scenarios_empty_next">Save a game-model scenario above and it stands here as a numbered plaque.</string>

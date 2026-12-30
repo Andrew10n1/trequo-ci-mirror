@@ -316,8 +316,14 @@ final class GlobalSearchScreen {
     }
 
     static float headlineSp(int widthDp, float fontScale) {
-        return cappedSp(34f, fontScale,
-                compactRoom(widthDp, fontScale) ? 32f : 36f);
+        // Narrow room steps down further (search15): at 320dp the
+        // 32sp-effective cap still wrapped the DE headline to two
+        // lines and ate the first viewport above the dock; 28sp
+        // effective holds "Finde es. Beweise es." on the one
+        // exhibit line the cover promises. Wide XL keeps 32.
+        float cap = widthDp > 0 && widthDp < 340 ? 28f
+                : compactRoom(widthDp, fontScale) ? 32f : 36f;
+        return cappedSp(34f, fontScale, cap);
     }
 
     static int fieldMinHeightDp(boolean compact) {
@@ -343,6 +349,47 @@ final class GlobalSearchScreen {
 
     static int wallEndPadVerticalDp(boolean compact) {
         return compact ? 8 : 12;
+    }
+
+    /** Ceilinged plaque wall (search15): every other text in the
+        family already carries an XL effective-size cap, but the
+        plaque labels (catalogue title, route line, ledger, wall
+        end, room count, plaque step/kicker, prove/review room,
+        why/next) went through the shared 12sp label uncapped, so
+        at fontScale 2.0 they rendered 24sp effective, wrapped to
+        their 2-line ellipsize cap and pushed the concept index
+        under the dock at 320dp/XL. One ceiling for every plaque
+        label in every state: 12sp resting, never more than 15sp
+        effective, the same ceiling the entry kicker already had.
+        Pure, pinned. */
+    static final float LABEL_SP = 12f;
+    static final float LABEL_MAX_EFFECTIVE_SP = 15f;
+
+    static float labelSp(float fontScale) {
+        return cappedSp(LABEL_SP, fontScale, LABEL_MAX_EFFECTIVE_SP);
+    }
+
+    /** Dock-clear closing reserve (search15): the wall's last
+        line (wall end, exit threshold, verdict exits) keeps its
+        own air under it inside the results column, so at XL,
+        where the dock grows with its labels, the closing line
+        is never the line sliced by the dock at scroll end or in
+        the first viewport. The shell reserve is shared and
+        untouched; this is the family's own closing air, larger
+        in the compact room where the dock is oversized. Pure,
+        pinned. */
+    static int closingReserveDp(boolean compact) {
+        return compact ? 28 : 20;
+    }
+
+    /** Featured exits hang inside the plate (search15): the lead
+        exhibit's open/prove exits were the one exit pair outside
+        its frame, so the featured plate read as a label with
+        loose actions under it while cover, lead concept, prove
+        question and verdict plates all hold their whole content.
+        Quiet entries keep axis exits, unframed. Pure, pinned. */
+    static boolean exitsInsidePlate(int numberInKind) {
+        return featuredEntry(numberInKind);
     }
 
     /** Route as one line (search13): the three steps at full
@@ -869,6 +916,17 @@ final class GlobalSearchScreen {
                 a.getResources().getConfiguration().fontScale);
     }
 
+    /** One plaque label for the whole family (search15): shared
+        label face and ink, family XL ceiling on top, so no state
+        (cover, guided, results, nomatch, plaque, prove, verdict)
+        hangs an uncapped 24sp-effective label at 320dp/XL. */
+    private TextView plaqueLabel(String value) {
+        TextView label = EditorialUi.label(a, value, labelInk());
+        label.setTextSize(labelSp(
+                a.getResources().getConfiguration().fontScale));
+        return label;
+    }
+
     private void framePlate(View plate) {
         int pad = PremiumUi.dp(a, platePadDp(widthDp()));
         int padV = PremiumUi.dp(a, platePadVerticalDp(compact()));
@@ -944,8 +1002,7 @@ final class GlobalSearchScreen {
         headFrame.setTag("search-head-frame");
         framePlate(headFrame);
         LinearLayout headCol = headFrame;
-        TextView exhibit = EditorialUi.label(a,
-                catalogueTitleLabel(german), labelInk());
+        TextView exhibit = plaqueLabel(catalogueTitleLabel(german));
         exhibit.setTag("search-catalogue-label");
         exhibit.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         exhibit.setContentDescription(catalogueTitleLabel(german));
@@ -977,8 +1034,7 @@ final class GlobalSearchScreen {
         // Gallery sequence: Find, Prove, Review as three numbered
         // wall steps inside the head frame. This replaces every
         // explanatory paragraph the family used to carry.
-        TextView sequence = EditorialUi.label(a,
-                sequenceLine(german), labelInk());
+        TextView sequence = plaqueLabel(sequenceLine(german));
         sequence.setTag("search-sequence");
         sequenceView = sequence;
         sequence.setContentDescription(routeStateDescription(0, german));
@@ -1049,6 +1105,12 @@ final class GlobalSearchScreen {
         setRouteStep(0);
         a.body.addView(headFrame);
         results = a.column(a);
+        results.setTag("search-results");
+        // Closing reserve (search15): every state's last line
+        // clears the dock by the family's own air, compact room
+        // larger where the XL dock is oversized.
+        results.setPadding(0, 0, 0,
+                PremiumUi.dp(a, closingReserveDp(compact())));
         a.body.addView(results);
         field.addTextChangedListener(new MainActivity.SimpleTextWatcher(value -> {
             clear.setVisibility(value == null || value.trim().isEmpty()
@@ -1253,8 +1315,7 @@ final class GlobalSearchScreen {
         line.setPadding(PremiumUi.dp(a, axisDp(widthDp())),
                 PremiumUi.dp(a, ledgerTopPadDp(compact())), 0,
                 PremiumUi.dp(a, compact() ? 6 : 8));
-        TextView step = EditorialUi.label(a, findRoomLabel(german),
-                labelInk());
+        TextView step = plaqueLabel(findRoomLabel(german));
         step.setTag("search-route-step");
         step.setSingleLine(false);
         step.setMaxLines(LABEL_MAX_LINES);
@@ -1262,7 +1323,7 @@ final class GlobalSearchScreen {
         step.setContentDescription(routePositionDescription(0, german)
                 + label);
         line.addView(step);
-        TextView summary = EditorialUi.label(a, label, labelInk());
+        TextView summary = plaqueLabel(label);
         summary.setTag("search-ledger-summary");
         summary.setSingleLine(false);
         summary.setMaxLines(LABEL_MAX_LINES);
@@ -1284,7 +1345,7 @@ final class GlobalSearchScreen {
         LinearLayout end = a.column(a);
         end.setTag("search-wall-end-frame");
         end.addView(frameRule("search-wall-end-rule-top"));
-        TextView line = EditorialUi.label(a, label, labelInk());
+        TextView line = plaqueLabel(label);
         line.setTag("search-wall-end");
         line.setMaxLines(WALL_END_MAX_LINES);
         line.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -1389,8 +1450,7 @@ final class GlobalSearchScreen {
         LinearLayout col = frame;
         // Route step first on the plaque line: indexing, error and
         // nomatch hang at 01 Find, locked/no-check at 02 Prove.
-        TextView plaqueStep = EditorialUi.label(a,
-                routeStepLabel(step, german), labelInk());
+        TextView plaqueStep = plaqueLabel(routeStepLabel(step, german));
         plaqueStep.setTag("search-plaque-step");
         plaqueStep.setSingleLine(false);
         plaqueStep.setMaxLines(LABEL_MAX_LINES);
@@ -1398,7 +1458,7 @@ final class GlobalSearchScreen {
         plaqueStep.setPadding(0, PremiumUi.dp(a, 2), 0, 0);
         TrequoA11y.decorative(plaqueStep);
         col.addView(plaqueStep);
-        TextView kick = EditorialUi.label(a, label, labelInk());
+        TextView kick = plaqueLabel(label);
         kick.setTag("search-plaque-kicker");
         kick.setSingleLine(false);
         kick.setMaxLines(LABEL_MAX_LINES);
@@ -1570,9 +1630,8 @@ final class GlobalSearchScreen {
         head.addView(header);
         if (count >= 0) {
             roomCounter++;
-            TextView n = EditorialUi.label(a,
-                    roomPlaqueLabel(roomCounter, count, widthDp(),
-                            german), labelInk());
+            TextView n = plaqueLabel(roomPlaqueLabel(roomCounter, count, widthDp(),
+                            german));
             n.setTag("search-room-count");
             n.setSingleLine(false);
             n.setMaxLines(LABEL_MAX_LINES);
@@ -1704,7 +1763,10 @@ final class GlobalSearchScreen {
         // prove exit squeezed each other at 320dp/XL.
         LinearLayout exits = a.column(a);
         exits.setTag("search-entry-exits");
-        exits.setPadding(PremiumUi.dp(a, axisDp(widthDp())),
+        // Featured exits sit on the plate's own measure (search15);
+        // quiet exits keep the wall axis indent.
+        exits.setPadding(PremiumUi.dp(a,
+                        exitsInsidePlate(number) ? 0 : axisDp(widthDp())),
                 0, PremiumUi.dp(a, 2), 0);
         TextView destination = actionRow(
                 entryExitLabel(number, entry, german),
@@ -1730,18 +1792,20 @@ final class GlobalSearchScreen {
                 + proveStateSuffix(entry.locked, german));
         exits.addView(prove, new LinearLayout.LayoutParams(-1, -2));
         LinearLayout col = a.column(a);
-        if (featuredEntry(number)) {
-            // Featured exhibit is a framed plate (search13); quiet
-            // entries indent to the wall axis below it, unframed.
+        if (exitsInsidePlate(number)) {
+            // Featured exhibit is one framed plate holding label
+            // and exits (search15); quiet entries indent to the
+            // wall axis below it, unframed, exits on the axis.
             LinearLayout plate = a.column(a);
             plate.setTag("search-entry-featured");
             framePlate(plate);
             plate.addView(row);
+            plate.addView(exits);
             col.addView(plate);
         } else {
             col.addView(row);
+            col.addView(exits);
         }
-        col.addView(exits);
         col.addView(frameRule(featuredEntry(number)
                 ? "search-entry-frame-bottom" : "search-entry-rule"));
         return col;
@@ -1870,8 +1934,7 @@ final class GlobalSearchScreen {
         LinearLayout provePlaqueLine = a.row(a);
         provePlaqueLine.setTag("search-prove-plaque-line");
         provePlaqueLine.setGravity(Gravity.CENTER_VERTICAL);
-        TextView proveRoom = EditorialUi.label(a,
-                proveRoomLabel(german), labelInk());
+        TextView proveRoom = plaqueLabel(proveRoomLabel(german));
         proveRoom.setTag("search-prove-room");
         proveRoom.setSingleLine(false);
         proveRoom.setMaxLines(LABEL_MAX_LINES);
@@ -2054,8 +2117,7 @@ final class GlobalSearchScreen {
         LinearLayout verdictCol = verdictFrame;
         // The verdict hangs at 03 Review, closing the route the
         // head sequence promised; it was the one unlabelled step.
-        TextView reviewRoom = EditorialUi.label(a,
-                reviewRoomLabel(german), labelInk());
+        TextView reviewRoom = plaqueLabel(reviewRoomLabel(german));
         reviewRoom.setTag("search-review-room");
         reviewRoom.setSingleLine(false);
         reviewRoom.setMaxLines(LABEL_MAX_LINES);
@@ -2073,8 +2135,7 @@ final class GlobalSearchScreen {
         verdictView.setPadding(0, PremiumUi.dp(a, 4), 0, PremiumUi.dp(a, 4));
         verdictCol.addView(verdictView);
         if (!check.why.isEmpty()) {
-            TextView whyLabel = EditorialUi.label(a,
-                    verdictWhyLabel(german), labelInk());
+            TextView whyLabel = plaqueLabel(verdictWhyLabel(german));
             whyLabel.setTag("search-verdict-why-label");
             whyLabel.setPadding(0, PremiumUi.dp(a, 8), 0,
                     PremiumUi.dp(a, 2));
@@ -2089,8 +2150,7 @@ final class GlobalSearchScreen {
         int mastery = a.store.getInt("mastery." + check.lessonId, 0);
         LessonReview.schedule(new StoreKeyValue(a.store), check.lessonId, mastery,
                 System.currentTimeMillis());
-        TextView nextLabel = EditorialUi.label(a,
-                verdictNextLabel(german), labelInk());
+        TextView nextLabel = plaqueLabel(verdictNextLabel(german));
         nextLabel.setTag("search-verdict-next-label");
         nextLabel.setPadding(0, PremiumUi.dp(a, 8), 0,
                 PremiumUi.dp(a, 2));

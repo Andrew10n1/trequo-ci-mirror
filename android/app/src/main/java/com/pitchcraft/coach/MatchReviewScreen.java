@@ -24,6 +24,13 @@ import static com.pitchcraft.coach.ReviewUi.*;
  * Match Review screen (Nov 25 2026, Instinct): observed facts, intended principle, interpretation with a rival and
  * a disproof, then a training action built from the coach's own text, with editable practice settings.
  * Written against the Android SDK, NOT compiled here. Logic lives in MatchReviewEngine (compiled and parity-checked on a JVM).
+ *
+ * Exhibit genre (matchlab15 whole-family redesign): review is a room --
+ * label, huge serif head, own-log read plaque above the counted facts,
+ * evidence/reading/next-training as hairline plaques, data only as
+ * plaque data rows, tabs as choice tabs with the selected word visible,
+ * no state cards, no gold/orange/green verdict colours; the word
+ * carries the status. Shared ReviewUi fold/edit stay untouched.
  */
 final class MatchReviewScreen {
     private static final String[] NAMES = {"Goals", "Shots", "Chances", "Line breaks", "Turnovers", "Recoveries", "Press won", "Tackles"};
@@ -77,7 +84,10 @@ final class MatchReviewScreen {
             s.sendToDesigner = sendToDesigner;
             s.paint();
         } catch (Exception e) {
-            body.addView(TrequoUi.stateCard(a, "error", "Match Review could not load", String.valueOf(e.getMessage()), "Try again",
+            body.addView(MatchLabExhibit.emptyPlaque(a,
+                    "Match Review could not load",
+                    String.valueOf(e.getMessage())));
+            body.addView(action("Try again", true,
                     () -> { body.removeAllViews(); render(a, body, kv, onBack, coach, openMatchLab, sendToDesigner); }));
         }
     }
@@ -98,39 +108,92 @@ final class MatchReviewScreen {
         return out;
     }
 
+    private boolean german() { return AppLanguage.german(a); }
+
+    /** Plaque room added to a parent, replacing the boxed card. */
+    private LinearLayout room(LinearLayout parent) {
+        LinearLayout box = MatchLabExhibit.plaque(a);
+        parent.addView(box);
+        return box;
+    }
+
+    /** Plaque action: same label/handler, hairline not pill. */
+    private static TextView action(String label, boolean primary,
+            Runnable run) {
+        return MatchLabExhibit.restylePlaqueAction(
+                button(a, label, primary, run));
+    }
+
     private void paint() {
         body.removeAllViews();
-        header(a, body, "ANALYSE \u00b7 FACTS TO TRAINING", "Match Review", onBack);
-        body.addView(text(a, "Facts come only from your logged events. Interpretation and training are yours.", TrequoTheme.TEXT_CAPTION, MUTED, false));
+        boolean german = german();
+        body.addView(MatchLabExhibit.restylePlaqueAction(
+                TrequoUi.secondaryButton(a,
+                        german ? "Zur\u00fcck" : "Back", onBack)));
+        body.addView(MatchLabExhibit.label(a,
+                MatchLabExhibit.entryWord("reviewLabel", german)));
+        body.addView(MatchLabExhibit.displayHead(a,
+                german ? "Spiel-R\u00fcckblick" : "Match Review"));
+        LinearLayout read = MatchLabExhibit.plaque(a);
+        read.setTag("matchlab-uncertainty-plaque");
+        read.addView(MatchLabExhibit.label(a,
+                MatchLabExhibit.entryWord("readLabel", german)));
+        read.addView(MatchLabExhibit.head(a,
+                MatchLabExhibit.entryWord("evidenceLabel", german)));
+        read.addView(MatchLabExhibit.plaqueLine(a, null,
+                "Facts come only from your logged events. "
+                        + "Interpretation and training are yours. "
+                        + MatchLabExhibit.entryWord("readBody",
+                                german)));
+        body.addView(read);
         LinearLayout tabs = new LinearLayout(a);
-        tabs.setOrientation(LinearLayout.HORIZONTAL);
-        tabs.addView(tab(a, "New review", !past, () -> { past = false; paint(); scrollToTop(body); }), new LinearLayout.LayoutParams(0, -2, 1));
-        tabs.addView(tab(a, "Past reviews (" + engine.reviews().length() + ")", past, () -> { past = true; paint(); scrollToTop(body); }), new LinearLayout.LayoutParams(0, -2, 1));
+        tabs.setOrientation(LinearLayout.VERTICAL);
+        String sel = " \u00b7 " + MatchLabExhibit.entryWord(
+                "selected", german);
+        tabs.addView(MatchLabExhibit.choiceTab(a,
+                (german ? "Neue R\u00fcckschau" : "New review")
+                        + (!past ? sel : ""), !past, german,
+                () -> { past = false; paint(); scrollToTop(body); }));
+        tabs.addView(MatchLabExhibit.choiceTab(a,
+                (german ? "Fr\u00fchere R\u00fcckschauen ("
+                        : "Past reviews (")
+                        + engine.reviews().length() + ")"
+                        + (past ? sel : ""), past, german,
+                () -> { past = true; paint(); scrollToTop(body); }));
         body.addView(tabs);
         if (past) paintPast(); else paintNew();
     }
 
     private void paintNew() {
         if (facts.optInt("n") == 0) {
-            body.addView(TrequoUi.stateCard(a, "empty", "No events logged",
-                    "Log events in Match Study first. A review needs observed facts.", null, null));
-            if (openLab != null) body.addView(button(a, "Open Match Study", true, openLab));
+            body.addView(MatchLabExhibit.emptyPlaque(a,
+                    "No events logged",
+                    "Log events in Match Study first. A review needs observed facts."));
+            if (openLab != null) body.addView(action("Open Match Study", true, openLab));
             return;
         }
         JSONObject us = facts.optJSONObject("us"), them = facts.optJSONObject("them");
-        LinearLayout f = compactCard(a, body, 0);
-        f.addView(PremiumUi.kicker(a, "EVIDENCE \u00b7 FROM YOUR LOG"));
-        f.addView(text(a, "What was observed (us \u2013 them)", PremiumUi.HEADLINE_SP, TrequoTheme.TEXT, true));
-        for (int i = 0; i < IDS.length; i += 2) {
-            LinearLayout pair = new LinearLayout(a);
-            pair.setOrientation(LinearLayout.HORIZONTAL);
-            for (int k = i; k < Math.min(i + 2, IDS.length); k++) {
-                pair.addView(text(a, NAMES[k] + "  " + us.optInt(IDS[k]) + " \u2013 " + them.optInt(IDS[k]), TrequoTheme.TEXT_BODY, INK, false), new LinearLayout.LayoutParams(0, -2, 1));
-            }
-            f.addView(pair);
+        LinearLayout f = room(body);
+        f.addView(MatchLabExhibit.label(a,
+                MatchLabExhibit.entryWord("evidenceLabel", german())));
+        f.addView(MatchLabExhibit.head(a,
+                "What was observed (us \u2013 them)"));
+        for (int k = 0; k < IDS.length; k++) {
+            f.addView(MatchLabExhibit.dataRow(a, NAMES[k],
+                    us.optInt(IDS[k]) + " \u2013 "
+                            + them.optInt(IDS[k])));
         }
-        f.addView(text(a, facts.optInt("n") + " events logged. These are counts of what you logged. They say nothing about why.", TrequoTheme.TEXT_CAPTION, MUTED, false));
-        if (!facts.optString("caution").isEmpty()) f.addView(text(a, facts.optString("caution") + " This is a label, not a block.", TrequoTheme.TEXT_CAPTION, ORANGE, false));
+        f.addView(MatchLabExhibit.plaqueLine(a,
+                MatchLabExhibit.entryWord("figuresSpoken", german()),
+                facts.optInt("n") + " events logged. These are "
+                        + "counts of what you logged. They say "
+                        + "nothing about why."));
+        if (!facts.optString("caution").isEmpty())
+            f.addView(MatchLabExhibit.plaqueLine(a,
+                    MatchLabExhibit.entryWord("warningLabel",
+                            german()),
+                    facts.optString("caution")
+                            + " This is a label, not a block."));
 
         String chosenLabel = "";
         for (int i = 0; i < engine.problems().length(); i++) {
@@ -166,30 +229,30 @@ final class MatchReviewScreen {
         }
         p.addView(group);
 
-        LinearLayout in = compactCard(a, body, 0);
-        in.addView(PremiumUi.kicker(a, "YOUR READING"));
-        in.addView(text(a, "What did you intend?", PremiumUi.HEADLINE_SP, TrequoTheme.TEXT, true));
+        LinearLayout in = room(body);
+        in.addView(MatchLabExhibit.label(a, MatchLabExhibit.entryWord("readingLabel", german())));
+        in.addView(MatchLabExhibit.head(a, "What did you intend?"));
         List<String> lines = engine.principles(problemId);
         EditText prin = edit(a, "The principle you intended…", principle, 2);
         if (lines.isEmpty()) in.addView(text(a, "No related text in your Game Model yet. Write the principle you wanted to see.", TrequoTheme.TEXT_CAPTION, MUTED, false));
         else {
             // Game Model suggestions are folded; picking one fills the field below
             LinearLayout sug = fold(a, in, openFolds, "model", "From your Game Model (" + lines.size() + ")", "Tap one to use it", principle.isEmpty(), 0);
-            for (String line : lines) sug.addView(button(a, line.length() > 80 ? line.substring(0, 80) + "…" : line, false, () -> prin.setText(line)));
+            for (String line : lines) sug.addView(action(line.length() > 80 ? line.substring(0, 80) + "…" : line, false, () -> prin.setText(line)));
         }
         in.addView(text(a, "What you intended", TrequoTheme.TEXT_BODY, NAVY, true));
         in.addView(prin);
-        LinearLayout in2 = compactCard(a, body, 0);
-        in2.addView(PremiumUi.kicker(a, "YOUR READING"));
-        in2.addView(text(a, "What do you think is happening, and why?", PremiumUi.HEADLINE_SP, TrequoTheme.TEXT, true));
+        LinearLayout in2 = room(body);
+        in2.addView(MatchLabExhibit.label(a, MatchLabExhibit.entryWord("readingLabel", german())));
+        in2.addView(MatchLabExhibit.head(a, "What do you think is happening, and why?"));
         EditText interp = edit(a, "What do you think is happening, and why?", interpretation, 3);
         EditText alt = edit(a, "One rival explanation…", alternative, 2);
         EditText dis = edit(a, "What would you see if you are wrong?", disprove, 2);
-        in2.addView(PremiumUi.kicker(a, "Your interpretation"));
+        in2.addView(MatchLabExhibit.label(a, "Your interpretation"));
         in2.addView(interp);
-        in2.addView(PremiumUi.kicker(a, "A rival explanation"));
+        in2.addView(MatchLabExhibit.label(a, "A rival explanation"));
         in2.addView(alt);
-        in2.addView(PremiumUi.kicker(a, "What would show you are wrong"));
+        in2.addView(MatchLabExhibit.label(a, "What would show you are wrong"));
         in2.addView(dis);
 
         JSONObject prob = engine.problem(problemId);
@@ -210,14 +273,19 @@ final class MatchReviewScreen {
                 ps.addView(fields[i]);
             }
         }
-        if (!error.isEmpty()) in2.addView(text(a, error, TrequoTheme.TEXT_BODY, ORANGE, false));
+        if (!error.isEmpty()) in2.addView(MatchLabExhibit.plaqueLine(a,
+                MatchLabExhibit.entryWord("warningLabel", german()),
+                error));
         if (errorFlags.length() > 0) {
-            in2.addView(text(a, "STILL NEEDED", TrequoTheme.TEXT_LABEL, ORANGE, true));
+            in2.addView(MatchLabExhibit.label(a, "Still needed"));
             for (int i = 0; i < errorFlags.length(); i++) {
-                in2.addView(text(a, "• " + errorFlags.optJSONObject(i).optString("msg"), TrequoTheme.TEXT_BODY, INK, false));
+                in2.addView(MatchLabExhibit.plaqueLine(a,
+                        MatchLabExhibit.entryWord("nextStep",
+                                german()),
+                        errorFlags.optJSONObject(i).optString("msg")));
             }
         }
-        in2.addView(button(a, "Build next training action", true, () -> {
+        in2.addView(action("Build next training action", true, () -> {
             principle = prin.getText().toString();
             interpretation = interp.getText().toString();
             alternative = alt.getText().toString();
@@ -263,8 +331,13 @@ final class MatchReviewScreen {
                 JSONObject probeCheck = engine.check(probe);
                 JSONArray notes = probeCheck.optJSONArray("warnings");
                 if (notes.length() > 0) {
-                    in2.addView(text(a, "NOTES", TrequoTheme.TEXT_LABEL, ORANGE, true));
-                    for (int i = 0; i < notes.length(); i++) in2.addView(text(a, "Note: " + notes.optJSONObject(i).optString("msg"), TrequoTheme.TEXT_CAPTION, ORANGE, false));
+                    in2.addView(MatchLabExhibit.label(a, "Notes"));
+                    for (int i = 0; i < notes.length(); i++)
+                        in2.addView(MatchLabExhibit.plaqueLine(a,
+                                MatchLabExhibit.entryWord(
+                                        "warningLabel", german()),
+                                "Note: " + notes.optJSONObject(i)
+                                        .optString("msg")));
                     in2.addView(text(a, "Notes do not stop you. They are prompts.", TrequoTheme.TEXT_CAPTION, MUTED, false));
                 }
                 // Rubric v2 (item 3): live reasoning read on what is written so far.
@@ -294,17 +367,23 @@ final class MatchReviewScreen {
         }
         List<MatchClipStore.Clip> mine = new MatchClipStore(kv).forMatch(MatchLabData.matchIds(events));
         if (mine.isEmpty()) return;
-        LinearLayout card = compactCard(a, body, 0);
-        card.addView(PremiumUi.kicker(a, "DRILL DRAFT FROM A CLIP"));
+        LinearLayout card = room(body);
+        card.addView(MatchLabExhibit.label(a,
+                "Drill draft from a clip"));
         card.addView(text(a, "A drill the lab derived from a clip, sent to the Session Designer as an editable draft. The draft is built from the drill alone — the clip, its title, its check — nothing else is added.",
                 TrequoTheme.TEXT_CAPTION, MUTED, false));
         for (MatchClipStore.Clip c : mine) {
             final MatchClipStore.Clip shown = c;
             final ClipPractice.Drill drill = ClipPractice.deriveDrill(MatchClipStore.nearby(events, shown.minute), shown.minute);
-            card.addView(text(a, MatchClipStore.line(shown), TrequoTheme.TEXT_BODY, INK, true));
-            card.addView(text(a, drill.title + " — " + drill.checkableOutcome, TrequoTheme.TEXT_BODY, INK, false));
-            card.addView(text(a, "Built from: " + drill.source, TrequoTheme.TEXT_CAPTION, MUTED, false));
-            card.addView(button(a, "Send drill to Session Designer", true, () -> {
+            card.addView(MatchLabExhibit.head(a,
+                    MatchClipStore.line(shown)));
+            card.addView(MatchLabExhibit.plaqueLine(a, null,
+                    drill.title + " \u2014 " + drill.checkableOutcome));
+            card.addView(MatchLabExhibit.plaqueLine(a,
+                    MatchLabExhibit.entryWord("evidenceLabel",
+                            german()),
+                    "Built from: " + drill.source));
+            card.addView(action("Send drill to Session Designer", true, () -> {
                 try {
                     sendToDesigner.accept(MatchReviewEngine.clipDrillDraft(shown, drill));
                 } catch (IllegalArgumentException e) {
@@ -356,8 +435,9 @@ final class MatchReviewScreen {
     private void paintPast() {
         JSONArray rs = engine.reviews();
         if (rs.length() == 0) {
-            body.addView(TrequoUi.stateCard(a, "empty", "No reviews yet",
-                    "Build one from the New review tab. It will be kept here for the follow-up.", null, null));
+            body.addView(MatchLabExhibit.emptyPlaque(a,
+                    "No reviews yet",
+                    "Build one from the New review tab. It will be kept here for the follow-up."));
             return;
         }
         for (int i = 0; i < rs.length(); i++) {
@@ -372,12 +452,15 @@ final class MatchReviewScreen {
             JSONObject prob = engine.problem(r.optString("problemId"));
             JSONObject action0 = r.optJSONObject("action");
             if (prob == null || r.optJSONObject("observed") == null || action0 == null || action0.optJSONObject("linked") == null) {
-                LinearLayout stale = compactCard(a, body, 0);
-                stale.addView(text(a, r.optString("problem"), PremiumUi.HEADLINE_SP, TrequoTheme.TEXT, true));
-                stale.addView(text(a, prob == null
+                LinearLayout stale = room(body);
+                stale.addView(MatchLabExhibit.head(a, r.optString("problem")));
+                stale.addView(MatchLabExhibit.plaqueLine(a,
+                        MatchLabExhibit.entryWord("warningLabel",
+                                german()),
+                        prob == null
                         ? "This review's problem is no longer available. Its training plan and practice settings cannot be shown."
-                        : "This review's stored data is incomplete. Its training plan and practice settings cannot be shown.", TrequoTheme.TEXT_BODY, ORANGE, false));
-                stale.addView(button(a, "Delete this review", false, () ->
+                        : "This review's stored data is incomplete. Its training plan and practice settings cannot be shown."));
+                stale.addView(action("Delete this review", false, () ->
                     // Destructive, no undo (route audit (b) slice 7).
                     ActivityStage.confirmSheetDestructive(a, "Delete this review?",
                             "This stored review will be removed from this device. "
@@ -385,18 +468,21 @@ final class MatchReviewScreen {
                             "Delete", "Keep review", () -> { engine.deleteReview(id); paint(); })));
                 continue;
             }
-            LinearLayout c = compactCard(a, body, 0);
-            c.addView(text(a, r.optString("problem"), PremiumUi.HEADLINE_SP, TrequoTheme.TEXT, true));
+            LinearLayout c = room(body);
+            c.addView(MatchLabExhibit.head(a, r.optString("problem")));
             c.addView(text(a, DateFormat.getDateInstance().format(new Date(r.optLong("at"))) + " · " + r.optJSONObject("observed").optInt("n") + " events logged", TrequoTheme.TEXT_CAPTION, MUTED, false));
-            c.addView(PremiumUi.kicker(a, "EVIDENCE \u00b7 WHEN YOU REVIEWED"));
+            c.addView(MatchLabExhibit.label(a, MatchLabExhibit.entryWord("evidenceLabel", german())));
             c.addView(text(a, r.optJSONObject("observed").optInt("n") + " logged events were the basis. Counts only, not the whole match.", TrequoTheme.TEXT_CAPTION, MUTED, false));
-            c.addView(PremiumUi.kicker(a, "YOUR READING"));
+            c.addView(MatchLabExhibit.label(a, MatchLabExhibit.entryWord("readingLabel", german())));
             c.addView(text(a, "Intended: " + r.optString("principle"), TrequoTheme.TEXT_BODY, INK, false));
             c.addView(text(a, "Interpretation: " + r.optString("interpretation"), TrequoTheme.TEXT_BODY, INK, false));
             JSONArray warn = r.optJSONArray("warnings");
             for (int w = 0; warn != null && w < warn.length(); w++) {
                 JSONObject wn = warn.optJSONObject(w);
-                if (wn != null) c.addView(text(a, "Note: " + wn.optString("msg"), TrequoTheme.TEXT_CAPTION, ORANGE, false));
+                if (wn != null) c.addView(MatchLabExhibit.plaqueLine(a,
+                        MatchLabExhibit.entryWord("warningLabel",
+                                german()),
+                        "Note: " + wn.optString("msg")));
             }
             JSONObject action = r.optJSONObject("action"), linked = action.optJSONObject("linked");
             c.addView(text(a, "Alternative: " + r.optString("alternative") + "\nWould disprove: " + r.optString("disprove"), TrequoTheme.TEXT_CAPTION, MUTED, false));
@@ -404,15 +490,15 @@ final class MatchReviewScreen {
             // move is named, never graded. Reviews stored before this change carry no object.
             JSONObject reasoning = r.optJSONObject("reasoning");
             if (reasoning != null) c.addView(text(a, DecisionEngine.reasoningSummary(reasoning.optJSONObject("checks")), TrequoTheme.TEXT_CAPTION, MUTED, false));
-            c.addView(PremiumUi.kicker(a, "NEXT TRAINING"));
-            c.addView(text(a, action.optString("title"), TrequoTheme.TEXT_HEADING, TrequoTokens.GOLD, true));
+            c.addView(MatchLabExhibit.label(a, MatchLabExhibit.entryWord("nextLabel", german())));
+            c.addView(MatchLabExhibit.head(a, action.optString("title")));
 
             // the session hand-off stays visible: it is the review-to-session step
             JSONObject fu = r.optJSONObject("followUp");
             if (sendToDesigner != null) {
                 EditText band = edit(a, "Age band (optional)", "", 1);
                 EditText squad = edit(a, "Squad size (optional)", "", 1);
-                TextView msg = text(a, "", TrequoTheme.TEXT_CAPTION, ORANGE, false);
+                TextView msg = text(a, "", TrequoTheme.TEXT_CAPTION, MUTED, false);
                 LinearLayout two = new LinearLayout(a);
                 two.setOrientation(LinearLayout.HORIZONTAL);
                 LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(0, -2, 1), lp2 = new LinearLayout.LayoutParams(0, -2, 1);
@@ -420,7 +506,7 @@ final class MatchReviewScreen {
                 two.addView(band, lp1);
                 two.addView(squad, lp2);
                 c.addView(two);
-                c.addView(button(a, "Send to Session Designer", true, () -> {
+                c.addView(action("Send to Session Designer", true, () -> {
                     try {
                         int sq = 0;
                         try { sq = Integer.parseInt(squad.getText().toString().trim()); } catch (NumberFormatException ignored) { /* Non-numeric squad size: sq stays 0 (unknown) in the session draft. */ }
@@ -431,7 +517,7 @@ final class MatchReviewScreen {
                 }));
                 c.addView(msg);
                 c.addView(text(a, "Sends an editable draft. Steps are text outlines, not verified game forms.", TrequoTheme.TEXT_LABEL, MUTED, false));
-                c.addView(button(a, "Add training action to session page", false, () -> {
+                c.addView(action("Add training action to session page", false, () -> {
                     try {
                         JSONArray steps = action.optJSONArray("steps");
                         JSONArray added = new JSONArray();
@@ -492,7 +578,7 @@ final class MatchReviewScreen {
                     fields[k].setInputType(InputType.TYPE_CLASS_NUMBER);
                     ps.addView(fields[k]);
                 }
-                ps.addView(button(a, "Update practice settings", false, () -> {
+                ps.addView(action("Update practice settings", false, () -> {
                     JSONObject given = new JSONObject();
                     try {
                         for (int k = 0; k < fields.length; k++) {
@@ -511,11 +597,14 @@ final class MatchReviewScreen {
 
             LinearLayout fup = fold(a, c, openFolds, id + ":follow", "Follow-up after the next match", fu != null ? "Comparison saved" : "Compare with your current log", fu != null, 0);
             if (fu != null) {
-                fup.addView(text(a, "Follow-up: " + fu.optString("comparison") + "\n" + fu.optString("note"), TrequoTheme.TEXT_BODY, GREEN, false));
+                fup.addView(MatchLabExhibit.plaqueLine(a,
+                        MatchLabExhibit.entryWord("nextStep", german()),
+                        "Follow-up: " + fu.optString("comparison")
+                                + "\n" + fu.optString("note")));
             } else {
                 EditText note = edit(a, "After the next match: what did you see?", "", 2);
                 fup.addView(note);
-                fup.addView(button(a, "Compare with current Match Study log", false, () -> {
+                fup.addView(action("Compare with current Match Study log", false, () -> {
                     try {
                         engine.followUp(id, facts, note.getText().toString(), System.currentTimeMillis());
                         paint();
@@ -534,8 +623,11 @@ final class MatchReviewScreen {
                         guide.title, false, 0);
                 JSONObject savedMark = r.optJSONObject("selfMark");
                 if (savedMark != null) {
-                    mark.addView(text(a, "Self-mark saved: " + savedMark.optInt("checked") + " of " + savedMark.optInt("total")
-                            + " guide points met. A self-mark, not an expert grade.", TrequoTheme.TEXT_BODY, GREEN, false));
+                    mark.addView(MatchLabExhibit.plaqueLine(a,
+                            MatchLabExhibit.entryWord("readLabel",
+                                    german()),
+                            "Self-mark saved: " + savedMark.optInt("checked") + " of " + savedMark.optInt("total")
+                            + " guide points met. A self-mark, not an expert grade."));
                 }
                 mark.addView(text(a, guide.situation, TrequoTheme.TEXT_CAPTION, MUTED, false));
                 final boolean[] checked = new boolean[guide.items.length];
@@ -548,7 +640,7 @@ final class MatchReviewScreen {
                     box.setOnCheckedChangeListener((v, on) -> checked[idx] = on);
                     mark.addView(box);
                 }
-                mark.addView(button(a, "Save self-mark", false, () -> {
+                mark.addView(action("Save self-mark", false, () -> {
                     try {
                         JSONArray arr = new JSONArray();
                         for (boolean b : checked) arr.put(b);
@@ -565,7 +657,7 @@ final class MatchReviewScreen {
             String earlier = coachReplies.get(id);
             if (earlier != null) replyBox.addView(text(a, earlier, TrequoTheme.TEXT_BODY, INK, false));
             LinearLayout ask = fold(a, c, openFolds, id + ":coach", "Challenge this review", "Ask Coach K to push back", earlier != null, 0);
-            ask.addView(button(a, "Ask Coach K to challenge this", false, () -> {
+            ask.addView(action("Ask Coach K to challenge this", false, () -> {
                 // the summary is captured now, so Try again repeats this review's request and no other
                 String question = MatchReviewEngine.coachSummary(r);
                 ReviewUi.askCoach(a, coach, !kv.get("coach.endpoint", "").isEmpty(), replyBox, question,

@@ -35,6 +35,8 @@ final class StageTransportBar extends LinearLayout {
     private static final float[] SPEEDS = {0.5f, 1f, 2f};
     private final AnimatedSceneView scene;
     private final Icon start, play, replay, end;
+    private final LinearLayout startCell, playCell, replayCell, endCell, speedCell;
+    private final TextView playLabel;
     private final TextView speed;
     private final ChalkScrub scrub;
     private boolean fromScene;
@@ -121,6 +123,45 @@ final class StageTransportBar extends LinearLayout {
         }
     }
 
+    /** Exhibit index words follow the app language, never EN-only. */
+    private String word(String en, String de) {
+        Context c = getContext();
+        if (c instanceof MainActivity) return ((MainActivity) c).chrome(en, de);
+        return "de".equals(java.util.Locale.getDefault().getLanguage()) ? de : en;
+    }
+
+    /** One index cell: drawn mark over its word, whole cell is the
+     *  64dp target named in full for TalkBack. */
+    private LinearLayout cell(Context c, String tag, View mark, int markWidthDp, String label,
+                              String description, OnClickListener l) {
+        LinearLayout cell = new LinearLayout(c);
+        cell.setOrientation(VERTICAL);
+        cell.setGravity(Gravity.CENTER);
+        cell.setTag(tag);
+        cell.setMinimumHeight(Math.round(64 * c.getResources().getDisplayMetrics().density));
+        cell.setClickable(true);
+        cell.setFocusable(true);
+        TrequoA11y.buttonRole(cell);
+        cell.setContentDescription(description);
+        cell.setOnClickListener(l);
+        TrequoTheme.pressFeedback(cell);
+        mark.setClickable(false);
+        mark.setFocusable(false);
+        mark.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        cell.addView(mark, new LayoutParams(Math.round(markWidthDp * c.getResources().getDisplayMetrics().density),
+                Math.round(36 * c.getResources().getDisplayMetrics().density)));
+        TextView words = new TextView(c);
+        words.setTag(tag + "-label");
+        words.setText(label);
+        words.setTextColor(TrequoTheme.TEXT_SECONDARY);
+        words.setTextSize(TrequoTheme.TEXT_CAPTION);
+        words.setGravity(Gravity.CENTER);
+        words.setMaxLines(2);
+        words.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        cell.addView(words, new LayoutParams(-1, -2));
+        return cell;
+    }
+
     StageTransportBar(Context c, AnimatedSceneView scene) {
         super(c);
         this.scene = scene;
@@ -128,60 +169,86 @@ final class StageTransportBar extends LinearLayout {
         setOrientation(VERTICAL);
         setBackgroundColor(ExhibitRoom.GROUND);
         setTag("lesson-stage-transport");
-        start = icon(c, Kind.START, "Go to the first frame", v -> { scene.setProgress(0f); refresh(); });
-        play = icon(c, Kind.PAUSE, "Pause or play the scene", v -> { if (scene.isPlaying()) scene.pause(); else scene.play(); refresh(); });
-        replay = icon(c, Kind.REPLAY, "Replay the scene from the start", v -> { scene.replay(); refresh(); });
-        end = icon(c, Kind.END, "Go to the last frame", v -> { scene.setProgress(1f); refresh(); });
+        start = new Icon(c, Kind.START);
+        play = new Icon(c, Kind.PAUSE);
+        replay = new Icon(c, Kind.REPLAY);
+        end = new Icon(c, Kind.END);
+        startCell = cell(c, "lesson-transport-start", start, 36,
+                word("First frame", "Erstes Bild"),
+                word("Go to the first frame", "Zum ersten Bild gehen"),
+                v -> { scene.setProgress(0f); refresh(); });
+        playCell = cell(c, "lesson-transport-play", play, 36,
+                word("Pause", "Pause"),
+                word("Pause or play the scene", "Szene pausieren oder abspielen"),
+                v -> { if (scene.isPlaying()) scene.pause(); else scene.play(); refresh(); });
+        playLabel = (TextView) playCell.findViewWithTag("lesson-transport-play-label");
+        replayCell = cell(c, "lesson-transport-replay", replay, 36,
+                word("Replay", "Wiederholen"),
+                word("Replay the scene from the start", "Szene von vorn wiederholen"),
+                v -> { scene.replay(); refresh(); });
+        endCell = cell(c, "lesson-transport-end", end, 36,
+                word("Last frame", "Letztes Bild"),
+                word("Go to the last frame", "Zum letzten Bild gehen"),
+                v -> { scene.setProgress(1f); refresh(); });
         speed = new TextView(c);
         speed.setTextColor(TrequoTheme.TEXT);
         speed.setTextSize(TrequoTheme.TEXT_BODY);
         speed.setTypeface(TrequoType.headlineUpright(c));
         speed.setGravity(Gravity.CENTER);
-        speed.setMinHeight(Math.round(48 * d));
+        speed.setMinHeight(Math.round(36 * d));
         speed.setMinWidth(Math.round(48 * d));
         speed.setPadding(Math.round(8 * d), 0, Math.round(8 * d), 0);
-        speed.setClickable(true);
-        TrequoA11y.buttonRole(speed);
-        speed.setFocusable(true);
-        speed.setOnClickListener(v -> {
-            float cur = scene.getSpeed(), next = SPEEDS[0];
-            for (float s : SPEEDS) if (s > cur + 0.01f) { next = s; break; }
-            scene.setSpeed(next);
-            refresh();
-        });
+        speed.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        speedCell = cell(c, "lesson-transport-speed", speed, 64,
+                word("Speed", "Tempo"),
+                word("Playback speed. Tap to change.", "Abspieltempo. Tippen zum Ändern."),
+                v -> {
+                    float cur = scene.getSpeed(), next = SPEEDS[0];
+                    for (float sp : SPEEDS) if (sp > cur + 0.01f) { next = sp; break; }
+                    scene.setSpeed(next);
+                    refresh();
+                });
         scrub = new ChalkScrub(c);
+        // Exhibit control index: one square hairline plaque under the
+        // framed scene; scrub rule on top, five named cells below.
+        android.graphics.drawable.GradientDrawable plaque =
+                new android.graphics.drawable.GradientDrawable();
+        plaque.setColor(ExhibitRoom.GROUND);
+        plaque.setStroke(Math.max(1, Math.round(d)), PremiumUi.HAIRLINE);
+        setBackground(plaque);
         addView(scrub, new LayoutParams(-1, Math.round(48 * d))); // 48dp hit area; drawn line stays thin (see ChalkScrub)
         LinearLayout row = new LinearLayout(c);
+        row.setTag("lesson-transport-index");
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(Math.round(8 * d), 0, Math.round(8 * d), Math.round(2 * d));
-        int t = Math.round(48 * d);
-        // evenly spaced across the width: icons and speed read as one control strip, not a media widget in the corner
-        row.addView(start, new LayoutParams(0, t, 1f));
-        row.addView(play, new LayoutParams(0, t, 1f));
-        row.addView(replay, new LayoutParams(0, t, 1f));
-        row.addView(end, new LayoutParams(0, t, 1f));
-        row.addView(speed, new LayoutParams(0, t, 1f));
+        row.setPadding(Math.round(4 * d), 0, Math.round(4 * d), Math.round(6 * d));
+        row.addView(startCell, new LayoutParams(0, -2, 1f));
+        row.addView(playCell, new LayoutParams(0, -2, 1f));
+        row.addView(replayCell, new LayoutParams(0, -2, 1f));
+        row.addView(endCell, new LayoutParams(0, -2, 1f));
+        row.addView(speedCell, new LayoutParams(0, -2, 1f));
         addView(row, new LayoutParams(-1, -2));
         scene.setOnProgressListener(() -> post(this::refresh));
         refresh();
-    }
-
-    private Icon icon(Context c, Kind kind, String description, OnClickListener l) {
-        Icon i = new Icon(c, kind);
-        i.setContentDescription(description);
-        i.setOnClickListener(l);
-        return i;
     }
 
     private void refresh() {
         boolean reduced = TrequoTheme.reduceMotion(getContext());
         boolean playing = scene.isPlaying();
         play.kind = playing ? Kind.PAUSE : Kind.PLAY;
-        play.setContentDescription(reduced ? (scene.getProgress() >= 1f ? "Show the first frame" : "Show the final frame") : (playing ? "Pause the scene" : "Play the scene"));
+        playCell.setContentDescription(reduced
+                ? (scene.getProgress() >= 1f ? word("Show the first frame", "Erstes Bild zeigen")
+                        : word("Show the final frame", "Letztes Bild zeigen"))
+                : (playing ? word("Pause the scene", "Szene pausieren")
+                        : word("Play the scene", "Szene abspielen")));
+        playLabel.setText(reduced
+                ? (scene.getProgress() >= 1f ? word("First frame", "Erstes Bild")
+                        : word("Last frame", "Letztes Bild"))
+                : (playing ? word("Pause", "Pause") : word("Play", "Abspielen")));
         play.invalidate();
         String label = scene.getSpeed() == Math.rint(scene.getSpeed()) ? String.valueOf((int) scene.getSpeed()) : String.valueOf(scene.getSpeed());
         speed.setText(getContext().getString(R.string.lint_b_speed_suffix, label));
-        speed.setContentDescription("Playback speed " + label + "x. Tap to change.");
+        speedCell.setContentDescription(word("Playback speed ", "Abspieltempo ")
+                + label + word("x. Tap to change.", "x. Tippen zum Ändern."));
         fromScene = true;
         scrub.setProgress(scene.getProgress());
         fromScene = false;

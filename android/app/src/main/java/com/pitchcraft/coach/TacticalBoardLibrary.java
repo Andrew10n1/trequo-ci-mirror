@@ -190,9 +190,8 @@ final class TacticalBoardLibrary {
             int phaseCount = ph0 == null ? 0 : ph0.length();
             TextView meta = new TextView(a);
             meta.setTag("board-library-meta");
-            meta.setText(phaseCount + BoardExhibit.word(a,
-                    phaseCount == 1 ? " phase" : " phases",
-                    phaseCount == 1 ? " Phase" : " Phasen"));
+            meta.setText(a.getResources().getQuantityString(
+                    R.plurals.board_library_phases, phaseCount, phaseCount));
             BoardExhibit.caption(meta, ProToolUi.muted(), 12);
             indexRow.addView(meta, new LinearLayout.LayoutParams(0, -2, 1));
             cell.addView(indexRow);

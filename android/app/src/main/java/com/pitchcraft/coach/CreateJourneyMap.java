@@ -48,7 +48,8 @@ final class CreateJourneyMap {
         LinearLayout progressPlaque = CreateStudiosUi.plate(a, false);
         progressPlaque.setTag("create-journey-progress");
         progressPlaque.addView(CreateStudiosUi.label(a,
-                a.getString(R.string.create_journey_progress, doneCount, 4),
+                a.getResources().getQuantityString(
+                        R.plurals.create_journey_progress, 4, doneCount, 4),
                 TrequoTheme.TEXT_MUTED));
         TextView nextLine = TrequoUi.text(a, next >= 0
                         ? a.getString(R.string.create_journey_next_stop, labels[next])
@@ -68,7 +69,8 @@ final class CreateJourneyMap {
                     : R.string.create_journey_upcoming_suffix));
         }
         progressPlaque.setContentDescription(spoken + ". "
-                + a.getString(R.string.create_journey_progress, doneCount, 4)
+                + a.getResources().getQuantityString(
+                        R.plurals.create_journey_progress, 4, doneCount, 4)
                 + ". " + (next >= 0
                         ? a.getString(R.string.create_journey_next_stop, labels[next])
                         : a.getString(R.string.create_journey_complete)));

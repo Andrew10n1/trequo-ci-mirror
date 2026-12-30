@@ -350,10 +350,11 @@ final class MatchSimulatorScreen {
             selectedEventText.setVisibility(View.GONE);
             return;
         }
-        selectedEventText.setText(MatchLabExhibit.markerWord(event.type,
-                        MatchSimulatorPitchView.isOurs(event.team), german())
-                + " \u00b7 " + context.getString(R.string.ui_event_minute,
-                        event.minute, event.text == null ? "" : event.text));
+        selectedEventText.setText(context.getString(R.string.ui_two_parts_dot,
+                MatchLabExhibit.markerWord(event.type,
+                        MatchSimulatorPitchView.isOurs(event.team), german()),
+                context.getString(R.string.ui_event_minute,
+                        event.minute, event.text == null ? "" : event.text)));
         selectedEventText.setVisibility(View.VISIBLE);
     }
 

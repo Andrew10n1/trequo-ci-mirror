@@ -105,7 +105,6 @@
     <string name="cd_show_scenario_reading">Show scenario reading</string>
     <string name="cd_show_train_review_collections">Show train, review and collections</string>
     <string name="cd_show_why_this_door">Show why this door</string>
-    <string name="cd_sixty_seconds_memory">60 seconds. Answer from memory.</string>
     <string name="cd_skip_diagnostic_mission">Skip the diagnostic mission for now</string>
     <string name="cd_start_drill_clock">Start drill clock</string>
     <string name="cd_start_session">Start the session</string>

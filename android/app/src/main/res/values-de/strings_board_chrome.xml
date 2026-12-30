@@ -34,4 +34,8 @@
     <string name="board_rail_move">Bewegen</string>
     <string name="board_rail_defence">Abwehr</string>
     <string name="board_rail_space">Raum</string>
+    <plurals name="board_library_phases">
+        <item quantity="one">%1$d Phase</item>
+        <item quantity="other">%1$d Phasen</item>
+    </plurals>
 </resources>

@@ -469,8 +469,9 @@ final class MatchLabScreen {
         paintStudyTools(moreStudy);
         // Disclosure as plaque action (matchlab7): 56dp hairline
         // row, Show/Hide in words EN+DE, no chevron glyph.
-        final TextView moreToggle = text(a, a.getString(R.string.mlc_unguided_tools)
-                        + " · " + MatchLabExhibit.roomWord("show", german),
+        final TextView moreToggle = text(a, a.getString(R.string.ui_two_parts_dot,
+                        a.getString(R.string.mlc_unguided_tools),
+                        MatchLabExhibit.roomWord("show", german)),
                 TrequoTheme.TEXT_BODY, TrequoWorld.ANALYSE.fg, true);
         moreToggle.setTag("analyse-more-study-toggle");
         moreToggle.setMinHeight(PremiumUi.dp(a, MatchLabExhibit.PLAQUE_MIN_DP));
@@ -483,8 +484,9 @@ final class MatchLabScreen {
         moreToggle.setOnClickListener(v -> {
             boolean show = moreStudy.getVisibility() != View.VISIBLE;
             moreStudy.setVisibility(show ? View.VISIBLE : View.GONE);
-            moreToggle.setText(a.getString(R.string.mlc_unguided_tools)
-                    + " · " + MatchLabExhibit.roomWord(show ? "hide" : "show", german));
+            moreToggle.setText(a.getString(R.string.ui_two_parts_dot,
+                    a.getString(R.string.mlc_unguided_tools),
+                    MatchLabExhibit.roomWord(show ? "hide" : "show", german)));
         });
         a.body.addView(moreToggle);
         a.body.addView(moreStudy);

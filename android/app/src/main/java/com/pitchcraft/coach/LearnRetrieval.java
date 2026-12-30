@@ -391,9 +391,9 @@ final class LearnRetrieval {
                     r.setClickable(false);
                     r.setFocusable(false);
                     if (j == correct) {
-                        r.setText("\u2713 " + r.getText());
+                        r.setText(a.getString(R.string.learn_recall_row_correct, r.getText()));
                     } else if (j == choice) {
-                        r.setText("\u2715 " + r.getText());
+                        r.setText(a.getString(R.string.learn_recall_row_wrong, r.getText()));
                     } else {
                         r.setAlpha(0.55f);
                     }

@@ -34,8 +34,6 @@
     <string name="lint_a_club_photo_head">FUSSBALLWELT · ECHTE FOTOGRAFIE</string>
     <string name="lint_a_club_photo_note">Jeder Ort behält seinen Verein oder seine Person: Nur das Foto wechselt. Tippe auf das Foto für das nächste. Fotos werden auf dem Bildschirm mit Quellenangabe versehen: Gezeigt werden nur lizenzgeprüfte mitgelieferte Fotos, und Online-Fotos stammen von Wikimedia Commons unter freien Lizenzen. Keine Verbindung zu den gezeigten Vereinen oder Personen.</string>
     <string name="lint_a_coachk_asking">Coach K wird gefragt…</string>
-    <string name="lint_a_coachk_sees_open">▾ Was Coach K sieht und was nicht</string>
-    <string name="lint_a_coachk_sees_closed">▸ Was Coach K sieht und was nicht</string>
     <string name="lint_a_create_why_door_open">Warum diese Tür  ‹</string>
     <string name="lint_a_create_why_door_closed">Warum diese Tür  ›</string>
     <string name="lint_a_djugend_timer">Timer: %1$s</string>
@@ -60,7 +58,6 @@
     </plurals>
     <string name="lint_a_game_flags_open">▾ Wie Flags funktionieren</string>
     <string name="lint_a_game_flags_closed">▸ Wie Flags funktionieren</string>
-    <string name="lint_a_time">Zeit</string>
     <string name="lint_a_halftime_clock">00:00 · Zeit</string>
     <string name="lint_a_halftime_newer_copy">Eine neuere StatsBomb-Kopie wurde heruntergeladen. Für diesen Versuch gelten weiter die oben gezeigten Fakten.</string>
     <string name="lint_a_halftime_stored_copy">Aktualisierung nicht möglich; diese Übung nutzt die gespeicherte Kopie.</string>
@@ -68,15 +65,6 @@
     <string name="lint_a_check_order">Reihenfolge prüfen</string>
     <string name="lint_a_completed">Abgeschlossen</string>
     <string name="lint_a_sequence_right_place">%1$d von %2$d an der richtigen Stelle. %3$s</string>
-    <string name="lint_a_learn_hide_track_library">Gesamte Lernpfad-Bibliothek ausblenden  ‹</string>
-    <plurals name="lint_a_learn_browse_tracks">
-        <item quantity="one">"%1$d Lernpfad durchsehen  ›"</item>
-        <item quantity="other">"Alle %1$d Lernpfade durchsehen  ›"</item>
-    </plurals>
-    <string name="lint_a_learn_train_review_open">Trainieren, Wiederholen &amp; Sammlungen  ‹</string>
-    <string name="lint_a_learn_train_review_closed">Trainieren, Wiederholen &amp; Sammlungen  ›</string>
-    <string name="lint_a_learn_hide_section">Gesamten Abschnitt ausblenden  ‹</string>
-    <string name="lint_a_learn_see_section">Gesamten Abschnitt ansehen  ›</string>
     <string name="lint_a_learn_fewer_stories">▾ Weniger Geschichten anzeigen</string>
     <plurals name="lint_a_learn_more_stories">
         <item quantity="one">▸ %1$d weitere Geschichte anzeigen</item>

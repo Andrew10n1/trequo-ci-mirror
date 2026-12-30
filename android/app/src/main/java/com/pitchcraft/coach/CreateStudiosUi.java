@@ -450,11 +450,11 @@ final class CreateStudiosUi {
                             : R.string.create_state_closed),
                     TrequoTheme.TEXT_MUTED));
             copy.addView(caption(c, isGap
-                    ? c.getString(R.string.create_route_gap_line, gap)
+                    ? c.getResources().getQuantityString(R.plurals.create_route_gap_line, gap, gap)
                     : isOver
-                    ? c.getString(R.string.create_route_over_line, -gap)
-                    : c.getString(R.string.create_route_chapter_line,
-                            minutes[i], start[i])));
+                    ? c.getResources().getQuantityString(R.plurals.create_route_over_line, -gap, -gap)
+                    : c.getResources().getQuantityString(R.plurals.create_route_chapter_line,
+                            minutes[i], minutes[i], start[i])));
             if (!isGap && !isOver && focus != null && i < focus.length
                     && focus[i] != null && !focus[i].trim().isEmpty()) {
                 copy.addView(caption(c, focus[i].trim()));
@@ -483,15 +483,17 @@ final class CreateStudiosUi {
             trackLp.leftMargin = PremiumUi.dp(c, 52);
             seg.addView(track, trackLp);
             seg.setContentDescription(isGap
-                    ? c.getString(R.string.create_route_unallocated_cd, gap, target)
+                    ? c.getResources().getQuantityString(
+                            R.plurals.create_route_unallocated_cd, gap, gap, target)
                     : isOver
-                    ? c.getString(R.string.create_route_over_cd, -gap, target)
+                    ? c.getResources().getQuantityString(
+                            R.plurals.create_route_over_cd, -gap, -gap, target)
                     : names != null && i < names.length
                             && names[i] != null && !names[i].trim().isEmpty()
-                    ? c.getString(R.string.create_hub_chapter_cd,
-                            i + 1, names[i].trim(), minutes[i], start[i])
-                    : c.getString(R.string.create_route_chapter_cd,
-                            i + 1, minutes[i], start[i])
+                    ? c.getResources().getQuantityString(R.plurals.create_hub_chapter_cd,
+                            minutes[i], i + 1, names[i].trim(), minutes[i], start[i])
+                    : c.getResources().getQuantityString(R.plurals.create_route_chapter_cd,
+                            minutes[i], i + 1, minutes[i], start[i])
                             + (hot ? c.getString(R.string.create_hub_chapter_open) : ""));
             if (onSelect != null && !isGap && !isOver) {
                 seg.setClickable(true);
@@ -507,7 +509,8 @@ final class CreateStudiosUi {
             box.addView(seg, new LinearLayout.LayoutParams(-1, -2));
         }
         String caption = target > 0
-                ? c.getString(R.string.create_route_target_caption, total, target)
+                ? c.getResources().getQuantityString(
+                        R.plurals.create_route_target_caption, target, total, target)
                         + " \u00b7 " + routeCaption(c, minutes.length, total)
                                 .replaceAll(" \u00b7 .*", "")
                 : routeCaption(c, minutes.length, total);
@@ -517,8 +520,10 @@ final class CreateStudiosUi {
         cp.topMargin = PremiumUi.dp(c, 8);
         box.addView(cap, cp);
         box.setContentDescription(c.getString(R.string.create_route_cd, caption)
-                + (gap > 0 ? c.getString(R.string.create_route_unallocated_suffix, gap) : "")
-                + (gap < 0 ? c.getString(R.string.create_route_over_suffix, -gap) : ""));
+                + (gap > 0 ? c.getResources().getQuantityString(
+                        R.plurals.create_route_unallocated_suffix, gap, gap) : "")
+                + (gap < 0 ? c.getResources().getQuantityString(
+                        R.plurals.create_route_over_suffix, -gap, -gap) : ""));
         return box;
     }
 

@@ -34,4 +34,8 @@
     <string name="board_rail_move">Move</string>
     <string name="board_rail_defence">Defence</string>
     <string name="board_rail_space">Space</string>
+    <plurals name="board_library_phases">
+        <item quantity="one">%1$d phase</item>
+        <item quantity="other">%1$d phases</item>
+    </plurals>
 </resources>

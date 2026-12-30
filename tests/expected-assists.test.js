@@ -145,3 +145,46 @@ test("empty and xG-less linkage refuse; malformed input never throws", () => {
   assert.equal(noXg.resolved, 1);
   assert.match(noXg.reasonEn, /none of their shots carries provider xG/);
 });
+
+test("unusable provider xG counts as unknown, never clamped (Java mirror)", () => {
+  const r = X.compute([
+    pass("p1", "A", "Creator One"), pass("p2", "A", "Creator One"),
+    pass("p3", "A", "Creator One"), pass("p4", "A", "Creator One"),
+    shot("s1", "A", "Shooter One", 1.5, "p1", "Goal"),
+    shot("s2", "A", "Shooter One", -0.2, "p2"),
+    shot("s3", "A", "Shooter One", NaN, "p3"),
+    shot("s4", "A", "Shooter One", 0.25, "p4"),
+    shot("s5", "A", "Shooter One", 0, ""),
+  ]);
+  assert.equal(r.valid, true);
+  assert.equal(r.invalidXg, 3);
+  assert.equal(r.shotsWithXg, 2); // 0.25 + recorded 0.00, both usable
+  assert.equal(r.shotsNoXg, 3);
+  assert.equal(r.linkedNoXg, 3);
+  assert.equal(r.credited, 1);
+  approx(r.totalXg, 0.25, 1e-9, "only usable xG enters the total");
+  approx(r.creditedXa, 0.25, 1e-9, "1.5 never credits a clamped 1.00");
+  assert.match(X.headlineEn(r), /3 shot\(s\) carried unusable provider xG/);
+  assert.match(X.headlineDe(r), /3 Schuss\/Schüsse trugen unverwertbares Anbieter-xG/);
+  assert.match(X.guidedEn(r)[0], /never clamped/);
+  assert.match(X.guidedDe(r)[0], /nie geklemmt/);
+  // All-invalid linkage refuses and states the count in both languages.
+  const bad = X.compute([pass("p1", "A", "Creator One"),
+    shot("s1", "A", "Shooter One", 1.5, "p1")]);
+  assert.equal(bad.valid, false);
+  assert.equal(bad.invalidXg, 1);
+  approx(bad.totalXg, 0, 1e-9, "invalid xG is not a total");
+  assert.match(bad.reasonEn, /never clamped to 0 or 1/);
+  assert.match(bad.reasonDe, /nie auf 0 oder 1 geklemmt/);
+  // Raw StatsBomb shape: statsbomb_xg outside [0,1] is invalid too.
+  const raw = X.compute([
+    { id: "p1", type: { name: "Pass" }, team: { name: "A" },
+      player: { name: "Creator One" } },
+    { id: "s1", type: { name: "Shot" }, team: { name: "A" },
+      player: { name: "Shooter One" },
+      shot: { statsbomb_xg: "0.40", key_pass_id: "p1",
+        outcome: { name: "Goal" } } },
+  ]);
+  assert.equal(raw.valid, false);
+  assert.equal(raw.invalidXg, 1);
+});

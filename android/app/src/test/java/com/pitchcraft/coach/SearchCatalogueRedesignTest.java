@@ -1866,4 +1866,155 @@ public class SearchCatalogueRedesignTest {
         assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
         AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
     }
+
+    /** Ceilinged plaque wall + closing reserve (search15): plaque
+        labels were the family's one uncapped text (12sp shared
+        label = 24sp effective at XL, wrapping into ellipsize and
+        pushing the index under the dock at 320dp/XL); the narrow
+        headline still wrapped DE to two lines at the 32sp cap;
+        featured exits hung outside their plate; the closing line
+        had no family air under it against the oversized XL dock.
+        Pins the pure ceiling/reserve/plate rules. Pure. */
+    @Test public void ceilingRules() {
+        assertEquals(12f, GlobalSearchScreen.LABEL_SP, 0.001f);
+        assertEquals(15f, GlobalSearchScreen.LABEL_MAX_EFFECTIVE_SP,
+                0.001f);
+        assertEquals(12f, GlobalSearchScreen.labelSp(1f), 0.001f);
+        assertEquals(12f, GlobalSearchScreen.labelSp(0.85f), 0.001f);
+        assertTrue("label effective <= 15sp at 1.3x",
+                GlobalSearchScreen.labelSp(1.3f) * 1.3f <= 15.001f);
+        assertEquals(7.5f, GlobalSearchScreen.labelSp(2f), 0.001f);
+        assertTrue("label effective <= 15sp at XL",
+                GlobalSearchScreen.labelSp(2f) * 2f <= 15.001f);
+        assertTrue("narrow headline effective <= 28sp",
+                GlobalSearchScreen.headlineSp(320, 2f) * 2f <= 28.001f);
+        assertEquals(28f, GlobalSearchScreen.headlineSp(320, 1f),
+                0.001f);
+        assertTrue("wide XL headline effective <= 32sp",
+                GlobalSearchScreen.headlineSp(411, 2f) * 2f <= 32.001f);
+        assertEquals(34f, GlobalSearchScreen.headlineSp(411, 1f),
+                0.001f);
+        assertEquals(28, GlobalSearchScreen.closingReserveDp(true));
+        assertEquals(20, GlobalSearchScreen.closingReserveDp(false));
+        assertTrue(GlobalSearchScreen.exitsInsidePlate(1));
+        assertFalse(GlobalSearchScreen.exitsInsidePlate(2));
+        assertFalse(GlobalSearchScreen.exitsInsidePlate(0));
+    }
+
+    /** Render assertions (411): plaque labels at resting size,
+        closing reserve under the wall, featured exits inside
+        their plate, gold once. */
+    @Test public void ceilingRenders411() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        float density = a.getResources().getDisplayMetrics().density;
+        TextView title = (TextView) a.body.findViewWithTag(
+                "search-catalogue-label");
+        assertTrue("title label ceiling resting: "
+                        + title.getTextSize() / density,
+                title.getTextSize() / density <= 15.5f);
+        TextView route = (TextView) a.body.findViewWithTag(
+                "search-sequence");
+        assertTrue("route label ceiling resting",
+                route.getTextSize() / density <= 15.5f);
+        TextView end = (TextView) a.body.findViewWithTag(
+                "search-wall-end");
+        assertNotNull("wall end", end);
+        assertTrue("wall-end label ceiling resting",
+                end.getTextSize() / density <= 15.5f);
+        View results = a.body.findViewWithTag("search-results");
+        assertNotNull("results column", results);
+        assertTrue("closing reserve resting: "
+                        + results.getPaddingBottom(),
+                results.getPaddingBottom()
+                        >= GlobalSearchScreen.closingReserveDp(false)
+                                * density - 1);
+        assertTrue(tagged(a, "search-concept-row").size() >= 3);
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        field.setText("pressing");
+        ShadowLooper.idleMainLooper();
+        boolean featuredExitsInside = false;
+        for (View exits : tagged(a, "search-entry-exits")) {
+            if (hasAncestorTag(exits, "search-entry-featured")) {
+                featuredExitsInside = true;
+            }
+        }
+        assertTrue("featured exits inside plate", featuredExitsInside);
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (320dp/XL): every plaque label under
+        the 15sp ceiling (was 24sp effective), narrow headline
+        one exhibit line, compact closing reserve against the
+        oversized dock, concept index starts, gold once. */
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void ceilingRenders320Xl() throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        float density = a.getResources().getDisplayMetrics().density;
+        for (String tag : new String[] {"search-catalogue-label",
+                "search-sequence", "search-ledger-summary",
+                "search-wall-end"}) {
+            TextView label = (TextView) a.body.findViewWithTag(tag);
+            assertNotNull(tag, label);
+            assertTrue(tag + " effective <= 15sp: "
+                            + label.getTextSize() / density,
+                    label.getTextSize() / density <= 15.5f);
+        }
+        TextView headline = (TextView) a.body.findViewWithTag(
+                "search-headline");
+        assertTrue("narrow headline effective <= 28sp: "
+                        + headline.getTextSize() / density,
+                headline.getTextSize() / density <= 28.5f);
+        View results = a.body.findViewWithTag("search-results");
+        assertTrue("compact closing reserve: "
+                        + results.getPaddingBottom(),
+                results.getPaddingBottom()
+                        >= GlobalSearchScreen.closingReserveDp(true)
+                                * density - 1);
+        View rail = a.body.findViewWithTag("search-rail");
+        assertEquals("rail holds Back alone narrow", 1,
+                ((ViewGroup) rail).getChildCount());
+        assertTrue(tagged(a, "search-concept-row").size() >= 3);
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (DE 320dp): German catalogue title
+        whole under the ceiling, compact closing reserve, gold
+        once, never silent English. */
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void ceilingRendersDe320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        for (int i = 0; i < 100
+                && tagged(a, "search-concept-row").size() < 3; i++) {
+            ShadowLooper.idleMainLooper();
+            Thread.sleep(100);
+        }
+        assertTrue("DE 320 concept index settled",
+                tagged(a, "search-concept-row").size() >= 3);
+        float density = a.getResources().getDisplayMetrics().density;
+        TextView title = (TextView) a.body.findViewWithTag(
+                "search-catalogue-label");
+        assertEquals(GlobalSearchScreen.catalogueTitleLabel(true),
+                title.getText().toString());
+        assertTrue("DE title label ceiling",
+                title.getTextSize() / density <= 15.5f);
+        View results = a.body.findViewWithTag("search-results");
+        assertTrue("DE compact closing reserve",
+                results.getPaddingBottom()
+                        >= GlobalSearchScreen.closingReserveDp(true)
+                                * density - 1);
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+    }
 }

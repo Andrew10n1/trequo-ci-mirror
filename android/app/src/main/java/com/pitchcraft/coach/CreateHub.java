@@ -231,8 +231,8 @@ final class CreateHub {
         p.addView(PremiumUi.sectionHead(a, a.getString(R.string.create_hub_teaching_week)));
         LinearLayout load = CreateStudiosUi.plate(a, false);
         load.setTag("create-week-load");
-        TextView loadLine = a.text(a.getString(R.string.create_hub_load_line,
-                        w.totalLoad(),
+        TextView loadLine = a.text(a.getResources().getQuantityString(
+                        R.plurals.create_hub_load_line, w.totalLoad(), w.totalLoad(),
                         String.format(Locale.US, "%+.0f%%", w.changePercent()),
                         String.format(Locale.US, "%.2f", w.monotony())),
                 PremiumUi.TITLE_SP, MainActivity.NAVY, true);
@@ -265,8 +265,8 @@ final class CreateHub {
             // enum + "12u" over empty room. Every field now
             // stands on the plaque, EN+DE, load in words.
             p.addView(plaqueLine(dayIndex, code, weekFocus(d.focus()),
-                    a.getString(R.string.create_week_load_units,
-                            d.loadUnits(), d.intensityCapPercent()),
+                    a.getResources().getQuantityString(R.plurals.create_week_load_units,
+                            d.loadUnits(), d.loadUnits(), d.intensityCapPercent()),
                     a.getString(WEEK_CUE[dayIndex]),
                     a.getString(WEEK_COMMIT[dayIndex]), weekDetail));
             dayIndex++;
@@ -767,8 +767,8 @@ final class CreateHub {
             // dropped at 320dp/XL, hiding the chapter length,
             // and open was said by gold hairline + ink alone.
             copy.addView(CreateStudiosUi.caption(a,
-                    a.getString(R.string.create_hub_chapter_minutes,
-                            block.optInt("minutes"))));
+                    a.getResources().getQuantityString(R.plurals.create_hub_chapter_minutes,
+                            block.optInt("minutes"), block.optInt("minutes"))));
             copy.addView(CreateStudiosUi.label(a, a.getString(open
                     ? R.string.create_state_open
                     : R.string.create_state_closed),
@@ -788,7 +788,8 @@ final class CreateHub {
             chapter.addView(head);
             head.setImportantForAccessibility(
                     View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-            chapter.setContentDescription(a.getString(R.string.create_hub_chapter_cd,
+            chapter.setContentDescription(a.getResources().getQuantityString(
+                            R.plurals.create_hub_chapter_cd, block.optInt("minutes"),
                             i + 1, block.optString("name"), block.optInt("minutes"), starts[i])
                     + (open ? a.getString(R.string.create_hub_chapter_open) : ""));
             chapter.setClickable(true);
@@ -1218,8 +1219,8 @@ final class CreateHub {
                 DrillLibraryData.Match m = found.get(i);
                 DrillLibraryData.Drill d = m.drill;
                 LinearLayout row = CreateStudiosUi.drillCard(a, i, d.cat, d.name,
-                        a.getString(R.string.create_hub_drill_meta,
-                                DrillLibraryData.levelLabel(d.level), d.dur, d.players),
+                        a.getResources().getQuantityString(R.plurals.create_hub_drill_meta,
+                                d.players, DrillLibraryData.levelLabel(d.level), d.dur, d.players),
                         a.getString(R.string.create_hub_drill_reason,
                                 conceptReason(chosen, m.reason)), d.why);
                 row.setTag("related-drill:" + d.id);
@@ -1276,8 +1277,8 @@ final class CreateHub {
                 a.store.get("session.objective", unspecified))).append("\n");
         report.append(a.getString(R.string.create_report_setup,
                 a.store.get("session.setup", unspecified))).append("\n");
-        report.append(a.getString(R.string.create_report_total,
-                sessionDuration(blocks))).append("\n\n");
+        report.append(a.getResources().getQuantityString(R.plurals.create_report_total,
+                sessionDuration(blocks), sessionDuration(blocks))).append("\n\n");
         for (int i = 0; i < blocks.length(); i++) {
             JSONObject item = blocks.optJSONObject(i);
             if (item != null) report.append(item.optInt("minutes")).append(" min · ")

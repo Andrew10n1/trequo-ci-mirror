@@ -924,4 +924,87 @@ public class MatchLabSimulatorExhibitTest {
                 room.getMeasuredHeight() > 0);
         assertPlaqueGrammar(room, "record-room-320xl-de");
     }
+
+    @Test public void entryWordsEnDe() {
+        assertEquals("Match simulator \u00b7 Setup",
+                MatchLabExhibit.entryWord("setupLabel", false));
+        assertEquals("Spiel-Simulator \u00b7 Einrichtung",
+                MatchLabExhibit.entryWord("setupLabel", true));
+        assertTrue(MatchLabExhibit.entryWord("readBody", false)
+                .contains("withheld rather than invented"));
+        assertTrue(MatchLabExhibit.entryWord("readBody", true)
+                .contains("statt erfunden"));
+        assertEquals("selected",
+                MatchLabExhibit.entryWord("selected", false));
+        assertEquals("ausgew\u00e4hlt",
+                MatchLabExhibit.entryWord("selected", true));
+        assertEquals("Deine Lesart",
+                MatchLabExhibit.entryWord("readingLabel", true));
+    }
+
+    @Test public void entryRoomsArePlaquesSelectedWordVisible() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout room = MatchLabExhibit.plaque(c);
+        room.addView(MatchLabExhibit.label(c,
+                MatchLabExhibit.entryWord("setupLabel", false)));
+        room.addView(MatchLabExhibit.displayHead(c,
+                "Set up the match"));
+        room.addView(MatchLabExhibit.uncertaintyPlaque(c, false,
+                MatchLabExhibit.entryWord("readBody", false)));
+        TextView chosen = MatchLabExhibit.choiceTab(c,
+                "League game \u00b7 " + MatchLabExhibit.entryWord(
+                        "selected", false), true, false, () -> { });
+        chosen.setTag("matchsim.context.league");
+        room.addView(chosen);
+        room.addView(MatchLabExhibit.dataRow(c,
+                MatchLabExhibit.entryWord("figuresSpoken", false),
+                "3 \u2013 1"));
+        room.addView(MatchLabExhibit.emptyPlaque(c,
+                "No events logged", "Log events first."));
+        assertPlaqueGrammar(room, "entry-room");
+        assertTrue(String.valueOf(chosen.getText())
+                .contains("selected"));
+        assertTrue(String.valueOf(chosen.getContentDescription())
+                .contains("selected"));
+        int uncertaintyAt = -1, dataAt = -1, at = 0;
+        for (View v : all(room)) {
+            if ("matchlab-uncertainty-plaque".equals(v.getTag())
+                    && uncertaintyAt < 0) uncertaintyAt = at;
+            if ("matchlab-data-row".equals(v.getTag()) && dataAt < 0) {
+                dataAt = at;
+            }
+            at++;
+        }
+        assertTrue("uncertainty above figures",
+                uncertaintyAt >= 0 && uncertaintyAt < dataAt);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp", fontScale = 2.0f)
+    public void entryRoomSurvives320XlDe() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout room = MatchLabExhibit.plaque(c);
+        room.addView(MatchLabExhibit.label(c,
+                MatchLabExhibit.entryWord("reviewLabel", true)));
+        room.addView(MatchLabExhibit.displayHead(c,
+                "Spiel-R\u00fcckblick"));
+        room.addView(MatchLabExhibit.uncertaintyPlaque(c, true,
+                MatchLabExhibit.entryWord("readBody", true)));
+        room.addView(MatchLabExhibit.choiceTab(c,
+                "Neue R\u00fcckschau \u00b7 " + MatchLabExhibit
+                        .entryWord("selected", true),
+                true, true, () -> { }));
+        room.addView(MatchLabExhibit.emptyPlaque(c,
+                MatchLabExhibit.entryWord("emptyHead", true),
+                MatchLabExhibit.entryWord("nextStep", true)));
+        room.measure(View.MeasureSpec.makeMeasureSpec(
+                        Math.round(320 * c.getResources()
+                                .getDisplayMetrics().density),
+                        View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0,
+                        View.MeasureSpec.UNSPECIFIED));
+        assertTrue("320XL DE entry room has height",
+                room.getMeasuredHeight() > 0);
+        assertPlaqueGrammar(room, "entry-room-320xl-de");
+    }
 }

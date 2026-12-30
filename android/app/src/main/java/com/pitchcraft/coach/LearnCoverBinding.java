@@ -132,7 +132,8 @@ final class LearnCoverBinding {
 
         /** Spoken cover label in the app language (Learn3). */
         String contentLabel(Context context) {
-            return context.getString(R.string.learn_cover_cd, num, title,
+            return context.getResources().getQuantityString(
+                    R.plurals.learn_cover_cd, totalLessons, num, title,
                     proficient, totalLessons, subtitle(context));
         }
 

@@ -6,7 +6,9 @@
 // remaining shipped copies were hand-synced. This tool syncs them and
 // fail-closed validates the wiring contract before anything is written:
 //   18 track lessons, 88 drills, 84 plannable, exactly the 4 known blocked
-//   drills stay blocked (sourceReleased=false), players.max authored for
+//   drills stay blocked (sourceReleased=false), the mental-area pool the
+//   session engine draws mental-focus sessions from holds 16 released drills
+//   (content65; was 8/88, thinnest of the five areas), players.max authored for
 //   every drill except the blocked video drill (never guessed), EN curated
 //   parity for all 18 lessons + 88 drills, content/asset byte parity.
 // Safety labels are carried verbatim from content; this tool invents no
@@ -128,11 +130,28 @@ function validate({ track, drills, library, translations }) {
       failures.push(`drill ${d.id} EN setup has no field measure`);
     }
   }
+  // Mental pool (content65): DJugendSessionEngine fills a mental-focus
+  // session from areas containing "mental"; at 8/88 that was the thinnest
+  // area by far (kognitiv 54, technisch-koordinativ 50, sozial 28,
+  // koerperlich 21). Eight drills whose core demand is mental (reaction
+  // after loss, courage, composure, frustration tolerance) now carry the
+  // area plus a guided mental coaching point DE+EN. Pin the pool so it
+  // cannot silently shrink back, and keep every mental drill plannable.
+  const mentalDrills = drillList.filter((d) => ((meta[d.id] || {}).areas || []).includes("mental"));
+  if (mentalDrills.length !== 16) {
+    failures.push(`mental-area drills ${mentalDrills.length} != 16`);
+  }
+  for (const d of mentalDrills) {
+    if (!(meta[d.id] && meta[d.id].sourceReleased)) {
+      failures.push(`mental drill ${d.id} is not sourceReleased (planner cannot use it)`);
+    }
+  }
   if (!/geprüft für persönliche Nutzung|checked for personal use/.test(JSON.stringify(translations && translations.status || ""))) {
     failures.push("translations status must keep the checked-for-personal-use label");
   }
   return { failures, counts: { lessons: lessons.length, drills: drillList.length,
-    plannable: plannable.length, blocked: blocked.length, quizItems } };
+    plannable: plannable.length, blocked: blocked.length, quizItems,
+    mentalDrills: mentalDrills.length } };
 }
 
 function loadRepo(root) {

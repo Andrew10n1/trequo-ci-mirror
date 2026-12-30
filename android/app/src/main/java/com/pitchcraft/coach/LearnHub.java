@@ -445,7 +445,8 @@ final class LearnHub {
             heading.setClickable(true);
             TrequoA11y.buttonRole(heading);
             heading.setFocusable(true);
-            heading.setContentDescription(a.getString(R.string.learn_catalogue_track_cd,
+            heading.setContentDescription(a.getResources().getQuantityString(
+                    R.plurals.learn_catalogue_track_cd, totalLessons,
                     track.optInt("num"), track.optString("name"),
                     track.optString("purpose"), proficient, totalLessons,
                     nextTitle.isEmpty() ? "" : a.getString(
@@ -1944,7 +1945,8 @@ final class LearnHub {
                 // 56dp, not 52: the "n/344" label at side*.24f overflowed the ring's inner
                 // circle at 52dp and touched the arc.
                 new LinearLayout.LayoutParams(PremiumUi.dp(a, 56), PremiumUi.dp(a, 56)));
-        ringBox.setContentDescription(a.getString(R.string.learn_catalogue_academy_cd,
+        ringBox.setContentDescription(a.getResources().getQuantityString(
+                R.plurals.learn_catalogue_academy_cd, a.curriculum.lessonCount(),
                 mastered, a.curriculum.lessonCount()));
         header.addView(ringBox, new LinearLayout.LayoutParams(-2, -2));
         EditorialUi.addSpaced(a, into, header, 18, 2);

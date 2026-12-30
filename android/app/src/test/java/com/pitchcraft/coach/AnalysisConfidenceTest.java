@@ -109,6 +109,25 @@ public class AnalysisConfidenceTest {
         assertLabel(reading, "Approx.");
         assertLabel(reading, "not uncertainty in the provider xG model");
 
+        // Finite but outside [0,1] is unusable too: excluded and stated,
+        // never clamped to a certain 1.00 or a recorded 0.00. Recorded
+        // 0.00 itself stays a usable shot.
+        AnalysisConfidence.XgSum mixed = AnalysisConfidence.xgSum(
+                new double[]{0.5, 1.5, -0.2, 0.0});
+        assertEquals(2, mixed.shots);
+        assertEquals(2, mixed.excluded);
+        assertEquals(0.5, mixed.sum, 1e-9);
+        assertTrue(mixed.reading("xG", false).contains("2 value(s) were unusable"));
+        assertTrue(mixed.reading("xG", false).contains("never clamped"));
+        assertTrue(mixed.reading("xG", true).contains("2 Wert(e) waren unverwertbar"));
+        assertTrue(mixed.reading("xG", true).contains("nie auf 0 oder 1 geklemmt"));
+        AnalysisConfidence.XgSum allBad = AnalysisConfidence.xgSum(
+                new double[]{1.5, Double.NaN});
+        assertFalse(allBad.defined());
+        assertEquals(2, allBad.excluded);
+        assertTrue(allBad.reading("xG", false).contains("2 value(s) were unusable"));
+        assertTrue(allBad.reading("xG", true).contains("unverwertbar"));
+
         assertFalse(AnalysisConfidence.xgSum((double[]) null).defined());
         assertTrue(AnalysisConfidence.xgSum(new double[0]).reading("xG")
                 .contains("no shots with provider xG"));

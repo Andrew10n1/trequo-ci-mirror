@@ -450,7 +450,6 @@
     <string name="erase_all_progress_title">Erasing…</string>
     <string name="erase_all_progress_body">Removing everything Trequo stores on this device. Keep the app open — it restarts by itself when this is done.</string>
     <string name="djugend_basis_none">No source; coach\'s assessment</string>
-    <string name="djugend_door_subtitle">Training, exercises, players</string>
     <string name="djugend_draft_missing">The source text is not available.</string>
     <string name="djugend_draft_status">From DFB sources — owner-approved 21 Dec 2026 for personal DE use; EN curated, checked for personal use. Every statement shows its type and source.</string>
     <string name="djugend_ev_praxis">Practice recommendation, unchecked</string>
@@ -800,7 +799,6 @@
     <string name="coaching_board_export_corrupt">Export unreadable board copy</string>
     <string name="coaching_favourites_only">Favourites only</string>
     <string name="coaching_recents">Recently opened</string>
-    <string name="coaching_notebook_title">Football Notebook</string>
     <string name="coaching_notebook_search">Search notes and lesson answers</string>
     <string name="coaching_notebook_new">New note</string>
     <string name="coaching_notebook_tags">Tags (e.g. pressing, U15)</string>

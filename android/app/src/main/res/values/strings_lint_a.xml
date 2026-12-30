@@ -34,8 +34,6 @@
     <string name="lint_a_club_photo_head">FOOTBALL WORLD · REAL PHOTOGRAPHY</string>
     <string name="lint_a_club_photo_note">Each place keeps its club or person: only the photograph changes. Tap the photo for the next one. Photos are credited on screen: only licence-verified bundled photos are shown, and any online photos come from Wikimedia Commons under free licences. Not affiliated with the clubs or people shown.</string>
     <string name="lint_a_coachk_asking">Asking Coach K…</string>
-    <string name="lint_a_coachk_sees_open">▾ What Coach K sees and what it does not</string>
-    <string name="lint_a_coachk_sees_closed">▸ What Coach K sees and what it does not</string>
     <string name="lint_a_create_why_door_open">Why this door  ‹</string>
     <string name="lint_a_create_why_door_closed">Why this door  ›</string>
     <string name="lint_a_djugend_timer">Timer: %1$s</string>
@@ -60,7 +58,6 @@
     </plurals>
     <string name="lint_a_game_flags_open">▾ How flags work</string>
     <string name="lint_a_game_flags_closed">▸ How flags work</string>
-    <string name="lint_a_time">Time</string>
     <string name="lint_a_halftime_clock">00:00 · time</string>
     <string name="lint_a_halftime_newer_copy">A newer StatsBomb copy was downloaded. This attempt keeps the facts shown above.</string>
     <string name="lint_a_halftime_stored_copy">Could not refresh; this exercise is using the stored copy.</string>
@@ -68,15 +65,6 @@
     <string name="lint_a_check_order">Check order</string>
     <string name="lint_a_completed">Completed</string>
     <string name="lint_a_sequence_right_place">%1$d of %2$d in the right place. %3$s</string>
-    <string name="lint_a_learn_hide_track_library">Hide the full track library  ‹</string>
-    <plurals name="lint_a_learn_browse_tracks">
-        <item quantity="one">"Browse all %1$d track  ›"</item>
-        <item quantity="other">"Browse all %1$d tracks  ›"</item>
-    </plurals>
-    <string name="lint_a_learn_train_review_open">Train, review &amp; collections  ‹</string>
-    <string name="lint_a_learn_train_review_closed">Train, review &amp; collections  ›</string>
-    <string name="lint_a_learn_hide_section">Hide the full section  ‹</string>
-    <string name="lint_a_learn_see_section">See the full section  ›</string>
     <string name="lint_a_learn_fewer_stories">▾ Show fewer stories</string>
     <plurals name="lint_a_learn_more_stories">
         <item quantity="one">▸ Show %1$d more story</item>

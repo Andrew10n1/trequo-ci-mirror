@@ -20,8 +20,6 @@
     <string name="lint_clip_analysis_running">Die Analyse läuft bereits.</string>
     <string name="lint_clip_analysing_players">Spieler werden analysiert: %1$d%%</string>
     <string name="lint_clip_no_preview_frame">Es konnte kein Vorschaubild gelesen werden. Du kannst die Ecken weiterhin im Raster setzen.</string>
-    <string name="lint_profile_toggle_open">%1$s  ‹</string>
-    <string name="lint_profile_toggle_closed">%1$s  ›</string>
     <string name="lint_profile_write_claim">Schreibe die Aussage, die dies stützt.</string>
     <string name="lint_profile_source_check_running">Eine Quelle wird bereits geprüft — warte auf das Ergebnis und prüfe dann erneut.</string>
     <string name="lint_profile_checking">Prüfung läuft…</string>

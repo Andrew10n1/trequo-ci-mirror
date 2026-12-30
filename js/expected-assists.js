@@ -18,7 +18,10 @@
    earns 0 here. Player xAG = own xG + xA; team xAG double-counts
    assisted shots, read team xG and xA separately. Coverage is counted,
    never zeroed: no-key-pass, unresolved-link and linked-but-no-xG shots
-   are separate buckets. Linkage coverage = resolved / shots carrying a
+   are separate buckets. Provider xG present but unusable (non-finite or
+   outside [0,1]) is counted as unknown (invalidXg), never clamped to
+   0 or 1; a recorded 0.00 stays usable. Linkage coverage = resolved /
+   shots carrying a
    key-pass id, feeding the same grade thresholds as AnalysisConfidence.
    Intervals: approx. 95% count range, mean = sum, variance = sum
    p(1-p), independent shots — finishing variance, not provider-model
@@ -63,28 +66,39 @@ const ExpectedAssists = {
   _xgSum(values) {
     let sum = 0;
     let variance = 0;
+    let shots = 0;
     for (const v of values) {
-      const p = Math.max(0, Math.min(1, v));
-      sum += p;
-      variance += p * (1 - p);
+      // Usable only: unusable values are excluded, never clamped.
+      if (!Number.isFinite(v) || v < 0 || v > 1) continue;
+      shots++;
+      sum += v;
+      variance += v * (1 - v);
     }
     const sd = Math.sqrt(variance);
     return {
       sum,
       low: Math.max(0, sum - 1.959963984540054 * sd),
-      high: Math.min(values.length, sum + 1.959963984540054 * sd),
+      high: Math.min(shots, sum + 1.959963984540054 * sd),
     };
+  },
+  _invalidNoteEn(r) {
+    return !r.invalidXg ? "" : ` ${r.invalidXg} shot(s) carried unusable provider xG (outside [0,1] or non-finite) and count as unknown, never clamped.`;
+  },
+  _invalidNoteDe(r) {
+    return !r.invalidXg ? "" : ` ${r.invalidXg} Schuss/Schüsse trugen unverwertbares Anbieter-xG (außerhalb [0,1] oder nicht endlich) und zählen als unbekannt, nie geklemmt.`;
   },
   _normalize(raw) {
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
     const shot = raw.shot && typeof raw.shot === "object" ? raw.shot : null;
     const rawXg = shot ? shot.statsbomb_xg : raw.xg;
+    const usableXg = Number.isFinite(rawXg) && rawXg >= 0 && rawXg <= 1;
     return {
       id: this._clean(raw.id),
       type: this._name(raw.type),
       team: this._name(raw.team),
       player: this._name(raw.player),
-      xg: Number.isFinite(rawXg) ? Math.max(0, Math.min(1, rawXg)) : null,
+      xg: usableXg ? rawXg : null,
+      xgInvalid: rawXg !== null && rawXg !== undefined && !usableXg,
       keyPassId: this._clean(shot && typeof shot.key_pass_id === "string"
         ? shot.key_pass_id : raw.keyPassId),
       outcome: shot ? this._name(shot.outcome) : this._clean(raw.outcome),
@@ -126,7 +140,7 @@ const ExpectedAssists = {
 
     let shotsWithXg = 0, shotsWithKeyPassId = 0, resolved = 0, credited = 0;
     let unresolved = 0, noKeyPass = 0, linkedNoXg = 0, selfLinked = 0;
-    let crossTeam = 0, nonPassLink = 0;
+    let crossTeam = 0, nonPassLink = 0, invalidXg = 0;
     let totalXg = 0, creditedXa = 0, unassistedXg = 0, unresolvedXg = 0, anomalyXg = 0;
 
     for (const shot of shots) {
@@ -134,6 +148,7 @@ const ExpectedAssists = {
       const team = teamAcc(shot.team);
       shooter.shots++;
       team.shots++;
+      if (shot.xgInvalid) invalidXg++;
       const goal = shot.outcome === "Goal";
       if (goal) { shooter.goals++; team.goals++; }
       if (shot.xg !== null) {
@@ -224,11 +239,16 @@ const ExpectedAssists = {
       }
     }
 
+    if (!valid && invalidXg > 0) {
+      reasonEn += ` ${invalidXg} shot(s) carried unusable provider xG (outside [0,1] or non-finite), counted as unknown, never clamped to 0 or 1.`;
+      reasonDe += ` ${invalidXg} Schuss/Schüsse trugen unverwertbares Anbieter-xG (außerhalb [0,1] oder nicht endlich), als unbekannt gezählt, nie auf 0 oder 1 geklemmt.`;
+    }
+
     return {
       valid, reasonEn, reasonDe,
       shots: shots.length, shotsWithXg, shotsNoXg: shots.length - shotsWithXg,
       shotsWithKeyPassId, resolved, credited, unresolved, noKeyPass,
-      linkedNoXg, selfLinked, crossTeam, nonPassLink, duplicateIds,
+      linkedNoXg, selfLinked, crossTeam, nonPassLink, duplicateIds, invalidXg,
       linkageCoverage,
       assistedShare: shots.length === 0 ? NaN : credited / shots.length,
       totalXg, creditedXa, unassistedXg, unresolvedXg, anomalyXg,
@@ -241,19 +261,19 @@ const ExpectedAssists = {
   headlineEn(r) {
     if (!r.valid) return r.reasonEn;
     const top = r.players[0];
-    return `Chance creation (xA): ${top.player} (${top.team}) leads with ${this._num(top.xa)} xA from ${top.keyPasses} key passes and ${this._num(top.xag)} xAG (xG ${this._num(top.xg)} + xA ${this._num(top.xa)}). ${r.credited} of ${r.shots} shots carry a credited creator; ${r.noKeyPass} had no key pass recorded and ${r.unresolved} key-pass links did not resolve in this file (linkage coverage ${this._pct(r.linkageCoverage)}, reliability ${r.gradeLabel}).`;
+    return `Chance creation (xA): ${top.player} (${top.team}) leads with ${this._num(top.xa)} xA from ${top.keyPasses} key passes and ${this._num(top.xag)} xAG (xG ${this._num(top.xg)} + xA ${this._num(top.xa)}). ${r.credited} of ${r.shots} shots carry a credited creator; ${r.noKeyPass} had no key pass recorded and ${r.unresolved} key-pass links did not resolve in this file (linkage coverage ${this._pct(r.linkageCoverage)}, reliability ${r.gradeLabel}).` + this._invalidNoteEn(r);
   },
   headlineDe(r) {
     if (!r.valid) return r.reasonDe;
     const top = r.players[0];
-    return `Chancenkreation (xA): ${top.player} (${top.team}) führt mit ${this._num(top.xa)} xA aus ${top.keyPasses} Schlüsselpässen und ${this._num(top.xag)} xAG (xG ${this._num(top.xg)} + xA ${this._num(top.xa)}). ${r.credited} von ${r.shots} Schüssen haben einen gutgeschriebenen Vorbereiter; ${r.noKeyPass} hatten keinen erfassten Schlüsselpass und ${r.unresolved} Schlüsselpass-Verknüpfungen ließen sich in dieser Datei nicht auflösen (Verknüpfungsabdeckung ${this._pct(r.linkageCoverage)}, Zuverlässigkeit ${r.gradeLabel}).`;
+    return `Chancenkreation (xA): ${top.player} (${top.team}) führt mit ${this._num(top.xa)} xA aus ${top.keyPasses} Schlüsselpässen und ${this._num(top.xag)} xAG (xG ${this._num(top.xg)} + xA ${this._num(top.xa)}). ${r.credited} von ${r.shots} Schüssen haben einen gutgeschriebenen Vorbereiter; ${r.noKeyPass} hatten keinen erfassten Schlüsselpass und ${r.unresolved} Schlüsselpass-Verknüpfungen ließen sich in dieser Datei nicht auflösen (Verknüpfungsabdeckung ${this._pct(r.linkageCoverage)}, Zuverlässigkeit ${r.gradeLabel}).` + this._invalidNoteDe(r);
   },
   guidedEn(r) {
     if (!r.valid) return [r.reasonEn,
       "It does not prove nobody created chances — only that this file cannot attribute them. Shots without a recorded key pass are counted, never treated as zero creation.",
       "Next check: import the full event file (not a trimmed sample) from a source that records key-pass linkage, then read xA again."];
     return [
-      `Means: xA here is the provider xG of shots a player's key passes created (${this._num(r.creditedXa)} credited across ${r.credited} shots, linkage coverage ${this._pct(r.linkageCoverage)}, reliability ${r.gradeLabel}); xAG adds the player's own xG. The approx. 95% ranges on each line are finishing variance around the provider's numbers, not model uncertainty.`,
+      `Means: xA here is the provider xG of shots a player's key passes created (${this._num(r.creditedXa)} credited across ${r.credited} shots, linkage coverage ${this._pct(r.linkageCoverage)}, reliability ${r.gradeLabel}); xAG adds the player's own xG. The approx. 95% ranges on each line are finishing variance around the provider's numbers, not model uncertainty.` + this._invalidNoteEn(r),
       "Does not prove: overall creative quality, cause, or value of passes that created no shot — those earn 0 in this definition, unlike pass-level xA models. It is not adjusted for minutes, opponent, game state or set pieces, and team xAG double-counts assisted shots, so read team xG and xA separately.",
       "Next check: the same lines per 90 with real minutes, split by set piece vs open play, against a same-role cohort (BenchmarkDistribution), and the key passes themselves on video before acting."];
   },
@@ -262,7 +282,7 @@ const ExpectedAssists = {
       "Das beweist nicht, dass niemand Chancen kreiert hat — nur, dass diese Datei sie nicht zuordnen kann. Schüsse ohne erfassten Schlüsselpass werden gezählt, nie als null Kreation gewertet.",
       "Nächste Prüfung: die vollständige Ereignisdatei (kein gekürztes Sample) aus einer Quelle mit Schlüsselpass-Verknüpfung importieren, dann xA erneut lesen."];
     return [
-      `Bedeutung: xA ist hier das Anbieter-xG der Schüsse, die die Schlüsselpässe eines Spielers kreiert haben (${this._num(r.creditedXa)} gutgeschrieben bei ${r.credited} Schüssen, Verknüpfungsabdeckung ${this._pct(r.linkageCoverage)}, Zuverlässigkeit ${r.gradeLabel}); xAG addiert das eigene xG. Die ca. 95%-Spannen je Zeile sind Abschlussvarianz um die Anbieterwerte, keine Modellunsicherheit.`,
+      `Bedeutung: xA ist hier das Anbieter-xG der Schüsse, die die Schlüsselpässe eines Spielers kreiert haben (${this._num(r.creditedXa)} gutgeschrieben bei ${r.credited} Schüssen, Verknüpfungsabdeckung ${this._pct(r.linkageCoverage)}, Zuverlässigkeit ${r.gradeLabel}); xAG addiert das eigene xG. Die ca. 95%-Spannen je Zeile sind Abschlussvarianz um die Anbieterwerte, keine Modellunsicherheit.` + this._invalidNoteDe(r),
       "Beweist nicht: allgemeine Kreativqualität, Ursache oder den Wert von Pässen ohne anschließenden Schuss — die erhalten in dieser Definition 0, anders als bei passbezogenen xA-Modellen. Nicht bereinigt um Minuten, Gegner, Spielstand oder Standards; Team-xAG zählt assistierte Schüsse doppelt, also Team-xG und -xA getrennt lesen.",
       "Nächste Prüfung: dieselben Zeilen pro 90 mit echten Minuten, getrennt nach Standard und offenem Spiel, gegen eine Vergleichsgruppe gleicher Rolle (BenchmarkDistribution) und die Schlüsselpässe selbst im Video, bevor gehandelt wird."];
   },

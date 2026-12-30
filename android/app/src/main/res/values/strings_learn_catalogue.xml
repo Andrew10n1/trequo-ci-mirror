@@ -2,9 +2,12 @@
 <!-- Learn catalogue room (Learn2 whole-family redesign, 2026-12-30):
      exhibit index copy for the catalogue under the hero. EN here,
      DE in values-de; values and values-en stay identical. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="learn_catalogue_academy_title">What will you learn next?</string>
-    <string name="learn_catalogue_academy_cd">%1$d of %2$d lessons at mastery level (level 3 of 3)</string>
+    <plurals name="learn_catalogue_academy_cd">
+        <item quantity="one">%1$d of %2$d lesson at mastery level (level 3 of 3)</item>
+        <item quantity="other">%1$d of %2$d lessons at mastery level (level 3 of 3)</item>
+    </plurals>
     <string name="learn_catalogue_touchline">Coach\'s touchline</string>
     <string name="learn_catalogue_touchline_sub">Football education</string>
     <string name="learn_catalogue_train">Train</string>
@@ -21,7 +24,10 @@
     <string name="learn_catalogue_empty_title">No match</string>
     <string name="learn_catalogue_empty_body">No tracks or lessons match that search.</string>
     <string name="learn_catalogue_next">Next · %1$s</string>
-    <string name="learn_catalogue_track_cd">Track %1$d, %2$s. %3$s. %4$d of %5$d lessons proficient or above.%6$s Tap to expand or collapse.</string>
+    <plurals name="learn_catalogue_track_cd">
+        <item quantity="one">Track %1$d, %2$s. %3$s. %4$d of %5$d lesson proficient or above.%6$s Tap to expand or collapse.</item>
+        <item quantity="other">Track %1$d, %2$s. %3$s. %4$d of %5$d lessons proficient or above.%6$s Tap to expand or collapse.</item>
+    </plurals>
     <string name="learn_catalogue_track_cd_next">" Next lesson: %1$s."</string>
     <plurals name="learn_catalogue_browse_tracks">
         <item quantity="one">Browse the track →</item>
@@ -52,7 +58,10 @@
     <string name="learn_cover_proficient">lessons proficient or above</string>
     <string name="learn_cover_complete">Track complete</string>
     <string name="learn_cover_locked">Locked · %1$s</string>
-    <string name="learn_cover_cd">Track %1$d, %2$s. %3$d of %4$d lessons proficient or above. %5$s</string>
+    <plurals name="learn_cover_cd">
+        <item quantity="one">Track %1$d, %2$s. %3$d of %4$d lesson proficient or above. %5$s</item>
+        <item quantity="other">Track %1$d, %2$s. %3$d of %4$d lessons proficient or above. %5$s</item>
+    </plurals>
     <string name="learn_panel_recommended">Recommended first: %1$s</string>
     <string name="learn_panel_competencies">Competencies you build</string>
     <string name="learn_panel_mastery">How mastery is judged</string>
@@ -65,9 +74,12 @@
     <string name="learn_panel_collapse_cd">%1$s. Tap to collapse.</string>
     <string name="learn_artefact_next_step">Next step: %1$s — strengthen this source.</string>
     <string name="learn_recall_title">Quick recall</string>
-    <string name="learn_recall_counter">Question %1$d of %2$d from "%3$s" (from your finished lessons)</string>
+    <!-- PluralsCandidate: no noun agrees with a quantity here — %1$d/%2$d are the question position/total, "from" is a preposition and "finished lessons" is a fixed phrase in EN and DE. -->
+    <string name="learn_recall_counter" tools:ignore="PluralsCandidate">Question %1$d of %2$d from "%3$s" (from your finished lessons)</string>
     <string name="learn_recall_correct">Correct.</string>
     <string name="learn_recall_wrong">Not this one. Correct: %1$s</string>
+    <string name="learn_recall_row_correct">✓ %1$s</string>
+    <string name="learn_recall_row_wrong">✕ %1$s</string>
     <string name="learn_recall_next">Next question</string>
     <string name="learn_recall_finish">Finish</string>
     <string name="learn_recall_done">Done for now. Recall checks show what you can bring back, not how good a coach you are.</string>

@@ -1134,6 +1134,67 @@ final class MatchLabExhibit {
         }
     }
 
+    /** Pure entry/review-room words EN+DE (matchlab15): the
+     *  simulator setup and the match review are stated above
+     *  their figures -- a training model and own-log counts,
+     *  never a measurement or a verdict; selection is a
+     *  visible word, empty rooms are plaques, gold stays the
+     *  one selected hairline. No number is invented here. */
+    static String entryWord(String key, boolean german) {
+        switch (key) {
+            case "setupLabel": return german
+                    ? "Spiel-Simulator \u00b7 Einrichtung"
+                    : "Match simulator \u00b7 Setup";
+            case "opponentLabel": return german
+                    ? "Der Gegner" : "The opponent";
+            case "contextLabel": return german
+                    ? "Der Rahmen" : "The context";
+            case "stateLabel": return german
+                    ? "Der Spielstand" : "The game state";
+            case "modelLabel": return german
+                    ? "Dein Modell" : "Your model";
+            case "predictionLabel": return german
+                    ? "Deine Einsch\u00e4tzung" : "Your prediction";
+            case "builderLabel": return german
+                    ? "Das Startmodell" : "The starter model";
+            case "reviewLabel": return german
+                    ? "Analyse \u00b7 Fakten zum Training"
+                    : "Analyse \u00b7 Facts to training";
+            case "evidenceLabel": return german
+                    ? "Belege \u00b7 aus deinem Protokoll"
+                    : "Evidence \u00b7 from your log";
+            case "readingLabel": return german
+                    ? "Deine Lesart" : "Your reading";
+            case "nextLabel": return german
+                    ? "N\u00e4chstes Training" : "Next training";
+            case "readLabel": return german
+                    ? "Die Lesart" : "The read";
+            case "readBody": return german
+                    ? "Diese Zahlen kommen aus dem Trainingsmodell "
+                            + "oder deinen eigenen Eintr\u00e4gen, nicht "
+                            + "aus einer Messung. Was sie nicht tragen, "
+                            + "wird zur\u00fcckgehalten statt erfunden."
+                    : "These figures come from the training model "
+                            + "or your own entries, not from a "
+                            + "measurement. What they cannot carry is "
+                            + "withheld rather than invented.";
+            case "selected": return german
+                    ? "ausgew\u00e4hlt" : "selected";
+            case "warningLabel": return german
+                    ? "Bitte beachten" : "Please note";
+            case "emptyHead": return german
+                    ? "Noch nichts zu lesen" : "Nothing to read yet";
+            case "nextStep": return german
+                    ? "N\u00e4chster Schritt" : "Next step";
+            case "figuresSpoken": return german
+                    ? "Eigene Eintr\u00e4ge und Trainingsmodell, "
+                            + "keine Messung"
+                    : "Your own entries and the training model, "
+                            + "not a measurement";
+            default: return key;
+        }
+    }
+
     /** Selected-state chrome for a decision/picker row: gold
      *  hairline when selected (the family's one gold), quiet
      *  hairline otherwise. No fill, no box, no radius. */

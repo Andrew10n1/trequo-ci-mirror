@@ -333,6 +333,38 @@ public class CoachKExhibitRedesignTest {
     }
 
     @Test
+    public void threeVoicesHungEntriesCoachk15() {
+        // Three voices: stage below exhibit below threshold,
+        // never a stage rivalling its exhibit caption.
+        assertEquals(17, CoachKScreen.STAGE_HEAD_SP);
+        assertTrue(CoachKScreen.STAGE_HEAD_SP
+                < CoachKScreen.EXHIBIT_HEAD_SP);
+        assertTrue(CoachKScreen.EXHIBIT_HEAD_SP < 38);
+        // Figure hangs as a captioned exhibit EN+DE, no EN
+        // leak in DE; caption names title and kind; legend
+        // is one line naming both sides in both languages.
+        assertEquals("The moment.",
+                CoachKScreen.figureHeadLine(false));
+        assertEquals("Der Moment.",
+                CoachKScreen.figureHeadLine(true));
+        assertFalse(CoachKScreen.figureHeadLine(true)
+                .contains("The"));
+        assertEquals("Pressing trap \u00b7 Decision",
+                CoachKScreen.figureCaptionLine(
+                        "Pressing trap", "Decision"));
+        assertTrue(CoachKScreen.figureLegendLine(false)
+                .contains("Your team"));
+        assertTrue(CoachKScreen.figureLegendLine(false)
+                .contains("Opponent"));
+        assertTrue(CoachKScreen.figureLegendLine(true)
+                .contains("Dein Team"));
+        assertTrue(CoachKScreen.figureLegendLine(true)
+                .contains("Gegner"));
+        assertFalse(CoachKScreen.figureLegendLine(true)
+                .contains("Your"));
+    }
+
+    @Test
     public void plaqueIndexIsNumberedAndGerman() {
         assertEquals("01  Work through this moment", MockCoach.sectionTitle(1, false));
         assertEquals("01  Diesen Moment durcharbeiten", MockCoach.sectionTitle(1, true));

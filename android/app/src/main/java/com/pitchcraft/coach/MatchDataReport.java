@@ -26,8 +26,10 @@ final class MatchDataReport {
         String team = "us";
         String zone = "";
         int minute;
-        /** StatsBomb provider xG for a shot (0 when the event carries none — a hand-logged
-         * event never gets an invented xG). Only "shot" and "goal" events count toward xG. */
+        /** StatsBomb provider xG for a shot (0 when the event carries none or an
+         * unusable value — non-finite or outside [0,1] joins the no-xG bucket and
+         * is counted outside the totals, never clamped; a hand-logged event never
+         * gets an invented xG). Only "shot" and "goal" events count toward xG. */
         double xg;
         /** Passer and receiver for pass/linebreak events. The passer is the event's player
          * (the Android log stores it under "player"; StatsBomb passes carry it too). The
@@ -52,7 +54,7 @@ final class MatchDataReport {
             this.team = "them".equals(team) ? "them" : "us";
             this.zone = zone == null ? "" : zone;
             this.minute = Math.max(0, minute);
-            this.xg = Double.isNaN(xg) ? 0 : Math.max(0, xg);
+            this.xg = Double.isFinite(xg) && xg >= 0.0 && xg <= 1.0 ? xg : 0.0;
             this.passer = passer == null ? "" : passer.trim();
             this.receiver = receiver == null ? "" : receiver.trim();
         }
