@@ -1,6 +1,5 @@
 package com.pitchcraft.coach;
 
-import android.view.Gravity;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -271,74 +270,12 @@ final class HomeHub {
         // plaque index entry on the room ground: meta, serif
         // headline in full, next line, one tap resumes. Tag,
         // spoken words and click are unchanged.
-        LinearLayout cover = a.row(a);
-        cover.setTag("home-cover");
-        cover.setBackground(HomeExhibit.hairlineTop(a));
-        cover.setPadding(0, PremiumUi.dp(a,
-                HomeExhibit.HEAD_PAD_DP), 0, PremiumUi.dp(a,
-                HomeExhibit.HEAD_PAD_DP));
-        cover.setMinimumHeight(PremiumUi.dp(a,
-                HomeExhibit.COVER_PLAQUE_MIN_DP));
-        // Numbered like every other index room (session rows,
-        // route rows); numeral decorative, one TalkBack stop.
-        TextView coverNum = a.text("03", HomeExhibit.NUMERAL_SP,
-                HomeExhibit.INK_NUMERAL, false);
-        coverNum.setTypeface(TrequoType.headlineUpright(a));
-        coverNum.setImportantForAccessibility(
-                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        cover.addView(coverNum, new LinearLayout.LayoutParams(
-                PremiumUi.dp(a, HomeExhibit.INDEX_NUMERAL_COL_DP), -2));
-        LinearLayout coverCopy = a.column(a);
-        coverCopy.setPadding(0, 0,
-                PremiumUi.dp(a, HomeExhibit.MEASURE_DP), 0);
-        TextView coverMeta = HomeExhibit.wallLabel(a, meta);
-        // Inside coverCopy the copy column already hangs the
-        // words; the factory indent would be a second edge.
-        coverMeta.setPadding(0, 0, 0, 0);
-        HomeExhibit.wholeWords(coverMeta);
-        coverCopy.addView(coverMeta);
-        TextView coverTitle = a.text(nextName,
-                HomeExhibit.COVER_TITLE_MAX_SP,
-                HomeExhibit.INK_TITLE, false);
-        coverTitle.setTag("page-title");
-        coverTitle.setTypeface(TrequoType.headlineUpright(a));
-        coverTitle.setMaxLines(3);
-        coverTitle.setEllipsize(null);
-        // Autosize in SP: a long DE title at 320/XL steps down
-        // to the floor instead of clipping past line three.
-        coverTitle.setAutoSizeTextTypeUniformWithConfiguration(
-                HomeExhibit.COVER_TITLE_MIN_SP,
-                HomeExhibit.COVER_TITLE_MAX_SP, 1,
-                android.util.TypedValue.COMPLEX_UNIT_SP);
-        HomeExhibit.leading(coverTitle,
-                HomeExhibit.COVER_TITLE_MAX_SP);
-        coverTitle.setPadding(0, PremiumUi.dp(a,
-                HomeExhibit.COPY_GAP_DP), 0, 0);
-        coverCopy.addView(coverTitle);
-        if (!subtitle.isEmpty()) {
-            TextView coverSub = a.text(subtitle,
-                    HomeExhibit.WALL_LABEL_SP,
-                    HomeExhibit.INK_LABEL, false);
-            HomeExhibit.voice(coverSub);
-            HomeExhibit.wholeWords(coverSub);
-            HomeExhibit.leading(coverSub,
-                    HomeExhibit.WALL_LABEL_SP);
-            coverSub.setPadding(0, PremiumUi.dp(a,
-                    HomeExhibit.COPY_GAP_DP), 0, 0);
-            coverCopy.addView(coverSub);
-        }
-        cover.addView(coverCopy, new LinearLayout.LayoutParams(0, -2, 1f));
-        for (int i = 0; i < coverCopy.getChildCount(); i++) {
-            coverCopy.getChildAt(i).setImportantForAccessibility(
-                    View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        }
-        cover.setContentDescription(meta + ". "
-                + a.getString(R.string.hero_home_cover_cd, nextName, subtitle));
-        cover.setClickable(true);
-        TrequoA11y.buttonRole(cover);
-        cover.setFocusable(true);
-        cover.setOnClickListener(v -> resume.run());
-        TrequoTheme.pressFeedback(cover);
+        LinearLayout cover = HomeExhibit.coverEntry(a, "03",
+                meta, nextName, subtitle,
+                meta + ". " + a.getString(
+                        R.string.hero_home_cover_cd,
+                        nextName, subtitle),
+                resume);
         LinearLayout.LayoutParams coverLp =
                 new LinearLayout.LayoutParams(-1, -2);
         coverLp.topMargin = PremiumUi.dp(a, HomeExhibit.ROOM_GAP_DP);
@@ -366,12 +303,11 @@ final class HomeHub {
                 HomeExhibit.COPY_GAP_DP),
                 PremiumUi.dp(a, HomeExhibit.MEASURE_DP), 0);
         masthead.addView(eyebrow);
-        View coverRule = new View(a);
-        coverRule.setBackgroundColor(TrequoTheme.BORDER);
-        coverRule.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(-1, Math.max(1, PremiumUi.dp(a, 1)));
+        View coverRule = HomeExhibit.rule(a);
+        LinearLayout.LayoutParams rp =
+                (LinearLayout.LayoutParams)
+                        coverRule.getLayoutParams();
         rp.topMargin = PremiumUi.dp(a, HomeExhibit.COPY_GAP_DP);
-        coverRule.setLayoutParams(rp);
         coverRule.setTag("home-cover-rule");
         masthead.addView(coverRule);
         LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(-1, -2);
@@ -479,15 +415,10 @@ final class HomeHub {
             why.append(shapeLine);
         }
         if (why.length() > 0) {
-            LinearLayout.LayoutParams wp =
-                    new LinearLayout.LayoutParams(-1, -2);
-            wp.leftMargin = PremiumUi.dp(a,
-                    HomeExhibit.COPY_COL_DP);
-            wp.rightMargin = PremiumUi.dp(a,
-                    HomeExhibit.MEASURE_DP);
-            stage.addView(PremiumStage.expandable(a,
-                    german ? "Warum diese Einheit" : "Why this session",
-                    why.toString(), "home-plan-line"), wp);
+            stage.addView(HomeExhibit.disclosure(a,
+                    german ? "Warum diese Einheit"
+                            : "Why this session",
+                    why.toString(), "home-plan-line", german));
         }
 
         List<View> nodes = new ArrayList<>();
@@ -556,74 +487,18 @@ final class HomeHub {
         }
     }
 
-    /** One route row: muted numeral, serif word, visible detail
-     *  line, quiet arrow. No glyph icon, no chevron. */
-    private View row(LinearLayout parent, int number, String kind, String kicker,
-                     String description, boolean lit, Runnable action) {
-        if (parent.getChildCount() > 0) {
-            View divider = new View(a);
-            divider.setBackgroundColor(TrequoTheme.BORDER);
-            parent.addView(divider, new LinearLayout.LayoutParams(-1,
-                    Math.max(1, PremiumUi.dp(a, 1))));
-        }
-        LinearLayout row = a.row(a);
-        row.setGravity(Gravity.TOP);
-        row.setMinimumHeight(PremiumUi.dp(a,
-                HomeExhibit.SESSION_ROW_MIN_DP));
-        row.setPadding(0, PremiumUi.dp(a,
-                HomeExhibit.PLAQUE_PAD_DP), 0, PremiumUi.dp(a,
-                HomeExhibit.PLAQUE_PAD_DP));
-        row.setClickable(true);
-        TrequoA11y.buttonRole(row);
-        row.setFocusable(true);
-        row.setContentDescription(description);
-        TextView position = PremiumStage.bigNumber(a,
+    /** One route entry (room 06) from the one index-entry
+     *  factory (redesign13): same rule/numeral/hang as room
+     *  01, detail visible, no divider views, no arrow. */
+    private View row(LinearLayout parent, int number,
+                     String kind, String kicker,
+                     String description, boolean lit,
+                     Runnable action) {
+        LinearLayout row = HomeExhibit.indexEntry(a,
                 String.format(Locale.ROOT, "%02d", number),
-                HomeExhibit.NUMERAL_SP,
-                HomeExhibit.INK_NUMERAL);
-        position.setTypeface(TrequoType.headlineUpright(a));
-        position.setImportantForAccessibility(
-                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        row.addView(position, new LinearLayout.LayoutParams(
-                PremiumUi.dp(a, HomeExhibit.INDEX_NUMERAL_COL_DP), -2));
-        LinearLayout copy = a.column(a);
-        copy.setPadding(0, 0,
-                PremiumUi.dp(a, HomeExhibit.MEASURE_DP), 0);
-        TextView label = a.text(kicker, HomeExhibit.INDEX_TITLE_SP,
-                lit ? HomeExhibit.INK_TITLE
-                        : HomeExhibit.INK_STATE_OFF, false);
-        label.setTypeface(TrequoType.headlineUpright(a));
-        HomeExhibit.wholeWords(label);
-        HomeExhibit.leading(label, HomeExhibit.INDEX_TITLE_SP);
-        copy.addView(label);
-        String detail = description;
-        int colon = description.indexOf(": ");
-        if (colon > 0 && colon < 24) {
-            detail = description.substring(colon + 2);
-        }
-        if (!detail.isEmpty() && !detail.equals(kicker)) {
-            TextView detailView = a.text(detail,
-                    HomeExhibit.WALL_LABEL_SP,
-                    HomeExhibit.INK_LABEL, false);
-            HomeExhibit.voice(detailView);
-            HomeExhibit.wholeWords(detailView);
-            HomeExhibit.leading(detailView,
-                    HomeExhibit.WALL_LABEL_SP);
-            detailView.setPadding(0, PremiumUi.dp(a,
-                    HomeExhibit.COPY_GAP_DP), 0, 0);
-            copy.addView(detailView);
-        }
-        for (int i = 0; i < copy.getChildCount(); i++) {
-            copy.getChildAt(i).setImportantForAccessibility(
-                    View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        }
-        row.addView(copy, new LinearLayout.LayoutParams(0, -2, 1f));
-        // No arrow column (redesign5): numbered plaque rows
-        // carry no chevron/arrow in room 01, so room 06 does
-        // not either -- one index grammar, full width for words
-        // at 320/XL/DE.
-        row.setOnClickListener(v -> action.run());
-        TrequoTheme.pressFeedback(row);
+                kicker,
+                HomeExhibit.entryDetail(description, kicker),
+                lit, description, action);
         parent.addView(row, new LinearLayout.LayoutParams(-1, -2));
         return row;
     }
@@ -671,15 +546,9 @@ final class HomeHub {
         if (!headline.isEmpty()) block.addView(HomeExhibit.statement(a, headline));
         String resume = issue.resumeLine();
         if (!resume.isEmpty()) {
-            LinearLayout.LayoutParams rp =
-                    new LinearLayout.LayoutParams(-1, -2);
-            rp.leftMargin = PremiumUi.dp(a,
-                    HomeExhibit.COPY_COL_DP);
-            rp.rightMargin = PremiumUi.dp(a,
-                    HomeExhibit.MEASURE_DP);
-            block.addView(PremiumStage.expandable(a,
-                    german ? "Fortsetzen" : "Resume", resume, null),
-                    rp);
+            block.addView(HomeExhibit.disclosure(a,
+                    german ? "Fortsetzen" : "Resume",
+                    resume, null, german));
         }
         String action = issue.primaryActionLabel();
         // Decorative plaque words (redesign12): the whole
@@ -742,15 +611,9 @@ final class HomeHub {
             room.addView(text);
         }
         if (!gainLine.isEmpty()) {
-            LinearLayout.LayoutParams gp =
-                    new LinearLayout.LayoutParams(-1, -2);
-            gp.leftMargin = PremiumUi.dp(a,
-                    HomeExhibit.COPY_COL_DP);
-            gp.rightMargin = PremiumUi.dp(a,
-                    HomeExhibit.MEASURE_DP);
-            room.addView(PremiumStage.expandable(a,
+            room.addView(HomeExhibit.disclosure(a,
                     german ? "Kompetenzzuwachs" : "Skill gain",
-                    gainLine, "home-skill-gain-line"), gp);
+                    gainLine, "home-skill-gain-line", german));
         }
         if (axes != null) {
             try {
@@ -1097,54 +960,9 @@ final class HomeHub {
 
     private void footerCell(LinearLayout parent, String numeral,
                             String label, Runnable action) {
-        LinearLayout cell = a.column(a);
-        cell.setGravity(Gravity.TOP);
-        cell.setMinimumHeight(PremiumUi.dp(a,
-                HomeExhibit.FOOTER_MIN_DP + 28));
-        cell.setBackground(HomeExhibit.hairlineTop(a));
-        cell.setClickable(true);
-        TrequoA11y.buttonRole(cell);
-        cell.setFocusable(true);
-        cell.setContentDescription(label);
-        TextView num = a.text(numeral, HomeExhibit.NUMERAL_SP,
-                HomeExhibit.INK_NUMERAL, false);
-        num.setTypeface(TrequoType.headlineUpright(a));
-        cell.addView(num);
-        TextView caption = a.text(label,
-                HomeExhibit.INDEX_TITLE_SP,
-                HomeExhibit.INK_TITLE, false);
-        caption.setTypeface(TrequoType.headlineUpright(a));
-        caption.setSingleLine(true);
-        caption.setMaxLines(1);
-        caption.setEllipsize(null);
-        // Deterministic caption size (redesign11): sized
-        // from the real cell width, label length and
-        // fontScale so D-Jugend / Einstellungen hold one
-        // whole line at 411/320/XL/320-DE -- autosize's SP
-        // floor is what let the hyphen wrap in frames.
-        int widthDp = Math.round(a.getResources()
-                .getDisplayMetrics().widthPixels
-                / a.getResources().getDisplayMetrics().density);
-        caption.setTextSize(HomeExhibit.footerCaptionSp(
-                widthDp,
-                a.getResources().getConfiguration().fontScale,
-                label == null ? 0 : label.length()));
-        caption.setHyphenationFrequency(
-                android.text.Layout.HYPHENATION_FREQUENCY_NONE);
-        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-1, -2);
-        cp.topMargin = PremiumUi.dp(a, HomeExhibit.COPY_GAP_DP);
-        cell.addView(caption, cp);
-        cell.setPadding(PremiumUi.dp(a, HomeExhibit.FOOTER_CELL_PAD_DP),
-                PremiumUi.dp(a, HomeExhibit.PLAQUE_PAD_DP),
-                PremiumUi.dp(a, HomeExhibit.FOOTER_CELL_PAD_DP),
-                PremiumUi.dp(a, HomeExhibit.PLAQUE_PAD_DP));
-        num.setImportantForAccessibility(
-                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        caption.setImportantForAccessibility(
-                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        cell.setOnClickListener(v -> action.run());
-        TrequoTheme.pressFeedback(cell);
-        parent.addView(cell, new LinearLayout.LayoutParams(0, -2, 1));
+        parent.addView(HomeExhibit.indexCell(a, numeral, label,
+                action),
+                new LinearLayout.LayoutParams(0, -2, 1));
     }
     void renderIssuePage() {
         if (a.curriculum == null || a.curriculum.lessonCount() == 0) { a.showPage("home"); return; }
@@ -1282,18 +1100,10 @@ final class HomeHub {
             card.addView(HomeExhibit.roomHead(a, "10",
                     german ? "Die heutige Mission" : "Today's mission",
                     ""));
-            TextView title = a.text(mission.title == null || mission.title.isEmpty()
-                    ? mission.stageLine : mission.title,
-                    HomeExhibit.INDEX_TITLE_SP,
-                    HomeExhibit.INK_TITLE,
-                    false);
-            title.setTypeface(TrequoType.headlineUpright(a));
-            HomeExhibit.leading(title,
-                    HomeExhibit.INDEX_TITLE_SP);
-            title.setPadding(PremiumUi.dp(a,
-                    HomeExhibit.COPY_COL_DP), 0,
-                    PremiumUi.dp(a, HomeExhibit.MEASURE_DP), 0);
-            HomeExhibit.wholeWords(title);
+            TextView title = HomeExhibit.indexTitle(a,
+                    mission.title == null
+                            || mission.title.isEmpty()
+                            ? mission.stageLine : mission.title);
             LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-1, -2);
             tp.topMargin = PremiumUi.dp(a, HomeExhibit.COPY_GAP_DP);
             card.addView(title, tp);

@@ -499,6 +499,45 @@ public class RedesignShotsTest {
                         next);
             }
         }
+        // Coachk12 room programme + one headline: every wall
+        // threshold carries its programme in words, and every
+        // interior head is an exhibit caption at ONE size --
+        // challenge/viva/thread/memory/connect heads all equal,
+        // none a second headline over its room. (Figure/guided
+        // heads render only in their contexts; board head is
+        // asserted when the evidence room is built.)
+        for (int n = 1; n <= 5; n++) {
+            View wall = findTag(root, "coach-room-0" + n);
+            View programme = findTag(wall,
+                    "coach-room-programme-0" + n);
+            org.junit.Assert.assertNotNull("programme 0" + n,
+                    programme);
+            org.junit.Assert.assertTrue("programme visible 0" + n,
+                    programme.getVisibility() == View.VISIBLE);
+            org.junit.Assert.assertTrue("programme in words 0" + n,
+                    programme instanceof android.widget.TextView
+                            && ((android.widget.TextView) programme)
+                                    .getText().length() > 30);
+        }
+        float exhibitPx = -1f;
+        for (String tag : new String[]{"coach-exhibit-challenge",
+                "coach-exhibit-viva", "coach-exhibit-thread",
+                "coach-exhibit-memory", "coach-exhibit-connect"}) {
+            View head = findTag(root, tag);
+            org.junit.Assert.assertNotNull("exhibit head " + tag,
+                    head);
+            org.junit.Assert.assertTrue("exhibit head visible "
+                    + tag, head.getVisibility() == View.VISIBLE);
+            org.junit.Assert.assertTrue("exhibit head text " + tag,
+                    head instanceof android.widget.TextView
+                            && ((android.widget.TextView) head)
+                                    .getText().length() > 3);
+            float px = ((android.widget.TextView) head)
+                    .getTextSize();
+            if (exhibitPx < 0f) exhibitPx = px;
+            org.junit.Assert.assertEquals("one exhibit size "
+                    + tag, exhibitPx, px, 0.01f);
+        }
         View disclosure = findTag(root, "coachk-disclosure-text");
         org.junit.Assert.assertNotNull("disclosure text", disclosure);
         org.junit.Assert.assertTrue("disclosure stands open",
@@ -660,6 +699,50 @@ public class RedesignShotsTest {
                 "coach-room-foot-01");
         scrollToRoom(de, foot);
         shootSized(de, "edit-coach-foot-320de");
+    }
+
+    // Coachk12 (2026-12-30): room programme + one-headline
+    // frames -- room 01 programme EN, DE programme, 320-XL
+    // viva exhibit, 320-DE challenge exhibit. edit- prefix
+    // survives the judge-subset cap.
+    @Test
+    public void editorialCoachProgramme() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = coachPage(); assertCoachRoom(a);
+        View wall = findTag(a.getWindow().getDecorView(),
+                "coach-room-01");
+        scrollToRoom(a, wall);
+        shoot(a, "edit-coach-programme");
+    }
+
+    @Test @Config(sdk = 34, qualifiers = "de-w411dp-h891dp-xxhdpi")
+    public void editorialCoachProgrammeDe() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity de = coachPage(); assertCoachRoom(de);
+        View wall = findTag(de.getWindow().getDecorView(),
+                "coach-room-01");
+        scrollToRoom(de, wall);
+        shootSized(de, "edit-coach-programme-de411");
+    }
+
+    @Test @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void editorialCoachExhibit320Xl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity xl = coachPage(); assertCoachRoom(xl);
+        View wall = findTag(xl.getWindow().getDecorView(),
+                "coach-room-02");
+        scrollToRoom(xl, wall);
+        shootSized(xl, "edit-coach-exhibit-320xl");
+    }
+
+    @Test @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void editorialCoachExhibit320De() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity de = coachPage(); assertCoachRoom(de);
+        View head = findTag(de.getWindow().getDecorView(),
+                "coach-exhibit-challenge");
+        scrollToRoom(de, head);
+        shootSized(de, "edit-coach-exhibit-320de");
     }
 
     // Coachk4 (2026-12-30): the viva room had NO frame in any publish

@@ -110,6 +110,15 @@ final class TacticalBoardLibrary {
             corrupt.setTag("board-library-corrupt");
             BoardExhibit.caption(corrupt, ProToolUi.secondary(), 15);
             corrupt.setPadding(0, PremiumUi.dp(a, 16), 0, PremiumUi.dp(a, 12));
+            // Library recovery is room 00 (board12), as on
+            // the board itself: the corrupt rows were
+            // unnumbered plaque rows with a blank numeral
+            // column, the last board state outside the
+            // index. Same words, handlers, confirmations.
+            box.addView(BoardExhibit.sectionHead(a, "00",
+                    BoardExhibit.word(a, "Recovery",
+                            "Wiederherstellung")),
+                    ProToolUi.lp(-1, -2, a, 0, 16, 0, 4));
             box.addView(corrupt);
             box.addView(BoardExhibit.plaqueAction(a, BoardExhibit.word(a, "Export unreadable library", "Unlesbare Bibliothek exportieren"),
                     BoardExhibit.word(a, "Export the unreadable scenario library copy", "Die unlesbare Kopie der Szenario-Bibliothek exportieren"), () -> {
@@ -119,7 +128,7 @@ final class TacticalBoardLibrary {
                         send.putExtra(android.content.Intent.EXTRA_TEXT, board.corruptLibraryRaw());
                         a.startActivity(android.content.Intent.createChooser(send,
                                 BoardExhibit.word(a, "Export unreadable library", "Unlesbare Bibliothek exportieren")));
-                    }));
+                    }, PremiumUi.CREAM, "0.1"));
             box.addView(BoardExhibit.plaqueAction(a, BoardExhibit.word(a, "Start empty library", "Leere Bibliothek beginnen"),
                     BoardExhibit.word(a, "Start an empty scenario library, keeping the unreadable copy", "Eine leere Szenario-Bibliothek beginnen, die unlesbare Kopie bleibt"),
                     () -> ActivityStage.confirmSheetDestructive(a,
@@ -131,7 +140,7 @@ final class TacticalBoardLibrary {
                             BoardExhibit.word(a, "Start empty", "Leer beginnen"), BoardExhibit.word(a, "Cancel", "Abbrechen"), () -> {
                                 board.discardCorruptLibraryAndStartEmpty();
                                 paintLibrary(dialog, box);
-                            })));
+                            }), PremiumUi.CREAM, "0.2"));
             return;
         }
         if (lib.length() == 0) {
@@ -139,8 +148,20 @@ final class TacticalBoardLibrary {
                     15, ProToolUi.secondary(), false);
             empty.setTag("board-library-empty");
             BoardExhibit.caption(empty, ProToolUi.secondary(), 15);
-            empty.setPadding(0, PremiumUi.dp(a, 16), 0, 0);
+            empty.setPadding(0, PremiumUi.dp(a, 16), 0, PremiumUi.dp(a, 12));
             box.addView(empty);
+            // Empty library is not a dead end (board12):
+            // it was caption text plus Close alone, the
+            // one board room with no indexed next step.
+            // One plaque row back to the board; Close,
+            // words above and storage are unchanged.
+            box.addView(BoardExhibit.plaqueAction(a,
+                    BoardExhibit.word(a, "Back to the board",
+                            "Zur\u00fcck zur Tafel"),
+                    BoardExhibit.word(a,
+                            "Back to the board to build a scenario",
+                            "Zur\u00fcck zur Tafel, ein Szenario bauen"),
+                    dialog::dismiss, PremiumUi.CREAM, "01"));
             return;
         }
         GridLayout grid = new GridLayout(a);

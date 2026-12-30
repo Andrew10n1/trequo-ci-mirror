@@ -174,7 +174,8 @@ final class MockHome {
 
     /** Plaque-row next step height: hairline + 64dp row (>=48dp
      *  target with air). Pure, pinned by test. */
-    static final int HOME_PLAQUE_ROW_DP = 64;
+    static final int HOME_PLAQUE_ROW_DP =
+            HomeExhibit.HERO_PLAQUE_MIN_DP;
 
     /** Session-rows block height at 1.0x font scale, measured
      *  on the 411 frame (proof-judge 2026-12-29: hero 510 +
@@ -405,7 +406,6 @@ final class MockHome {
     // kept (topic swap + TalkBack labels still use it).
 
     static void add(MainActivity a, List<DailySession.Item> plan, Runnable start) {
-        int top = ShellInsets.lastTopPx;
         // Qatar topic: the session's first item is the hero subject.
         // Its kind picks the existing photo; a changed subject swaps
         // the hero through the mask over the outgoing topic's photo,
@@ -452,14 +452,11 @@ final class MockHome {
                 null, exhibitWidthDp, exhibitCoverDp);
         cover.addView(exhibit, MockUi.fl(-1, -1));
 
-        FrameLayout topRow = new FrameLayout(a);
-        // Lane A redo: no second "trequo" wordmark on the photo;
-        // the shell header is the one masthead (double-wordmark residual).
-        // Profile entry is the shell top-chrome disc (26 Dec 2026).
-        topRow.setMinimumHeight(PremiumUi.dp(a, 48));
-        FrameLayout.LayoutParams tp = MockUi.fl(-1, -2, Gravity.TOP);
-        tp.setMargins(PremiumUi.dp(a, 20), top + PremiumUi.dp(a, 10), PremiumUi.dp(a, 12), 0);
-        cover.addView(topRow, tp);
+        // No top chrome row (redesign13): the empty 48dp
+        // FrameLayout sat in the hero since the wordmark
+        // went -- dead grammar like the redesign12 kicker.
+        // The shell header is the one masthead; parallax
+        // mid layer is null (HeroState null-safe).
 
         // Window height, not display height: display metrics
         // overstate the laid-out window (system bars, harness
@@ -557,21 +554,8 @@ final class MockHome {
                 && !lead.title.isEmpty()
                 ? localRowTitle(a, lead)
                 : a.getString(R.string.hero_home_orbit_topic_1);
-        TextView plateCaption = new TextView(a);
-        plateCaption.setTag("home-plate-caption");
-        plateCaption.setText(caption);
-        plateCaption.setTextSize(HomeExhibit.WALL_LABEL_SP);
-        HomeExhibit.voice(plateCaption);
-        plateCaption.setTextColor(HomeExhibit.INK_LABEL);
-        plateCaption.setMaxLines(HomeExhibit.captionMaxLines(
-                widthDp, fontScale));
-        plateCaption.setEllipsize(null);
-        plateCaption.setHyphenationFrequency(
-                android.text.Layout.HYPHENATION_FREQUENCY_NONE);
-        HomeExhibit.leading(plateCaption,
-                HomeExhibit.WALL_LABEL_SP);
-        plateCaption.setImportantForAccessibility(
-                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        TextView plateCaption = HomeExhibit.plateCaption(a,
+                caption, widthDp, fontScale);
         LinearLayout.LayoutParams capLp = MockUi.lp(-1, -2);
         capLp.topMargin = PremiumUi.dp(a,
                 HomeExhibit.COPY_GAP_DP);
@@ -579,61 +563,18 @@ final class MockHome {
                 HomeExhibit.MEASURE_DP);
         block.addView(plateCaption, capLp);
         int minutes = DailySession.budgetMin(new StoreKeyValue(a.store));
-        // REDESIGN 2026-12-30 (genre audit fix order 2+3): the
-        // lavender CTA slab is Loud/productivity grammar and is
-        // DELETED, not restyled. The next step is a museum plaque
-        // row: hairline rule, quiet label, one arrow. Gold stays
-        // exactly once -- the frame hairline -- so the arrow is
-        // lavender-white. One idea in the viewport: artwork,
-        // headline, this row. Words above fold: headline 3 +
-        // plaque ~4 + dock ~5, well under 25, EN+DE (existing
-        // localised string, no new copy).
-        LinearLayout go = MockUi.col(a);
-        View plaqueRule = new View(a);
-        plaqueRule.setBackgroundColor(W.hairline());
-        plaqueRule.setImportantForAccessibility(
-                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        go.addView(plaqueRule, new LinearLayout.LayoutParams(-1,
-                Math.max(1, PremiumUi.dp(a, 1))));
-        LinearLayout plaqueRow = MockUi.row(a);
-        // One hang (redesign11 closes the redesign10 hero
-        // exception): plaque words top-hung at PLAQUE_PAD
-        // under their hairline like every room row, never
-        // centre-floated in the 64dp row at 320/XL/DE.
-        plaqueRow.setGravity(Gravity.TOP);
-        plaqueRow.setMinimumHeight(PremiumUi.dp(a, HOME_PLAQUE_ROW_DP));
-        TextView plaqueLabel = MockUi.disp(a,
-                a.getString(R.string.lint_a_home_start_session, minutes),
-                HomeExhibit.PLAQUE_SP, W.fg);
-        plaqueLabel.setTypeface(TrequoType.headlineUpright(a));
-        // No DIP autoshrink (it ignored the XL text setting and
-        // shrank DE labels toward 12dp): one line where it fits
-        // whole, two whole lines at 320/XL, never ellipsised.
-        plaqueLabel.setMaxLines(plaqueLines);
-        plaqueLabel.setEllipsize(null);
-        plaqueLabel.setHyphenationFrequency(
-                android.text.Layout.HYPHENATION_FREQUENCY_NONE);
-        plaqueLabel.setPadding(0, PremiumUi.dp(a,
-                HomeExhibit.PLAQUE_PAD_DP), 0, 0);
-        HomeExhibit.leading(plaqueLabel,
-                HomeExhibit.PLAQUE_SP);
-        plaqueRow.addView(plaqueLabel,
-                new LinearLayout.LayoutParams(0, -2, 1f));
-        // No arrow (redesign6): the hero plaque was the only
-        // arrow left on Home -- every room index row dropped
-        // its chevron/arrow in redesign5, so the first
-        // viewport spoke a second affordance grammar. The
-        // hairline plaque row is the affordance, label whole
-        // at full width 320/XL/DE.
-        go.addView(plaqueRow);
-        go.setTag("home-session-start");
-        go.setClickable(true);
-        go.setFocusable(true);
-        TrequoA11y.buttonRole(go);
-        go.setContentDescription(
-                a.getString(R.string.lint_a_home_start_session, minutes));
-        go.setOnClickListener(v -> start.run());
-        TrequoTheme.pressFeedback(go);
+        // Hero plaque door from the one factory
+        // (redesign13): hairline + top-hung plaque words,
+        // no slab, no arrow, gold once on the frame.
+        // Words above fold: headline 3 + plaque ~4 + dock
+        // ~5, under 25 EN+DE, existing localised string.
+        LinearLayout go = HomeExhibit.heroPlaque(a,
+                a.getString(R.string.lint_a_home_start_session,
+                        minutes),
+                plaqueLines,
+                a.getString(R.string.lint_a_home_start_session,
+                        minutes),
+                start);
         go.setEnabled(plan != null && !plan.isEmpty());
         cover.addView(block, MockUi.fl(-1, -2, Gravity.BOTTOM));
 
@@ -645,7 +586,7 @@ final class MockHome {
         // Spatial depth: whole exhibit room lags as one layer
         // (frame/photo/reflection never separate), headline leads.
         HeroState.startDrift(exhibit);
-        HeroState.bindParallax(cover, exhibit, topRow, block);
+        HeroState.bindParallax(cover, exhibit, null, block);
         // Qatar topic swap on the MAIN hero: incoming topic uncovered
         // through the feathered mask over the outgoing topic's photo;
         // same topic = settled hold. Dock outside, pixel-fixed.
@@ -789,83 +730,21 @@ final class MockHome {
         }
     }
 
-    /** One hairline session row: ghost index, title over quiet
-     *  meta, chevron. 72dp target, full title spoken. */
+    /** One numbered session entry (room 01) from the one
+     *  index-entry factory (redesign13): numeral, whole
+     *  title over quiet meta, one TalkBack stop. Full title
+     *  in EN+DE, never the orbit shortening. */
     private static View sessionRow(MainActivity a, int index,
-                                   String meta, String title, Runnable start) {
-        LinearLayout wrap = MockUi.col(a);
-        View rule = new View(a);
-        rule.setBackgroundColor(W.hairline());
-        rule.setImportantForAccessibility(
-                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        wrap.addView(rule, new LinearLayout.LayoutParams(-1,
-                Math.max(1, PremiumUi.dp(a, 1))));
-        LinearLayout row = MockUi.row(a);
-        row.setGravity(Gravity.TOP);
-        row.setPadding(0, PremiumUi.dp(a,
-                HomeExhibit.PLAQUE_PAD_DP), 0, PremiumUi.dp(a,
-                HomeExhibit.PLAQUE_PAD_DP));
-        row.setMinimumHeight(PremiumUi.dp(a,
-                HomeExhibit.SESSION_ROW_MIN_DP));
-        // Plaque index number in the exhibit serif (redesign
-        // 2026-12-30): gallery labels are numbered, catalogues
-        // have thumbnails. Decorative; row description speaks.
-        TextView indexNum = MockUi.disp(a,
-                String.format(java.util.Locale.US, "%02d", index + 1),
-                HomeExhibit.NUMERAL_SP,
-                HomeExhibit.INK_NUMERAL);
-        indexNum.setTypeface(TrequoType.headlineUpright(a));
-        indexNum.setImportantForAccessibility(
-                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        // Copy column flush at the shared 44dp index edge
-        // (redesign6): the +12dp margin put room 01 titles
-        // on a third column edge no other room uses.
-        row.addView(indexNum, new LinearLayout.LayoutParams(
-                PremiumUi.dp(a, HomeExhibit.INDEX_NUMERAL_COL_DP), -2));
-        LinearLayout copy = MockUi.col(a);
-        copy.setPadding(0, 0,
-                PremiumUi.dp(a, HomeExhibit.MEASURE_DP), 0);
-        if (index == 0) copy.setTag("home-rail-poster-label");
-        // Full title in the exhibit serif, never the 20-char
-        // orbit shortening: below the fold there is room for
-        // the whole words at 320/XL/DE (TalkBack already spoke
-        // them; sighted readers got the truncation).
-        TextView ti = MockUi.disp(a, title,
-                HomeExhibit.INDEX_TITLE_SP,
-                HomeExhibit.INK_TITLE);
-        ti.setTypeface(TrequoType.headlineUpright(a));
-        HomeExhibit.wholeWords(ti);
-        HomeExhibit.leading(ti, HomeExhibit.INDEX_TITLE_SP);
-        copy.addView(ti);
-        // One label voice + label ink (redesign10): room 01
-        // meta was the last sans/alpha-lavender meta role.
-        TextView me = MockUi.sans(a, meta,
-                HomeExhibit.WALL_LABEL_SP,
-                HomeExhibit.INK_LABEL, false);
-        HomeExhibit.voice(me);
-        HomeExhibit.leading(me, HomeExhibit.WALL_LABEL_SP);
-        me.setPadding(0, PremiumUi.dp(a,
-                HomeExhibit.COPY_GAP_DP), 0, 0);
-        HomeExhibit.wholeWords(me);
-        copy.addView(me);
-        row.addView(copy, new LinearLayout.LayoutParams(0, -2, 1f));
-        // No chevron: the numbered plaque row is the affordance
-        // (chevrons were the old menu grammar, and orphaned at
-        // the row edge when titles wrapped).
-        wrap.addView(row);
-        // One TalkBack stop per row: the row description speaks
-        // meta + full title; children are not separate stops.
-        ti.setImportantForAccessibility(
-                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        me.setImportantForAccessibility(
-                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        wrap.setClickable(true);
-        TrequoA11y.buttonRole(wrap);
-        wrap.setFocusable(true);
-        wrap.setContentDescription(meta + ": " + title);
-        wrap.setOnClickListener(v -> start.run());
-        TrequoTheme.pressFeedback(wrap);
-        return wrap;
+                                   String meta, String title,
+                                   Runnable start) {
+        LinearLayout row = HomeExhibit.indexEntry(a,
+                String.format(java.util.Locale.US, "%02d",
+                        index + 1),
+                title, meta, true, meta + ": " + title, start);
+        if (index == 0) {
+            row.getChildAt(1).setTag("home-rail-poster-label");
+        }
+        return row;
     }
 
     /** Poster title lines: two at 1.0x (the settled label block),

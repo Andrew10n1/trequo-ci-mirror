@@ -34,10 +34,13 @@ final class SimRealismView {
         card.addView(MatchLabExhibit.label(context,
                 (german ? "Co-Trainer · " : "Assistant coach · ")
                         + SimLearningStages.stageLabel(stage, evidence, german)));
-        card.addView(TrequoUi.text(context, SimLearningStages.guidedBrief(german),
-                TrequoTheme.TEXT_BODY, EditorialUi.CREAM, false));
-        card.addView(TrequoUi.text(context, SimCalibration.calibrationCaption(AppLanguage.german(context)),
-                TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false));
+        card.addView(MatchLabExhibit.head(context,
+                MatchLabExhibit.guideWord("roomHead", german)));
+        card.addView(MatchLabExhibit.uncertaintyPlaque(context, german,
+                SimCalibration.calibrationCaption(german)));
+        card.addView(MatchLabExhibit.plaqueLine(context,
+                MatchLabExhibit.guideWord("readLabel", german),
+                SimLearningStages.guidedBrief(german)));
         return card;
     }
 
@@ -55,6 +58,8 @@ final class SimRealismView {
         boolean german = AppLanguage.german(context);
         card.addView(MatchLabExhibit.label(context,
                 SimLearningStages.stageLabel(stage, evidence, german)));
+        card.addView(MatchLabExhibit.head(context,
+                MatchLabExhibit.guideWord("roomHead", german)));
         if (stage == SimLearningStages.Stage.FADING && !hintShown) {
             TextView show = MatchLabExhibit.restylePlaqueAction(TrequoUi.secondaryButton(context,
                     german ? "Co-Trainer-Hinweis" : "Assistant-coach hint", toggleHint));
@@ -66,17 +71,16 @@ final class SimRealismView {
         if (optionId == null && moment.options != null && !moment.options.isEmpty()) {
             optionId = moment.options.get(0).id;
         }
-        TextView body = TrequoUi.text(context,
-                SimLearningStages.predictedImpact(optionId, state, german),
-                TrequoTheme.TEXT_BODY, EditorialUi.CREAM, false);
-        body.setTag("sim.realism.hint.body");
-        card.addView(body);
-        card.addView(TrequoUi.text(context,
+        card.addView(MatchLabExhibit.uncertaintyPlaque(context, german,
                 german ? "Die erwartete Wirkung ist eine Trainings-Einschätzung aus den "
                                 + "kalibrierten Raten, kein Versprechen für diese Phase."
                         : "Predicted impact is a training read from the calibrated rates, "
-                                + "not a promise about this stretch.",
-                TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false));
+                                + "not a promise about this stretch."));
+        LinearLayout body = MatchLabExhibit.plaqueLine(context,
+                MatchLabExhibit.guideWord("readLabel", german),
+                SimLearningStages.predictedImpact(optionId, state, german));
+        body.setTag("sim.realism.hint.body");
+        card.addView(body);
         return card;
     }
 
@@ -87,9 +91,10 @@ final class SimRealismView {
         LinearLayout notes = new LinearLayout(context);
         notes.setOrientation(LinearLayout.VERTICAL);
         notes.setVisibility(View.GONE);
-        for (String note : SimCalibration.modelNotes(AppLanguage.german(context))) {
-            notes.addView(TrequoUi.text(context, note,
-                    TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_MUTED, false));
+        boolean german = AppLanguage.german(context);
+        for (String note : SimCalibration.modelNotes(german)) {
+            notes.addView(MatchLabExhibit.plaqueLine(context,
+                    MatchLabExhibit.guideWord("readLabel", german), note));
         }
         TextView toggle = MatchLabExhibit.restylePlaqueAction(TrequoUi.secondaryButton(context, AppLanguage.german(context)
                 ? "Modellnotizen — was kalibriert ist, was vereinfacht"
@@ -97,6 +102,8 @@ final class SimRealismView {
                 () -> notes.setVisibility(
                 notes.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE)));
         toggle.setTag("sim.realism.modelnotes.toggle");
+        card.addView(MatchLabExhibit.head(context,
+                MatchLabExhibit.guideWord("roomHead", german)));
         card.addView(toggle);
         card.addView(notes);
         return card;
@@ -110,32 +117,41 @@ final class SimRealismView {
         card.addView(MatchLabExhibit.label(context,
                 german ? "Modell gegen Realität · Feedback"
                         : "Model vs reality · Feedback"));
-        card.addView(TrequoUi.text(context,
+        card.addView(MatchLabExhibit.head(context,
+                MatchLabExhibit.guideWord("roomHead", german)));
+        card.addView(MatchLabExhibit.uncertaintyPlaque(context, german,
+                MatchLabExhibit.guideWord("readBody", german)));
+        card.addView(MatchLabExhibit.plaqueLine(context,
+                MatchLabExhibit.guideWord("figuresSpoken", german),
                 String.format(Locale.ROOT, german
                         ? "Prozess-Werte %.1f / 10 — Chancenqualität, kein Abschluss-Glück"
                         : "Process reads %.1f / 10 — chance quality, not finishing luck",
-                        debrief.averageScore()),
-                TrequoTheme.TEXT_HEADING, EditorialUi.CREAM, true));
+                        debrief.averageScore())));
         MomentumGraph graph = new MomentumGraph(context, debrief.momentumByMinute);
         graph.setTag("sim.realism.momentum");
-        card.addView(graph, new LinearLayout.LayoutParams(-1,
+        LinearLayout frame = MatchLabExhibit.artworkFrame(context,
+                MatchLabExhibit.guideWord("momentumLabel", german));
+        frame.addView(graph, new LinearLayout.LayoutParams(-1,
                 TrequoTheme.space(context, 18)));
-        card.addView(TrequoUi.text(context,
-                german ? "Momentum — gleitende illustrative xG-Differenz. Über der Linie: "
+        card.addView(frame);
+        card.addView(MatchLabExhibit.plaqueLine(context,
+                MatchLabExhibit.guideWord("momentumLabel", german),
+                german ? "Schwung — gleitende illustrative xG-Differenz. Über der Linie: "
                                 + "wir oben."
                         : "Momentum — rolling illustrative xG difference. Above the line: "
-                                + "us on top.",
-                TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false));
+                                + "us on top."));
         for (SimModelDebrief.Read read : debrief.reads) {
             card.addView(MatchLabExhibit.dataRow(context, read.title,
                     String.format(Locale.ROOT, "%.1f/10", read.score)));
-            card.addView(TrequoUi.text(context, read.evidence,
-                    TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_MUTED, false));
+            card.addView(MatchLabExhibit.plaqueLine(context, null,
+                    read.evidence));
         }
-        card.addView(TrequoUi.text(context, debrief.coachKChallenge,
-                TrequoTheme.TEXT_BODY, EditorialUi.CREAM, false));
-        card.addView(TrequoUi.text(context, debrief.caption,
-                TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false));
+        card.addView(MatchLabExhibit.plaqueLine(context,
+                MatchLabExhibit.guideWord("nextStep", german),
+                debrief.coachKChallenge));
+        card.addView(MatchLabExhibit.plaqueLine(context,
+                MatchLabExhibit.guideWord("readLabel", german),
+                debrief.caption));
         return card;
     }
 

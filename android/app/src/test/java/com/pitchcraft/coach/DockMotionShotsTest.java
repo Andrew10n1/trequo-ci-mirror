@@ -1455,4 +1455,166 @@ public class DockMotionShotsTest {
             AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
         }
     }
+
+    /* Train57 alias/debrief route switch settle, one cell:
+     * study->matchlab->study, decide->decision->decide and
+     * feedback->growth->feedback (alias entry points, parents
+     * per RouteRegistry; growth lands on page profile) plus
+     * home->debrief->home (debrief was TalkBack-audited but
+     * never dock-settle audited). Dock visible, height > 0,
+     * labels/order equal and non-empty on parent, alias/room
+     * and return. */
+    private static void train57RouteSwitch(String cell,
+            boolean shootFrames) throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        String[][] switches = {{"study", "matchlab", "matchlab"},
+                {"decide", "decision", "decision"},
+                {"feedback", "growth", "profile"},
+                {"home", "debrief", "debrief"}};
+        java.util.List<String> labels = null;
+        for (String[] pair : switches) {
+            String[][] legs = {{pair[0], pair[0]}, {pair[1], pair[2]},
+                    {pair[0], pair[0]}};
+            for (String[] leg : legs) {
+                a.showPage(leg[0]);
+                ShadowLooper.idleMainLooper();
+                Assert.assertEquals(leg[1], a.page);
+                Assert.assertEquals("dock visible " + cell + " " + leg[0],
+                        View.VISIBLE, a.navigation.getVisibility());
+                Assert.assertTrue("dock height settled >0 " + cell
+                        + " on " + leg[0], a.navigation.getHeight() > 0);
+                if (labels == null) labels = dockLabels(a);
+                Assert.assertEquals("route switch to " + leg[0] + " at "
+                        + cell + " must not change dock labels/order",
+                        labels, dockLabels(a));
+                for (String label : dockLabels(a)) {
+                    Assert.assertTrue("dock item unlabelled at " + cell
+                            + " on " + leg[0], label.trim().length() > 0);
+                }
+            }
+            if (shootFrames) {
+                a.showPage(pair[1]);
+                ShadowLooper.idleMainLooper();
+                shoot(a, "capture-route-" + pair[1]);
+            }
+            System.out.println("MOTION train57 route settle cell=" + cell
+                    + " switch=" + pair[0] + "->" + pair[1] + "->"
+                    + pair[0]);
+        }
+    }
+
+    @Test
+    public void train57RouteSwitchSettleFramesKeepDock()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train57RouteSwitch("411", true);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi")
+    public void train57RouteSwitchSettlesAt320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train57RouteSwitch("320", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi",
+            fontScale = 2.0f)
+    public void train57RouteSwitchSettlesAtXl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train57RouteSwitch("XL", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void train57RouteSwitchSettlesAt320De() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        try {
+            train57RouteSwitch("320-DE", false);
+        } finally {
+            AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        }
+    }
+
+    /* Train58 family route switch settle, one cell: the
+     * parent->room->parent switches into the train58 families'
+     * own rooms never dock-settle audited -- create->session
+     * (session was a switch parent in train50, never a target),
+     * profile->settings (named residue in train57),
+     * create->board (board alias lands boardpro; tab-settle
+     * exists, parent switch did not) and home->profile
+     * (top-chrome disc route, no dock tab). Parents per
+     * RouteRegistry. Dock visible, height > 0, labels/order
+     * equal and non-empty on parent, room and return. */
+    private static void train58RouteSwitch(String cell,
+            boolean shootFrames) throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        String[][] switches = {{"create", "session", "session"},
+                {"profile", "settings", "settings"},
+                {"create", "board", "boardpro"},
+                {"home", "profile", "profile"}};
+        java.util.List<String> labels = null;
+        for (String[] pair : switches) {
+            String[][] legs = {{pair[0], pair[0]}, {pair[1], pair[2]},
+                    {pair[0], pair[0]}};
+            for (String[] leg : legs) {
+                a.showPage(leg[0]);
+                ShadowLooper.idleMainLooper();
+                Assert.assertEquals(leg[1], a.page);
+                Assert.assertEquals("dock visible " + cell + " " + leg[0],
+                        View.VISIBLE, a.navigation.getVisibility());
+                Assert.assertTrue("dock height settled >0 " + cell
+                        + " on " + leg[0], a.navigation.getHeight() > 0);
+                if (labels == null) labels = dockLabels(a);
+                Assert.assertEquals("route switch to " + leg[0] + " at "
+                        + cell + " must not change dock labels/order",
+                        labels, dockLabels(a));
+                for (String label : dockLabels(a)) {
+                    Assert.assertTrue("dock item unlabelled at " + cell
+                            + " on " + leg[0], label.trim().length() > 0);
+                }
+            }
+            if (shootFrames) {
+                a.showPage(pair[1]);
+                ShadowLooper.idleMainLooper();
+                shoot(a, "capture-route-" + pair[1]);
+            }
+            System.out.println("MOTION train58 route settle cell=" + cell
+                    + " switch=" + pair[0] + "->" + pair[1] + "->"
+                    + pair[0]);
+        }
+    }
+
+    @Test
+    public void train58RouteSwitchSettleFramesKeepDock()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train58RouteSwitch("411", true);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi")
+    public void train58RouteSwitchSettlesAt320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train58RouteSwitch("320", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi",
+            fontScale = 2.0f)
+    public void train58RouteSwitchSettlesAtXl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train58RouteSwitch("XL", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void train58RouteSwitchSettlesAt320De() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        try {
+            train58RouteSwitch("320-DE", false);
+        } finally {
+            AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        }
+    }
 }

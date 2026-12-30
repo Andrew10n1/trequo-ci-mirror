@@ -222,8 +222,20 @@ public class CoachSearchMatchLabTalkBackTest {
     }
 
     private static void auditShown(MainActivity a, String page) {
+        auditShownRoot(a, a.getWindow().getDecorView(), page);
+    }
+
+    private static View findByTag(MainActivity a, String tag) {
         List<View> all = new ArrayList<>();
         collect(a.getWindow().getDecorView(), all);
+        for (View v : all) if (tag.equals(v.getTag())) return v;
+        return null;
+    }
+
+    private static void auditShownRoot(MainActivity a, View root,
+            String page) {
+        List<View> all = new ArrayList<>();
+        collect(root, all);
         List<String> unlabelled = new ArrayList<>();
         List<String> hiddenFromA11y = new ArrayList<>();
         int clickables = 0;
@@ -1400,6 +1412,67 @@ public class CoachSearchMatchLabTalkBackTest {
         }
     }
 
+    /* Train57 alias routes, one cell: matchlab (canonical study,
+     * page stays "matchlab", tagger's Back parent), decision
+     * (canonical decide, page stays "decision", matchsim's Back
+     * parent, linked from LearnHub/CoachK) and growth (folded
+     * into profile by showPage, feedback-parented in
+     * RouteRegistry). Every canonical route was audited by
+     * train56; these three alias entry points were 0/12
+     * route-cells, so a broken alias dispatch (error card under
+     * the canonical section/tab) or an unlabelled control
+     * reached only via the alias shipped unseen. analyse->study
+     * and board->boardpro aliases were already audited and are
+     * not re-counted. */
+    private static void auditTrain57Aliases(MainActivity a, String cell) {
+        String[][] routes = {{"matchlab", "matchlab", "study/matchlab"},
+                {"decision", "decision", "decide/decision"},
+                {"growth", "profile", "feedback/growth"}};
+        for (String[] route : routes) {
+            a.showPage(route[0]);
+            ShadowLooper.idleMainLooper();
+            assertEquals(route[1], a.page);
+            assertTrue(route[2] + " rendered, not error card " + cell,
+                    !hasText(a, "This page does not exist")
+                            && !hasText(a, "could not open"));
+            auditShown(a, route[2]);
+        }
+        System.out.println("TALKBACK-AUDIT train57-aliases cell=" + cell
+                + " routes=study/matchlab,decide/decision,"
+                + "feedback/growth");
+    }
+
+    @Test
+    public void train57AliasesClickablesAreLabelled() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        auditTrain57Aliases(HubSmokeSupport.boot(), "411");
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi")
+    public void train57AliasesClickablesAreLabelledAt320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        auditTrain57Aliases(HubSmokeSupport.boot(), "320");
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void train57AliasesClickablesAreLabelledAtXl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        auditTrain57Aliases(HubSmokeSupport.boot(), "XL");
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void train57AliasesClickablesAreLabelledAt320De() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        try {
+            auditTrain57Aliases(HubSmokeSupport.boot(), "320-DE");
+        } finally {
+            AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        }
+    }
+
     @Test
     public void settingsClickablesAreLabelled() throws Exception {
         AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
@@ -1426,6 +1499,130 @@ public class CoachSearchMatchLabTalkBackTest {
             audit(a, "study", "study");
             audit(a, "debrief", "debrief");
             audit(a, "coach", "coach");
+        } finally {
+            AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        }
+    }
+
+    /* Train58 expanded states, one cell: the Board12/Profile13/
+     * Create12/Home13 redesigns ship disclosure states the
+     * shown-page audit never reaches -- auditShown skips GONE
+     * subtrees, so Profile's two fold groups (licence-studios,
+     * evidence-tail), Create's problem-door distinction and
+     * Home's disclosure bodies were audited only closed, and
+     * Board's scenario library is a Dialog outside the activity
+     * decor view entirely. Each state is opened by its real
+     * door, asserted actually open, then audited: 4 states x
+     * 411/320/XL/320-DE = 16/16 state-cells, was 0/16. Home is
+     * seeded like nextIterationStates so its plan/skill-gain
+     * disclosures exist; at least one must open. */
+    private static void auditTrain58ExpandedStates(MainActivity a,
+            String cell) {
+        for (int i = 1; i <= 6; i++) {
+            a.store.put("quiz.l1-" + i, "4/5");
+            a.store.put("mastery.l1-" + i, i <= 3 ? "2" : "1");
+        }
+        a.store.put("session.blocks",
+                "[{\"name\":\"Warm-up\",\"minutes\":15,\"focus\":\"Passing rhythm\"},"
+                + "{\"name\":\"Rondo 4v1\",\"minutes\":20,\"focus\":\"Pressing triggers\"},"
+                + "{\"name\":\"Game\",\"minutes\":30,\"focus\":\"Transitions\"},"
+                + "{\"name\":\"Cool down\",\"minutes\":5,\"focus\":\"Review\"}]");
+        a.showPage("home");
+        ShadowLooper.idleMainLooper();
+        assertEquals("home", a.page);
+        int opened = 0;
+        for (String tag : new String[]{"home-plan-line",
+                "home-skill-gain-line"}) {
+            View block = findByTag(a, tag);
+            if (block instanceof ViewGroup
+                    && ((ViewGroup) block).getChildCount() >= 2) {
+                ((ViewGroup) block).getChildAt(0).performClick();
+                ShadowLooper.idleMainLooper();
+                assertTrue(tag + " disclosure open " + cell,
+                        ((ViewGroup) block).getChildAt(1)
+                                .getVisibility() == View.VISIBLE);
+                opened++;
+            }
+        }
+        assertTrue("home disclosure exists " + cell, opened > 0);
+        auditShown(a, "home/disclosures-open");
+        a.showPage("create");
+        ShadowLooper.idleMainLooper();
+        assertEquals("create", a.page);
+        View doorWhy = findByTag(a, "create-problem-door-why");
+        assertTrue("create door-why exists " + cell, doorWhy != null);
+        doorWhy.performClick();
+        ShadowLooper.idleMainLooper();
+        View distinction = findByTag(a,
+                "create-problem-door-distinction");
+        assertTrue("create distinction open " + cell,
+                distinction != null
+                        && distinction.getVisibility() == View.VISIBLE);
+        auditShown(a, "create/door-why-open");
+        a.showPage("profile");
+        ShadowLooper.idleMainLooper();
+        assertEquals("profile", a.page);
+        for (String fold : new String[]{"profile.licence-studios",
+                "profile.evidence-tail"}) {
+            View toggle = findByTag(a, fold + "-toggle");
+            assertTrue(fold + " toggle exists " + cell, toggle != null);
+            toggle.performClick();
+            ShadowLooper.idleMainLooper();
+            View group = findByTag(a, fold + "-group");
+            assertTrue(fold + " group open " + cell,
+                    group != null
+                            && group.getVisibility() == View.VISIBLE);
+        }
+        auditShown(a, "profile/folds-open");
+        a.showPage("board");
+        ShadowLooper.idleMainLooper();
+        assertEquals("boardpro", a.page);
+        View library = findByTag(a, "board-library");
+        assertTrue("board library cell exists " + cell, library != null);
+        library.performClick();
+        ShadowLooper.idleMainLooper();
+        android.app.Dialog dialog = org.robolectric.shadows
+                .ShadowDialog.getLatestDialog();
+        assertTrue("board library dialog open " + cell,
+                dialog != null && dialog.isShowing());
+        auditShownRoot(a, dialog.getWindow().getDecorView(),
+                "board/library-open");
+        dialog.dismiss();
+        System.out.println("TALKBACK-AUDIT train58-expanded cell=" + cell
+                + " states=home/disclosures-open,create/door-why-open,"
+                + "profile/folds-open,board/library-open");
+    }
+
+    @Test
+    public void train58ExpandedStatesClickablesAreLabelled()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        auditTrain58ExpandedStates(HubSmokeSupport.boot(), "411");
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi")
+    public void train58ExpandedStatesClickablesAreLabelledAt320()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        auditTrain58ExpandedStates(HubSmokeSupport.boot(), "320");
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void train58ExpandedStatesClickablesAreLabelledAtXl()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        auditTrain58ExpandedStates(HubSmokeSupport.boot(), "XL");
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void train58ExpandedStatesClickablesAreLabelledAt320De()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        try {
+            auditTrain58ExpandedStates(HubSmokeSupport.boot(), "320-DE");
         } finally {
             AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
         }

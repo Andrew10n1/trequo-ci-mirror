@@ -198,4 +198,60 @@ public class LessonExhibitRedesignTest {
         assertTrue("exhibit CTA 56dp floor",
                 submit.getMinimumHeight() >= PremiumUi.dp(a, 56));
     }
+
+    @Test public void spreadIsExhibitRoomAllModes() {
+        MainActivity a = HubSmokeSupport.boot();
+        a.learn.openLesson("f-13");
+        ShadowLooper.idleMainLooper();
+        a.learn.openSpread();
+        ShadowLooper.idleMainLooper();
+        assertNotNull("serif spread headline",
+                tagged(a.body, "lesson-spread-headline"));
+        assertNotNull("mode index plaque",
+                tagged(a.body, "lesson-spread-modes"));
+        for (int i = 0; i < 3; i++) {
+            View row = tagged(a.body, "lesson-spread-mode-" + i);
+            assertNotNull("mode row " + i, row);
+            assertTrue("mode row clickable " + i, row.isClickable());
+            assertTrue("mode row 56dp floor " + i,
+                    row.getMinimumHeight() >= PremiumUi.dp(a, 56));
+        }
+        tagged(a.body, "lesson-spread-mode-1").performClick();
+        ShadowLooper.idleMainLooper();
+        assertNotNull("do headline",
+                tagged(a.body, "lesson-spread-do-headline"));
+        View practice = tagged(a.body, "lesson-spread-practice");
+        assertNotNull("practice way-on in words", practice);
+        assertTrue("practice stays clickable", practice.isClickable());
+        assertTrue("exhibit CTA 56dp floor",
+                practice.getMinimumHeight() >= PremiumUi.dp(a, 56));
+        tagged(a.body, "lesson-spread-mode-2").performClick();
+        ShadowLooper.idleMainLooper();
+        assertNotNull("check headline",
+                tagged(a.body, "lesson-spread-check-headline"));
+        assertNotNull("assessment score plaque",
+                tagged(a.body, "lesson-spread-assessment-score"));
+        View retake = tagged(a.body, "lesson-spread-retake");
+        assertNotNull("retake way-on in words", retake);
+        assertTrue("retake stays clickable", retake.isClickable());
+        assertTrue("exhibit CTA 56dp floor",
+                retake.getMinimumHeight() >= PremiumUi.dp(a, 56));
+    }
+
+    @Test public void transferAssessmentWritingIsPlaque() {
+        MainActivity a = HubSmokeSupport.boot();
+        a.learn.openLesson("f-13");
+        ShadowLooper.idleMainLooper();
+        a.learn.renderTransferAssessment();
+        ShadowLooper.idleMainLooper();
+        assertNotNull("writing plaque",
+                tagged(a.body, "lesson-transfer-response-plaque"));
+        assertNotNull("response field kept",
+                tagged(a.body, "lesson-transfer-response"));
+        View coachk = tagged(a.body, "lesson-transfer-coachk");
+        assertNotNull("Coach K way-on in words", coachk);
+        assertTrue("Coach K stays clickable", coachk.isClickable());
+        assertTrue("exhibit CTA 56dp floor",
+                coachk.getMinimumHeight() >= PremiumUi.dp(a, 56));
+    }
 }

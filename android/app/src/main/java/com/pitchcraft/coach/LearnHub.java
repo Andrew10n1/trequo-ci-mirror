@@ -2227,6 +2227,39 @@ final class LearnHub {
         return field;
     }
 
+    /** Assessment writing field (Lesson7): the transfer-assessment
+     *  and practice reflections join the transfer-check reasoning
+     *  fields -- square hairline plaque, muted kicker label, square
+     *  input on the room ground. Draft, watcher and hint verbatim;
+     *  no bare boxed edit remains on a Lesson surface. */
+    private EditText lessonWritingField(String label, String hint,
+            String draft, String tag, int minLines,
+            MainActivity.TextChange onChange) {
+        LinearLayout plaque = resultPlaque(tag + "-plaque");
+        plaque.addView(MockUi.kicker(a, label, TrequoTheme.TEXT_MUTED));
+        EditText field = a.edit(hint);
+        field.setTag(tag);
+        field.setMinLines(minLines);
+        field.setText(draft);
+        field.setTextColor(TrequoTheme.TEXT);
+        field.setHintTextColor(TrequoTheme.TEXT_MUTED);
+        GradientDrawable frame = new GradientDrawable();
+        frame.setColor(ExhibitRoom.GROUND);
+        frame.setStroke(Math.max(1, PremiumUi.dp(a, 1)),
+                PremiumUi.HAIRLINE);
+        field.setBackground(frame);
+        field.setPadding(PremiumUi.dp(a, 14), PremiumUi.dp(a, 12),
+                PremiumUi.dp(a, 14), PremiumUi.dp(a, 12));
+        field.setContentDescription(label);
+        field.addTextChangedListener(
+                new MainActivity.SimpleTextWatcher(onChange));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.topMargin = PremiumUi.dp(a, 10);
+        lp.bottomMargin = PremiumUi.dp(a, 10);
+        plaque.addView(field, lp);
+        return field;
+    }
+
     /** A stored first attempt, read-only: pass/fail, the option verdict, and each of the
         four reasoning checks. Tabular numerals keep the counts aligned. */
     private void showTransferResult(JSONObject attempt) {
@@ -3702,7 +3735,8 @@ final class LearnHub {
     void renderTransferAssessment() {
         final String lid = a.lessonId; // lesson this screen and any async reply belong to
         a.body.removeAllViews();
-        addBackButton("Assessment result", () -> {
+        addBackButton(a.chrome("Assessment result",
+                "Bewertungsergebnis"), () -> {
             int[] saved = storedScore(lid);
             int right = saved[0];
             int total = saved[1];
@@ -3722,13 +3756,14 @@ final class LearnHub {
         lessonNote("lesson-transfer-note", a.chrome(
                 "Explain what you would do, what evidence would change your decision, and how you would adapt your coaching response.",
                 "Erkl\u00e4re, was du tun w\u00fcrdest, welche Belege deine Entscheidung \u00e4ndern w\u00fcrden und wie du deine Trainerreaktion anpassen w\u00fcrdest."));
-        EditText response = a.edit(a.chrome(
-                "Write your response to this unfamiliar scenario\u2026",
-                "Schreibe deine Antwort zu diesem ungewohnten Szenario\u2026"));
-        response.setMinLines(5);
-        response.setText(a.store.get("transfer.answer." + lid, ""));
-        response.addTextChangedListener(new MainActivity.SimpleTextWatcher(value -> a.store.put("transfer.answer." + lid, value)));
-        a.body.addView(response);
+        EditText response = lessonWritingField(a.chrome(
+                        "Your response", "Deine Antwort"),
+                a.chrome(
+                        "Write your response to this unfamiliar scenario\u2026",
+                        "Schreibe deine Antwort zu diesem ungewohnten Szenario\u2026"),
+                a.store.get("transfer.answer." + lid, ""),
+                "lesson-transfer-response", 5,
+                value -> a.store.put("transfer.answer." + lid, value));
         LinearLayout transferSlot = new LinearLayout(a);
         transferSlot.setOrientation(LinearLayout.VERTICAL);
         lessonCta(a.chrome("Ask Coach K to assess transfer", "Coach K um Bewertung der Übertragung bitten"),
@@ -3843,22 +3878,30 @@ final class LearnHub {
                         "Lektionsbezogene Praxisaufgabe"),
                 "lesson-practice-task-headline", 30);
         lessonCallout(a.chrome("TASK", "AUFGABE"), lesson.optString("practicalTask"), "lesson-practice-task");
-        EditText reflection = a.edit(a.chrome(
-                "Explain what you did, the coaching decision and your supporting evidence",
-                "Erkl\u00e4re, was du getan hast, die Trainerentscheidung und deine Belege"));
-        reflection.setMinLines(4);
         String draftKey = "practice.draft." + lid + "." + module;
-        reflection.setText(a.store.get(draftKey, ""));
-        reflection.addTextChangedListener(new MainActivity.SimpleTextWatcher(value -> a.store.put(draftKey, value)));
-        a.body.addView(reflection);
+        EditText reflection = lessonWritingField(a.chrome(
+                        "Your reflection", "Deine Reflexion"),
+                a.chrome(
+                        "Explain what you did, the coaching decision and your supporting evidence",
+                        "Erkl\u00e4re, was du getan hast, die Trainerentscheidung und deine Belege"),
+                a.store.get(draftKey, ""),
+                "lesson-practice-reflection", 4,
+                value -> a.store.put(draftKey, value));
         lessonNote("lesson-practice-honesty", a.chrome(
                 "Coach K gives AI-generated estimates for application, specificity, evidence and reflection. A pass requires application/evidence \u22657 and specificity/reflection \u22656.",
                 "Coach K gibt KI-generierte Sch\u00e4tzungen f\u00fcr Anwendung, Spezifit\u00e4t, Belege und Reflexion. Bestehen erfordert Anwendung/Belege \u22657 und Spezifit\u00e4t/Reflexion \u22656."));
+        LinearLayout statusPlaque = resultPlaque("lesson-practice-status-plaque");
+        statusPlaque.addView(MockUi.kicker(a, a.chrome(
+                "ASSESSMENT", "BEWERTUNG"), TrequoTheme.TEXT_MUTED));
         TextView status = a.text(a.chrome(
                 "Submit saved work for lesson-specific feedback.",
                 "Reiche gespeicherte Arbeit f\u00fcr lektionsspezifisches Feedback ein."),
                 TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_MUTED, false);
-        a.body.addView(status);
+        status.setTag("lesson-practice-status");
+        status.setLineSpacing(0f, 1.3f);
+        status.setPadding(0, PremiumUi.dp(a, 8), PremiumUi.dp(a, 8),
+                PremiumUi.dp(a, 12));
+        statusPlaque.addView(status, new LinearLayout.LayoutParams(-1, -2));
         lessonCta(a.chrome("Submit practical work for assessment", "Praxisarbeit zur Bewertung einreichen"),
                 "lesson-practice-submit", true, () -> {
             if (!hasLessonPractice(module)) {

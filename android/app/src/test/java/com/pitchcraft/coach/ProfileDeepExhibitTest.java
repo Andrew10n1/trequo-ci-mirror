@@ -371,6 +371,42 @@ public class ProfileDeepExhibitTest {
                 .equals(ProfileDeepExhibit.notebookSaveError(false)));
     }
 
+    @Test public void savedFindingsSpeakBothLanguages() {
+        // Profile13: saved findings are a numbered plaque
+        // index under their own plate, not boxed cards under
+        // an English caps kicker; basis/revisit/more/export
+        // lines speak the room's language, EN unchanged.
+        assertEquals("Saved findings",
+                ProfileDeepExhibit.plateLabel("saved-findings", false));
+        assertEquals("Gespeicherte Befunde",
+                ProfileDeepExhibit.plateLabel("saved-findings", true));
+        assertEquals("from tracking",
+                ProfileDeepExhibit.findingBasisLine("tracking", false));
+        assertEquals("aus Tracking-Daten",
+                ProfileDeepExhibit.findingBasisLine("tracking", true));
+        assertEquals("from event data",
+                ProfileDeepExhibit.findingBasisLine("events", false));
+        assertEquals("aus Ereignisdaten",
+                ProfileDeepExhibit.findingBasisLine("events", true));
+        assertEquals("your note, watched on the official site",
+                ProfileDeepExhibit.findingBasisLine("note", false));
+        assertFalse(ProfileDeepExhibit.findingBasisLine("note", true)
+                .equals(ProfileDeepExhibit.findingBasisLine(
+                        "note", false)));
+        assertEquals("2 open finding(s) due a revisit (oldest first).",
+                ProfileDeepExhibit.findingRevisitLine(2, false));
+        assertTrue(ProfileDeepExhibit.findingRevisitLine(2, true)
+                .contains("Wiedervorlage"));
+        assertEquals("+3 more saved analyses",
+                ProfileDeepExhibit.findingMoreLine(3, false));
+        assertEquals("+3 weitere gespeicherte Analysen",
+                ProfileDeepExhibit.findingMoreLine(3, true));
+        assertEquals("Export findings (JSON)",
+                ProfileDeepExhibit.findingExportLabel(false));
+        assertEquals("Befunde exportieren (JSON)",
+                ProfileDeepExhibit.findingExportLabel(true));
+    }
+
     @Test public void syncRoomSpeaksBothLanguages() {
         assertEquals("Cloud Sync",
                 ProfileDeepExhibit.plateLabel("cloud-sync", false));

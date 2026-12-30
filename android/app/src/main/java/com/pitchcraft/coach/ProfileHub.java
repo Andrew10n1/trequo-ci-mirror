@@ -212,6 +212,13 @@ final class ProfileHub {
         // Your file: evidence of learning first, as an editorial record. Big moments lead;
         // qualifications and admin sit quiet underneath (see the Verwaltung row below).
         renderProofSection(summary);
+        // Profile13: saved findings sit under their own
+        // numbered plate, not an unnumbered English caps
+        // kicker; the plate only appears once a finding is
+        // saved, so an empty file stays quiet.
+        if (SavedAnalysesSection.hasSaved(a)) {
+            a.body.addView(exhibitPlate(plate("saved-findings")));
+        }
         SavedAnalysesSection.render(a);
         // R4: the SkillGate ladder was written but never mounted, so the profile showed the
         // next lesson without saying which evidence is still missing.

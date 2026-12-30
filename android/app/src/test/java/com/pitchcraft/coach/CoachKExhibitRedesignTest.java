@@ -227,6 +227,29 @@ public class CoachKExhibitRedesignTest {
     }
 
     @Test
+    public void roomProgrammeOneHeadlineCoachk12() {
+        // Programme in words EN+DE for every room, no EN leak
+        // in DE; the one interior head size sits below the
+        // room headline (32) so no exhibit outranks its room.
+        for (int n = 1; n <= 5; n++) {
+            assertTrue(CoachKScreen.programmeLine(false, n)
+                    .startsWith("On this wall:"));
+            assertTrue(CoachKScreen.programmeLine(true, n)
+                    .startsWith("An dieser Wand:"));
+            assertFalse(CoachKScreen.programmeLine(true, n)
+                    .contains("On this wall"));
+            assertTrue(CoachKScreen.programmeLine(false, n)
+                    .length() > 30);
+        }
+        assertTrue(CoachKScreen.programmeLine(false, 1)
+                .contains("the thread"));
+        assertTrue(CoachKScreen.programmeLine(true, 3)
+                .contains("Belegtafel"));
+        assertTrue(CoachKScreen.EXHIBIT_HEAD_SP < 32);
+        assertEquals(22, CoachKScreen.EXHIBIT_HEAD_SP);
+    }
+
+    @Test
     public void plaqueIndexIsNumberedAndGerman() {
         assertEquals("01  Work through this moment", MockCoach.sectionTitle(1, false));
         assertEquals("01  Diesen Moment durcharbeiten", MockCoach.sectionTitle(1, true));

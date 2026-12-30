@@ -55,6 +55,8 @@ final class GuidedDecisionView {
         card.addView(MatchLabExhibit.label(context,
                 ScaffoldingPolicy.typeLabel(type, german) + " · "
                         + ScaffoldingPolicy.stageWord(stage, german)));
+        card.addView(MatchLabExhibit.head(context,
+                MatchLabExhibit.guideWord("roomHead", german)));
         if (ScaffoldingPolicy.promptsByDefault(stage)) {
             card.addView(TrequoUi.text(context,
                     DecisionForecast.assistantPrompt(state, moment, german),
@@ -64,19 +66,22 @@ final class GuidedDecisionView {
             if (selected != null) {
                 DecisionForecast.Impact impact =
                         DecisionForecast.forOption(state, moment, selected, german);
-                card.addView(TrequoUi.text(context,
+                card.addView(MatchLabExhibit.uncertaintyPlaque(context,
+                        german, MatchLabExhibit.guideWord("readBody", german)));
+                card.addView(MatchLabExhibit.plaqueLine(context,
                         SimGuidedChrome.predictedImpactHead(selected.label, german),
-                        TrequoTheme.TEXT_BODY, CREAM, true));
-                card.addView(TrequoUi.text(context, impact.line(),
-                        TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_SECONDARY, false));
+                        impact.line()));
                 PitchStripView strip = new PitchStripView(context);
                 strip.bind(selected.id, state == null ? "" : state.shape);
                 strip.setTag("sim.guided.pitchstrip");
-                card.addView(strip, new LinearLayout.LayoutParams(-1, PremiumUi.dp(context, 72)));
+                LinearLayout frame = MatchLabExhibit.artworkFrame(context,
+                        MatchLabExhibit.guideWord("readLabel", german));
+                frame.addView(strip, new LinearLayout.LayoutParams(-1, PremiumUi.dp(context, 72)));
+                card.addView(frame);
             } else {
-                card.addView(TrequoUi.text(context,
-                        SimGuidedChrome.pickOptionHint(german),
-                        TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false));
+                card.addView(MatchLabExhibit.emptyPlaque(context,
+                        MatchLabExhibit.guideWord("emptyHead", german),
+                        SimGuidedChrome.pickOptionHint(german)));
             }
         } else if (stage == ScaffoldingPolicy.Stage.FADING && onAskHint != null) {
             TextView ask = MatchLabExhibit.restylePlaqueAction(TrequoUi.secondaryButton(context,
@@ -84,13 +89,13 @@ final class GuidedDecisionView {
             ask.setTag("sim.guided.askhint");
             card.addView(ask);
         } else if (stage == ScaffoldingPolicy.Stage.OWN) {
-            card.addView(TrequoUi.text(context,
-                    SimGuidedChrome.ownCall(german),
-                    TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false));
+            card.addView(MatchLabExhibit.plaqueLine(context, null,
+                    SimGuidedChrome.ownCall(german)));
         }
-        card.addView(TrequoUi.text(context, new DecisionCommitGate(
-                        moment == null ? "" : moment.id).line(german),
-                TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false));
+        card.addView(MatchLabExhibit.plaqueLine(context,
+                MatchLabExhibit.guideWord("nextStep", german),
+                new DecisionCommitGate(
+                        moment == null ? "" : moment.id).line(german)));
         return card;
     }
 
@@ -98,11 +103,16 @@ final class GuidedDecisionView {
     static LinearLayout workedExampleCard(Context context) {
         LinearLayout card = MatchLabExhibit.plaque(context);
         card.setTag("sim.guided.worked-example");
+        boolean german = AppLanguage.german(context);
         card.addView(MatchLabExhibit.label(context,
-                SimGuidedChrome.workedExampleHead(AppLanguage.german(context))));
-        card.addView(TrequoUi.text(context, DecisionForecast.workedExampleHalfTime(
-                        AppLanguage.german(context)),
-                TrequoTheme.TEXT_BODY, CREAM, false));
+                SimGuidedChrome.workedExampleHead(german)));
+        card.addView(MatchLabExhibit.head(context,
+                MatchLabExhibit.guideWord("roomHead", german)));
+        card.addView(MatchLabExhibit.uncertaintyPlaque(context, german,
+                MatchLabExhibit.guideWord("readBody", german)));
+        card.addView(MatchLabExhibit.plaqueLine(context,
+                MatchLabExhibit.guideWord("readLabel", german),
+                DecisionForecast.workedExampleHalfTime(german)));
         return card;
     }
 
@@ -117,12 +127,17 @@ final class GuidedDecisionView {
         card.setTag("sim.guided.talk");
         card.addView(MatchLabExhibit.label(context,
                 SimGuidedChrome.talkHead(AppLanguage.german(context))));
+        card.addView(MatchLabExhibit.head(context, MatchLabExhibit.guideWord(
+                "roomHead", AppLanguage.german(context))));
         int talkIndex = 0;
         for (DecisionForecast.TalkChoice talk : DecisionForecast.talkChoices(
                 AppLanguage.german(context))) {
             boolean selected = talk.id.equals(selectedTalkId);
             LinearLayout row = pickerRow(context, ++talkIndex,
-                    talk.label(), talk.detail, selected);
+                    talk.label(), selected ? talk.detail + " · "
+                            + MatchLabExhibit.guideWord("selected",
+                                    AppLanguage.german(context))
+                            : talk.detail, selected);
             row.setTag("sim.guided.talk." + talk.id);
             row.setContentDescription(talk.label() + ". " + talk.detail
                     + (selected ? SimGuidedChrome.selectedSuffix(
@@ -130,9 +145,10 @@ final class GuidedDecisionView {
             if (onPick != null) row.setOnClickListener(v -> onPick.onPick(talk.id));
             card.addView(row);
             if (selected && ScaffoldingPolicy.hintsVisible(stage, hintAsked)) {
-                card.addView(TrequoUi.text(context,
-                        DecisionForecast.forTalk(state, talk, AppLanguage.german(context)).line(),
-                        TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_SECONDARY, false));
+                card.addView(MatchLabExhibit.plaqueLine(context,
+                        MatchLabExhibit.guideWord("readLabel",
+                                AppLanguage.german(context)),
+                        DecisionForecast.forTalk(state, talk, AppLanguage.german(context)).line()));
             }
         }
         return card;
@@ -152,12 +168,17 @@ final class GuidedDecisionView {
         card.setTag("sim.guided.routine");
         card.addView(MatchLabExhibit.label(context,
                 SimGuidedChrome.routineHead(AppLanguage.german(context))));
+        card.addView(MatchLabExhibit.head(context, MatchLabExhibit.guideWord(
+                "roomHead", AppLanguage.german(context))));
         int routineIndex = 0;
         for (DecisionForecast.RoutineChoice routine : DecisionForecast.routineChoices(
                 AppLanguage.german(context))) {
             boolean selected = routine.delivery.equals(selectedDelivery);
             LinearLayout row = pickerRow(context, ++routineIndex,
-                    routine.label(), routine.logic, selected);
+                    routine.label(), selected ? routine.logic + " · "
+                            + MatchLabExhibit.guideWord("selected",
+                                    AppLanguage.german(context))
+                            : routine.logic, selected);
             row.setTag("sim.guided.routine." + routine.delivery);
             row.setContentDescription(routine.label() + ". " + routine.logic
                     + (selected ? SimGuidedChrome.selectedSuffix(
@@ -165,9 +186,10 @@ final class GuidedDecisionView {
             if (onPick != null) row.setOnClickListener(v -> onPick.onPick(routine.delivery));
             card.addView(row);
             if (selected && ScaffoldingPolicy.hintsVisible(stage, hintAsked)) {
-                card.addView(TrequoUi.text(context,
-                        DecisionForecast.forRoutine(state, routine, AppLanguage.german(context)).line(),
-                        TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_SECONDARY, false));
+                card.addView(MatchLabExhibit.plaqueLine(context,
+                        MatchLabExhibit.guideWord("readLabel",
+                                AppLanguage.german(context)),
+                        DecisionForecast.forRoutine(state, routine, AppLanguage.german(context)).line()));
             }
         }
         return card;
@@ -195,22 +217,26 @@ final class GuidedDecisionView {
                                     String challengeText, Runnable onChallenge) {
         LinearLayout card = MatchLabExhibit.plaque(context);
         card.setTag("sim.guided.debrief");
+        boolean german = AppLanguage.german(context);
         card.addView(MatchLabExhibit.label(context,
-                SimGuidedChrome.debriefHead(AppLanguage.german(context))));
+                SimGuidedChrome.debriefHead(german)));
+        card.addView(MatchLabExhibit.head(context,
+                MatchLabExhibit.guideWord("roomHead", german)));
         if (review == null) {
-            card.addView(TrequoUi.text(context,
-                    SimGuidedChrome.debriefEmpty(AppLanguage.german(context)),
-                    TrequoTheme.TEXT_BODY, CREAM, false));
+            card.addView(MatchLabExhibit.emptyPlaque(context,
+                    MatchLabExhibit.guideWord("emptyHead", german),
+                    SimGuidedChrome.debriefEmpty(german)));
             return card;
         }
-        card.addView(TrequoUi.text(context, review.text(),
-                TrequoTheme.TEXT_BODY, CREAM, false));
+        card.addView(MatchLabExhibit.uncertaintyPlaque(context, german,
+                MatchLabExhibit.guideWord("readBody", german)));
+        card.addView(MatchLabExhibit.plaqueLine(context,
+                MatchLabExhibit.guideWord("readLabel", german),
+                review.text()));
         if (challengeText != null && !challengeText.isEmpty()) {
-            card.addView(TrequoUi.text(context,
-                    SimGuidedChrome.coachKChallenges(AppLanguage.german(context)),
-                    TrequoTheme.TEXT_BODY, CREAM, true));
-            card.addView(TrequoUi.text(context, challengeText,
-                    TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_SECONDARY, false));
+            card.addView(MatchLabExhibit.plaqueLine(context,
+                    SimGuidedChrome.coachKChallenges(german),
+                    challengeText));
         } else if (onChallenge != null) {
             TextView ask = MatchLabExhibit.restylePlaqueAction(TrequoUi.secondaryButton(context,
                     SimGuidedChrome.coachKButton(AppLanguage.german(context)), onChallenge));
@@ -228,12 +254,15 @@ final class GuidedDecisionView {
                                          List<ScaffoldingEvidenceStore.PortfolioEntry> entries) {
         LinearLayout card = MatchLabExhibit.plaque(context);
         card.setTag("sim.guided.timeline");
+        boolean german = AppLanguage.german(context);
         card.addView(MatchLabExhibit.label(context,
-                SimGuidedChrome.timelineHead(AppLanguage.german(context))));
+                SimGuidedChrome.timelineHead(german)));
+        card.addView(MatchLabExhibit.head(context,
+                MatchLabExhibit.guideWord("roomHead", german)));
         if (entries == null || entries.isEmpty()) {
-            card.addView(TrequoUi.text(context,
-                    SimGuidedChrome.timelineEmpty(AppLanguage.german(context)),
-                    TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false));
+            card.addView(MatchLabExhibit.emptyPlaque(context,
+                    MatchLabExhibit.guideWord("emptyHead", german),
+                    SimGuidedChrome.timelineEmpty(german)));
             return card;
         }
         // Portfolio reads newest-first; the timeline reads in match order.

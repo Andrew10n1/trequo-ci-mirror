@@ -1025,35 +1025,80 @@ final class StatsBombAnalysis {
     /** A team's defensive line height, with its one-line reading. */
     static final class LineHeight {
         final String team;
+        /** Defensive actions with a usable x (finite, 0..120); y is not needed. */
         final int count;
+        /** Defensive actions recorded for the team in this file, located or not. */
+        final int recorded;
+        /** Recorded defensive actions excluded: no usable x, never assigned a place. */
+        final int excluded;
         final double meanX;
         final double highestX;
         final List<PeriodLine> byPeriod;
 
         LineHeight(String team, int count, double meanX, double highestX, List<PeriodLine> byPeriod) {
+            this(team, count, count, 0, meanX, highestX, byPeriod);
+        }
+
+        LineHeight(String team, int count, int recorded, int excluded,
+                   double meanX, double highestX, List<PeriodLine> byPeriod) {
             this.team = team == null ? "" : team;
             this.count = count;
+            this.recorded = Math.max(count, recorded);
+            this.excluded = Math.max(0, excluded);
             this.meanX = meanX;
             this.highestX = highestX;
             this.byPeriod = byPeriod == null ? Collections.<PeriodLine>emptyList()
                     : Collections.unmodifiableList(new ArrayList<>(byPeriod));
         }
 
-        String reading() {
-            String name = team.isEmpty() ? "This team" : team;
+        private String coverage(boolean german) {
+            if (excluded <= 0) return "";
+            return german
+                    ? " Die Zahlen decken " + count + " von " + recorded
+                            + " aufgezeichneten Defensivaktionen ab; " + excluded
+                            + " ohne brauchbares x wurden ausgeschlossen, nie einem Ort"
+                            + " zugeordnet."
+                    : " Figures cover " + count + " of " + recorded
+                            + " recorded defensive actions; " + excluded
+                            + " without a usable x were excluded, never assigned a place.";
+        }
+
+        String reading() { return reading(false); }
+
+        String reading(boolean german) {
+            String name = team.isEmpty() ? (german ? "Dieses Team" : "This team") : team;
             if (count < 15) {
-                return name + " has only " + StatsBombAnalysis.plural(count,
-                        "defensive action", "defensive actions")
-                        + " in this file — too few to read a line from (need 15).";
+                return (german
+                        ? name + " hat in dieser Datei nur " + count
+                                + (count == 1 ? " Defensivaktion" : " Defensivaktionen")
+                                + " mit brauchbarem x — zu wenige, um eine Linie zu lesen"
+                                + " (nötig: 15)."
+                        : name + " has only " + StatsBombAnalysis.plural(count,
+                                "defensive action", "defensive actions")
+                                + (excluded > 0 ? " with a usable x" : "")
+                                + " in this file — too few to read a line from (need 15).")
+                        + coverage(german);
+            }
+            if (german) {
+                String bandDe = meanX < 40.0 ? "tief" : meanX < 80.0 ? "im mittleren Drittel" : "hoch";
+                return name + " verteidigte " + bandDe + " — " + count
+                        + " Defensivaktionen lagen im Schnitt " + Math.round(meanX)
+                        + " Yards vor dem eigenen Tor (höchste " + Math.round(highestX) + "). "
+                        + AnalysisConfidence.reliabilityReading(
+                                "diese Linienhöhen-Lesung", count, Double.NaN, null, true)
+                        + " Nur Ereignisorte: Das ist, wo Defensivaktionen geschahen, "
+                        + "nicht die getrackte Position der Abwehrlinie."
+                        + coverage(true);
             }
             String band = meanX < 40.0 ? "deep" : meanX < 80.0 ? "in the middle third" : "high";
             return name + " defended " + band + " — " + count + " defensive actions averaged "
                     + Math.round(meanX) + " yards from their own goal (highest "
                     + Math.round(highestX) + "). "
                     + AnalysisConfidence.reliabilityReading(
-                            "this line-height read", count, Double.NaN)
+                            "this line-height read", count, Double.NaN, null, false)
                     + " Event locations only: this is where defensive actions happened, "
-                    + "not the tracked position of the defensive line.";
+                    + "not the tracked position of the defensive line."
+                    + coverage(false);
         }
     }
 
@@ -1068,16 +1113,28 @@ final class StatsBombAnalysis {
     /**
      * Defensive line height for one team: the mean x of its defensive actions
      * (0 = on its own goal line, 120 = on the opponent's), the highest action, and the
-     * split by period. Under 15 actions the numbers are returned but the reading says
-     * the line cannot be read.
+     * split by period. Under 15 located actions the numbers are returned but the
+     * reading says the line cannot be read. Actions without a usable x are
+     * excluded and counted in the reading, never silently dropped.
      */
     static LineHeight defensiveLineHeight(List<StatsBombStore.Event> events, String team) {
         List<StatsBombStore.Event> actions = new ArrayList<>();
+        int recorded = 0;
+        int excluded = 0;
         if (events != null) {
             for (StatsBombStore.Event e : events) {
                 if (e != null && team != null && team.equals(e.team)
-                        && e.hasLocation() && isDefensiveAction(e)) {
-                    actions.add(e);
+                        && isDefensiveAction(e)) {
+                    recorded++;
+                    // Line height needs x only: a missing y must not drop the
+                    // action, and a missing/NaN/infinite/out-of-frame x must
+                    // never be read as deep or high — it is excluded and counted.
+                    if (e.x != null && !e.x.isNaN() && !e.x.isInfinite()
+                            && e.x >= 0.0 && e.x <= 120.0) {
+                        actions.add(e);
+                    } else {
+                        excluded++;
+                    }
                 }
             }
         }
@@ -1105,7 +1162,7 @@ final class StatsBombAnalysis {
             }
             byPeriod.add(new PeriodLine(period, n, n == 0 ? 0.0 : psum / n));
         }
-        return new LineHeight(team, actions.size(), mean, highest, byPeriod);
+        return new LineHeight(team, actions.size(), recorded, excluded, mean, highest, byPeriod);
     }
 
     /** One fifteen-minute block of tempo. */

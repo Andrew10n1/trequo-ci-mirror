@@ -166,8 +166,8 @@ public class SearchCatalogueRedesignTest {
         }
         for (View v : proves) {
             TextView t = (TextView) v;
-            assertEquals("prove rail two lines", 2, t.getMaxLines());
-            assertEquals(GlobalSearchScreen.proveRailLabel(false),
+            assertEquals("prove exit wraps whole", 2, t.getMaxLines());
+            assertEquals(GlobalSearchScreen.proveExitLabel(false),
                     t.getText().toString());
         }
     }
@@ -200,8 +200,10 @@ public class SearchCatalogueRedesignTest {
      *  back button and clipped DE group heads are removed; pins
      *  the pure rules, frames judged same train it lands. */
     @Test public void readingRoomRules() {
-        assertEquals("Prove\n60s", GlobalSearchScreen.proveRailLabel(false));
-        assertEquals("Beweisen\n60 s", GlobalSearchScreen.proveRailLabel(true));
+        assertEquals("Prove \u00b7 60s \u2192",
+                GlobalSearchScreen.proveExitLabel(false));
+        assertEquals("Beweisen \u00b7 60 s \u2192",
+                GlobalSearchScreen.proveExitLabel(true));
         assertEquals("\u2190 Results", GlobalSearchScreen.visibleBackLabel(false));
         assertEquals("\u2190 Ergebnisse", GlobalSearchScreen.visibleBackLabel(true));
         assertEquals("Clear search", GlobalSearchScreen.clearLabel(false));
@@ -216,7 +218,7 @@ public class SearchCatalogueRedesignTest {
         assertFalse("reveal never pink",
                 GlobalSearchScreen.revealInk(false) == TrequoTheme.ERROR_TEXT);
         assertEquals(2, GlobalSearchScreen.CONCEPT_MAX_LINES);
-        assertTrue(GlobalSearchScreen.PROVE_RAIL_DP >= 76);
+        assertTrue(GlobalSearchScreen.proveExitLabel(false).contains("60s"));
     }
 
     /** Render assertions (411): quiet rail, clear mark only with
@@ -247,7 +249,7 @@ public class SearchCatalogueRedesignTest {
             TextView label = (TextView) ((ViewGroup) head).getChildAt(0);
             assertEquals("group head wraps, never clips", 2, label.getMaxLines());
         }
-        assertFalse("prove dividers render",
+        assertTrue("no prove rail divider (search12)",
                 tagged(a, "search-prove-divider").isEmpty());
         clear.performClick();
         ShadowLooper.idleMainLooper();
@@ -318,8 +320,10 @@ public class SearchCatalogueRedesignTest {
         assertEquals(19f, GlobalSearchScreen.entryTitleSp(2), 0.001f);
         assertTrue(GlobalSearchScreen.entryTitleSp(1)
                 > GlobalSearchScreen.entryTitleSp(6));
-        assertEquals(48, GlobalSearchScreen.WALL_NUMBER_DP);
-        assertEquals(40, GlobalSearchScreen.OPTION_LETTER_DP);
+        assertEquals("01 \u00b7 Search \u2192",
+                GlobalSearchScreen.conceptExitLabel("01", 0, false));
+        assertEquals("B \u00b7 Compact",
+                GlobalSearchScreen.optionIndexLabel(1, "Compact"));
         assertTrue(GlobalSearchScreen.SUGGESTION_MIN_DP >= 56);
         assertTrue(GlobalSearchScreen.snippetShown(1));
         assertFalse(GlobalSearchScreen.snippetShown(2));
@@ -509,8 +513,6 @@ public class SearchCatalogueRedesignTest {
         assertEquals(12, GlobalSearchScreen.axisDp(320));
         assertEquals(16, GlobalSearchScreen.axisDp(411));
         assertEquals(16, GlobalSearchScreen.axisDp(0));
-        assertEquals(76, GlobalSearchScreen.proveRailDp(320));
-        assertEquals(84, GlobalSearchScreen.proveRailDp(411));
         assertEquals(24f, GlobalSearchScreen.roomTitleSp(320), 0.001f);
         assertEquals(26f, GlobalSearchScreen.roomTitleSp(411), 0.001f);
         assertTrue(GlobalSearchScreen.conceptArrowShown(0));
@@ -564,10 +566,9 @@ public class SearchCatalogueRedesignTest {
         List<View> opens = tagged(a, "search-action-open");
         List<View> heads = tagged(a, "search-group-head");
         assertFalse("entries render", opens.isEmpty());
-        assertEquals("number per entry", opens.size(),
-                tagged(a, "search-entry-number").size());
-        assertEquals("quiet entries are index lines",
-                opens.size() - heads.size(),
+        assertEquals("exits under every entry", opens.size(),
+                tagged(a, "search-entry-exits").size());
+        assertEquals("no number margin column (search12)", 0,
                 tagged(a, "search-entry-index-line").size());
         assertEquals("featured frame bottom per kind", heads.size(),
                 tagged(a, "search-entry-frame-bottom").size());
@@ -690,8 +691,8 @@ public class SearchCatalogueRedesignTest {
                 GlobalSearchScreen.historyDescription("pressing", false));
         assertEquals("Erneut suchen nach Pressing",
                 GlobalSearchScreen.historyDescription("Pressing", true));
-        assertTrue(GlobalSearchScreen.proveRailStrong(1));
-        assertFalse(GlobalSearchScreen.proveRailStrong(2));
+        assertTrue(GlobalSearchScreen.proveExitStrong(1));
+        assertFalse(GlobalSearchScreen.proveExitStrong(2));
         assertEquals("02 \u00b7 Prove",
                 GlobalSearchScreen.proveRoomLabel(false));
         assertEquals("02 \u00b7 Beweisen",
@@ -837,11 +838,9 @@ public class SearchCatalogueRedesignTest {
         assertTrue(GlobalSearchScreen.clockUrgent(10));
         assertFalse(GlobalSearchScreen.clockUrgent(11));
         assertEquals("Clear \u00d7",
-                GlobalSearchScreen.clearVisibleLabel(411, false));
+                GlobalSearchScreen.clearExitLabel(false));
         assertEquals("L\u00f6schen \u00d7",
-                GlobalSearchScreen.clearVisibleLabel(411, true));
-        assertEquals("\u00d7",
-                GlobalSearchScreen.clearVisibleLabel(320, false));
+                GlobalSearchScreen.clearExitLabel(true));
         assertEquals("Why", GlobalSearchScreen.verdictWhyLabel(false));
         assertEquals("Warum", GlobalSearchScreen.verdictWhyLabel(true));
     }
@@ -1189,7 +1188,7 @@ public class SearchCatalogueRedesignTest {
         assertEquals("destination per guided row",
                 tagged(a, "search-concept-row").size(),
                 tagged(a, "search-concept-destination").size());
-        assertEquals("Search \u2192", ((TextView) tagged(a,
+        assertEquals("01 \u00b7 Search \u2192", ((TextView) tagged(a,
                 "search-concept-destination").get(0)).getText().toString());
         TextView guidedEnd = (TextView) a.body.findViewWithTag(
                 "search-wall-end");
@@ -1278,7 +1277,7 @@ public class SearchCatalogueRedesignTest {
         }
         assertTrue("DE 320 concept index settled",
                 tagged(a, "search-concept-row").size() >= 3);
-        assertEquals("Suchen \u2192", ((TextView) tagged(a,
+        assertEquals("01 \u00b7 Suchen \u2192", ((TextView) tagged(a,
                 "search-concept-destination").get(0)).getText().toString());
         TextView end = (TextView) a.body.findViewWithTag("search-wall-end");
         assertNotNull("DE closing wall", end);
@@ -1450,8 +1449,150 @@ public class SearchCatalogueRedesignTest {
         assertNotNull("DE ledger", ledger);
         assertEquals("DE ledger stacked", LinearLayout.VERTICAL,
                 ((LinearLayout) ledger).getOrientation());
-        assertEquals("Suchen \u2192", ((TextView) tagged(a,
+        assertEquals("01 \u00b7 Suchen \u2192", ((TextView) tagged(a,
                 "search-concept-destination").get(0)).getText().toString());
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+    }
+
+    /** Single-axis catalogue rules (search12): no side column
+        anywhere; number/letter ride in the exit/answer line,
+        prove and clear are exits under the label EN+DE. Pure. */
+    @Test public void axisRules() {
+        GlobalSearchIndex.Entry open = new GlobalSearchIndex.Entry(
+                GlobalSearchIndex.Kind.LESSON, "l1", "Pressing", "", "", "", -1);
+        GlobalSearchIndex.Entry locked = new GlobalSearchIndex.Entry(
+                GlobalSearchIndex.Kind.LESSON, "l2", "Pressing", "", "", "", -1);
+        locked.locked = true;
+        assertEquals("01 \u00b7 Open \u2192",
+                GlobalSearchScreen.entryExitLabel(1, open, false));
+        assertEquals("02 \u00b7 \u00d6ffnen \u2192",
+                GlobalSearchScreen.entryExitLabel(2, open, true));
+        assertEquals("03 \u00b7 Unlock first \u2192",
+                GlobalSearchScreen.entryExitLabel(3, locked, false));
+        assertEquals("03 \u00b7 Freischalten \u2192",
+                GlobalSearchScreen.entryExitLabel(3, locked, true));
+        assertEquals("Prove \u00b7 60s \u2192",
+                GlobalSearchScreen.proveExitLabel(false));
+        assertEquals("Beweisen \u00b7 60 s \u2192",
+                GlobalSearchScreen.proveExitLabel(true));
+        assertEquals("01 \u00b7 Search \u2192",
+                GlobalSearchScreen.conceptExitLabel("01", 0, false));
+        assertEquals("02 \u00b7 Suchen",
+                GlobalSearchScreen.conceptExitLabel("02", 1, true));
+        assertEquals("\u21ba \u00b7 Again",
+                GlobalSearchScreen.conceptExitLabel("\u21ba", -1, false));
+        assertEquals("A \u00b7 Compact",
+                GlobalSearchScreen.optionIndexLabel(0, "Compact"));
+        assertEquals("D \u00b7 Kompakt",
+                GlobalSearchScreen.optionIndexLabel(3, "Kompakt"));
+        assertEquals("Clear \u00d7", GlobalSearchScreen.clearExitLabel(false));
+        assertEquals("L\u00f6schen \u00d7",
+                GlobalSearchScreen.clearExitLabel(true));
+        assertTrue(GlobalSearchScreen.proveExitStrong(1));
+        assertFalse(GlobalSearchScreen.proveExitStrong(2));
+    }
+
+    /** Render assertions (411): guided label full measure with
+        numbered destination under it, entry exits under the
+        label (no rail/divider/number column), lettered answer
+        at full measure, gold once. */
+    @Test public void axisRenders411() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        for (View row : tagged(a, "search-concept-row")) {
+            assertEquals("guided label stacked", LinearLayout.VERTICAL,
+                    ((LinearLayout) row).getOrientation());
+        }
+        assertEquals("01 \u00b7 Search \u2192", ((TextView) tagged(a,
+                "search-concept-destination").get(0)).getText().toString());
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        field.setText("pressing");
+        ShadowLooper.idleMainLooper();
+        assertEquals("exits per entry",
+                tagged(a, "search-action-open").size(),
+                tagged(a, "search-entry-exits").size());
+        assertEquals("prove exit per entry",
+                tagged(a, "search-action-open").size(),
+                tagged(a, "search-action-prove").size());
+        assertTrue("no rail divider",
+                tagged(a, "search-prove-divider").isEmpty());
+        assertTrue("no number column",
+                tagged(a, "search-entry-index-line").isEmpty());
+        for (View prove : tagged(a, "search-action-prove")) {
+            assertTrue("prove under label",
+                    hasAncestorTag(prove, "search-entry-exits"));
+            assertEquals("Prove \u00b7 60s \u2192",
+                    ((TextView) prove).getText().toString());
+        }
+        TextView clear = (TextView) a.body.findViewWithTag("search-clear");
+        assertEquals("clear named in words", "Clear \u00d7",
+                clear.getText().toString());
+        for (View prove : tagged(a, "search-action-prove")) {
+            prove.performClick();
+            ShadowLooper.idleMainLooper();
+            if (a.body.findViewWithTag("search-prove-frame") != null) break;
+        }
+        List<View> options = tagged(a, "search-prove-option");
+        assertFalse("options render", options.isEmpty());
+        for (View option : options) {
+            assertEquals("one answer line per option", 1,
+                    ((ViewGroup) option).getChildCount());
+        }
+        assertTrue("letter in answer line",
+                ((TextView) ((ViewGroup) options.get(0)).getChildAt(0))
+                        .getText().toString().startsWith("A \u00b7 "));
+        assertEquals("gold once in prove", 1,
+                tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (320dp/XL): single axis holds in the
+        narrow room, destinations numbered, gold once. */
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void axisRenders320Xl() throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        for (View row : tagged(a, "search-concept-row")) {
+            assertEquals("guided label stacked narrow",
+                    LinearLayout.VERTICAL,
+                    ((LinearLayout) row).getOrientation());
+        }
+        assertFalse("destinations render narrow",
+                tagged(a, "search-concept-destination").isEmpty());
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (DE 320dp): German numbered destination
+        and clear exit, never silent English, gold once. */
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void axisRendersDe320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        for (int i = 0; i < 100
+                && tagged(a, "search-concept-row").size() < 3; i++) {
+            ShadowLooper.idleMainLooper();
+            Thread.sleep(100);
+        }
+        assertTrue("DE 320 concept index settled",
+                tagged(a, "search-concept-row").size() >= 3);
+        assertEquals("01 \u00b7 Suchen \u2192", ((TextView) tagged(a,
+                "search-concept-destination").get(0)).getText().toString());
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        field.setText("pressing");
+        ShadowLooper.idleMainLooper();
+        TextView clear = (TextView) a.body.findViewWithTag("search-clear");
+        assertEquals("DE clear named in words", "L\u00f6schen \u00d7",
+                clear.getText().toString());
         assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
         AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
     }

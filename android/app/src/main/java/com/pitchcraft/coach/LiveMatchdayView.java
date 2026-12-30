@@ -511,7 +511,7 @@ final class LiveMatchdayView {
                 match.count("setpiece", LiveMatchday.TEAM_US),
                 match.count("setpiece", LiveMatchday.TEAM_THEM),
                 match.count("sub", LiveMatchday.TEAM_US),
-                match.count("sub", LiveMatchday.TEAM_THEM)))));
+                match.count("sub", LiveMatchday.TEAM_THEM))));
         Map<String, Integer> minutes = match.minutesPerPlayer(now);
         if (!minutes.isEmpty()) {
             root.addView(MatchLabExhibit.label(c,

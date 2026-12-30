@@ -992,6 +992,48 @@ final class MatchLabExhibit {
         }
     }
 
+    /** Pure guided-room words EN+DE (matchlab12): the
+     *  assistant-coach forecast, realism brief and outcome
+     *  read are training reads stated above their figures,
+     *  selection is a visible word, empty rooms are stated
+     *  as plaques. No number is invented here. */
+    static String guideWord(String key, boolean german) {
+        switch (key) {
+            case "roomHead": return german
+                    ? "Die gef\u00fchrte Entscheidung"
+                    : "The guided decision";
+            case "readLabel": return german
+                    ? "Die Trainings-Lesart" : "The training read";
+            case "readBody": return german
+                    ? "Diese Einsch\u00e4tzung kommt aus dem "
+                            + "Trainingsmodell, nicht aus einer "
+                            + "Messung. Was sie nicht tragen kann, "
+                            + "wird zur\u00fcckgehalten statt erfunden."
+                    : "This estimate comes from the training "
+                            + "model, not from a measurement. What "
+                            + "it cannot carry is withheld rather "
+                            + "than invented.";
+            case "selected": return german
+                    ? "ausgew\u00e4hlt" : "selected";
+            case "nextStep": return german
+                    ? "N\u00e4chster Schritt" : "Next step";
+            case "emptyHead": return german
+                    ? "Noch nichts zu lesen" : "Nothing to read yet";
+            case "figuresSpoken": return german
+                    ? "Prozess-Werte, Trainingsmodell"
+                    : "Process reads, training model";
+            case "momentumLabel": return german
+                    ? "Schwung" : "Momentum";
+            case "outcomeHead": return german
+                    ? "Was die Sequenzen tragen"
+                    : "What the sequences carry";
+            case "verdictHead": return german
+                    ? "Erlaubt oder zur\u00fcckgehalten"
+                    : "Allowed or withheld";
+            default: return key;
+        }
+    }
+
     /** Selected-state chrome for a decision/picker row: gold
      *  hairline when selected (the family's one gold), quiet
      *  hairline otherwise. No fill, no box, no radius. */

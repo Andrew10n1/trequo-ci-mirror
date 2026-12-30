@@ -178,7 +178,8 @@ public class BoardExhibitRedesignTest {
                 indexes.add(tag.substring("board-plaque-index-".length()));
             }
         }
-        assertEquals(java.util.Arrays.asList("4.1", "4.2", "4.3",
+        assertEquals(java.util.Arrays.asList("2.1",
+                "4.1", "4.2", "4.3",
                 "5.1", "5.2", "5.3", "5.4", "5.5", "5.6",
                 "6.1", "6.2", "6.3", "7.1", "7.2"), indexes);
     }
@@ -342,7 +343,7 @@ public class BoardExhibitRedesignTest {
                 }
             }
         }
-        assertEquals(14, numerals);
+        assertEquals(15, numerals);
         HubSmokeSupport.nonNull("phase time numeral", phaseTime);
         assertEquals(TextView.AUTOSIZE_TEXT_TYPE_UNIFORM,
                 phaseTime.getAutoSizeTextType());
@@ -367,6 +368,21 @@ public class BoardExhibitRedesignTest {
                             : ProToolUi.muted(),
                     cell.getCurrentTextColor());
         }
+        // Speed speaks the same state grammar (board12):
+        // ink follows enabled, full alpha, never gold.
+        TextView speed = null;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            if (v instanceof TextView && "Playback speed".equals(
+                    String.valueOf(v.getContentDescription()))) {
+                speed = (TextView) v;
+            }
+        }
+        HubSmokeSupport.nonNull("speed cell", speed);
+        assertEquals("speed full alpha", 1f, speed.getAlpha(), 0.001f);
+        assertEquals("speed ink follows enabled state",
+                speed.isEnabled() ? PremiumUi.CREAM
+                        : ProToolUi.muted(),
+                speed.getCurrentTextColor());
     }
 
     @Test public void libraryRoomIsPlaqueGrammar() {
@@ -414,6 +430,21 @@ public class BoardExhibitRedesignTest {
                     empty.getAutoSizeTextType());
             assertTrue(String.valueOf(empty.getText())
                     .startsWith("Nothing saved yet"));
+            // Empty library carries an indexed next step
+            // (board12), not caption + Close alone.
+            boolean nextStep = false;
+            for (View v : room) {
+                if ("board-plaque-index-01".equals(
+                        String.valueOf(v.getTag()))) nextStep = true;
+                if (v instanceof TextView && "Back to the board"
+                        .equals(String.valueOf(
+                                ((TextView) v).getText()))) {
+                    assertNotEquals("next step not gold",
+                            PremiumUi.MARK_GOLD,
+                            ((TextView) v).getCurrentTextColor());
+                }
+            }
+            assertTrue("empty library next step indexed", nextStep);
         }
         assertEquals("gold nowhere in library", 0, gold);
         dialog.dismiss();

@@ -133,10 +133,7 @@ final class GlobalSearchScreen {
     }
 
     static final int SUGGESTION_MIN_DP = 56;
-    static final int WALL_NUMBER_DP = 48;
-    static final int OPTION_LETTER_DP = 40;
     static final int CONCEPT_MAX_LINES = 2;
-    static final int PROVE_RAIL_DP = 84;
     static final int SNIPPET_MAX_LINES = 2;
     /** Result titles are catalogue entries, not headlines: two lines max. */
     static final int TITLE_MAX_LINES = 2;
@@ -178,11 +175,31 @@ final class GlobalSearchScreen {
         return ui(german, "Prove \u00b7 60s", "Beweisen \u00b7 60 s");
     }
 
-    /** Reading-room rail: the prove action is a two-line exhibit
-        label in its own column, never a second action row under
-        every entry. Pure, pinned. */
-    static String proveRailLabel(boolean german) {
-        return ui(german, "Prove\n60s", "Beweisen\n60 s");
+    /** Single-axis catalogue (search12): no side column anywhere
+        in the family. Prove is an exit under the exhibit label at
+        full measure, never a rail stealing 76-84dp from every
+        title; the entry number rides in its exit line, the
+        concept number in its destination, the option letter in
+        its answer line. Pure, pinned EN+DE. */
+    static String proveExitLabel(boolean german) {
+        return ui(german, "Prove \u00b7 60s \u2192",
+                "Beweisen \u00b7 60 s \u2192");
+    }
+
+    static String entryExitLabel(int number,
+            GlobalSearchIndex.Entry entry, boolean german) {
+        return String.format(Locale.ROOT, "%02d", number)
+                + " \u00b7 " + entryDestinationLabel(entry, german);
+    }
+
+    static String conceptExitLabel(String number, int index,
+                                   boolean german) {
+        return number + " \u00b7 "
+                + conceptDestinationLabel(index, german);
+    }
+
+    static String optionIndexLabel(int index, String option) {
+        return proveOptionLetter(index) + " \u00b7 " + option;
     }
 
     /** Short visible return label; the full phrase stays TalkBack. */
@@ -274,13 +291,6 @@ final class GlobalSearchScreen {
         Pure, pinned. */
     static int axisDp(int widthDp) {
         return widthDp > 0 && widthDp < 340 ? 12 : 16;
-    }
-
-    /** Prove rail narrows with the room at 320dp; the entry title
-        measure wins the 8dp back, the rail stays a 76dp target.
-        Pure, pinned. */
-    static int proveRailDp(int widthDp) {
-        return widthDp > 0 && widthDp < 340 ? 76 : PROVE_RAIL_DP;
     }
 
     /** Room title steps down in the narrow room only, so a long
@@ -414,10 +424,10 @@ final class GlobalSearchScreen {
                 "Erneut suchen nach ") + label;
     }
 
-    /** Only the featured exhibit's prove rail is cream-strong;
-        quiet entries keep the rail as a quiet label, so the wall
+    /** Only the featured exhibit's prove exit is cream-strong;
+        quiet entries keep the exit as a quiet label, so the wall
         has one strong prove per room, not one per row. Pure. */
-    static boolean proveRailStrong(int numberInKind) {
+    static boolean proveExitStrong(int numberInKind) {
         return featuredEntry(numberInKind);
     }
 
@@ -504,12 +514,12 @@ final class GlobalSearchScreen {
         return seconds <= CLOCK_URGENT_SECONDS;
     }
 
-    /** Clear mark named in words where the room allows it; the
-        narrow room keeps the glyph alone so the field measure
-        wins. TalkBack name unchanged either way. Pure. */
-    static String clearVisibleLabel(int widthDp, boolean german) {
-        return widthDp > 0 && widthDp < 340 ? "\u00d7"
-                : ui(german, "Clear \u00d7", "L\u00f6schen \u00d7");
+    /** Clear exit named in words at every width (search12): it
+        hangs under the writing line at full measure, so the
+        narrow room no longer trades the word for field width.
+        TalkBack name unchanged. Pure, pinned EN+DE. */
+    static String clearExitLabel(boolean german) {
+        return ui(german, "Clear \u00d7", "L\u00f6schen \u00d7");
     }
 
     /** Verdict why is labelled as the explanation, apart from
@@ -760,7 +770,9 @@ final class GlobalSearchScreen {
         TextView back = a.text(ui("\u2190 Back", "\u2190 Zur\u00fcck"),
                 capped(15f, 18f), TrequoTheme.TEXT_SECONDARY, false);
         back.setTag("search-back");
-        back.setSingleLine(true);
+        back.setSingleLine(false);
+        back.setMaxLines(LABEL_MAX_LINES);
+        back.setEllipsize(android.text.TextUtils.TruncateAt.END);
         back.setMinHeight(PremiumUi.dp(a, 48));
         back.setGravity(Gravity.CENTER_VERTICAL);
         back.setPadding(0, 0, PremiumUi.dp(a, 16), 0);
@@ -803,7 +815,8 @@ final class GlobalSearchScreen {
         headCol.addView(frameRule("search-head-frame-top"));
         TextView exhibit = EditorialUi.label(a, exhibitKicker(german), labelInk());
         exhibit.setTag("search-exhibit-kicker");
-        exhibit.setSingleLine(true);
+        exhibit.setSingleLine(false);
+        exhibit.setMaxLines(LABEL_MAX_LINES);
         exhibit.setEllipsize(android.text.TextUtils.TruncateAt.END);
         exhibit.setPadding(0, PremiumUi.dp(a, 10), 0, 0);
         headCol.addView(exhibit);
@@ -871,12 +884,14 @@ final class GlobalSearchScreen {
         // Writing line with a clear mark that exists only while
         // there is writing to clear: recovery without selecting
         // and deleting by hand, 48dp, named in EN+DE.
-        TextView clear = a.text(clearVisibleLabel(widthDp(), german), capped(15f, 18f),
+        TextView clear = a.text(clearExitLabel(german), capped(15f, 18f),
                 TrequoTheme.TEXT_SECONDARY, false);
         clear.setTag("search-clear");
-        clear.setMinWidth(PremiumUi.dp(a, 48));
         clear.setMinHeight(PremiumUi.dp(a, 48));
-        clear.setGravity(Gravity.CENTER);
+        clear.setGravity(Gravity.CENTER_VERTICAL);
+        clear.setSingleLine(false);
+        clear.setMaxLines(LABEL_MAX_LINES);
+        clear.setEllipsize(android.text.TextUtils.TruncateAt.END);
         clear.setClickable(true);
         clear.setFocusable(true);
         TrequoA11y.buttonRole(clear);
@@ -886,11 +901,13 @@ final class GlobalSearchScreen {
             field.setText("");
             field.requestFocus();
         });
-        LinearLayout fieldRow = a.row(a);
+        // Writing line at full measure (search12): clear is an
+        // exit under the line, never a side column narrowing the
+        // query the learner is writing.
+        LinearLayout fieldRow = a.column(a);
         fieldRow.setTag("search-field-row");
-        fieldRow.setGravity(Gravity.CENTER_VERTICAL);
-        fieldRow.addView(field, new LinearLayout.LayoutParams(0, -2, 1f));
-        fieldRow.addView(clear);
+        fieldRow.addView(field, new LinearLayout.LayoutParams(-1, -2));
+        fieldRow.addView(clear, new LinearLayout.LayoutParams(-1, -2));
         LinearLayout writingPlate = a.column(a);
         writingPlate.setTag("search-writing-plate");
         writingPlate.addView(frameRule("search-writing-plate-top"));
@@ -1112,7 +1129,9 @@ final class GlobalSearchScreen {
         TextView step = EditorialUi.label(a, findRoomLabel(german),
                 labelInk());
         step.setTag("search-route-step");
-        step.setSingleLine(true);
+        step.setSingleLine(false);
+        step.setMaxLines(LABEL_MAX_LINES);
+        step.setEllipsize(android.text.TextUtils.TruncateAt.END);
         step.setContentDescription(routePositionDescription(0, german)
                 + label);
         line.addView(step);
@@ -1252,16 +1271,23 @@ final class GlobalSearchScreen {
         col.setPadding(0, 0, 0, PremiumUi.dp(a, 4));
         // Route step first on the plaque line: indexing, error and
         // nomatch hang at 01 Find, locked/no-check at 02 Prove.
-        TextView kick = EditorialUi.label(a,
-                routeStepLabel(step, german) + " \u00b7 " + label,
-                labelInk());
+        TextView plaqueStep = EditorialUi.label(a,
+                routeStepLabel(step, german), labelInk());
+        plaqueStep.setTag("search-plaque-step");
+        plaqueStep.setSingleLine(false);
+        plaqueStep.setMaxLines(LABEL_MAX_LINES);
+        plaqueStep.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        plaqueStep.setPadding(0, PremiumUi.dp(a, 12), 0, 0);
+        TrequoA11y.decorative(plaqueStep);
+        col.addView(plaqueStep);
+        TextView kick = EditorialUi.label(a, label, labelInk());
         kick.setTag("search-plaque-kicker");
         kick.setSingleLine(false);
         kick.setMaxLines(LABEL_MAX_LINES);
         kick.setEllipsize(android.text.TextUtils.TruncateAt.END);
         kick.setContentDescription(routePositionDescription(step, german)
                 + label);
-        kick.setPadding(0, PremiumUi.dp(a, 12), 0, 0);
+        kick.setPadding(0, PremiumUi.dp(a, 2), 0, 0);
         col.addView(kick);
         TextView head = EditorialUi.italic(a, headline, capped(30f, 34f),
                 TrequoTheme.TEXT);
@@ -1290,7 +1316,9 @@ final class GlobalSearchScreen {
         return frame;
     }
 
-    /** Numbered plaque index row: hairline, number, serif concept. No card. */
+    /** Numbered plaque index label (search12): hairline, serif
+        concept at full measure, number in the destination line
+        under it. No number column, no card. */
     private View suggestionRow(String number, String label, String query, int index,
                                int total) {
         LinearLayout col = new LinearLayout(a);
@@ -1298,20 +1326,12 @@ final class GlobalSearchScreen {
         col.setTag(index == 0 ? "search-concept-plate" : "search-concept-quiet");
         col.addView(frameRule(index == 0
                 ? "search-concept-frame-top" : "search-concept-rule"));
-        LinearLayout row = new LinearLayout(a);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout row = a.column(a);
         row.setMinimumHeight(PremiumUi.dp(a,
                 index == 0 ? SUGGESTION_MIN_DP + 12 : SUGGESTION_MIN_DP));
         row.setTag("search-concept-row");
         row.setPadding(PremiumUi.dp(a, index == 0 ? 2 : axisDp(widthDp())),
                 PremiumUi.dp(a, 6), PremiumUi.dp(a, 2), PremiumUi.dp(a, 6));
-        TextView num = a.text(number, capped(20f, 24f), labelInk(), false);
-        num.setTypeface(TrequoType.headlineUpright(a));
-        num.setIncludeFontPadding(true);
-        TrequoA11y.decorative(num);
-        row.addView(num, new LinearLayout.LayoutParams(
-                PremiumUi.dp(a, WALL_NUMBER_DP), -2));
         TextView title = a.text(label,
                 capped(conceptTitleSp(index), index == 0 ? 28f : 22f),
                 index < 0 ? TrequoTheme.TEXT_SECONDARY
@@ -1322,15 +1342,15 @@ final class GlobalSearchScreen {
         title.setLineSpacing(0f, 1.05f);
         title.setMaxLines(CONCEPT_MAX_LINES);
         title.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        // Destination in words under the title at full measure
-        // (search11): beside the title it squeezed long DE
-        // concepts into a narrowed column at 320dp/XL; stacked,
-        // title and destination each keep the whole measure.
+        // Number and destination in words under the title at
+        // full measure (search12): the number column squeezed
+        // long DE concepts into a narrowed measure at 320dp/XL;
+        // stacked, title and exit each keep the whole measure.
         LinearLayout titleCol = a.column(a);
         titleCol.setTag("search-concept-label");
         titleCol.addView(title);
         TextView destination = a.text(
-                conceptDestinationLabel(index, german),
+                conceptExitLabel(number, index, german),
                 capped(13f, 16f),
                 conceptArrowShown(index) ? TrequoTheme.TEXT
                         : labelInk(), false);
@@ -1341,7 +1361,7 @@ final class GlobalSearchScreen {
         destination.setPadding(0, PremiumUi.dp(a, 2), 0, 0);
         TrequoA11y.decorative(destination);
         titleCol.addView(destination);
-        row.addView(titleCol, new LinearLayout.LayoutParams(0, -2, 1f));
+        row.addView(titleCol, new LinearLayout.LayoutParams(-1, -2));
         row.setClickable(true);
         TrequoA11y.buttonRole(row);
         row.setFocusable(true);
@@ -1436,7 +1456,9 @@ final class GlobalSearchScreen {
                     roomPlaqueLabel(roomCounter, count, widthDp(),
                             german), labelInk());
             n.setTag("search-room-count");
-            n.setSingleLine(true);
+            n.setSingleLine(false);
+            n.setMaxLines(LABEL_MAX_LINES);
+            n.setEllipsize(android.text.TextUtils.TruncateAt.END);
             n.setContentDescription(roomPlaqueLabel(roomCounter, count,
                     411, german) + ". " + label);
             n.setPadding(0, PremiumUi.dp(a, 2), 0, 0);
@@ -1513,35 +1535,22 @@ final class GlobalSearchScreen {
         boolean lesson = entry.kind == GlobalSearchIndex.Kind.LESSON;
         String kicker = kickerLine(entry.subtitle, lesson, entry.locked,
                 lesson && !entry.locked ? a.masteryName(entry.mastery) : "", german);
-        // Number and kicker share the catalogue line; the title gets
-        // the full measure instead of a narrowed column beside a
-        // stranded numeral.
-        // Floor-plan margin (search6): the featured exhibit keeps
-        // its kicker line; a quiet entry is one index line, number
-        // in the margin beside its title, never a number row
-        // stacked over the title.
-        LinearLayout kickRow = a.row(a);
-        kickRow.setGravity(Gravity.CENTER_VERTICAL);
-        TextView num = EditorialUi.label(a,
-                String.format(Locale.ROOT, "%02d", number), labelInk());
-        num.setTag("search-entry-number");
-        TrequoA11y.decorative(num);
-        if (featuredEntry(number)) {
-            kickRow.addView(num, new LinearLayout.LayoutParams(PremiumUi.dp(a, 32), -2));
-        }
+        // Single-axis label (search12): kicker and title hang at
+        // full measure; the number rides in the exit line under
+        // the label, never in a margin column narrowing it.
         if (!kicker.isEmpty() && kickerShown(number)) {
             TextView kick = a.text(kicker, capped(TrequoTheme.TEXT_LABEL, 15f),
                     labelInk(), true);
             kick.setTag("search-entry-kicker");
-            kick.setSingleLine(true);
+            kick.setSingleLine(false);
+            kick.setMaxLines(LABEL_MAX_LINES);
             kick.setEllipsize(android.text.TextUtils.TruncateAt.END);
             if (lesson && entry.locked && !entry.unlockTitle.isEmpty()) {
                 kick.setContentDescription(kicker + a.getString(
                         R.string.cd_search_finish_first, entry.unlockTitle));
             }
-            kickRow.addView(kick, new LinearLayout.LayoutParams(0, -2, 1f));
+            content.addView(kick, new LinearLayout.LayoutParams(-1, -2));
         }
-        if (featuredEntry(number)) content.addView(kickRow);
         TextView title = a.text(entry.title,
                 capped(entryTitleSp(number), featuredEntry(number) ? 30f : 22f),
                 TrequoTheme.TEXT, false);
@@ -1552,17 +1561,7 @@ final class GlobalSearchScreen {
         title.setEllipsize(android.text.TextUtils.TruncateAt.END);
         title.setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_BALANCED);
         title.setPadding(0, PremiumUi.dp(a, 2), 0, PremiumUi.dp(a, 2));
-        if (featuredEntry(number)) {
-            content.addView(title);
-        } else {
-            LinearLayout titleRow = a.row(a);
-            titleRow.setTag("search-entry-index-line");
-            titleRow.setGravity(Gravity.CENTER_VERTICAL);
-            titleRow.addView(num, new LinearLayout.LayoutParams(
-                    PremiumUi.dp(a, 32), -2));
-            titleRow.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
-            content.addView(titleRow);
-        }
+        content.addView(title, new LinearLayout.LayoutParams(-1, -2));
         // Quiet entries state their lock in words under the title
         // (search9): featured-only kickers hid that Open/Prove on
         // a quiet locked exhibit go to the unlocking lesson.
@@ -1571,7 +1570,8 @@ final class GlobalSearchScreen {
             TextView state = a.text(entryState, capped(13f, 16f),
                     labelInk(), false);
             state.setTag("search-entry-state");
-            state.setSingleLine(true);
+            state.setSingleLine(false);
+            state.setMaxLines(LABEL_MAX_LINES);
             state.setEllipsize(android.text.TextUtils.TruncateAt.END);
             state.setPadding(0, PremiumUi.dp(a, 2), 0, 0);
             TrequoA11y.decorative(state);
@@ -1587,44 +1587,43 @@ final class GlobalSearchScreen {
             snip.setLineSpacing(0f, 1.2f);
             content.addView(snip);
         }
-        // Destination in words on every entry (search11): the
-        // featured-only hint hid where a quiet entry's tap goes,
-        // exactly as guided rows hid it before search10. One
-        // quiet destination line under every title, full measure.
-        TextView destination = a.text(
-                entryDestinationLabel(entry, german),
-                capped(13f, 16f),
-                featuredEntry(number) ? TrequoTheme.TEXT : labelInk(),
-                false);
+        row.addView(content, new LinearLayout.LayoutParams(0, -2, 1f));
+        // Two exits under the label (search12): numbered open
+        // destination and prove share one threshold line under
+        // the full-measure title. The old prove rail stole
+        // 76-84dp from every title and snippet on the wall.
+        LinearLayout exits = a.row(a);
+        exits.setTag("search-entry-exits");
+        exits.setGravity(Gravity.CENTER_VERTICAL);
+        exits.setPadding(PremiumUi.dp(a, axisDp(widthDp())),
+                0, PremiumUi.dp(a, 2), 0);
+        TextView destination = actionRow(
+                entryExitLabel(number, entry, german),
+                featuredEntry(number), () -> open(entry), false);
         destination.setTag("search-entry-destination");
         destination.setSingleLine(false);
         destination.setMaxLines(LABEL_MAX_LINES);
-        destination.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        destination.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
-        TrequoA11y.decorative(destination);
-        content.addView(destination);
-        row.addView(content, new LinearLayout.LayoutParams(0, -2, 1f));
-        View divider = PremiumUi.hairlineView(a);
-        divider.setTag("search-prove-divider");
-        TrequoA11y.decorative(divider);
-        row.addView(divider, new LinearLayout.LayoutParams(
-                Math.max(1, PremiumUi.dp(a, 1) / 2), -1));
-        TextView prove = actionRow(proveRailLabel(german),
-                proveRailStrong(number),
+        destination.setContentDescription(entryRoomPositionLabel(
+                        roomCounter, number, totalInKind, german)
+                + openLabel(entry, german) + ": " + entry.title);
+        exits.addView(destination,
+                new LinearLayout.LayoutParams(0, -2, 1f));
+        TextView prove = actionRow(proveExitLabel(german),
+                proveExitStrong(number),
                 () -> proveIt(entry, query), false);
         prove.setTag("search-action-prove");
-        prove.setMaxLines(2);
-        prove.setGravity(Gravity.CENTER);
-        prove.setLineSpacing(0f, 1.15f);
-        prove.setPadding(PremiumUi.dp(a, 8), 0, 0, 0);
+        prove.setSingleLine(false);
+        prove.setMaxLines(LABEL_MAX_LINES);
+        prove.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
+        prove.setPadding(PremiumUi.dp(a, 12), 0, 0, 0);
         prove.setContentDescription(entryRoomPositionLabel(
                         roomCounter, number, totalInKind, german)
                 + a.getString(R.string.cd_search_prove_it_check, entry.title)
                 + proveStateSuffix(entry.locked, german));
-        row.addView(prove, new LinearLayout.LayoutParams(
-                PremiumUi.dp(a, proveRailDp(widthDp())), -1));
+        exits.addView(prove, new LinearLayout.LayoutParams(0, -2, 1f));
         LinearLayout col = a.column(a);
         col.addView(row);
+        col.addView(exits);
         col.addView(frameRule(featuredEntry(number)
                 ? "search-entry-frame-bottom" : "search-entry-rule"));
         return col;
@@ -1756,7 +1755,9 @@ final class GlobalSearchScreen {
         TextView proveRoom = EditorialUi.label(a,
                 proveRoomLabel(german), labelInk());
         proveRoom.setTag("search-prove-room");
-        proveRoom.setSingleLine(true);
+        proveRoom.setSingleLine(false);
+        proveRoom.setMaxLines(LABEL_MAX_LINES);
+        proveRoom.setEllipsize(android.text.TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams proveRoomParams =
                 new LinearLayout.LayoutParams(-2, -2);
         proveRoomParams.setMargins(0, 0, PremiumUi.dp(a, 12), 0);
@@ -1807,14 +1808,14 @@ final class GlobalSearchScreen {
         results.addView(questionFrame);
         results.addView(frameRule("search-prove-frame-bottom"));
         List<TextView> options = new ArrayList<>();
-        List<TextView> letters = new ArrayList<>();
         List<View> optionRows = new ArrayList<>();
         boolean[] answered = {false};
         for (int i = 0; i < check.options.size(); i++) {
             final int choice = i;
-            // Lettered index row, not a boxed button and not a
-            // numbered string whose wrap loses its hanging indent:
-            // hairline, letter column, answer at full measure.
+            // Lettered answer at full measure (search12): the
+            // letter rides in the answer line, never in a side
+            // column narrowing every option. Hairline, then the
+            // answer; no boxed button.
             results.addView(frameRule("search-prove-option-rule"));
             LinearLayout optionRow = a.row(a);
             optionRow.setTag("search-prove-option");
@@ -1822,16 +1823,12 @@ final class GlobalSearchScreen {
             optionRow.setMinimumHeight(PremiumUi.dp(a, SUGGESTION_MIN_DP + 8));
             optionRow.setPadding(PremiumUi.dp(a, axisDp(widthDp())),
                     PremiumUi.dp(a, 8), PremiumUi.dp(a, 2), PremiumUi.dp(a, 8));
-            TextView letter = EditorialUi.label(a, proveOptionLetter(i), labelInk());
-            TrequoA11y.decorative(letter);
-            optionRow.addView(letter,
-                    new LinearLayout.LayoutParams(PremiumUi.dp(a, OPTION_LETTER_DP), -2));
-            TextView option = a.text(check.options.get(i),
+            TextView option = a.text(optionIndexLabel(i, check.options.get(i)),
                     capped(18f, 22f), TrequoTheme.TEXT, false);
             option.setTypeface(TrequoType.headlineUpright(a));
             option.setIncludeFontPadding(true);
             option.setLineSpacing(0f, 1.15f);
-            optionRow.addView(option, new LinearLayout.LayoutParams(0, -2, 1f));
+            optionRow.addView(option, new LinearLayout.LayoutParams(-1, -2));
             optionRow.setClickable(true);
             optionRow.setFocusable(true);
             TrequoA11y.buttonRole(optionRow);
@@ -1842,10 +1839,9 @@ final class GlobalSearchScreen {
             optionRow.setOnClickListener(v -> {
                 if (answered[0]) return;
                 answered[0] = true;
-                reveal(entry, check, choice, options, letters, optionRows, query);
+                reveal(entry, check, choice, options, optionRows, query);
             });
             options.add(option);
-            letters.add(letter);
             optionRows.add(optionRow);
             results.addView(optionRow, new LinearLayout.LayoutParams(-1, -2));
         }
@@ -1866,7 +1862,7 @@ final class GlobalSearchScreen {
                     answered[0] = true;
                     clock.setContentDescription(clockDescription(0, german));
                     clock.setText(clockVisibleLabel(0, german));
-                    reveal(entry, check, -1, options, letters, optionRows, query);
+                    reveal(entry, check, -1, options, optionRows, query);
                     return;
                 }
                 clock.setContentDescription(
@@ -1882,7 +1878,7 @@ final class GlobalSearchScreen {
 
     /** Stage 3 FEEDBACK: reveal + the curriculum's why + spaced follow-up + evidence. */
     private void reveal(GlobalSearchIndex.Entry entry, GlobalSearchIndex.Check check,
-                        int choice, List<TextView> options, List<TextView> letters,
+                        int choice, List<TextView> options,
                         List<View> optionRows, String query) {
         stopCountdown();
         setRouteStep(2);
@@ -1911,7 +1907,6 @@ final class GlobalSearchScreen {
             // tinted box: correct is cream, everything else muted,
             // and the TalkBack name carries the verdict in words.
             option.setTextColor(revealInk(i == check.correct));
-            letters.get(i).setTextColor(revealInk(i == check.correct));
             if (i == check.correct) {
                 option.setText(a.getString(R.string.search_option_correct, check.options.get(i)));
                 optionRow.setContentDescription(
@@ -1958,7 +1953,9 @@ final class GlobalSearchScreen {
         TextView reviewRoom = EditorialUi.label(a,
                 reviewRoomLabel(german), labelInk());
         reviewRoom.setTag("search-review-room");
-        reviewRoom.setSingleLine(true);
+        reviewRoom.setSingleLine(false);
+        reviewRoom.setMaxLines(LABEL_MAX_LINES);
+        reviewRoom.setEllipsize(android.text.TextUtils.TruncateAt.END);
         reviewRoom.setContentDescription(
                 routePositionDescription(2, german) + verdict);
         reviewRoom.setPadding(0, PremiumUi.dp(a, 14), 0, 0);

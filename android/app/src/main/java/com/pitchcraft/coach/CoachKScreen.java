@@ -184,6 +184,16 @@ final class CoachKScreen {
         // headline) and closes on a foot: end-of-room in
         // words, next room, back to the gallery plan. The
         // gallery is a loop with no dead end, nothing folded.
+        // Coachk12 whole-family (room programme, one headline):
+        // coachk11 raised the room title to 32, but the walls
+        // still shouted over it -- challenge head 36, viva head
+        // 34, six more heads at 28, rooms 03/04 repeating their
+        // own title as a second headline -- and no threshold
+        // said what hangs on the wall. Now every threshold
+        // carries the room programme in words (what is on this
+        // wall, EN+DE) under the title, and every interior head
+        // in the family is one exhibit caption through a single
+        // helper at one size, below the room's one headline.
         paintGalleryIndex(german);
         askSection = openRoom(1, german, () -> {
             paintFigure();
@@ -283,6 +293,15 @@ final class CoachKScreen {
                 32, TrequoTheme.TEXT, true));
         titleView.setTypeface(TrequoType.headlineUpright(a));
         head.addView(titleView);
+        // Programme (coachk12): the wall text under the title
+        // says what hangs in this room before the viewer
+        // scrolls it -- quiet body ink, no gold, wraps whole.
+        TextView programme = TrequoUi.text(a,
+                programmeLine(german, number),
+                TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_SECONDARY,
+                false);
+        programme.setTag("coach-room-programme-0" + number);
+        head.addView(programme);
         wall.addView(head);
         body.addView(wall);
         roomWalls[number] = wall;
@@ -354,6 +373,55 @@ final class CoachKScreen {
     static String roomOfLine(boolean german, int number) {
         return german ? "Raum 0" + number + " von 05"
                 : "Room 0" + number + " of 05";
+    }
+
+    /** What hangs on this wall, in words (coachk12). Pure pin. */
+    static String programmeLine(boolean german, int number) {
+        switch (number) {
+            case 1: return german
+                    ? "An dieser Wand: der Moment, der gef\u00fchrte "
+                            + "Gang, deine Herausforderung, der Faden."
+                    : "On this wall: the moment, the guided walk, "
+                            + "your challenge, the thread.";
+            case 2: return german
+                    ? "An dieser Wand: eine Entscheidung, laut "
+                            + "verteidigt, Zug um Zug."
+                    : "On this wall: one decision, defended out "
+                            + "loud, turn by turn.";
+            case 3: return german
+                    ? "An dieser Wand: was gemerkt ist und was die "
+                            + "Belegtafel wei\u00df."
+                    : "On this wall: what is remembered, and what "
+                            + "the evidence board knows.";
+            case 4: return german
+                    ? "An dieser Wand: dein Endpunkt, dein Token "
+                            + "und was geteilt wird."
+                    : "On this wall: your endpoint, your token, "
+                            + "and what is shared.";
+            default: return german
+                    ? "An dieser Wand: die Herausforderung von "
+                            + "heute, eine Entscheidung zum Festlegen."
+                    : "On this wall: today's challenge, one "
+                            + "decision to commit to.";
+        }
+    }
+
+    /** The one interior head size of the family (coachk12):
+     *  an exhibit caption under the room's one headline (32),
+     *  never a second headline competing with it. */
+    static final int EXHIBIT_HEAD_SP = 22;
+
+    /** Every interior head in Coach K is this exhibit caption
+     *  (coachk12): serif, one size, tagged per exhibit so the
+     *  render assertions can prove no head outranks its room.
+     *  Same words and heading role as the heads it replaces. */
+    private TextView exhibitHead(String title, String tag) {
+        TextView head = TrequoA11y.heading(TrequoUi.text(a, title,
+                EXHIBIT_HEAD_SP, TrequoTheme.TEXT, true));
+        head.setTypeface(TrequoType.headlineUpright(a));
+        head.setIncludeFontPadding(false);
+        head.setTag(tag);
+        return head;
     }
 
     /** The gallery plan (coachk10): five numbered rows under
@@ -544,7 +612,7 @@ final class CoachKScreen {
         rp.topMargin = PremiumUi.dp(a, 18);
         room.addView(rule, rp);
         TextView head = TrequoA11y.heading(
-                TrequoUi.text(a, title, 22, TrequoTheme.TEXT, true));
+                TrequoUi.text(a, title, EXHIBIT_HEAD_SP, TrequoTheme.TEXT, true));
         head.setTypeface(TrequoType.headlineUpright(a));
         room.addView(head);
     }
@@ -553,12 +621,10 @@ final class CoachKScreen {
         LinearLayout card = wallBlock();
         card.setTag("coach-viva-room");
         card.addView(TrequoUi.text(a, "Coach K · Viva", TrequoTheme.TEXT_LABEL, labelInk(), true));
-        TextView vivaHead = TrequoA11y.heading(TrequoUi.text(a,
+        card.addView(exhibitHead(
                 tr("Defend the decision. Out loud.",
                         "Verteidige die Entscheidung. Laut."),
-                34, TrequoTheme.TEXT, true));
-        vivaHead.setTypeface(TrequoType.headlineUpright(a));
-        card.addView(vivaHead);
+                "coach-exhibit-viva"));
         card.addView(TrequoUi.text(a, tr("An examiner questions one of your decisions turn by turn — "
                 + "speak or type each defence, edit the transcript, commit before the next "
                 + "question. AI examiner; preparation, not a licence viva.",
@@ -615,10 +681,8 @@ final class CoachKScreen {
                 figure.addView(text(a, context.title, TrequoTheme.TEXT_HEADING, TrequoTheme.TEXT, true));
             }
         } else {
-            TextView title = TrequoA11y.heading(TrequoUi.text(a, context.title,
-                    28, TrequoTheme.TEXT, true));
-            title.setTypeface(TrequoType.headlineUpright(a));
-            figure.addView(title);
+            figure.addView(exhibitHead(context.title,
+                    "coach-exhibit-figure"));
         }
         if (!context.contextLines.isEmpty() || !context.deterministicNote.isEmpty()) {
             LinearLayout detail = new LinearLayout(a);
@@ -660,10 +724,9 @@ final class CoachKScreen {
         // Plaque room, never a glass plate (coachk3).
         LinearLayout plate = wallBlock();
         plate.setTag("coach-guided-room");
-        TextView guidedHead = TrequoA11y.heading(TrequoUi.text(a,
-                tr("Guided moment", "Geführter Moment"), 28, TrequoTheme.TEXT, true));
-        guidedHead.setTypeface(TrequoType.headlineUpright(a));
-        plate.addView(guidedHead);
+        plate.addView(exhibitHead(
+                tr("Guided moment", "Geführter Moment"),
+                "coach-exhibit-guided"));
         int n = 0;
         for (CoachKGuidedMoment.Step step : context.guidedSteps) {
             n++;
@@ -739,13 +802,9 @@ final class CoachKScreen {
         // primary action.
         // The mode chip rendered as an empty bar; the page kicker already says Coach K, and the
         // mode is sent with the question, so the column opens on its headline.
-        TextView challengeHead = TrequoA11y.heading(
-                TrequoUi.text(a, tr("Defend your read.", "Verteidige deine Lesart."),
-                        36, TrequoTheme.TEXT, true));
-        challengeHead.setTypeface(TrequoType.headlineUpright(a));
-        BroadcastUi.HeroDiscipline.headline(challengeHead, 36);
-        challengeHead.setIncludeFontPadding(false);
-        column.addView(challengeHead);
+        column.addView(exhibitHead(
+                tr("Defend your read.", "Verteidige deine Lesart."),
+                "coach-exhibit-challenge"));
         column.addView(BroadcastUi.spacer(a, 16));
         final LinearLayout passageHost = new LinearLayout(a);
         passageHost.setOrientation(LinearLayout.VERTICAL);
@@ -1097,10 +1156,8 @@ final class CoachKScreen {
     private void paintThread() {
         LinearLayout card = wallBlock();
         card.setTag("coach-thread-room");
-        TextView threadHead = TrequoA11y.heading(TrequoUi.text(a,
-                tr("The thread", "Der Faden"), 28, TrequoTheme.TEXT, true));
-        threadHead.setTypeface(TrequoType.headlineUpright(a));
-        card.addView(threadHead);
+        card.addView(exhibitHead(tr("The thread", "Der Faden"),
+                "coach-exhibit-thread"));
         card.addView(TrequoUi.text(a, tr("Guided → Try → Feedback",
                 "Geführt → Versuchen → Rückmeldung"),
                 TrequoTheme.TEXT_LABEL, labelInk(), true));
@@ -1276,11 +1333,9 @@ final class CoachKScreen {
     private void paintMemory() {
         LinearLayout card = wallBlock();
         card.setTag("coach-memory-room");
-        TextView memoryHead = TrequoA11y.heading(TrequoUi.text(a,
+        card.addView(exhibitHead(
                 tr("What Coach K remembers", "Was Coach K sich merkt"),
-                28, TrequoTheme.TEXT, true));
-        memoryHead.setTypeface(TrequoType.headlineUpright(a));
-        card.addView(memoryHead);
+                "coach-exhibit-memory"));
         boolean sharing = "1".equals(kv.get(ProfileHub.COACH_SHARE_KEY, "0"));
         card.addView(text(a, sharing
                         ? tr("Sharing is ON: these entries are included in what is sent to Coach K. Turn sharing off below to stop that.",
@@ -1385,11 +1440,9 @@ final class CoachKScreen {
         board.setTag("coach-evidence-room");
         board.addView(TrequoUi.text(a, tr("Evidence board", "Belegtafel"),
                 TrequoTheme.TEXT_LABEL, labelInk(), true));
-        TextView boardHead = TrequoA11y.heading(TrequoUi.text(a,
+        board.addView(exhibitHead(
                 tr("What the board knows.", "Was die Tafel weiß."),
-                28, TrequoTheme.TEXT, true));
-        boardHead.setTypeface(TrequoType.headlineUpright(a));
-        board.addView(boardHead);
+                "coach-exhibit-board"));
         board.addView(text(a, tr("Computed from records. No model wrote this.",
                 "Aus Aufzeichnungen berechnet. Kein Modell hat das geschrieben."),
                 TrequoTheme.TEXT_CAPTION, MUTED, false));
@@ -1407,11 +1460,9 @@ final class CoachKScreen {
         // the app language, not DE in the EN frame (coachk3).
         LinearLayout connect = wallBlock();
         connect.setTag("coachk-setup-room");
-        TextView connectHead = TrequoA11y.heading(TrequoUi.text(a,
+        connect.addView(exhibitHead(
                 tr("Set up Coach K", "Coach K einrichten"),
-                28, TrequoTheme.TEXT, true));
-        connectHead.setTypeface(TrequoType.headlineUpright(a));
-        connect.addView(connectHead);
+                "coach-exhibit-connect"));
         connect.addView(text(a, configured()
                 ? tr("Endpoint saved · edit below", "Endpunkt gespeichert · unten bearbeiten")
                 : tr("Add your tutor endpoint", "Tutor-Endpunkt hinzufügen"),

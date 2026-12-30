@@ -181,6 +181,46 @@ final class HomeExhibit {
     // title (autosize floor), footer caption (one sized
     // line), plate caption (captionMaxLines by width).
     static final int LOAD_COLS = 3;
+    // Redesign13 (whole family, one factory every surface):
+    // redesign12 unified the doors, but the rooms still
+    // hand-rolled their heads, index entries, footer cells,
+    // cover entry, hero plaque, plate caption and club
+    // credit in five files, three rooms borrowed a foreign
+    // disclosure grammar, and an empty 48dp chrome row sat
+    // in the hero. Hand copies drift: room 06 entries had
+    // divider views between rows only, room 01 a rule on
+    // every row, the footer numeral stacked over its
+    // caption at a third hang. Now every head, entry, cell,
+    // caption, disclosure and door on Home comes from the
+    // factories below -- one rule per entry, one hang, one
+    // TalkBack stop per entry, children decorative. Named
+    // exceptions keep their geometry: hero plaque (64dp,
+    // label lines pinned), cover title (autosize floor),
+    // footer caption (one sized line), plate caption
+    // (captionMaxLines), poster label (framed-work voice).
+    static final int INDEX_ENTRY_MIN_DP = SESSION_ROW_MIN_DP;
+    static final int FOOTER_CELL_MIN_DP = FOOTER_MIN_DP + 28;
+    static final int HERO_PLAQUE_MIN_DP = 64;
+
+    /** Visible detail of an index entry: the description
+     *  minus its spoken kicker prefix. Pure, EN+DE. */
+    static String entryDetail(String description,
+                              String kicker) {
+        if (description == null) return "";
+        int colon = description.indexOf(": ");
+        String detail = colon > 0 && colon < 24
+                ? description.substring(colon + 2)
+                : description;
+        return detail.equals(kicker) ? "" : detail;
+    }
+
+    /** Disclosure spoken words: state is a word, EN+DE. */
+    static String disclosureCd(String label, boolean german,
+                               boolean expanded) {
+        return label + " \u2014 " + (german
+                ? (expanded ? "ge\u00F6ffnet" : "geschlossen")
+                : (expanded ? "expanded" : "collapsed"));
+    }
 
     /** Plate caption lines by width/text size: two where
      *  they hold the whole session title, three at 320dp
@@ -557,5 +597,382 @@ final class HomeExhibit {
             TrequoTheme.pressFeedback(t);
         }
         return t;
+    }
+
+    /** Counted room head (club plate): the roomHead grammar
+     *  plus the plain counter at the row end, never a badge.
+     *  Counter is tagged home-room-counter for its owner. */
+    static LinearLayout roomHeadCounted(Context c,
+                                        String numeral,
+                                        String title) {
+        LinearLayout head = new LinearLayout(c);
+        head.setOrientation(LinearLayout.VERTICAL);
+        head.addView(rule(c));
+        LinearLayout row = new LinearLayout(c);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.TOP);
+        row.setTag("home-room-head");
+        row.setPadding(0, PremiumUi.dp(c, HEAD_PAD_DP),
+                PremiumUi.dp(c, MEASURE_DP),
+                PremiumUi.dp(c, COPY_GAP_DP));
+        TextView num = new TextView(c);
+        num.setText(numeral);
+        num.setTextSize(NUMERAL_SP);
+        voice(num);
+        num.setTextColor(INK_NUMERAL);
+        num.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        row.addView(num, new LinearLayout.LayoutParams(
+                PremiumUi.dp(c, INDEX_NUMERAL_COL_DP), -2));
+        TextView t = new TextView(c);
+        t.setText(title);
+        t.setTextSize(ROOM_TITLE_SP);
+        voice(t);
+        t.setTextColor(INK_TITLE);
+        wholeWords(t);
+        leading(t, ROOM_TITLE_SP);
+        row.addView(t, new LinearLayout.LayoutParams(0, -2, 1f));
+        TextView counter = new TextView(c);
+        counter.setTag("home-room-counter");
+        counter.setTextSize(WALL_LABEL_SP);
+        counter.setTextColor(INK_LABEL);
+        voice(counter);
+        wholeWords(counter);
+        leading(counter, WALL_LABEL_SP);
+        counter.setPadding(0, PremiumUi.dp(c,
+                counterBaselinePadDp()), 0, 0);
+        counter.setGravity(Gravity.END);
+        counter.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        row.addView(counter, new LinearLayout.LayoutParams(
+                -2, -2));
+        head.addView(row);
+        return head;
+    }
+
+    /** One numbered index entry: hairline rule, numeral in
+     *  the index column, title over quiet detail, top-hung,
+     *  one TalkBack stop, children decorative. Session rows
+     *  (room 01) and route rows (room 06) are this entry;
+     *  lit ink is the title role, unlit the state-off role. */
+    static LinearLayout indexEntry(Context c, String numeral,
+                                   String title, String detail,
+                                   boolean lit, String cd,
+                                   Runnable action) {
+        LinearLayout row = new LinearLayout(c);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.TOP);
+        row.setBackground(hairlineTop(c));
+        row.setMinimumHeight(PremiumUi.dp(c,
+                INDEX_ENTRY_MIN_DP));
+        row.setPadding(0, PremiumUi.dp(c, PLAQUE_PAD_DP), 0,
+                PremiumUi.dp(c, PLAQUE_PAD_DP));
+        TextView num = new TextView(c);
+        num.setText(numeral);
+        num.setTextSize(NUMERAL_SP);
+        voice(num);
+        num.setTextColor(INK_NUMERAL);
+        num.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        row.addView(num, new LinearLayout.LayoutParams(
+                PremiumUi.dp(c, INDEX_NUMERAL_COL_DP), -2));
+        LinearLayout copy = new LinearLayout(c);
+        copy.setOrientation(LinearLayout.VERTICAL);
+        copy.setPadding(0, 0, PremiumUi.dp(c, MEASURE_DP), 0);
+        TextView t = new TextView(c);
+        t.setText(title);
+        t.setTextSize(INDEX_TITLE_SP);
+        voice(t);
+        t.setTextColor(lit ? INK_TITLE : INK_STATE_OFF);
+        wholeWords(t);
+        leading(t, INDEX_TITLE_SP);
+        t.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        copy.addView(t);
+        if (detail != null && !detail.isEmpty()) {
+            TextView d = new TextView(c);
+            d.setText(detail);
+            d.setTextSize(WALL_LABEL_SP);
+            voice(d);
+            d.setTextColor(INK_LABEL);
+            wholeWords(d);
+            leading(d, WALL_LABEL_SP);
+            d.setPadding(0, PremiumUi.dp(c, COPY_GAP_DP), 0, 0);
+            d.setImportantForAccessibility(
+                    View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            copy.addView(d);
+        }
+        row.addView(copy, new LinearLayout.LayoutParams(0, -2, 1f));
+        row.setClickable(true);
+        TrequoA11y.buttonRole(row);
+        row.setFocusable(true);
+        row.setContentDescription(cd);
+        row.setOnClickListener(v -> action.run());
+        TrequoTheme.pressFeedback(row);
+        return row;
+    }
+
+    /** Closing-index cell: numeral over one sized caption
+     *  line, hairline top, one TalkBack stop. The 2x2 grid
+     *  structure is pinned; the cell is this factory. */
+    static LinearLayout indexCell(Context c, String numeral,
+                                  String label, Runnable action) {
+        LinearLayout cell = new LinearLayout(c);
+        cell.setOrientation(LinearLayout.VERTICAL);
+        cell.setGravity(Gravity.TOP);
+        cell.setMinimumHeight(PremiumUi.dp(c,
+                FOOTER_CELL_MIN_DP));
+        cell.setBackground(hairlineTop(c));
+        cell.setPadding(PremiumUi.dp(c, FOOTER_CELL_PAD_DP),
+                PremiumUi.dp(c, PLAQUE_PAD_DP),
+                PremiumUi.dp(c, FOOTER_CELL_PAD_DP),
+                PremiumUi.dp(c, PLAQUE_PAD_DP));
+        TextView num = new TextView(c);
+        num.setText(numeral);
+        num.setTextSize(NUMERAL_SP);
+        voice(num);
+        num.setTextColor(INK_NUMERAL);
+        num.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        cell.addView(num);
+        TextView caption = new TextView(c);
+        caption.setText(label);
+        caption.setTextSize(INDEX_TITLE_SP);
+        voice(caption);
+        caption.setTextColor(INK_TITLE);
+        caption.setSingleLine(true);
+        caption.setMaxLines(1);
+        caption.setEllipsize(null);
+        int widthDp = Math.round(c.getResources()
+                .getDisplayMetrics().widthPixels
+                / c.getResources().getDisplayMetrics().density);
+        caption.setTextSize(footerCaptionSp(widthDp,
+                c.getResources().getConfiguration().fontScale,
+                label == null ? 0 : label.length()));
+        caption.setHyphenationFrequency(
+                android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+        caption.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams cp =
+                new LinearLayout.LayoutParams(-1, -2);
+        cp.topMargin = PremiumUi.dp(c, COPY_GAP_DP);
+        cell.addView(caption, cp);
+        cell.setClickable(true);
+        TrequoA11y.buttonRole(cell);
+        cell.setFocusable(true);
+        cell.setContentDescription(label);
+        cell.setOnClickListener(v -> action.run());
+        TrequoTheme.pressFeedback(cell);
+        return cell;
+    }
+
+    /** Cover-story entry (room 03): numeral, meta wall
+     *  label, autosized serif headline whole to three
+     *  lines, next line; one TalkBack stop. */
+    static LinearLayout coverEntry(Context c, String numeral,
+                                   String meta, String title,
+                                   String subtitle, String cd,
+                                   Runnable action) {
+        LinearLayout cover = new LinearLayout(c);
+        cover.setOrientation(LinearLayout.HORIZONTAL);
+        cover.setTag("home-cover");
+        cover.setBackground(hairlineTop(c));
+        cover.setPadding(0, PremiumUi.dp(c, HEAD_PAD_DP), 0,
+                PremiumUi.dp(c, HEAD_PAD_DP));
+        cover.setMinimumHeight(PremiumUi.dp(c,
+                COVER_PLAQUE_MIN_DP));
+        TextView num = new TextView(c);
+        num.setText(numeral);
+        num.setTextSize(NUMERAL_SP);
+        voice(num);
+        num.setTextColor(INK_NUMERAL);
+        num.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        cover.addView(num, new LinearLayout.LayoutParams(
+                PremiumUi.dp(c, INDEX_NUMERAL_COL_DP), -2));
+        LinearLayout copy = new LinearLayout(c);
+        copy.setOrientation(LinearLayout.VERTICAL);
+        copy.setPadding(0, 0, PremiumUi.dp(c, MEASURE_DP), 0);
+        TextView metaView = new TextView(c);
+        metaView.setText(meta);
+        metaView.setTextSize(WALL_LABEL_SP);
+        voice(metaView);
+        metaView.setTextColor(INK_LABEL);
+        wholeWords(metaView);
+        leading(metaView, WALL_LABEL_SP);
+        copy.addView(metaView);
+        TextView titleView = new TextView(c);
+        titleView.setText(title);
+        titleView.setTextSize(COVER_TITLE_MAX_SP);
+        voice(titleView);
+        titleView.setTextColor(INK_TITLE);
+        titleView.setTag("page-title");
+        titleView.setMaxLines(3);
+        titleView.setEllipsize(null);
+        titleView.setAutoSizeTextTypeUniformWithConfiguration(
+                COVER_TITLE_MIN_SP, COVER_TITLE_MAX_SP, 1,
+                android.util.TypedValue.COMPLEX_UNIT_SP);
+        leading(titleView, COVER_TITLE_MAX_SP);
+        titleView.setPadding(0, PremiumUi.dp(c, COPY_GAP_DP),
+                0, 0);
+        copy.addView(titleView);
+        if (subtitle != null && !subtitle.isEmpty()) {
+            TextView sub = new TextView(c);
+            sub.setText(subtitle);
+            sub.setTextSize(WALL_LABEL_SP);
+            voice(sub);
+            sub.setTextColor(INK_LABEL);
+            wholeWords(sub);
+            leading(sub, WALL_LABEL_SP);
+            sub.setPadding(0, PremiumUi.dp(c, COPY_GAP_DP),
+                    0, 0);
+            copy.addView(sub);
+        }
+        for (int i = 0; i < copy.getChildCount(); i++) {
+            copy.getChildAt(i).setImportantForAccessibility(
+                    View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        }
+        cover.addView(copy,
+                new LinearLayout.LayoutParams(0, -2, 1f));
+        cover.setContentDescription(cd);
+        cover.setClickable(true);
+        TrequoA11y.buttonRole(cover);
+        cover.setFocusable(true);
+        cover.setOnClickListener(v -> action.run());
+        TrequoTheme.pressFeedback(cover);
+        return cover;
+    }
+
+    /** Index title words (club subject, mission title):
+     *  the 22sp serif title role in the copy column. */
+    static TextView indexTitle(Context c, String text) {
+        TextView t = new TextView(c);
+        t.setText(text);
+        t.setTextSize(INDEX_TITLE_SP);
+        voice(t);
+        t.setTextColor(INK_TITLE);
+        wholeWords(t);
+        leading(t, INDEX_TITLE_SP);
+        t.setPadding(PremiumUi.dp(c, COPY_COL_DP), 0,
+                PremiumUi.dp(c, MEASURE_DP), 0);
+        return t;
+    }
+
+    /** Plate caption under the framed hero work: wall
+     *  label voice, lines by width/fontScale, decorative
+     *  (the plaque below speaks the session). */
+    static TextView plateCaption(Context c, String text,
+                                 int widthDp, float fontScale) {
+        TextView t = new TextView(c);
+        t.setTag("home-plate-caption");
+        t.setText(text);
+        t.setTextSize(WALL_LABEL_SP);
+        voice(t);
+        t.setTextColor(INK_LABEL);
+        t.setMaxLines(captionMaxLines(widthDp, fontScale));
+        t.setEllipsize(null);
+        t.setHyphenationFrequency(
+                android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+        leading(t, WALL_LABEL_SP);
+        t.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        return t;
+    }
+
+    /** Caption door (club credit/source): wall-label words
+     *  at plaque touch height in the copy column, whole,
+     *  one TalkBack stop; caller may disable the click
+     *  when no source page exists. */
+    static TextView captionDoor(Context c, String label,
+                                String cd, Runnable action) {
+        TextView t = new TextView(c);
+        t.setText(label);
+        t.setTextSize(WALL_LABEL_SP);
+        voice(t);
+        t.setTextColor(INK_LABEL);
+        wholeWords(t);
+        leading(t, WALL_LABEL_SP);
+        t.setMinHeight(PremiumUi.dp(c, PLAQUE_MIN_DP));
+        t.setMinimumHeight(PremiumUi.dp(c, PLAQUE_MIN_DP));
+        t.setGravity(hangGravity());
+        t.setPadding(PremiumUi.dp(c, COPY_COL_DP),
+                PremiumUi.dp(c, PLAQUE_PAD_DP),
+                PremiumUi.dp(c, MEASURE_DP),
+                PremiumUi.dp(c, PLAQUE_PAD_DP));
+        t.setClickable(true);
+        TrequoA11y.buttonRole(t);
+        t.setFocusable(true);
+        t.setContentDescription(cd);
+        t.setOnClickListener(v -> action.run());
+        TrequoTheme.pressFeedback(t);
+        return t;
+    }
+
+    /** Room disclosure: plaque label door over hidden body
+     *  words in the copy column. Replaces the foreign
+     *  PremiumStage expandable in rooms 06/08/11; state is
+     *  a spoken word EN+DE, body whole when opened. */
+    static LinearLayout disclosure(Context c, String label,
+                                   String body, String tag,
+                                   boolean german) {
+        LinearLayout block = new LinearLayout(c);
+        block.setOrientation(LinearLayout.VERTICAL);
+        if (tag != null) block.setTag(tag);
+        TextView words = bodyText(c, body);
+        words.setVisibility(View.GONE);
+        TextView door = plaqueAction(c, label, () -> { });
+        door.setContentDescription(
+                disclosureCd(label, german, false));
+        door.setOnClickListener(v -> {
+            boolean open = words.getVisibility() != View.VISIBLE;
+            words.setVisibility(open ? View.VISIBLE : View.GONE);
+            block.setSelected(open);
+            door.setContentDescription(
+                    disclosureCd(label, german, open));
+        });
+        block.addView(door);
+        block.addView(words);
+        return block;
+    }
+
+    /** Hero plaque door: hairline rule over top-hung plaque
+     *  words in the 64dp row, label lines pinned by width,
+     *  no arrow, gold stays the frame hairline only. */
+    static LinearLayout heroPlaque(Context c, String label,
+                                   int labelLines, String cd,
+                                   Runnable action) {
+        LinearLayout go = new LinearLayout(c);
+        go.setOrientation(LinearLayout.VERTICAL);
+        go.setTag("home-session-start");
+        go.addView(rule(c));
+        LinearLayout row = new LinearLayout(c);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.TOP);
+        row.setMinimumHeight(PremiumUi.dp(c,
+                HERO_PLAQUE_MIN_DP));
+        TextView words = new TextView(c);
+        words.setText(label);
+        words.setTextSize(PLAQUE_SP);
+        voice(words);
+        words.setTextColor(INK_TITLE);
+        words.setMaxLines(Math.max(1, labelLines));
+        words.setEllipsize(null);
+        words.setHyphenationFrequency(
+                android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+        leading(words, PLAQUE_SP);
+        words.setPadding(0, PremiumUi.dp(c, PLAQUE_PAD_DP),
+                0, 0);
+        words.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        row.addView(words,
+                new LinearLayout.LayoutParams(0, -2, 1f));
+        go.addView(row);
+        go.setClickable(true);
+        TrequoA11y.buttonRole(go);
+        go.setFocusable(true);
+        go.setContentDescription(cd);
+        go.setOnClickListener(v -> action.run());
+        TrequoTheme.pressFeedback(go);
+        return go;
     }
 }

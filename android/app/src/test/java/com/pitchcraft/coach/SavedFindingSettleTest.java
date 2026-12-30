@@ -9,6 +9,8 @@ import static org.junit.Assert.assertTrue;
 import android.app.Dialog;
 import android.os.Looper;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
 
 import java.util.Arrays;
 import java.util.HashMap;
@@ -125,9 +127,26 @@ public class SavedFindingSettleTest {
         a.showPage("profile");
         Shadows.shadowOf(Looper.getMainLooper()).idle();
 
+        // Profile13 render assertions: numbered plaque index
+        // under its own plate, no English caps kicker, no
+        // boxed card background on the finding row.
+        assertNotNull("saved findings index",
+                a.getWindow().getDecorView()
+                        .findViewWithTag("profile-saved-findings"));
+        assertTrue("saved findings plate present",
+                hasText(a.getWindow().getDecorView(),
+                        "Saved findings"));
+        assertFalse("caps kicker gone",
+                hasText(a.getWindow().getDecorView(),
+                        "SAVED ANALYSES"));
+        assertNotNull("export plaque door",
+                a.getWindow().getDecorView()
+                        .findViewWithTag("profile-saved-export"));
         View card = a.getWindow().getDecorView()
                 .findViewWithTag("saved-finding-" + s.id);
-        assertNotNull("saved finding card is rendered", card);
+        assertNotNull("saved finding row is rendered", card);
+        assertNull("finding row is not a boxed card",
+                card.getBackground());
         assertTrue(card.isClickable());
         assertTrue(card.isFocusable());
         assertTrue("card target is at least 48dp",
@@ -212,5 +231,20 @@ public class SavedFindingSettleTest {
         assertEquals("open",
                 new SavedAnalysisStore(new StoreKeyValue(a.store))
                         .byId(s.id).status);
+    }
+
+    private static boolean hasText(View root, String needle) {
+        if (root instanceof TextView
+                && needle.equals(String.valueOf(
+                        ((TextView) root).getText()))) {
+            return true;
+        }
+        if (root instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) root;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                if (hasText(group.getChildAt(i), needle)) return true;
+            }
+        }
+        return false;
     }
 }

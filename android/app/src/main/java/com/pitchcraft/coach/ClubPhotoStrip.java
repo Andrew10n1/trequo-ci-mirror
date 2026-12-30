@@ -14,7 +14,6 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
-import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -129,48 +128,12 @@ final class ClubPhotoStrip {
             // plain number at the row end, never a badge.
             // Hairline rule like every room head (redesign6):
             // room 04 was the only room opening without one.
-            root.addView(HomeExhibit.rule(a));
-            LinearLayout headRow = new LinearLayout(a);
-            headRow.setOrientation(LinearLayout.HORIZONTAL);
-            headRow.setGravity(Gravity.TOP);
-            headRow.setTag("home-room-head");
-            TextView roomNum = new TextView(a);
-            roomNum.setText("04");
-            roomNum.setTextSize(HomeExhibit.NUMERAL_SP);
-            roomNum.setTypeface(TrequoType.headlineUpright(a));
-            roomNum.setTextColor(HomeExhibit.INK_NUMERAL);
-            roomNum.setImportantForAccessibility(
-                    View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            headRow.addView(roomNum, new LinearLayout.LayoutParams(
-                    PremiumUi.dp(a, HomeExhibit.INDEX_NUMERAL_COL_DP), -2));
-            TextView head = new TextView(a);
-            head.setText(R.string.lint_a_club_photo_head);
-            head.setTextSize(HomeExhibit.ROOM_TITLE_SP);
-            head.setTypeface(TrequoType.headlineUpright(a));
-            head.setTextColor(HomeExhibit.INK_TITLE);
-            HomeExhibit.wholeWords(head);
-            headRow.addView(head, new LinearLayout.LayoutParams(
-                    0, -2, 1f));
-            counter = new TextView(a);
-            counter.setTextSize(HomeExhibit.WALL_LABEL_SP);
-            counter.setTextColor(HomeExhibit.INK_LABEL);
-            HomeExhibit.voice(counter);
-            counter.setPadding(0, PremiumUi.dp(a,
-                    HomeExhibit.counterBaselinePadDp()), 0, 0);
-            counter.setGravity(Gravity.END);
-            counter.setImportantForAccessibility(
-                    View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            headRow.addView(counter, new LinearLayout.LayoutParams(
-                    -2, -2));
-            HomeExhibit.leading(head,
-                    HomeExhibit.ROOM_TITLE_SP);
-            HomeExhibit.leading(counter,
-                    HomeExhibit.WALL_LABEL_SP);
-            headRow.setPadding(0, PremiumUi.dp(a,
-                    HomeExhibit.HEAD_PAD_DP),
-                    PremiumUi.dp(a, HomeExhibit.MEASURE_DP),
-                    PremiumUi.dp(a, HomeExhibit.COPY_GAP_DP));
-            root.addView(headRow);
+            LinearLayout head = HomeExhibit.roomHeadCounted(a,
+                    "04", a.getString(
+                            R.string.lint_a_club_photo_head));
+            root.addView(head);
+            counter = (TextView) head.findViewWithTag(
+                    "home-room-counter");
 
             band = new FrameLayout(a);
             // Framed plate like the hero/closing works: 10dp
@@ -205,33 +168,15 @@ final class ClubPhotoStrip {
             // serif, credit/source as its own 48dp plaque line
             // (no longer a nested clickable inside the band, so
             // TalkBack order is band, then source).
-            kicker = new TextView(a);
-            kicker.setTextSize(HomeExhibit.INDEX_TITLE_SP);
-            kicker.setTypeface(TrequoType.headlineUpright(a));
-            kicker.setTextColor(HomeExhibit.INK_TITLE);
-            HomeExhibit.wholeWords(kicker);
-            HomeExhibit.leading(kicker,
-                    HomeExhibit.INDEX_TITLE_SP);
+            kicker = HomeExhibit.indexTitle(a, "");
             kicker.setPadding(PremiumUi.dp(a,
                     HomeExhibit.COPY_COL_DP), PremiumUi.dp(a,
                     HomeExhibit.COPY_GAP_DP),
                     PremiumUi.dp(a, HomeExhibit.MEASURE_DP), 0);
             root.addView(kicker);
-            credit = new TextView(a);
-            credit.setTextSize(HomeExhibit.WALL_LABEL_SP);
-            credit.setTextColor(HomeExhibit.INK_LABEL);
-            HomeExhibit.voice(credit);
-            HomeExhibit.wholeWords(credit);
-            credit.setMinHeight(PremiumUi.dp(a,
-                    HomeExhibit.PLAQUE_MIN_DP));
-            credit.setGravity(HomeExhibit.hangGravity());
-            HomeExhibit.leading(credit,
-                    HomeExhibit.WALL_LABEL_SP);
-            credit.setPadding(PremiumUi.dp(a,
-                    HomeExhibit.COPY_COL_DP), PremiumUi.dp(a,
-                    HomeExhibit.PLAQUE_PAD_DP),
-                    PremiumUi.dp(a, HomeExhibit.MEASURE_DP),
-                    PremiumUi.dp(a, HomeExhibit.PLAQUE_PAD_DP));
+            credit = HomeExhibit.captionDoor(a, "",
+                    a.getString(R.string.cd_club_photo_credit),
+                    () -> openSource());
             root.addView(credit);
             TextView note = new TextView(a);
             note.setText(R.string.lint_a_club_photo_note);
@@ -255,12 +200,6 @@ final class ClubPhotoStrip {
             TrequoA11y.buttonRole(band);
             band.setFocusable(true);
             band.setContentDescription(band.getContext().getString(R.string.cd_club_photo_next));
-            TrequoA11y.buttonRole(credit);
-            credit.setContentDescription(
-                    credit.getContext().getString(R.string.cd_club_photo_credit));
-            credit.setOnClickListener(v -> openSource());
-            credit.setFocusable(true);
-            TrequoTheme.pressFeedback(credit);
             // Clickable only once a Commons photo (with a source page)
             // is actually shown; show() re-enables it then.
             credit.setClickable(false);

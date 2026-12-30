@@ -47,8 +47,13 @@ final class MatchLabOutcomeCard {
                        String source) {
         card.addView(MatchLabExhibit.label(a, german
                 ? "Besitzsequenzen · Ergebniswert" : "Possession sequences · outcome value"));
-        card.addView(ReviewUi.text(a, sequences.sequencesReading(german),
-                TrequoTheme.TEXT_CAPTION, ReviewUi.MUTED, false));
+        card.addView(MatchLabExhibit.head(a,
+                MatchLabExhibit.guideWord("outcomeHead", german)));
+        card.addView(MatchLabExhibit.uncertaintyPlaque(a, german,
+                MatchLabExhibit.guideWord("readBody", german)));
+        card.addView(MatchLabExhibit.plaqueLine(a,
+                MatchLabExhibit.guideWord("readLabel", german),
+                sequences.sequencesReading(german)));
         MatchLabOutcome.Gap gap = MatchLabOutcome.gapOf(sequences);
         card.addView(MatchLabExhibit.plaqueLine(a, null, gap.focus.line(german)));
         card.addView(MatchLabExhibit.plaqueLine(a, null, gap.other.line(german)));
@@ -74,7 +79,14 @@ final class MatchLabOutcomeCard {
                 new LinearLayout.LayoutParams(-1, -2));
         card.addView(MatchLabExhibit.label(a, german
                 ? "Was dieses Spiel trägt" : "What this match can support"));
+        card.addView(MatchLabExhibit.head(a,
+                MatchLabExhibit.guideWord("verdictHead", german)));
         int verdictNo = 0;
+        if (capability.verdictLines(german).isEmpty()) {
+            card.addView(MatchLabExhibit.emptyPlaque(a,
+                    MatchLabExhibit.guideWord("emptyHead", german),
+                    MatchLabExhibit.guideWord("readBody", german)));
+        }
         for (String verdict : capability.verdictLines(german)) {
             verdictNo++;
             card.addView(MatchLabExhibit.indexRow(a,

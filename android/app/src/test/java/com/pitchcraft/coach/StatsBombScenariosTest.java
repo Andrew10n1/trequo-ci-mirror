@@ -99,6 +99,14 @@ public class StatsBombScenariosTest {
         assertNotEquals(line.options.get(1).text, line.options.get(2).text);
         assertTrue(line.options.get(1).text.contains("Deep"));
         assertTrue(line.options.get(2).text.contains("High"));
+        // Fixture line rests on 5 located actions (< 15): the band must be
+        // labelled provisional in the trim cue, not presented as settled.
+        boolean provisional = false;
+        for (StatsBombScenarios.Cue cue : line.cues) {
+            if (cue.why.contains("Only 5 located defensive actions")
+                    && cue.why.contains("provisional")) provisional = true;
+        }
+        assertTrue("thin line band labelled provisional", provisional);
     }
 
     @Test

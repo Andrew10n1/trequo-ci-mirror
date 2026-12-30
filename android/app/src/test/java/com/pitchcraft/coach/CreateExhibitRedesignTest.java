@@ -449,4 +449,53 @@ public class CreateExhibitRedesignTest {
                 deCtx.getString(R.string.create_scenario_spoken,
                         2, "Angriff", "Breite halten"));
     }
+
+    @Test
+    public void ladderAndChoicesSpeakChosenLanguage() {
+        Context c = RuntimeEnvironment.getApplication();
+        android.content.res.Configuration de =
+                new android.content.res.Configuration(c.getResources().getConfiguration());
+        de.setLocale(java.util.Locale.GERMAN);
+        Context deCtx = c.createConfigurationContext(de);
+        // Ladder authored content DE, same honesty (iteration 12).
+        assertTrue(CreateLadder.honesty(true).contains("hypothetisch"));
+        assertTrue(CreateLadder.honesty(true).contains("deterministische"));
+        for (String type : CreateLadder.TYPES) {
+            String example = String.join("\n", CreateLadder.workedExample(type, true));
+            assertTrue(example, example.contains("hypothetisch"));
+            assertTrue(example, !example.contains("Worked example"));
+            assertEquals(3, CreateLadder.predictOptions(type, true).size());
+            assertEquals(3, CreateLadder.constraintChoices(type, true).size());
+        }
+        assertTrue(CreateLadder.predictReveal("tactical", 0, true)
+                .contains("vorhergesagt"));
+        assertTrue(CreateLadder.predictReveal("tactical", 1, true)
+                .contains("Irrtum"));
+        assertEquals(5, CreateLadder.prompts(CreateLadder.GUIDED, true).size());
+        // German chapter scores on German markers, rubric DE.
+        CreateLadder.Chapter ch = new CreateLadder.Chapter();
+        ch.type = "tactical";
+        ch.name = "Durch das Pressing spielen";
+        ch.minutes = 18;
+        ch.organisation = "8 gegen 6 in zwei Zonen auf halbem Feld, 20x15 m";
+        ch.constraint = "Nur durch einen Zielspieler punkten, Kontaktbegrenzung beachten";
+        ch.progression = "Dann enger machen, wenn es zusammenbricht breiter und passiv";
+        ch.success = "Scannen und Breite halten, Kopf oben, erster Kontakt in den Raum";
+        ch.drillReason = "Weil die Übung das Verhalten erzwingt und zum Kapitel passt";
+        java.util.List<CreateLadder.RubricLine> lines = CreateLadder.rubric(ch, true);
+        assertEquals(6, lines.size());
+        assertTrue("DE rubric total " + CreateLadder.rubricTotal(lines),
+                CreateLadder.rubricTotal(lines) >= 10);
+        assertEquals("Kapitel benannt und zeitlich geplant", lines.get(0).criterion);
+        assertTrue(CreateLadder.focusText(ch, true).contains("Taktik-Kapitel"));
+        assertTrue(CreateLadder.focusText(ch, true).contains("Regel:"));
+        // Coaching ideas + reasons DE; canonical key unchanged.
+        assertEquals("Gemeinsam pressen",
+                deCtx.getString(R.string.create_concept_pressing));
+        assertEquals("Pressing together",
+                c.getString(R.string.create_concept_pressing));
+        assertTrue(deCtx.getString(R.string.create_concept_reason_pressing)
+                .contains("trainiert"));
+        assertEquals("Spielphase", deCtx.getString(R.string.create_hub_phase));
+    }
 }

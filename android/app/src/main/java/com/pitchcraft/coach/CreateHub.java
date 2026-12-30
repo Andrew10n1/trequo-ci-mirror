@@ -1083,19 +1083,46 @@ final class CreateHub {
         a.body.addView(CreateStudiosUi.proseDrawer(a, openDrawers, "related-drills-how",
                 a.getString(R.string.create_hub_related_how), a.getString(R.string.create_hub_related_summary),
                 false, java.util.Collections.singletonList(a.getString(R.string.create_hub_related_body))));
+        // Visible choice index, no spinner (iteration 12): the
+        // dropdown hid all twelve coaching ideas behind one
+        // field and spoke them in authored English on the
+        // German surface. Every idea now stands as a plaque
+        // row in the chosen language; the stored value stays
+        // the canonical concept name, so saved choices and
+        // drill matching are unchanged.
         java.util.List<String> names = DrillLibraryData.conceptNames();
-        String[] items = new String[names.size() + 1];
-        items[0] = a.getString(R.string.create_hub_choose_idea);
-        for (int i = 0; i < names.size(); i++) items[i + 1] = names.get(i);
-        final ActivityStage.ChoiceField focus = a.spinner(a.getString(R.string.create_hub_coaching_idea), items);
-        a.body.addView(focus);
+        a.body.addView(CreateStudiosUi.label(a,
+                a.getString(R.string.create_hub_coaching_idea),
+                TrequoTheme.TEXT_MUTED));
+        final LinearLayout choiceBox = a.column(a);
+        a.body.addView(choiceBox);
         final LinearLayout list = a.column(a);
         a.body.addView(list);
-        final Runnable refresh = () -> {
+        final int[] chosenAt = {names.indexOf(a.store.get("cycle.drillFocus", ""))};
+        final Runnable[] refreshRef = new Runnable[1];
+        refreshRef[0] = () -> {
+            choiceBox.removeAllViews();
+            LinearLayout choices = CreateStudiosUi.row(a);
+            for (int i = 0; i < names.size(); i++) {
+                final int at = i;
+                String label = conceptLabel(names.get(i));
+                choices.addView(CreateStudiosUi.chip(a, label, at == chosenAt[0],
+                        label + (at == chosenAt[0]
+                                ? a.getString(R.string.create_ladder_selected) : ""),
+                        () -> {
+                            chosenAt[0] = at == chosenAt[0] ? -1 : at;
+                            refreshRef[0].run();
+                        }));
+            }
+            choiceBox.addView(CreateStudiosUi.chipRail(a, choices));
             list.removeAllViews();
-            String chosen = focus.getSelectedItemPosition() > 0 ? focus.getSelectedItem().toString() : "";
+            String chosen = chosenAt[0] >= 0 ? names.get(chosenAt[0]) : "";
             a.store.put("cycle.drillFocus", chosen);
-            if (chosen.isEmpty()) return;
+            if (chosen.isEmpty()) {
+                list.addView(CreateStudiosUi.caption(a,
+                        a.getString(R.string.create_hub_choose_idea)));
+                return;
+            }
             java.util.List<DrillLibraryData.Match> found = DrillLibraryData.forConcept(chosen);
             if (found.isEmpty()) {
                 list.addView(CreateStudiosUi.caption(a, a.getString(R.string.create_hub_no_drill_idea)));
@@ -1104,22 +1131,56 @@ final class CreateHub {
             for (int i = 0; i < found.size(); i++) {
                 DrillLibraryData.Match m = found.get(i);
                 DrillLibraryData.Drill d = m.drill;
-                // Typographic poster card (gradient/rule/numeral), not the
-                // flat purple plate the cd renders measured; meta and why
-                // are the drill's own data, so cards for one idea differ.
                 LinearLayout row = CreateStudiosUi.drillCard(a, i, d.cat, d.name,
                         a.getString(R.string.create_hub_drill_meta,
                                 DrillLibraryData.levelLabel(d.level), d.dur, d.players),
-                        a.getString(R.string.create_hub_drill_reason, m.reason), d.why);
+                        a.getString(R.string.create_hub_drill_reason,
+                                conceptReason(chosen, m.reason)), d.why);
                 row.setTag("related-drill:" + d.id);
                 list.addView(row);
             }
         };
-        int saved = names.indexOf(a.store.get("cycle.drillFocus", ""));
-        if (saved >= 0) focus.setSelection(saved + 1);
-        focus.setOnPick(position -> refresh.run());
-        refresh.run();
+        refreshRef[0].run();
         a.body.addView(CreateStudiosUi.door(a, a.getString(R.string.create_door_open_library), a.getString(R.string.create_door_open_library_cap), false, () -> TrequoTheme.startScreen(a, new android.content.Intent(a, DrillLibraryActivity.class))));
+    }
+
+    /** Coaching-idea label in the chosen language; canonical
+     *  English name stays the stored/matching key. */
+    private String conceptLabel(String canonical) {
+        switch (canonical) {
+            case "Pressing together": return a.getString(R.string.create_concept_pressing);
+            case "Compact defensive shape": return a.getString(R.string.create_concept_compact);
+            case "Getting past a press": return a.getString(R.string.create_concept_past_press);
+            case "Building up from the back": return a.getString(R.string.create_concept_build_up);
+            case "Keeping possession": return a.getString(R.string.create_concept_possession);
+            case "Counter-attacking": return a.getString(R.string.create_concept_counter);
+            case "Finishing": return a.getString(R.string.create_concept_finishing);
+            case "Overlapping runs on the wing": return a.getString(R.string.create_concept_overlap);
+            case "Switching play": return a.getString(R.string.create_concept_switching);
+            case "Third-man and combination play": return a.getString(R.string.create_concept_third_man);
+            case "Scanning and quick decisions": return a.getString(R.string.create_concept_scanning);
+            case "Passing under an overload": return a.getString(R.string.create_concept_overload);
+            default: return canonical;
+        }
+    }
+
+    /** Why this drill trains the idea, in the chosen language. */
+    private String conceptReason(String canonical, String fallback) {
+        switch (canonical) {
+            case "Pressing together": return a.getString(R.string.create_concept_reason_pressing);
+            case "Compact defensive shape": return a.getString(R.string.create_concept_reason_compact);
+            case "Getting past a press": return a.getString(R.string.create_concept_reason_past_press);
+            case "Building up from the back": return a.getString(R.string.create_concept_reason_build_up);
+            case "Keeping possession": return a.getString(R.string.create_concept_reason_possession);
+            case "Counter-attacking": return a.getString(R.string.create_concept_reason_counter);
+            case "Finishing": return a.getString(R.string.create_concept_reason_finishing);
+            case "Overlapping runs on the wing": return a.getString(R.string.create_concept_reason_overlap);
+            case "Switching play": return a.getString(R.string.create_concept_reason_switching);
+            case "Third-man and combination play": return a.getString(R.string.create_concept_reason_third_man);
+            case "Scanning and quick decisions": return a.getString(R.string.create_concept_reason_scanning);
+            case "Passing under an overload": return a.getString(R.string.create_concept_reason_overload);
+            default: return fallback;
+        }
     }
 
     String sessionReport(JSONArray blocks) {
@@ -1405,8 +1466,34 @@ final class CreateHub {
         a.body.addView(cycleProblem);
         a.analyse.renderCycleEvidence(cycle, 3);
         a.body.addView(CreateStudiosUi.caption(a, a.getString(R.string.create_hub_principle_caption)));
-        ActivityStage.ChoiceField phase = a.spinner(a.getString(R.string.create_hub_phase), new String[]{a.getString(R.string.create_hub_phase_build), a.getString(R.string.create_hub_phase_attack), a.getString(R.string.create_hub_phase_defence), a.getString(R.string.create_hub_phase_transitions)});
-        a.body.addView(phase);
+        // Visible phase index, no spinner (iteration 12): the
+        // four phases of play stand in the room as plaque
+        // rows, chosen state in words, same ids saved below.
+        a.body.addView(CreateStudiosUi.label(a,
+                a.getString(R.string.create_hub_phase),
+                TrequoTheme.TEXT_MUTED));
+        final String[] phaseLabels = {a.getString(R.string.create_hub_phase_build),
+                a.getString(R.string.create_hub_phase_attack),
+                a.getString(R.string.create_hub_phase_defence),
+                a.getString(R.string.create_hub_phase_transitions)};
+        final int[] phaseAt = {0};
+        final LinearLayout phaseBox = a.column(a);
+        a.body.addView(phaseBox);
+        final Runnable[] phaseRefresh = new Runnable[1];
+        phaseRefresh[0] = () -> {
+            phaseBox.removeAllViews();
+            LinearLayout choices = CreateStudiosUi.row(a);
+            for (int i = 0; i < phaseLabels.length; i++) {
+                final int at = i;
+                choices.addView(CreateStudiosUi.chip(a, phaseLabels[i],
+                        at == phaseAt[0],
+                        phaseLabels[i] + (at == phaseAt[0]
+                                ? a.getString(R.string.create_ladder_selected) : ""),
+                        () -> { phaseAt[0] = at; phaseRefresh[0].run(); }));
+            }
+            phaseBox.addView(CreateStudiosUi.chipRail(a, choices));
+        };
+        phaseRefresh[0].run();
         EditText principle = a.edit(a.getString(R.string.create_field_principle));
         principle.setMinLines(3);
         a.body.addView(CreateStudiosUi.fieldPlate(a, 0,
@@ -1422,7 +1509,7 @@ final class CreateHub {
                 a.toast(a.getString(R.string.create_hub_toast_builder_first));
                 return;
             }
-            int position = phase.getSelectedItemPosition();
+            int position = phaseAt[0];
             String[] ids = {"build", "attack", "defence", "transitions"};
             String phaseId = ids[Math.max(0, Math.min(position, ids.length - 1))];
             GameModelStore model = GameModelStore.open(a.store);
@@ -1430,7 +1517,7 @@ final class CreateHub {
             String updated = existing.isEmpty() ? text : existing + "\n" + text;
             try {
                 JSONObject artifact = new JSONObject()
-                        .put("phase", phase.getSelectedItem().toString())
+                        .put("phase", phaseLabels[Math.max(0, Math.min(position, phaseLabels.length - 1))])
                         .put("phaseId", phaseId)
                         .put("principle", text);
                 model.putArea(phaseId, updated);

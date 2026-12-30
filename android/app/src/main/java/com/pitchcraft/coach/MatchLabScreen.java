@@ -2138,11 +2138,11 @@ final class MatchLabScreen {
             long in = parseSeconds(inSec.getText().toString());
             long out = parseSeconds(outSec.getText().toString());
             if (in < 0 || out < 0) {
-                PremiumUi.toast(a, MatchLabExhibit.clipWord("enterSeconds", german);
+                PremiumUi.toast(a, MatchLabExhibit.clipWord("enterSeconds", german));
                 return;
             }
             if (clips.updateTags(shown.id, shown.phase, shown.eventId, in * 1000, out * 1000)) {
-                PremiumUi.toast(a, MatchLabExhibit.clipWord("inOutSaved", german);
+                PremiumUi.toast(a, MatchLabExhibit.clipWord("inOutSaved", german));
                 render();
             } else {
                 PremiumUi.toast(a, MatchLabExhibit.clipWord("notSaved", german));
@@ -2154,13 +2154,13 @@ final class MatchLabScreen {
                 card.addView(button(a, MatchLabExhibit.clipWord("tieEvent", german), false, () -> {
                     JSONObject nearest = nearestEventJson(shown.minute);
                     if (nearest == null) {
-                        PremiumUi.toast(a, MatchLabExhibit.clipWord("noEventTie", german);
+                        PremiumUi.toast(a, MatchLabExhibit.clipWord("noEventTie", german));
                         return;
                     }
                     long ts = nearest.optLong("time", nearest.optLong("t", 0));
                     if (clips.updateTags(shown.id, shown.phase, MatchReviewEngine.eventId(ts, nearest),
                             shown.startMs, shown.endMs)) {
-                        PremiumUi.toast(a, MatchLabExhibit.clipWord("tiedEvent", german);
+                        PremiumUi.toast(a, MatchLabExhibit.clipWord("tiedEvent", german));
                         render();
                     } else {
                         PremiumUi.toast(a, MatchLabExhibit.clipWord("notSaved", german));
@@ -2180,7 +2180,7 @@ final class MatchLabScreen {
         final String value = phase;
         addChip(row, label, selected, () -> {
             if (clips.updateTags(shown.id, value, shown.eventId, shown.startMs, shown.endMs)) render();
-            else PremiumUi.toast(a, MatchLabExhibit.clipWord("tagNotSaved", german);
+            else PremiumUi.toast(a, MatchLabExhibit.clipWord("tagNotSaved", german));
         });
     }
 
@@ -2263,7 +2263,7 @@ final class MatchLabScreen {
                 mark = shown.selfMark;
             }
             if (clips.saveSelfMark(shown.id, answer.getText().toString(), mark)) {
-                PremiumUi.toast(a, MatchLabExhibit.clipWord("savedWithClip", german);
+                PremiumUi.toast(a, MatchLabExhibit.clipWord("savedWithClip", german));
                 // A self-mark counts as evidence: a new or changed mark is recorded in the
                 // portfolio, so the work of looking and counting is not lost when the clip
                 // scrolls away. Re-saving the same mark records nothing twice.
@@ -2294,7 +2294,7 @@ final class MatchLabScreen {
             addChip(deliveries, SetPieceRoutine.deliveryLabel(delivery, german), delivery.equals(shown.routineDelivery), () -> {
                 if (clips.updateRoutine(shown.id, delivery, shown.routineTarget, shown.routineLogic,
                         shown.routineVerdict, shown.routineReason)) render();
-                else PremiumUi.toast(a, MatchLabExhibit.clipWord("deliveryNotSaved", german);
+                else PremiumUi.toast(a, MatchLabExhibit.clipWord("deliveryNotSaved", german));
             });
         }
         card.addView(deliveries);
@@ -2311,10 +2311,10 @@ final class MatchLabScreen {
             }
             if (clips.updateRoutine(shown.id, shown.routineDelivery, target.getText().toString(),
                     logic.getText().toString(), shown.routineVerdict, shown.routineReason)) {
-                PremiumUi.toast(a, MatchLabExhibit.clipWord("routineSaved", german);
+                PremiumUi.toast(a, MatchLabExhibit.clipWord("routineSaved", german));
                 render();
             } else {
-                PremiumUi.toast(a, MatchLabExhibit.clipWord("routineNotSaved", german);
+                PremiumUi.toast(a, MatchLabExhibit.clipWord("routineNotSaved", german));
             }
         }));
 
@@ -2349,7 +2349,7 @@ final class MatchLabScreen {
         card.addView(reason);
         card.addView(button(a, MatchLabExhibit.clipWord("recordVerdict", german), true, () -> {
             if (!SetPieceRoutine.validVerdict(routineVerdictPick)) {
-                PremiumUi.toast(a, MatchLabExhibit.clipWord("pickVerdictFirst", german);
+                PremiumUi.toast(a, MatchLabExhibit.clipWord("pickVerdictFirst", german));
                 return;
             }
             if (clips.updateRoutine(shown.id, shown.routineDelivery, shown.routineTarget, shown.routineLogic,
@@ -2361,7 +2361,7 @@ final class MatchLabScreen {
                 routineVerdictPick = "";
                 render();
             } else {
-                PremiumUi.toast(a, MatchLabExhibit.clipWord("verdictNotSaved", german);
+                PremiumUi.toast(a, MatchLabExhibit.clipWord("verdictNotSaved", german));
             }
         }));
     }
@@ -2601,8 +2601,8 @@ final class MatchLabScreen {
         PracticalPortfolioStore store = new PracticalPortfolioStore(kv);
         PracticalPortfolio portfolio = store.load();
         portfolio.labEntries.add(e);
-        if (store.save(portfolio)) PremiumUi.toast(a, MatchLabExhibit.clipWord("recordedPortfolio", german);
-        else PremiumUi.toast(a, MatchLabExhibit.clipWord("notSavedDevice", german);
+        if (store.save(portfolio)) PremiumUi.toast(a, MatchLabExhibit.clipWord("recordedPortfolio", german));
+        else PremiumUi.toast(a, MatchLabExhibit.clipWord("notSavedDevice", german));
     }
 
 
@@ -2668,7 +2668,7 @@ final class MatchLabScreen {
         // carry a stable identity; without one there is no spinner, only "no moment".
         List<String> eventIds = new ArrayList<>();
         List<String> options = new ArrayList<>();
-        options.add(MatchLabExhibit.clipWord("noMoment", german);
+        options.add(MatchLabExhibit.clipWord("noMoment", german));
         eventIds.add("");
         for (int i = 0; events != null && i < events.length(); i++) {
             JSONObject e = events.optJSONObject(i);
@@ -2704,7 +2704,7 @@ final class MatchLabScreen {
                     a.pendingClipUri, at, ids, sessionKey, eventId);
             a.pendingClipUri = null;
             if (saved == null) {
-                PremiumUi.toast(a, MatchLabExhibit.clipWord("clipNotSaved", german);
+                PremiumUi.toast(a, MatchLabExhibit.clipWord("clipNotSaved", german));
             }
             render();
         }));
@@ -2787,7 +2787,7 @@ final class MatchLabScreen {
         StudyMomentStore.Moment saved = moments.add(momentType, momentTeam, minute,
                 hasTap ? tapX : 0.5, hasTap ? tapY : 0.5, momentNote, ids, sessionKey);
         if (saved == null) {
-            PremiumUi.toast(a, MatchLabExhibit.clipWord("momentNotSaved", german);
+            PremiumUi.toast(a, MatchLabExhibit.clipWord("momentNotSaved", german));
             return;
         }
         momentNote = "";
@@ -2967,7 +2967,7 @@ final class MatchLabScreen {
         try {
             a.startActivityForResult(intent, REQ_CLIP);
         } catch (Exception e) {
-            PremiumUi.toast(a, MatchLabExhibit.clipWord("noPicker", german);
+            PremiumUi.toast(a, MatchLabExhibit.clipWord("noPicker", german));
         }
     }
 

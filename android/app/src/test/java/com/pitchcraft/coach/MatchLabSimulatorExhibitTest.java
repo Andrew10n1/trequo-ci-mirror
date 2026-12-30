@@ -697,4 +697,99 @@ public class MatchLabSimulatorExhibitTest {
                 room.getMeasuredHeight() > 0);
         assertPlaqueGrammar(room, "interval-room-320xl-de");
     }
+
+    @Test public void guideWordsEnDe() {
+        assertEquals("The guided decision",
+                MatchLabExhibit.guideWord("roomHead", false));
+        assertTrue(MatchLabExhibit.guideWord("readBody", false)
+                .contains("withheld rather than invented"));
+        assertTrue(MatchLabExhibit.guideWord("readBody", true)
+                .contains("statt erfunden"));
+        assertEquals("selected",
+                MatchLabExhibit.guideWord("selected", false));
+        assertEquals("Schwung",
+                MatchLabExhibit.guideWord("momentumLabel", true));
+        assertTrue(MatchLabExhibit.guideWord("outcomeHead", true)
+                .contains("Sequenzen"));
+    }
+
+    @Test public void guidedRoomUncertaintyAboveForecast() {
+        GameLabEngine.Model m = new GameLabEngine.Model();
+        m.add("defend", "backPass", "press");
+        OpponentProfile opp = new OpponentProfile("counter",
+                "Counter-attacking", "4-4-2", "counter", "authored",
+                "training opponent", 0.4, "", new String[0]);
+        MatchState state = new MatchState(45, 1, 1, 0, 55, 40, 1,
+                "4-3-3", m, opp, 3, 42L);
+        List<SimOption> opts = new ArrayList<>();
+        opts.add(new SimOption(
+                MatchSimulatorEngine.OPTION_ADD_REST_DEFENCE,
+                "Add rest defence", ""));
+        SimMoment moment = new SimMoment("half-time", 45,
+                SimMoment.KIND_HALF_TIME, "Half-time", "Situation", opts);
+        LinearLayout card = GuidedDecisionView.guidanceCard(
+                RuntimeEnvironment.getApplication(),
+                ScaffoldingPolicy.Stage.GUIDED,
+                ScaffoldingPolicy.TYPE_HALF_TIME_TALK, state, moment,
+                moment.options.get(0), false, null);
+        assertPlaqueGrammar(card, "guided-room");
+        int uncertaintyAt = -1, frameAt = -1, at = 0;
+        for (View v : all(card)) {
+            if ("matchlab-uncertainty-plaque".equals(v.getTag())
+                    && uncertaintyAt < 0) uncertaintyAt = at;
+            if ("matchlab-artwork-frame".equals(v.getTag())
+                    && frameAt < 0) frameAt = at;
+            at++;
+        }
+        assertTrue("uncertainty present", uncertaintyAt >= 0);
+        assertTrue("pitch strip framed", frameAt >= 0);
+        assertTrue("uncertainty above forecast artwork",
+                uncertaintyAt < frameAt);
+        LinearLayout talks = GuidedDecisionView.talkPicker(
+                RuntimeEnvironment.getApplication(),
+                ScaffoldingPolicy.Stage.GUIDED, state,
+                DecisionForecast.TALK_CALM_FIX, false, id -> { });
+        assertPlaqueGrammar(talks, "guided-talk");
+        boolean chosenWord = false;
+        for (View v : all(talks)) {
+            if (v instanceof TextView && ((TextView) v).getText() != null
+                    && ((TextView) v).getText().toString()
+                            .contains("selected")) {
+                chosenWord = true;
+            }
+        }
+        assertTrue("selected word visible, not gold only", chosenWord);
+        LinearLayout empty = GuidedDecisionView.decisionTimeline(
+                RuntimeEnvironment.getApplication(), new ArrayList<>());
+        boolean emptyPlaque = false;
+        for (View v : all(empty)) {
+            if ("matchlab-empty-plaque".equals(v.getTag())) {
+                emptyPlaque = true;
+            }
+        }
+        assertTrue("empty timeline is plaque", emptyPlaque);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp", fontScale = 2.0f)
+    public void guidePlaqueSurvives320XlDe() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout room = MatchLabExhibit.plaque(c);
+        room.addView(MatchLabExhibit.head(c,
+                MatchLabExhibit.guideWord("roomHead", true)));
+        room.addView(MatchLabExhibit.uncertaintyPlaque(c, true,
+                MatchLabExhibit.guideWord("readBody", true)));
+        room.addView(MatchLabExhibit.plaqueLine(c,
+                MatchLabExhibit.guideWord("momentumLabel", true),
+                MatchLabExhibit.guideWord("figuresSpoken", true)));
+        room.measure(View.MeasureSpec.makeMeasureSpec(
+                        Math.round(320 * c.getResources()
+                                .getDisplayMetrics().density),
+                        View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0,
+                        View.MeasureSpec.UNSPECIFIED));
+        assertTrue("320XL DE guided room has height",
+                room.getMeasuredHeight() > 0);
+        assertPlaqueGrammar(room, "guided-room-320xl-de");
+    }
 }

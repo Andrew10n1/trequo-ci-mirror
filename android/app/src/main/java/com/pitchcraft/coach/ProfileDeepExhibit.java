@@ -99,6 +99,20 @@ package com.pitchcraft.coach;
  * domain name, italic stored-evidence line whole (wraps,
  * never clipped), hairline, one door per row into the
  * six-domains drawer. No boxes, no bars, no gold.
+ *
+ * Profile13 (2026-12-30): the saved findings join the index.
+ * SavedAnalysesSection was the last boxed surface in the
+ * family -- an unnumbered English caps kicker ("SAVED
+ * ANALYSES") in both languages, TrequoUi.card boxes with a
+ * small-sans caption stack, English basis/more lines and a
+ * UK date under a German room, language read from the
+ * device locale instead of the app setting, and a settle
+ * sheet of primary/secondary slab buttons. It is now a
+ * numbered plaque index under its own plate (serif match
+ * title, italic note whole, hairline, quiet arrow, one
+ * TalkBack stop per finding) and the settle sheet is
+ * plaque doors; same stored findings, verdicts, tags and
+ * routes, no card, no slab, no gold.
  */
 final class ProfileDeepExhibit {
     private ProfileDeepExhibit() {
@@ -167,7 +181,8 @@ final class ProfileDeepExhibit {
             "practice-history", "coaching-cycles",
             "coaching-cycle", "my-team", "notebook",
             "notebook-entries", "cloud-sync",
-            "sync-connection", "sync-move", "track-index"};
+            "sync-connection", "sync-move", "track-index",
+            "saved-findings"};
 
     /** Deep-room plate title in the room's language. Unknown
      *  keys fall back to the key itself, never blank. Pure. */
@@ -202,6 +217,7 @@ final class ProfileDeepExhibit {
             case "sync-connection": return label("Your connection", "Deine Verbindung", german);
             case "sync-move": return label("Move your data", "Deine Daten bewegen", german);
             case "track-index": return label("The record by track", "Die Akte je Weg", german);
+            case "saved-findings": return label("Saved findings", "Gespeicherte Befunde", german);
             default: return key;
         }
     }
@@ -512,6 +528,44 @@ final class ProfileDeepExhibit {
         return name + ": " + line + ". " + label(
                 "Open all six domains.",
                 "Alle sechs Bereiche \u00F6ffnen.", german);
+    }
+
+    /** Saved-finding basis line; EN byte-identical to the
+     *  old SavedAnalysesSection.basisText, DE real German
+     *  instead of English under a German plate. Pure. */
+    static String findingBasisLine(String basis, boolean german) {
+        if ("tracking".equals(basis)) {
+            return label("from tracking", "aus Tracking-Daten", german);
+        }
+        if ("events".equals(basis)) {
+            return label("from event data", "aus Ereignisdaten", german);
+        }
+        return label("your note, watched on the official site",
+                "deine Notiz, auf der offiziellen Seite gesehen",
+                german);
+    }
+
+    /** Revisit-queue line under the saved-findings index;
+     *  wording unchanged in both languages. Pure. */
+    static String findingRevisitLine(int due, boolean german) {
+        return german
+                ? due + " offene Befunde warten auf Wiedervorlage (\u00E4lteste zuerst)."
+                : due + " open finding(s) due a revisit (oldest first).";
+    }
+
+    /** Overflow line when more findings are saved than the
+     *  index shows; EN unchanged, DE was English. Pure. */
+    static String findingMoreLine(int more, boolean german) {
+        return german
+                ? "+" + more + " weitere gespeicherte Analysen"
+                : "+" + more + " more saved analyses";
+    }
+
+    /** Export door label on the saved-findings plaque;
+     *  wording unchanged in both languages. Pure. */
+    static String findingExportLabel(boolean german) {
+        return label("Export findings (JSON)",
+                "Befunde exportieren (JSON)", german);
     }
 
     /** Session-plan count line; EN byte-identical to

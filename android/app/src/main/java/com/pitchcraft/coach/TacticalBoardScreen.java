@@ -217,10 +217,19 @@ final class TacticalBoardScreen {
         a.analyse.renderBoardWorkflow(board);
         a.learn.addPracticeAssessment("board", board::snapshot);
         if (a.learn.hasLessonPractice("board")) {
+            // Lesson exit is room 11 (board12): the return
+            // row was an unnumbered plaque floating after
+            // room 10, the one exit outside the index.
+            // Same words, handler and step; only the room
+            // head and sub-index join the one index.
+            root.addView(BoardExhibit.sectionHead(a, "11",
+                    BoardExhibit.word(a, "Lesson", "Lektion")),
+                    ProToolUi.lp(-1, -2, a, 0, 24, 0, 4));
             root.addView(BoardExhibit.plaqueAction(a,
                     a.getString(R.string.coaching_board_done_lesson),
                     a.getString(R.string.coaching_board_done_lesson),
-                    () -> { a.showPage("lesson"); a.lessonStep = 2; }),
+                    () -> { a.showPage("lesson"); a.lessonStep = 2; },
+                    PremiumUi.CREAM, "11.1"),
                     ProToolUi.lp(-1, -2, a, 0, 4, 0, 16));
         }
         if (a.learn.hasLessonPractice("board")
@@ -776,6 +785,15 @@ final class TacticalBoardScreen {
         // and no second gold (gold is the rail tab only).
         row.setBackground(BoardExhibit.hairlineTop(a));
         row.setPadding(0, PremiumUi.dp(a, 8), 0, PremiumUi.dp(a, 8));
+        // Moment action carries its sub-index (board12):
+        // room 02 was the only room whose action row had
+        // a blank numeral column, so the index read
+        // 01, 02, 03 heads then jumped to 4.1. Silent
+        // numeral, same label/Edit words and handler.
+        TextView momentNum = BoardExhibit.numeral(a, "2.1");
+        momentNum.setTag("board-plaque-index-2.1");
+        row.addView(momentNum, new LinearLayout.LayoutParams(
+                PremiumUi.dp(a, BoardExhibit.INDEX_NUMERAL_COL_DP), -2));
         String clock = PitchBoardView.momentClock(board.momentVideoMs());
         String label = clock.isEmpty()
                 ? BoardExhibit.word(a, "Link a clip moment", "Clip-Moment verkn\u00fcpfen")
@@ -785,10 +803,9 @@ final class TacticalBoardScreen {
                 clock.isEmpty() ? ProToolUi.secondary() : PremiumUi.CREAM, true);
         BoardExhibit.caption(t, clock.isEmpty()
                 ? ProToolUi.secondary() : PremiumUi.CREAM, 17);
-        // Label starts on the room numeral column, as the
-        // plaque rows and workflow fields below it do.
-        t.setPadding(PremiumUi.dp(a, BoardExhibit.INDEX_NUMERAL_COL_DP),
-                0, 0, 0);
+        // Label starts after the 2.1 numeral column, on
+        // the same column as every plaque row below it.
+        t.setPadding(0, 0, 0, 0);
         t.setTag("board-moment-link");
         row.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
         TextView edit = ProToolUi.text(a, clock.isEmpty()
@@ -1054,6 +1071,11 @@ final class TacticalBoardScreen {
             BoardExhibit.stateEnabled(prevPhaseButton, board.phaseCount() > 1);
             BoardExhibit.stateEnabled(nextPhaseButton, board.phaseCount() > 1);
             BoardExhibit.stateEnabled(restartButton, board.phaseCount() > 1);
+            // Speed joins the state grammar (board12): it
+            // stayed cream and live on a one-phase board
+            // while Restart/transport beside it read muted
+            // and dead, so the row contradicted itself.
+            BoardExhibit.stateEnabled(speedButton, board.phaseCount() > 1);
             float sp = board.playbackSpeed();
             speedButton.setText(speedButton.getContext().getString(R.string.lint_b_speed_labelled,
                     sp == Math.round(sp) ? String.valueOf(Math.round(sp)) : String.valueOf(sp)));

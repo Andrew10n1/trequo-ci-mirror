@@ -255,4 +255,41 @@ public class HomeExhibitRedesignTest {
         // doors, never smaller targets than the plaque.
         assertTrue(HomeExhibit.PLAQUE_MIN_DP >= 48);
     }
+
+    @Test public void redesign13OneFactoryEverySurfacePins() {
+        // Entry/cell/hero-plaque touch floors from the one
+        // factory scale; hero plaque taller than a door.
+        assertTrue(HomeExhibit.INDEX_ENTRY_MIN_DP >= 64);
+        assertEquals(HomeExhibit.SESSION_ROW_MIN_DP,
+                HomeExhibit.INDEX_ENTRY_MIN_DP);
+        assertEquals(84, HomeExhibit.FOOTER_CELL_MIN_DP);
+        assertEquals(64, HomeExhibit.HERO_PLAQUE_MIN_DP);
+        assertTrue(HomeExhibit.HERO_PLAQUE_MIN_DP
+                > HomeExhibit.PLAQUE_MIN_DP);
+        // Entry detail drops only the spoken kicker prefix,
+        // EN+DE; a detail equal to the kicker is not shown.
+        assertEquals("Pressing",
+                HomeExhibit.entryDetail("Lesson: Pressing",
+                        "Lesson"));
+        assertEquals("Pressing",
+                HomeExhibit.entryDetail("Lektion: Pressing",
+                        "Lektion"));
+        assertEquals("", HomeExhibit.entryDetail(
+                "Lesson: Lesson", "Lesson"));
+        assertEquals("Whole line",
+                HomeExhibit.entryDetail("Whole line", "Lesson"));
+        // Disclosure state is a spoken word, EN+DE.
+        assertTrue(HomeExhibit.disclosureCd(
+                "Why this session", false, false)
+                .contains("collapsed"));
+        assertTrue(HomeExhibit.disclosureCd(
+                "Why this session", false, true)
+                .contains("expanded"));
+        assertTrue(HomeExhibit.disclosureCd(
+                "Warum diese Einheit", true, false)
+                .contains("geschlossen"));
+        assertTrue(HomeExhibit.disclosureCd(
+                "Warum diese Einheit", true, true)
+                .contains("ge\u00F6ffnet"));
+    }
 }

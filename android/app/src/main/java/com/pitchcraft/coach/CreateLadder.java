@@ -41,6 +41,28 @@ final class CreateLadder {
             + "The rubric is a deterministic check on your words, not a coach watching you. "
             + "Coach K is an AI mentor, not a human observer. Preparation, not licence assessment.";
 
+    /** Honesty label in the chosen language (iteration 12): the
+     *  German room read this label, the worked example, every
+     *  prediction/constraint choice, the prompts and the whole
+     *  rubric in authored English. EN stays canonical for the
+     *  Coach K prompt and unit pins; DE is the same content,
+     *  same honesty, no stronger claim. */
+    static String honesty(boolean de) {
+        return de ? "Die Beispielkapitel sind von Trequo geschrieben und hypothetisch. "
+                + "Die Rubrik ist eine deterministische Pr\u00fcfung deiner Worte, kein Trainer, der dich beobachtet. "
+                + "Coach K ist ein KI-Mentor, kein menschlicher Beobachter. Vorbereitung, keine Lizenzpr\u00fcfung."
+                : HONESTY;
+    }
+
+    static String typeLabel(String type, boolean de) {
+        if (!de) return typeLabel(type);
+        if ("warmup".equals(type)) return "Aufw\u00e4rmen";
+        if ("technical".equals(type)) return "Technik";
+        if ("game".equals(type)) return "Spiel / Spielform";
+        if ("finishing".equals(type)) return "Abschluss";
+        return "Taktik";
+    }
+
     /** Chapter types the ladder scaffolds separately. */
     static final String[] TYPES = {"warmup", "technical", "tactical", "game", "finishing"};
     static final String[] TYPE_LABELS = {"Warm-up", "Technical", "Tactical", "Game / conditioned game", "Finishing"};
@@ -80,8 +102,41 @@ final class CreateLadder {
     // ------------------------------------------------------------------ worked example + predict
 
     /** Labelled hypothetical worked example for a chapter type. */
-    static List<String> workedExample(String type) {
+    static List<String> workedExample(String type) { return workedExample(type, false); }
+
+    static List<String> workedExample(String type, boolean de) {
         List<String> lines = new ArrayList<>();
+        if (de) {
+            lines.add("Beispielkapitel (hypothetisch, von Trequo geschrieben \u2014 keine echte Einheit):");
+            if ("warmup".equals(type)) {
+                lines.add("Kapitel: Aktivierungs-Rondo, 10 Min. Organisation: 5 gegen 2 in einem 12x12-m-Quadrat, zwei B\u00e4lle bereit.");
+                lines.add("Regel: h\u00f6chstens zwei Kontakte, damit die K\u00f6pfe vor dem Ball oben sind.");
+                lines.add("Steigerung: Quadrat verkleinern; dann ein Kontakt f\u00fcr die Au\u00dfenspieler.");
+                lines.add("Erfolg sieht so aus: P\u00e4sse auf den sicheren Fu\u00df, Scannen vor der Ballannahme.");
+            } else if ("technical".equals(type)) {
+                lines.add("Kapitel: Erster Kontakt weg vom Druck, 15 Min. Organisation: Paare, 8 m Abstand, je ein H\u00fctchentor.");
+                lines.add("Regel: den Ball bei jeder Wiederholung mit dem hinteren Fu\u00df durch das Tor annehmen.");
+                lines.add("Steigerung: Zuspieler variiert Tempo und Seite; dann schlie\u00dft ein passiver Verteidiger das Tor.");
+                lines.add("Erfolg sieht so aus: erster Kontakt in den Raum, K\u00f6rper offen, n\u00e4chste Aktion schon entschieden.");
+            } else if ("game".equals(type)) {
+                lines.add("Kapitel: Spielform, 20 Min. Organisation: 7 gegen 7, halbes Feld, zwei breite Au\u00dfenzonen markiert.");
+                lines.add("Regel: Ein Tor z\u00e4hlt doppelt nach einer Spielverlagerung \u00fcber eine Au\u00dfenzone.");
+                lines.add("Steigerung: Doppel-Tor-Regel entfernen; Zonen nur als Orientierung behalten.");
+                lines.add("Erfolg sieht so aus: Spieler auf der ballfernen Seite halten fr\u00fch die Breite, Verlagerung flach und schnell.");
+            } else if ("finishing".equals(type)) {
+                lines.add("Kapitel: Abschluss nach R\u00fcckpass, 15 Min. Organisation: Au\u00dfenspieler als Zuspieler, zwei Angreifer, ein nachr\u00fcckender Verteidiger.");
+                lines.add("Regel: aus der R\u00fcckpasszone direkt abschlie\u00dfen; kein Schuss von au\u00dferhalb des Strafraums.");
+                lines.add("Steigerung: Verteidiger startet n\u00e4her; Zuspieler wechselt zwischen R\u00fcckpass und Flanke an den zweiten Pfosten.");
+                lines.add("Erfolg sieht so aus: Angreifer kommt sp\u00e4t in den Raum, Kopf oben, Ecke fr\u00fch gew\u00e4hlt.");
+            } else {
+                lines.add("Kapitel: Durch das Pressing spielen, 18 Min. Organisation: 8 gegen 6 in zwei Zonen, Aufbauteam plus zwei Zielspieler.");
+                lines.add("Regel: durch einen Zielspieler punkten; \u201eTiefe im Angriff\u201c dehnt das Pressing, \u201eKontrolle und Zur\u00fcckhaltung\u201c stoppt den erzwungenen Pass in den Verkehr.");
+                lines.add("Steigerung: Pressingteam darf beim R\u00fcckpass springen; dann die Zonenlinie entfernen.");
+                lines.add("Erfolg sieht so aus: Kombinationen \u00fcber den dritten Mann, St\u00fctzwinkel auf beiden Seiten des Balls.");
+            }
+            lines.add("Achte auf die Form: Organisation (Zahlen + Raum), eine Regel, die das Verhalten erzwingt, eine Steigerung und Erfolg, den du wirklich sehen kannst.");
+            return lines;
+        }
         lines.add("Worked example (hypothetical, Trequo-written — not a real session):");
         if ("warmup".equals(type)) {
             lines.add("Chapter: Activation rondo, 10 min. Organisation: 5v2 in a 12x12 m square, two balls ready.");
@@ -116,8 +171,34 @@ final class CreateLadder {
     }
 
     /** Predict-then-reveal options: which constraint does the model chapter rely on? */
-    static List<String> predictOptions(String type) {
+    static List<String> predictOptions(String type) { return predictOptions(type, false); }
+
+    static List<String> predictOptions(String type, boolean de) {
         List<String> out = new ArrayList<>();
+        if (de) {
+            if ("warmup".equals(type)) {
+                out.add("Eine Kontaktbegrenzung, die Scannen erzwingt");
+                out.add("Sprintintervalle zwischen den Wiederholungen");
+                out.add("Keine Regel \u2014 freies Spiel w\u00e4rmt die Spieler auf");
+            } else if ("technical".equals(type)) {
+                out.add("Ein Ziel, durch das der erste Kontakt gehen muss");
+                out.add("Mehr Wiederholungen ohne Ziel");
+                out.add("Ein Zeitlimit f\u00fcr das ganze Kapitel");
+            } else if ("game".equals(type)) {
+                out.add("Eine Wertung, die das gew\u00fcnschte Verhalten belohnt");
+                out.add("Das unerw\u00fcnschte Verhalten verbieten");
+                out.add("Kleinere Teams, damit jeder den Ball ber\u00fchrt");
+            } else if ("finishing".equals(type)) {
+                out.add("Eine Abschlusszone, die die richtige Ankunft erzwingt");
+                out.add("Schie\u00dfen, wo immer der Ball ankommt");
+                out.add("Zus\u00e4tzliche Verteidiger im Strafraum");
+            } else {
+                out.add("Eine Wertungsregel plus benannte Prinzipien, die Entscheidungen formen");
+                out.add("Mehr Spieler, damit der Aufbau leichter wird");
+                out.add("Ein gr\u00f6\u00dferes Feld, damit der Druck verschwindet");
+            }
+            return out;
+        }
         if ("warmup".equals(type)) {
             out.add("A touch limit that forces scanning");
             out.add("Sprint intervals between repetitions");
@@ -147,8 +228,22 @@ final class CreateLadder {
         return 0;
     }
 
-    static String predictReveal(String type, int chosen) {
-        List<String> options = predictOptions(type);
+    static String predictReveal(String type, int chosen) { return predictReveal(type, chosen, false); }
+
+    static String predictReveal(String type, int chosen, boolean de) {
+        List<String> options = predictOptions(type, de);
+        if (de) {
+            String modelDe = options.get(predictAnswerIndex(type));
+            if (chosen == predictAnswerIndex(type)) {
+                return "Du hast es vorhergesagt: \u201e" + modelDe + "\u201c. Die Regel \u00fcbernimmt das Coaching \u2014 "
+                        + "sie macht das gew\u00fcnschte Verhalten zur leichtesten L\u00f6sung.";
+            }
+            String yoursDe = chosen >= 0 && chosen < options.size() ? options.get(chosen) : "(keine Vorhersage)";
+            return "Du hast \u201e" + yoursDe + "\u201c vorhergesagt; das Beispielkapitel beruht auf \u201e" + modelDe + "\u201c. "
+                    + "Eine Regel, die das Verhalten belohnt, lehrt meist schneller als das Problem zu entfernen "
+                    + "(mehr Raum, mehr Spieler, keine Regel) \u2014 das ist der Irrtum, auf den du achten solltest: die Aufgabe "
+                    + "zu erleichtern ist nicht dasselbe wie die Entscheidung zu lehren.";
+        }
         String model = options.get(predictAnswerIndex(type));
         if (chosen == predictAnswerIndex(type)) {
             return "You predicted it: \"" + model + "\". The constraint does the coaching — "
@@ -164,8 +259,34 @@ final class CreateLadder {
     // ------------------------------------------------------------------ constrained choices
 
     /** Scaffolded constraint choices for constrained creation. */
-    static List<String> constraintChoices(String type) {
+    static List<String> constraintChoices(String type) { return constraintChoices(type, false); }
+
+    static List<String> constraintChoices(String type, boolean de) {
         List<String> out = new ArrayList<>();
+        if (de) {
+            if ("warmup".equals(type)) {
+                out.add("Kontaktbegrenzung (z. B. h\u00f6chstens zwei Kontakte)");
+                out.add("Scan-Ruf vor der Ballannahme");
+                out.add("Fl\u00e4che verkleinern, w\u00e4hrend das Kapitel l\u00e4uft");
+            } else if ("technical".equals(type)) {
+                out.add("Erster Kontakt durch ein Zieltor");
+                out.add("Wiederholungen nur mit dem schwachen Fu\u00df");
+                out.add("Zuspieler variiert Tempo und Seite");
+            } else if ("game".equals(type)) {
+                out.add("Doppeltes Tor f\u00fcr das gew\u00fcnschte Verhalten");
+                out.add("Breite Zonen m\u00fcssen genutzt werden");
+                out.add("Begrenzte Kontakte in einer Zone");
+            } else if ("finishing".equals(type)) {
+                out.add("Direkter Abschluss aus einer markierten Zone");
+                out.add("Nur R\u00fcckpass, keine Flanke an den zweiten Pfosten");
+                out.add("Nachr\u00fcckender Verteidiger setzt den Zeitdruck");
+            } else {
+                out.add("Durch einen Zielspieler punkten");
+                out.add("R\u00fcckpass l\u00f6st das Pressing aus");
+                out.add("Eine Zone muss durchspielt, nicht \u00fcberspielt werden");
+            }
+            return out;
+        }
         if ("warmup".equals(type)) {
             out.add("Touch limit (e.g. two touches maximum)");
             out.add("Scanning call before receiving");
@@ -190,9 +311,19 @@ final class CreateLadder {
         return out;
     }
 
-    static List<String> prompts(int stage) {
+    static List<String> prompts(int stage) { return prompts(stage, false); }
+
+    static List<String> prompts(int stage, boolean de) {
         List<String> out = new ArrayList<>();
         if (stage == FREE) return out;
+        if (de) {
+            out.add("Organisation: wie viele Spieler, welcher Raum, welches Material?");
+            out.add("Regel: die eine Regel, die das gew\u00fcnschte Verhalten erzwingt.");
+            out.add("Steigerung: was \u00e4ndert sich, wenn es zu leicht wird \u2014 und wenn es zusammenbricht?");
+            out.add("Erfolg: was wirst du SEHEN, wenn es funktioniert? Benenne beobachtbares Verhalten, nicht Anstrengung.");
+            out.add("Übungswahl: wenn du eine Übung verkn\u00fcpfst, warum diese Übung f\u00fcr dieses Kapitel?");
+            return out;
+        }
         out.add("Organisation: how many players, what space, what equipment?");
         out.add("Constraint: the one rule that forces the behaviour you want.");
         out.add("Progression: what changes when it gets too easy — and what if it breaks down?");
@@ -234,9 +365,9 @@ final class CreateLadder {
         return false;
     }
 
-    private static String cite(String text) {
+    private static String cite(String text, boolean de) {
         String t = text == null ? "" : text.trim();
-        if (t.isEmpty()) return "(nothing written)";
+        if (t.isEmpty()) return de ? "(nichts geschrieben)" : "(nothing written)";
         return "\"" + (t.length() > 90 ? t.substring(0, 90) + "…" : t) + "\"";
     }
 
@@ -245,44 +376,74 @@ final class CreateLadder {
      * each criterion scores 2 when the field is specific (numbers/observable verbs),
      * 1 when present but vague, 0 when missing. Labelled deterministic wherever shown.
      */
-    static List<RubricLine> rubric(Chapter c) {
+    static List<RubricLine> rubric(Chapter c) { return rubric(c, false); }
+
+    /** Same deterministic scores in either language: German
+     *  markers count too (iteration 12) -- a German chapter
+     *  scored as vague only because the check knew English
+     *  words. Criterion/next-step words follow the room. */
+    static List<RubricLine> rubric(Chapter c, boolean de) {
         List<RubricLine> out = new ArrayList<>();
         boolean nameOk = c.name.trim().length() >= 4;
         boolean timeOk = c.minutes >= 3 && c.minutes <= 60;
-        out.add(new RubricLine("Chapter named and timed", nameOk && timeOk ? 2 : (nameOk || timeOk ? 1 : 0),
-                cite(c.name + (c.minutes > 0 ? " · " + c.minutes + " min" : "")),
-                "Name the behaviour the chapter trains and give it realistic minutes (3–60)."));
-
-        boolean numbers = has(c.organisation, "v", "players", "spieler") && c.organisation.matches(".*\\d.*");
-        boolean space = has(c.organisation, "m", "metre", "meter", "area", "zone", "half", "third", "box", "channel", "square", "pitch");
-        out.add(new RubricLine("Organisation: numbers and space", numbers && space ? 2 : (c.organisation.trim().length() >= 8 ? 1 : 0),
-                cite(c.organisation),
-                "State numbers (e.g. 8v6) and space (e.g. half pitch, 20x15 m) — organisation is a coaching decision."));
-
+        boolean numbers = has(c.organisation, "v", "players", "spieler", "gegen") && c.organisation.matches(".*\\d.*");
+        boolean space = has(c.organisation, "m", "metre", "meter", "area", "zone", "half", "third", "box", "channel", "square", "pitch",
+                "fl\u00e4che", "raum", "feld", "h\u00e4lfte", "drittel", "strafraum", "au\u00dfenzone", "quadrat");
         boolean constraintSpecific = c.constraint.trim().length() >= 20
-                && has(c.constraint, "must", "only", "maximum", "limit", "counts", "double", "no ", "before", "through", "touch");
-        out.add(new RubricLine("One constraint that forces the behaviour", constraintSpecific ? 2 : (c.constraint.trim().length() >= 8 ? 1 : 0),
-                cite(c.constraint),
-                "One rule that makes the wanted behaviour the easiest solution — not a list of rules."));
-
-        boolean progBoth = has(c.progression, "then", "remove", "add", "shrink", "closer", "faster", "harder")
-                && has(c.progression, "if", "easier", "break", "struggle", "wider", "bigger", "passive", "remove");
-        out.add(new RubricLine("Progression both ways", progBoth ? 2 : (c.progression.trim().length() >= 8 ? 1 : 0),
-                cite(c.progression),
-                "Plan the step up when it works AND the step back when it breaks down."));
-
+                && has(c.constraint, "must", "only", "maximum", "limit", "counts", "double", "no ", "before", "through", "touch",
+                        "muss", "m\u00fcssen", "nur", "h\u00f6chstens", "begrenz", "z\u00e4hlt", "doppelt", "kein", "vor", "durch", "kontakt");
+        boolean progBoth = has(c.progression, "then", "remove", "add", "shrink", "closer", "faster", "harder",
+                        "dann", "entfern", "hinzuf\u00fcg", "verkleiner", "n\u00e4her", "schneller", "schwerer")
+                && has(c.progression, "if", "easier", "break", "struggle", "wider", "bigger", "passive", "remove",
+                        "wenn", "leichter", "zusammenbricht", "breiter", "gr\u00f6\u00dfer", "passiv", "entfern");
         boolean observable = has(c.success, "see", "scan", "arrive", "hold", "width", "angle", "first touch",
-                "head up", "support", "switch", "depth", "compact", "trigger", "timing", "position");
-        out.add(new RubricLine("Success you could see", observable && c.success.trim().length() >= 20 ? 2
-                        : (c.success.trim().length() >= 8 ? 1 : 0),
-                cite(c.success),
-                "Name observable behaviour (scanning, arrival timing, width) — not effort or enjoyment."));
-
+                "head up", "support", "switch", "depth", "compact", "trigger", "timing", "position",
+                "sehen", "scann", "ankomm", "halten", "breite", "winkel", "erster kontakt",
+                "kopf oben", "st\u00fctz", "verlager", "tiefe", "kompakt", "ausl\u00f6ser", "timing", "position");
         boolean reasoned = c.drillReason.trim().length() >= 20
-                && has(c.drillReason, "because", "trains", "forces", "gives", "rehearses", "matches");
-        out.add(new RubricLine("Reasoned drill choice", reasoned ? 2 : (c.drillReason.trim().length() >= 8 ? 1 : 0),
-                cite(c.drillReason),
-                "Say why this drill for this chapter (what it forces or rehearses), or why no drill is linked."));
+                && has(c.drillReason, "because", "trains", "forces", "gives", "rehearses", "matches",
+                        "weil", "trainiert", "erzwingt", "gibt", "\u00fcbt", "passt");
+        int[] scores = {
+                nameOk && timeOk ? 2 : (nameOk || timeOk ? 1 : 0),
+                numbers && space ? 2 : (c.organisation.trim().length() >= 8 ? 1 : 0),
+                constraintSpecific ? 2 : (c.constraint.trim().length() >= 8 ? 1 : 0),
+                progBoth ? 2 : (c.progression.trim().length() >= 8 ? 1 : 0),
+                observable && c.success.trim().length() >= 20 ? 2
+                        : (c.success.trim().length() >= 8 ? 1 : 0),
+                reasoned ? 2 : (c.drillReason.trim().length() >= 8 ? 1 : 0)};
+        String[] cites = {
+                cite(c.name + (c.minutes > 0 ? " \u00b7 " + c.minutes + " min" : ""), de),
+                cite(c.organisation, de), cite(c.constraint, de),
+                cite(c.progression, de), cite(c.success, de), cite(c.drillReason, de)};
+        String[] criteria = de ? new String[]{
+                "Kapitel benannt und zeitlich geplant",
+                "Organisation: Zahlen und Raum",
+                "Eine Regel, die das Verhalten erzwingt",
+                "Steigerung in beide Richtungen",
+                "Erfolg, den du sehen k\u00f6nntest",
+                "Begr\u00fcndete Übungswahl"} : new String[]{
+                "Chapter named and timed",
+                "Organisation: numbers and space",
+                "One constraint that forces the behaviour",
+                "Progression both ways",
+                "Success you could see",
+                "Reasoned drill choice"};
+        String[] next = de ? new String[]{
+                "Benenne das Verhalten, das das Kapitel trainiert, und gib ihm realistische Minuten (3\u201360).",
+                "Gib Zahlen an (z. B. 8 gegen 6) und Raum (z. B. halbes Feld, 20x15 m) \u2014 Organisation ist eine Trainerentscheidung.",
+                "Eine Regel, die das gew\u00fcnschte Verhalten zur leichtesten L\u00f6sung macht \u2014 keine Regelliste.",
+                "Plane den Schritt nach oben, wenn es funktioniert, UND den Schritt zur\u00fcck, wenn es zusammenbricht.",
+                "Benenne beobachtbares Verhalten (Scannen, Ankunftszeitpunkt, Breite) \u2014 nicht Anstrengung oder Spa\u00df.",
+                "Sage, warum diese Übung f\u00fcr dieses Kapitel (was sie erzwingt oder \u00fcbt), oder warum keine Übung verkn\u00fcpft ist."} : new String[]{
+                "Name the behaviour the chapter trains and give it realistic minutes (3\u201360).",
+                "State numbers (e.g. 8v6) and space (e.g. half pitch, 20x15 m) \u2014 organisation is a coaching decision.",
+                "One rule that makes the wanted behaviour the easiest solution \u2014 not a list of rules.",
+                "Plan the step up when it works AND the step back when it breaks down.",
+                "Name observable behaviour (scanning, arrival timing, width) \u2014 not effort or enjoyment.",
+                "Say why this drill for this chapter (what it forces or rehearses), or why no drill is linked."};
+        for (int i = 0; i < scores.length; i++) {
+            out.add(new RubricLine(criteria[i], scores[i], cites[i], next[i]));
+        }
         return out;
     }
 
@@ -303,14 +464,19 @@ final class CreateLadder {
     }
 
     /** Focus text saved into session.blocks so plan review imports the ladder's work. */
-    static String focusText(Chapter c) {
+    static String focusText(Chapter c) { return focusText(c, false); }
+
+    /** Saved focus in the language it was written in: the plan
+     *  plaque speaks this text back, so a German chapter no
+     *  longer stands under English field labels. */
+    static String focusText(Chapter c, boolean de) {
         StringBuilder b = new StringBuilder();
-        b.append(typeLabel(c.type)).append(" chapter.");
+        b.append(typeLabel(c.type, de)).append(de ? "-Kapitel." : " chapter.");
         if (!c.organisation.trim().isEmpty()) b.append(" Organisation: ").append(c.organisation.trim()).append(".");
-        if (!c.constraint.trim().isEmpty()) b.append(" Constraint: ").append(c.constraint.trim()).append(".");
-        if (!c.progression.trim().isEmpty()) b.append(" Progression: ").append(c.progression.trim()).append(".");
-        if (!c.success.trim().isEmpty()) b.append(" Success: ").append(c.success.trim()).append(".");
-        if (!c.drillReason.trim().isEmpty()) b.append(" Drill choice: ").append(c.drillReason.trim()).append(".");
+        if (!c.constraint.trim().isEmpty()) b.append(de ? " Regel: " : " Constraint: ").append(c.constraint.trim()).append(".");
+        if (!c.progression.trim().isEmpty()) b.append(de ? " Steigerung: " : " Progression: ").append(c.progression.trim()).append(".");
+        if (!c.success.trim().isEmpty()) b.append(de ? " Erfolg: " : " Success: ").append(c.success.trim()).append(".");
+        if (!c.drillReason.trim().isEmpty()) b.append(de ? " Übungswahl: " : " Drill choice: ").append(c.drillReason.trim()).append(".");
         return b.toString();
     }
 

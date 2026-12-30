@@ -394,7 +394,10 @@ final class StatsBombScenarios {
             String band = line.meanX < 40.0 ? "deep" : line.meanX < 80.0 ? "in the middle third" : "high";
             StatsBombStore.Event deepest = null;
             for (StatsBombStore.Event e : ordered) {
-                if (e == null || !team.equals(e.team) || !e.hasLocation()) continue;
+                // Same usable-x rule as defensiveLineHeight: a NaN/out-of-frame
+                // x must never become (or block) the deepest action.
+                if (e == null || !team.equals(e.team) || e.x == null || e.x.isNaN()
+                        || e.x.isInfinite() || e.x < 0.0 || e.x > 120.0) continue;
                 boolean defensive = false;
                 for (String t : StatsBombAnalysis.DEFENSIVE_ACTION_TYPES) {
                     if (t.equals(e.type)) defensive = true;
@@ -415,7 +418,16 @@ final class StatsBombScenarios {
             cues.add(new Cue("mean", "Average defensive action " + Math.round(line.meanX) + " yards from their own goal",
                     true, "The mean of the defensive actions is the line. One action is an anecdote."));
             cues.add(new Cue("trim", "This file is a sample, so the line is the sample's, not the match's", true,
-                    "A trimmed file keeps only some defensive actions. Never present a sample line as a match line."));
+                    "A trimmed file keeps only some defensive actions. Never present a sample line as a match line."
+                            + (line.count < 15
+                                    ? " Only " + line.count + " located defensive actions here"
+                                            + " (under the 15 the line reading needs), so this band"
+                                            + " is provisional, not settled."
+                                    : "")
+                            + (line.excluded > 0
+                                    ? " " + line.excluded + " recorded defensive actions had no"
+                                            + " usable x and were excluded, never assigned a place."
+                                    : "")));
             cues.add(new Cue("minute", "Deepest action at " + deepest.minute + "'", false,
                     "One deep clearance does not set the line — the average does."));
             List<Option> options = new ArrayList<>();

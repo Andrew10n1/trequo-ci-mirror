@@ -43,8 +43,11 @@ FAMILIES = {
     # Train54: capture-route-issue/-diagnostic settle frames
     # (home-parent Home rooms per RouteRegistry; route names
     # alone matched no token).
+    # Train57: capture-route-debrief settle frame (home-parent
+    # Home room per RouteRegistry; family-less before).
     "home": ("home", "capture-dock", "capture-route-sessionplayer",
-             "capture-route-issue", "capture-route-diagnostic"),
+             "capture-route-issue", "capture-route-diagnostic",
+             "capture-route-debrief"),
     # DockMotion secondary-route settle shoots
     # capture-route-examples (train45 proof): the examples
     # route name alone matched no token.
@@ -123,15 +126,21 @@ FAMILIES = {
                # rooms per RouteRegistry; djugendlessons
                # substring-matched lesson before).
                "capture-route-djugenddrills",
-               "capture-route-djugendlessons"),
+               "capture-route-djugendlessons",
+               # Train58: capture-route-session settle frame
+               # (create->session switch; family-less before,
+               # "session-" token does not match it).
+               "capture-route-session"),
     # Same for capture-route-notebook / capture-route-players.
     # Train52: capture-route-sync settle frame (Profile-family
     # room per RouteRegistry, sync section rewritten train52).
     # Train54: capture-route-idp settle frame (players-parent
     # Profile room per RouteRegistry).
+    # Train57: capture-route-growth settle frame (growth alias
+    # folds into Profile; family-less before).
     "profile": ("profile", "capture-route-notebook",
                 "capture-route-players", "capture-route-sync",
-                "capture-route-idp"),
+                "capture-route-idp", "capture-route-growth"),
     # DockMotion tab-settle shoots capture-tab-coach (train44
     # proof): the coach page name alone matched no token, so that
     # settle frame was family-less in render/judge mapping while
@@ -151,7 +160,12 @@ FAMILIES = {
                  # rooms per RouteRegistry; family-less before).
                  "capture-route-studylog",
                  "capture-route-trackingclip",
-                 "capture-route-tagger"),
+                 # Train57: capture-route-decision settle frame
+                 # (decision alias of decide, MatchLab sibling;
+                 # family-less before). capture-route-matchlab
+                 # already maps via the matchlab token.
+                 "capture-route-tagger",
+                 "capture-route-decision"),
     "settings": ("set-", "settings"),
 }
 SHEET_RANK = ("contact-cap-", "contact-sm-", "contact-set-",

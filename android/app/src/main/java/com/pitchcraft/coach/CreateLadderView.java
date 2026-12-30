@@ -38,6 +38,11 @@ final class CreateLadderView {
 
     static void render(MainActivity a, Runnable refresh) {
         KeyValueStore kv = new StoreKeyValue(a.store);
+        // Authored ladder content in the chosen language
+        // (iteration 12): honesty, worked example, prediction,
+        // constraints, prompts, rubric and saved focus were
+        // English on the German surface.
+        final boolean de = "de".equals(java.util.Locale.getDefault().getLanguage());
         int stage = CreateLadder.stageForType(kv, type);
         int committed = CreateLadder.committedOfType(kv, type);
 
@@ -100,7 +105,7 @@ final class CreateLadderView {
 
         a.body.addView(CreateStudiosUi.proseDrawer(a, OPEN_DRAWERS, "ladder-honesty",
                 a.getString(R.string.create_ladder_honesty_title), a.getString(R.string.create_ladder_honesty_summary),
-                false, java.util.Collections.singletonList(CreateLadder.HONESTY)));
+                false, java.util.Collections.singletonList(CreateLadder.honesty(de))));
 
         LinearLayout chips = CreateStudiosUi.row(a);
         for (int i = 0; i < CreateLadder.TYPES.length; i++) {
@@ -114,14 +119,14 @@ final class CreateLadderView {
         if (stage == CreateLadder.GUIDED) {
             a.body.addView(CreateStudiosUi.proseDrawer(a, OPEN_DRAWERS, "ladder-example-" + type,
                     a.getString(R.string.create_ladder_example), a.getString(R.string.create_ladder_example_summary),
-                    true, CreateLadder.workedExample(type)));
+                    true, CreateLadder.workedExample(type, de)));
             a.body.addView(PremiumUi.sectionHead(a, "?", a.getString(R.string.create_ladder_predict_head)));
             a.body.addView(CreateStudiosUi.caption(a,
                     a.getString(R.string.create_ladder_predict_caption)));
             // Predict options in the one choice grammar (plaque
             // index rows), same as type + constraint choices --
             // no separate plate-and-glyph genre for one question.
-            List<String> options = CreateLadder.predictOptions(type);
+            List<String> options = CreateLadder.predictOptions(type, de);
             LinearLayout predictChoices = CreateStudiosUi.row(a);
             for (int i = 0; i < options.size(); i++) {
                 final int chosen = i;
@@ -134,12 +139,12 @@ final class CreateLadderView {
             if (predicted >= 0) {
                 LinearLayout reveal = CreateStudiosUi.plate(a, false);
                 reveal.addView(CreateStudiosUi.label(a, a.getString(R.string.create_ladder_reveal), TrequoTheme.TEXT_MUTED));
-                reveal.addView(CreateStudiosUi.caption(a, CreateLadder.predictReveal(type, predicted)));
+                reveal.addView(CreateStudiosUi.caption(a, CreateLadder.predictReveal(type, predicted, de)));
                 a.body.addView(reveal);
             }
         }
 
-        List<String> prompts = CreateLadder.prompts(stage);
+        List<String> prompts = CreateLadder.prompts(stage, de);
         if (!prompts.isEmpty()) {
             a.body.addView(CreateStudiosUi.proseDrawer(a, OPEN_DRAWERS, "ladder-prompts-" + stage,
                     a.getString(R.string.create_ladder_prompts), a.getResources().getQuantityString(R.plurals.create_ladder_prompts_count, prompts.size(), prompts.size()), stage != CreateLadder.FREE, prompts));
@@ -162,7 +167,7 @@ final class CreateLadderView {
             scaffold.setPadding(0, PremiumUi.dp(a, 12), 0, 0);
             a.body.addView(scaffold);
             LinearLayout choices = CreateStudiosUi.row(a);
-            for (String choice : CreateLadder.constraintChoices(type)) {
+            for (String choice : CreateLadder.constraintChoices(type, de)) {
                 choices.addView(CreateStudiosUi.chip(a, choice, false,
                         a.getString(R.string.create_ladder_use_constraint, choice), () -> constraint.setText(choice)));
             }
@@ -196,13 +201,13 @@ final class CreateLadderView {
                 a.toast(a.getString(R.string.create_ladder_toast_name_minutes));
                 return;
             }
-            List<CreateLadder.RubricLine> lines = CreateLadder.rubric(c);
+            List<CreateLadder.RubricLine> lines = CreateLadder.rubric(c, de);
             try {
                 JSONArray blocks = a.store.getArray("session.blocks");
                 JSONObject block = new JSONObject();
                 block.put("name", c.name);
                 block.put("minutes", c.minutes);
-                block.put("focus", CreateLadder.focusText(c));
+                block.put("focus", CreateLadder.focusText(c, de));
                 blocks.put(block);
                 a.store.put("session.blocks", blocks.toString());
             } catch (Exception e) {

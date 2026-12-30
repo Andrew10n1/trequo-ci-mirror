@@ -452,6 +452,61 @@ public class StatsBombAnalysisDepthTest {
         assertFalse(adjustedDe, adjustedDe.contains("Descriptive"));
     }
 
+    @Test public void lineHeightGermanAndUnknownXExcludedAndCounted() {
+        // 20 located actions at x=50 (x only, no y: line height needs x alone),
+        // plus recorded actions with no x, NaN x and out-of-frame x.
+        List<StatsBombStore.Event> events = new ArrayList<>();
+        for (int i = 0; i < 20; i++) events.add(defensiveAt("A", 50.0));
+        StatsBombStore.Event noX = defensiveAt("A", 50.0); noX.x = null; events.add(noX);
+        events.add(defensiveAt("A", Double.NaN));
+        events.add(defensiveAt("A", 999.0));
+        events.add(defensiveAt("B", 10.0));
+        StatsBombAnalysis.LineHeight line = StatsBombAnalysis.defensiveLineHeight(events, "A");
+        assertEquals(20, line.count);
+        assertEquals(23, line.recorded);
+        assertEquals(3, line.excluded);
+        assertEquals(50.0, line.meanX, 0.001);
+        assertEquals(50.0, line.highestX, 0.001);
+        String en = line.reading();
+        assertTrue(en, en.contains("A defended in the middle third"));
+        assertTrue(en, en.contains("Figures cover 20 of 23 recorded defensive actions; 3"
+                + " without a usable x were excluded, never assigned a place."));
+        String de = line.reading(true);
+        assertTrue(de, de.contains("A verteidigte im mittleren Drittel"));
+        assertTrue(de, de.contains("20 Defensivaktionen lagen im Schnitt 50 Yards"
+                + " vor dem eigenen Tor (höchste 50)"));
+        assertTrue(de, de.contains("diese Linienhöhen-Lesung"));
+        assertTrue(de, de.contains("Die Zahlen decken 20 von 23 aufgezeichneten"
+                + " Defensivaktionen ab; 3 ohne brauchbares x wurden ausgeschlossen"));
+        assertTrue(de, de.contains("nicht die getrackte Position der Abwehrlinie"));
+        assertFalse(de, de.contains("defended"));
+        assertFalse(de, de.contains("Event locations only"));
+        // Full coverage: no coverage sentence, EN wording unchanged.
+        List<StatsBombStore.Event> clean = new ArrayList<>();
+        for (int i = 0; i < 15; i++) clean.add(defensiveAt("A", 30.0));
+        String cleanEn = StatsBombAnalysis.defensiveLineHeight(clean, "A").reading();
+        assertTrue(cleanEn, cleanEn.contains("A defended deep — 15 defensive actions"
+                + " averaged 30 yards from their own goal (highest 30)."));
+        assertFalse(cleanEn, cleanEn.contains("Figures cover"));
+        // Thin + excluded: stated in both languages, never as zero recorded.
+        List<StatsBombStore.Event> thin = new ArrayList<>();
+        thin.add(defensiveAt("A", 30.0));
+        StatsBombStore.Event thinNoX = defensiveAt("A", 30.0); thinNoX.x = null;
+        thin.add(thinNoX);
+        StatsBombAnalysis.LineHeight thinLine =
+                StatsBombAnalysis.defensiveLineHeight(thin, "A");
+        assertTrue(thinLine.reading().contains("has only 1 defensive action"
+                + " with a usable x in this file — too few"));
+        assertTrue(thinLine.reading().contains("Figures cover 1 of 2"));
+        assertTrue(thinLine.reading(true).contains("nur 1 Defensivaktion"
+                + " mit brauchbarem x — zu wenige"));
+        assertTrue(thinLine.reading(true).contains("Die Zahlen decken 1 von 2"));
+        // Unknown team / null inputs degrade to the thin reading, not a fake line.
+        assertEquals(0, StatsBombAnalysis.defensiveLineHeight(events, null).count);
+        assertTrue(StatsBombAnalysis.defensiveLineHeight(null, "A").reading(true)
+                .contains("zu wenige"));
+    }
+
     /** A Pressure event by {@code player} of {@code team} at {@code minute}. */
     private static StatsBombStore.Event pressure(String team, String player, int minute) {
         StatsBombStore.Event e = new StatsBombStore.Event();
