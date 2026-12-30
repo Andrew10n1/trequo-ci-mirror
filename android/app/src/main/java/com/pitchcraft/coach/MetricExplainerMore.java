@@ -163,6 +163,8 @@ final class MetricExplainerMore {
                 + " supplied events (coverage "
                 + AnalysisConfidence.percent(report.coverage) + "; excluded "
                 + report.excluded + ": " + report.skippedNoLocation + " no location, "
+                + report.skippedInvalidLocation
+                + " invalidly located (never clamped), "
                 + report.skippedUnknown + " unknown type, " + report.skippedNoTeam
                 + " no team). Reliability "
                 + AnalysisConfidence.grade(report.converted, report.coverage).label
@@ -173,6 +175,8 @@ final class MetricExplainerMore {
                 + report.supplied + " gelieferten Ereignissen (Abdeckung "
                 + AnalysisConfidence.percent(report.coverage) + "; ausgeschlossen "
                 + report.excluded + ": " + report.skippedNoLocation + " ohne Position, "
+                + report.skippedInvalidLocation
+                + " ung\u00fcltig verortet (nie geklemmt), "
                 + report.skippedUnknown + " unbekannter Typ, " + report.skippedNoTeam
                 + " ohne Team). Zuverlässigkeit "
                 + MetricExplainer.gradeDe(AnalysisConfidence.grade(report.converted, report.coverage))

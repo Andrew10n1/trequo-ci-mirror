@@ -98,7 +98,20 @@ const VaepModel = {
   _clean(s, fallback) {
     return typeof s === "string" && s.trim() ? s.trim() : fallback;
   },
-  _clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); },
+  _onPitch(x, y) {
+    return Number.isFinite(x) && Number.isFinite(y)
+      && x >= 0 && x <= 120 && y >= 0 && y <= 80;
+  },
+  _invalidNoteEn(r) {
+    return r.skippedInvalidLocation > 0
+      ? ` ${r.skippedInvalidLocation} event(s) carried an off-pitch/invalid location and were skipped, never clamped onto the pitch.`
+      : "";
+  },
+  _invalidNoteDe(r) {
+    return r.skippedInvalidLocation > 0
+      ? ` ${r.skippedInvalidLocation} Ereignis(se) trugen einen Ort außerhalb des Spielfelds/ungültig und wurden übersprungen, nie aufs Spielfeld geklemmt.`
+      : "";
+  },
   _sigmoid(z) { return 1 / (1 + Math.exp(-z)); },
   _num(v) { return Number.isFinite(v) ? (v >= 0 ? "+" : "") + v.toFixed(3) : "—"; },
 
@@ -151,7 +164,8 @@ const VaepModel = {
   convert(events) {
     const list = Array.isArray(events) ? events : [];
     const actions = [];
-    let excluded = 0, skippedNoLocation = 0, skippedUnknown = 0, skippedNoTeam = 0;
+    let excluded = 0, skippedNoLocation = 0, skippedInvalidLocation = 0,
+      skippedUnknown = 0, skippedNoTeam = 0;
     for (const e of list) {
       if (!e || this.EXCLUDED_TYPES.has(e.type)) { excluded++; continue; }
       const cls = this._classify(e.type, e.outcome);
@@ -159,12 +173,21 @@ const VaepModel = {
       const team = this._clean(e.team, "");
       if (!team) { skippedNoTeam++; continue; }
       if (!Number.isFinite(e.x) || !Number.isFinite(e.y)) { skippedNoLocation++; continue; }
-      const startX = this._clamp(e.x, 0, 120);
-      const startY = this._clamp(e.y, 0, 80);
-      // A shot's state is where it was taken, not the goal mouth.
+      // Off-pitch is invalid data, not a touchline/corner action:
+      // clamping (200,-10) to (120,0) would invent the most valuable
+      // state on the pitch. Skip and count it (Java VaepModel parity).
+      // A present but invalid/incomplete end pair is likewise unknown,
+      // never silently the start; only a wholly absent end keeps the
+      // end=start convention, and a shot's end is its start.
+      if (!this._onPitch(e.x, e.y)) { skippedInvalidLocation++; continue; }
+      const startX = e.x;
+      const startY = e.y;
       const isShot = cls[0] === "shot";
-      const endX = isShot || !Number.isFinite(e.endX) ? startX : this._clamp(e.endX, 0, 120);
-      const endY = isShot || !Number.isFinite(e.endY) ? startY : this._clamp(e.endY, 0, 80);
+      let endX = startX, endY = startY;
+      if (!isShot && (e.endX != null || e.endY != null)) {
+        if (!this._onPitch(e.endX, e.endY)) { skippedInvalidLocation++; continue; }
+        endX = e.endX; endY = e.endY;
+      }
       const pattern = e.playPattern || "";
       actions.push({
         index: actions.length,
@@ -191,7 +214,7 @@ const VaepModel = {
     return {
       actions, supplied, excluded, eligible,
       converted: actions.length,
-      skippedNoLocation, skippedUnknown, skippedNoTeam,
+      skippedNoLocation, skippedInvalidLocation, skippedUnknown, skippedNoTeam,
       coverage: eligible > 0 ? actions.length / eligible : 0,
     };
   },
@@ -255,6 +278,7 @@ const VaepModel = {
       supplied: c.supplied, excluded: c.excluded, eligible: c.eligible,
       converted: c.converted, coverage: c.coverage,
       skippedNoLocation: c.skippedNoLocation,
+      skippedInvalidLocation: c.skippedInvalidLocation,
       skippedUnknown: c.skippedUnknown, skippedNoTeam: c.skippedNoTeam,
       teams, kActions: this.K_ACTIONS, fitted,
       labelEn: fitted ? "FITTED ON-DEVICE (holdout-checked, local pool)"
@@ -370,36 +394,36 @@ const VaepModel = {
     return "stark negativ";
   },
   headlineEn(r) {
-    if (!r.valid) return r.reasonEn;
+    if (!r.valid) return r.reasonEn + this._invalidNoteEn(r);
     const t = r.teamTotals.map((g) => `${g.label} ${this.band(g.total)}`).join(" · ");
-    return `${r.matchLabel}: VAEP-style total ${t} (ordinal band only — one match is a thin sample; n=${r.converted} actions, coverage ${Math.round(r.coverage * 100)}%, next-${r.kActions}-actions window, ${r.labelEn}${r.contiguous ? "" : ", approximate: non-contiguous sample"}).`;
+    return `${r.matchLabel}: VAEP-style total ${t} (ordinal band only — one match is a thin sample; n=${r.converted} actions, coverage ${Math.round(r.coverage * 100)}%, next-${r.kActions}-actions window, ${r.labelEn}${r.contiguous ? "" : ", approximate: non-contiguous sample"}).${this._invalidNoteEn(r)}`;
   },
   headlineDe(r) {
-    if (!r.valid) return r.reasonDe;
+    if (!r.valid) return r.reasonDe + this._invalidNoteDe(r);
     const t = r.teamTotals.map((g) => `${g.label} ${this.bandDe(g.total)}`).join(" · ");
-    return `${r.matchLabel}: VAEP-artige Summe ${t} (nur Rangband, keine Dezimal-Rangliste; n=${r.converted} Aktionen, Abdeckung ${Math.round(r.coverage * 100)}%, Fenster: nächste ${r.kActions} Aktionen, ${r.labelDe}${r.contiguous ? "" : ", näherungsweise: nicht zusammenhängende Stichprobe"}).`;
+    return `${r.matchLabel}: VAEP-artige Summe ${t} (nur Rangband, keine Dezimal-Rangliste; n=${r.converted} Aktionen, Abdeckung ${Math.round(r.coverage * 100)}%, Fenster: nächste ${r.kActions} Aktionen, ${r.labelDe}${r.contiguous ? "" : ", näherungsweise: nicht zusammenhängende Stichprobe"}).${this._invalidNoteDe(r)}`;
   },
   guidedEn(r) {
-    if (!r.valid) return [r.reasonEn,
+    if (!r.valid) return [r.reasonEn + this._invalidNoteEn(r),
       "It does not prove any player was good or bad — there is not enough convertible event data to value actions yet.",
       "Next check: import the full match events (StatsBomb or Wyscout) and value again."];
     const top = r.players[0];
     const best = r.topActions[0];
     return [
-      `Means: each action is credited with how much it moved the chance of scoring minus conceding within the next ${r.kActions} actions. ${top.label} (${top.team}) leads (${this.band(top.total)}, ordinal only) over ${top.actions} actions${top.thin ? " (thin — under " + this.THIN_PLAYER_ACTIONS + " actions, read with care)" : ""}; the single biggest action was ${this.actionLabel(best)} (${this.band(best.total)}, ordinal only). Source: ${r.sourceLabel}, coverage ${Math.round(r.coverage * 100)}% of eligible events.`,
+      `Means: each action is credited with how much it moved the chance of scoring minus conceding within the next ${r.kActions} actions. ${top.label} (${top.team}) leads (${this.band(top.total)}, ordinal only) over ${top.actions} actions${top.thin ? " (thin — under " + this.THIN_PLAYER_ACTIONS + " actions, read with care)" : ""}; the single biggest action was ${this.actionLabel(best)} (${this.band(best.total)}, ordinal only). Source: ${r.sourceLabel}, coverage ${Math.round(r.coverage * 100)}% of eligible events.${this._invalidNoteEn(r)}`,
       r.fitted
         ? `Does not prove: professional-grade value. Coefficients were fitted on this device's imported pool and beat the shipped StatsBomb-fitted model on held-out matches (see the fitting reading for counts and intervals); that is a local fit, not the shipped XGBoost VAEP for match 8658 and not a professional calibration. Off-ball work, positioning and tracking value are invisible here, and one match is a thin sample for ranking players.`
         : `Does not prove: professional-grade value. Coefficients are ${r.labelEn} — fitted on StatsBomb open data (422 matches / 7 groups: WC 2018+2022, Euro 2020+2024, WWC 2023, La Liga + Premier League 2015/16 samples; event data, one-action state, grouped holdout-checked); other leagues, levels (incl. youth) and eras may differ, and the shipped XGBoost VAEP for match 8658 remains the richer reference. Off-ball work, positioning and tracking value are invisible here, and one match is a thin sample for ranking players.`,
       "Next check: the top and bottom actions on video, the same players over several matches, and xT/xG alongside before acting on any ranking."];
   },
   guidedDe(r) {
-    if (!r.valid) return [r.reasonDe,
+    if (!r.valid) return [r.reasonDe + this._invalidNoteDe(r),
       "Das beweist weder gute noch schlechte Leistung — es gibt noch nicht genug umwandelbare Ereignisdaten, um Aktionen zu bewerten.",
       "Nächste Prüfung: die vollständigen Spielereignisse importieren (StatsBomb oder Wyscout) und erneut bewerten."];
     const top = r.players[0];
     const best = r.topActions[0];
     return [
-      `Bedeutung: Jede Aktion erhält gutgeschrieben, wie stark sie die Chance auf ein Tor minus Gegentor innerhalb der nächsten ${r.kActions} Aktionen verschoben hat. ${top.label} (${top.team}) führt (${this.bandDe(top.total)}, nur Rangband) über ${top.actions} Aktionen${top.thin ? " (dünn — unter " + this.THIN_PLAYER_ACTIONS + " Aktionen, vorsichtig lesen)" : ""}; die größte Einzelaktion war ${this.actionLabel(best)} (${this.bandDe(best.total)}, nur Rangband). Quelle: ${r.sourceLabel}, Abdeckung ${Math.round(r.coverage * 100)}% der geeigneten Ereignisse.`,
+      `Bedeutung: Jede Aktion erhält gutgeschrieben, wie stark sie die Chance auf ein Tor minus Gegentor innerhalb der nächsten ${r.kActions} Aktionen verschoben hat. ${top.label} (${top.team}) führt (${this.bandDe(top.total)}, nur Rangband) über ${top.actions} Aktionen${top.thin ? " (dünn — unter " + this.THIN_PLAYER_ACTIONS + " Aktionen, vorsichtig lesen)" : ""}; die größte Einzelaktion war ${this.actionLabel(best)} (${this.bandDe(best.total)}, nur Rangband). Quelle: ${r.sourceLabel}, Abdeckung ${Math.round(r.coverage * 100)}% der geeigneten Ereignisse.${this._invalidNoteDe(r)}`,
       r.fitted
         ? `Beweist nicht: Wert auf Profi-Niveau. Die Koeffizienten wurden auf dem importierten Pool dieses Geräts angepasst und schlugen das mitgelieferte, an der WM 2018 angepasste Modell an zurückgehaltenen Spielen (Zahlen und Intervalle in der Anpassungs-Lesart); das ist eine lokale Anpassung, nicht das mitgelieferte XGBoost-VAEP für Spiel 8658 und keine Profi-Kalibrierung. Arbeit ohne Ball, Positionierung und Tracking-Wert sind hier unsichtbar, und ein Spiel ist eine dünne Stichprobe für Spieler-Ranglisten.`
         : `Beweist nicht: Wert auf Profi-Niveau. Die Koeffizienten sind ${r.labelDe} — nur an der WM 2018 angepasst (64 Spiele, Ereignisdaten, Ein-Aktionen-Zustand); andere Ligen, Niveaus und Epochen können abweichen, und das mitgelieferte XGBoost-VAEP für Spiel 8658 bleibt die reichhaltigere Referenz. Arbeit ohne Ball, Positionierung und Tracking-Wert sind hier unsichtbar, und ein Spiel ist eine dünne Stichprobe für Spieler-Ranglisten.`,

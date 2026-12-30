@@ -63,7 +63,7 @@ public class TokenConvergenceTest {
         assertEquals(0xFF201438, PremiumUi.PITCH_SURROUND);
         assertEquals(0xFF2A1848, PremiumUi.CHALK_BOARD);
         assertEquals(0xFFF2EFE3, PremiumUi.CHALK);
-        assertEquals(0xFFE5484D, PremiumUi.DISC_RED);
+        assertEquals(0xFFD34247, PremiumUi.DISC_RED); // train67 proof: white disc label >=4.5:1, disc vs board >=3:1
         assertEquals(PremiumUi.TEAM_HOME, PremiumUi.RUN);
         assertEquals(PremiumUi.SUCCESS, PremiumUi.ZONE);
         assertEquals(PremiumUi.DIAGRAM_BOARD, TrequoTheme.DIAGRAM_BOARD);

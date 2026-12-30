@@ -108,18 +108,23 @@ final class ProfileSyncSection {
         TextView t = TrequoUi.text(a, title, 20,
                 TrequoTheme.TEXT, true);
         t.setTypeface(TrequoType.headline(a));
-        t.setMaxLines(2);
+        t.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         words.addView(t);
         if (caption != null && !caption.isEmpty()) {
             TextView cap = EditorialUi.italic(a, caption, 14,
                     TrequoTheme.TEXT_SECONDARY);
             cap.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
+            cap.setImportantForAccessibility(
+                    View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             words.addView(cap);
         }
         row.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
         TextView go = TrequoUi.text(a, "\u2192", 20,
                 ProfileHubArt.labelInk(), true);
         go.setPadding(PremiumUi.dp(a, 12), 0, 0, 0);
+        go.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         row.addView(go, new LinearLayout.LayoutParams(-2, -2));
         row.setClickable(true);
         TrequoA11y.buttonRole(row);
@@ -151,7 +156,6 @@ final class ProfileSyncSection {
         TextView t = TrequoUi.text(a, title, 20,
                 TrequoTheme.TEXT, true);
         t.setTypeface(TrequoType.headline(a));
-        t.setMaxLines(2);
         t.setImportantForAccessibility(
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         words.addView(t);
@@ -196,6 +200,18 @@ final class ProfileSyncSection {
         return wrap;
     }
 
+    /** Plaque line (profile18): guide/status/requirements
+     *  words join the room as an italic plaque line, never
+     *  13sp small-sans under a plate. Same words EN+DE. */
+    private TextView plaqueLine(String text) {
+        TextView line = EditorialUi.italic(a, text, 14,
+                TrequoTheme.TEXT_SECONDARY);
+        line.setTag("profile-sync-plaque-line");
+        line.setPadding(0, PremiumUi.dp(a, 4), 0,
+                PremiumUi.dp(a, 4));
+        return line;
+    }
+
     void render() {
         plate = ProfileDeepExhibit.FIRST_PLATE;
         a.body.addView(plaqueAction(
@@ -209,10 +225,9 @@ final class ProfileSyncSection {
                         "Verbindungsanforderungen"),
                 ProfileDeepExhibit.syncDoorCaption(
                         "requirements", german()),
-                a.text(lab(
+                plaqueLine(lab(
                         "Use an HTTPS sync service you control. It must accept POST JSON {app, version, data} and return the backup as JSON to GET. Restoring replaces local data only after confirmation, saves an undo snapshot first, and asks again when the cloud copy is older than the last sync or this device has unsynced changes.",
-                        "Nutze einen HTTPS-Sync-Dienst, den du kontrollierst. Er muss POST JSON {app, version, data} annehmen und die Sicherung per GET als JSON zur\u00FCckgeben. Wiederherstellen ersetzt lokale Daten nur nach Best\u00E4tigung, speichert vorher einen R\u00FCckg\u00E4ngig-Schnappschuss und fragt erneut, wenn die Cloud-Kopie \u00E4lter als die letzte Synchronisierung ist oder dieses Ger\u00E4t nicht synchronisierte \u00C4nderungen hat."),
-                        13, TrequoTheme.TEXT_MUTED, false)));
+                        "Nutze einen HTTPS-Sync-Dienst, den du kontrollierst. Er muss POST JSON {app, version, data} annehmen und die Sicherung per GET als JSON zur\u00FCckgeben. Wiederherstellen ersetzt lokale Daten nur nach Best\u00E4tigung, speichert vorher einen R\u00FCckg\u00E4ngig-Schnappschuss und fragt erneut, wenn die Cloud-Kopie \u00E4lter als die letzte Synchronisierung ist oder dieses Ger\u00E4t nicht synchronisierte \u00C4nderungen hat."))));
         a.body.addView(exhibitPlate("sync-connection"));
         EditText endpoint = a.edit(lab("HTTPS sync endpoint URL",
                 "HTTPS-Sync-Endpunkt-URL"));
@@ -222,28 +237,27 @@ final class ProfileSyncSection {
                 "Bearer-Token (verschl\u00FCsselt)"));
         token.setInputType(129);
         try { token.setText(a.secrets.get("sync.token")); }
-        catch (Exception e) { a.addText(lab(
+        catch (Exception e) { a.body.addView(plaqueLine(lab(
                 "Stored sync credential could not be opened. Enter it again.",
-                "Gespeicherte Sync-Zugangsdaten konnten nicht ge\u00F6ffnet werden. Gib sie erneut ein.")); }
+                "Gespeicherte Sync-Zugangsdaten konnten nicht ge\u00F6ffnet werden. Gib sie erneut ein."))); }
         a.body.addView(endpoint);
         a.body.addView(token);
-        TextView status = TrequoA11y.liveRegion(a.text(lab(
+        TextView status = TrequoA11y.liveRegion(plaqueLine(lab(
                 "Credentials are encrypted with Android Keystore and excluded from backups.",
-                "Zugangsdaten sind mit Android Keystore verschl\u00FCsselt und von Sicherungen ausgeschlossen."),
-                13, TrequoTheme.TEXT_MUTED, false));
+                "Zugangsdaten sind mit Android Keystore verschl\u00FCsselt und von Sicherungen ausgeschlossen.")));
         a.body.addView(status);
         // Guided first reading, fading to a one-line reminder once a backup
         // or sync exists (BackupHealth.guideLines); then honest sync status:
         // exactly what was recorded on this device, and when — including a
         // conflict pause, which stays visible until a later attempt.
         for (String line : BackupHealth.guideLines(a.store)) {
-            a.body.addView(a.text(line, 13, TrequoTheme.TEXT_MUTED, false));
+            a.body.addView(plaqueLine(line));
         }
         boolean localChanged = false;
         try { localChanged = CloudSyncSafety.localChangedSinceSync(a.store); }
         catch (Exception unreadable) { localChanged = false; }
         for (String line : BackupHealth.syncStatusLines(a.store, isOnline(), localChanged)) {
-            a.body.addView(a.text(line, 13, TrequoTheme.TEXT_MUTED, false));
+            a.body.addView(plaqueLine(line));
         }
         if (BackupActions.canUndo(a.store)) {
             a.body.addView(plaqueAction(

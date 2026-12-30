@@ -198,6 +198,8 @@ public final class VaepModel {
         public final int converted;
         public final double coverage;
         public final int skippedNoLocation;
+        /** Present but off-pitch/invalid start or end: never clamped. */
+        public final int skippedInvalidLocation;
         public final int skippedUnknown;
         public final int skippedNoTeam;
         public final List<String> teams;
@@ -232,6 +234,7 @@ public final class VaepModel {
             this.converted = c.actions.size();
             this.coverage = c.coverage;
             this.skippedNoLocation = c.skippedNoLocation;
+            this.skippedInvalidLocation = c.skippedInvalidLocation;
             this.skippedUnknown = c.skippedUnknown;
             this.skippedNoTeam = c.skippedNoTeam;
             this.teams = teams;
@@ -260,6 +263,7 @@ public final class VaepModel {
             this.converted = base.converted;
             this.coverage = base.coverage;
             this.skippedNoLocation = base.skippedNoLocation;
+            this.skippedInvalidLocation = base.skippedInvalidLocation;
             this.skippedUnknown = base.skippedUnknown;
             this.skippedNoTeam = base.skippedNoTeam;
             this.teams = base.teams;
@@ -325,8 +329,25 @@ public final class VaepModel {
                     + "Spielersummen tragen hier keinen Standardfehler.";
         }
 
+        private String invalidNoteEn() {
+            return skippedInvalidLocation > 0
+                    ? " " + skippedInvalidLocation
+                            + " event(s) carried an off-pitch/invalid location"
+                            + " and were skipped, never clamped onto the pitch."
+                    : "";
+        }
+
+        private String invalidNoteDe() {
+            return skippedInvalidLocation > 0
+                    ? " " + skippedInvalidLocation
+                            + " Ereignis(se) trugen einen Ort au\u00dferhalb des"
+                            + " Spielfelds/ung\u00fcltig und wurden"
+                            + " \u00fcbersprungen, nie aufs Spielfeld geklemmt."
+                    : "";
+        }
+
         public String headlineEn() {
-            if (!valid) return reasonEn;
+            if (!valid) return reasonEn + invalidNoteEn();
             StringBuilder t = new StringBuilder();
             for (Aggregate g : teamTotals) {
                 if (t.length() > 0) t.append(" · ");
@@ -337,11 +358,11 @@ public final class VaepModel {
                     + " actions, coverage " + Math.round(coverage * 100)
                     + "%, next-" + K_ACTIONS + "-actions window, " + calibrationEn
                     + (contiguous ? "" : ", approximate: non-contiguous sample")
-                    + ").";
+                    + ")." + invalidNoteEn();
         }
 
         public String headlineDe() {
-            if (!valid) return reasonDe;
+            if (!valid) return reasonDe + invalidNoteDe();
             StringBuilder t = new StringBuilder();
             for (Aggregate g : teamTotals) {
                 if (t.length() > 0) t.append(" · ");
@@ -353,12 +374,12 @@ public final class VaepModel {
                     + "%, Fenster: nächste " + K_ACTIONS + " Aktionen, "
                     + calibrationDe
                     + (contiguous ? "" : ", näherungsweise: nicht zusammenhängende Stichprobe")
-                    + ").";
+                    + ")." + invalidNoteDe();
         }
 
         public String[] guidedEn() {
             if (!valid) {
-                return new String[]{reasonEn,
+                return new String[]{reasonEn + invalidNoteEn(),
                         "It does not prove any player was good or bad — there is not enough convertible event data to value actions yet.",
                         "Next check: import the full match events (StatsBomb or Wyscout) and value again."};
             }
@@ -373,7 +394,7 @@ public final class VaepModel {
                             + "; the single biggest action was " + best.label()
                             + " (" + band(best.total) + ", ordinal only). Source: " + sourceLabel
                             + ", coverage " + Math.round(coverage * 100)
-                            + "% of eligible events." + leaderCaveatEn(),
+                            + "% of eligible events." + invalidNoteEn() + leaderCaveatEn(),
                     fitted
                             ? "Does not prove: professional-grade value. Coefficients were fitted on this device's imported pool and beat the shipped StatsBomb-fitted model on held-out matches (see the fitting reading for counts and intervals); that is a local fit, not the shipped XGBoost VAEP for match 8658 and not a professional calibration. Off-ball work, positioning and tracking value are invisible here, and one match is a thin sample for ranking players."
                             : "Does not prove: professional-grade value. Coefficients are "
@@ -384,7 +405,7 @@ public final class VaepModel {
 
         public String[] guidedDe() {
             if (!valid) {
-                return new String[]{reasonDe,
+                return new String[]{reasonDe + invalidNoteDe(),
                         "Das beweist weder gute noch schlechte Leistung — es gibt noch nicht genug umwandelbare Ereignisdaten, um Aktionen zu bewerten.",
                         "Nächste Prüfung: die vollständigen Spielereignisse importieren (StatsBomb oder Wyscout) und erneut bewerten."};
             }
@@ -401,7 +422,7 @@ public final class VaepModel {
                             + "; die größte Einzelaktion war " + best.label()
                             + " (" + bandDe(best.total) + ", nur Rangband). Quelle: " + sourceLabel
                             + ", Abdeckung " + Math.round(coverage * 100)
-                            + "% der geeigneten Ereignisse." + leaderCaveatDe(),
+                            + "% der geeigneten Ereignisse." + invalidNoteDe() + leaderCaveatDe(),
                     fitted
                             ? "Beweist nicht: Wert auf Profi-Niveau. Die Koeffizienten wurden auf dem importierten Pool dieses Geräts angepasst und schlugen das mitgelieferte, an StatsBomb-Open-Data angepasste Modell an zurückgehaltenen Spielen (Zahlen und Intervalle in der Anpassungs-Lesart); das ist eine lokale Anpassung, nicht das mitgelieferte XGBoost-VAEP für Spiel 8658 und keine Profi-Kalibrierung. Arbeit ohne Ball, Positionierung und Tracking-Wert sind hier unsichtbar, und ein Spiel ist eine dünne Stichprobe für Spieler-Ranglisten."
                             : "Beweist nicht: Wert auf Profi-Niveau. Die Koeffizienten sind "
@@ -615,6 +636,7 @@ public final class VaepModel {
         int excluded;
         int eligible;
         int skippedNoLocation;
+        int skippedInvalidLocation;
         int skippedUnknown;
         int skippedNoTeam;
         double coverage;
@@ -677,8 +699,10 @@ public final class VaepModel {
         }
     }
 
-    private static double clamp(double v, double lo, double hi) {
-        return Math.max(lo, Math.min(hi, v));
+    /** A real point in the 120x80 frame; off-pitch is not a location. */
+    static boolean onPitch(double x, double y) {
+        return Double.isFinite(x) && Double.isFinite(y)
+                && x >= 0 && x <= 120 && y >= 0 && y <= 80;
     }
 
     private static String clean(String s, String fallback) {
@@ -710,13 +734,32 @@ public final class VaepModel {
                 c.skippedNoLocation++;
                 continue;
             }
-            double startX = clamp(e.x, 0, 120);
-            double startY = clamp(e.y, 0, 80);
+            // Off-pitch is invalid data, not a touchline/corner action:
+            // clamping (200,-10) to (120,0) would invent the most
+            // valuable state on the pitch. Skip and count it, the same
+            // validPoint rule ThreatModel already applies. A present
+            // but invalid/incomplete end pair is likewise unknown,
+            // never silently the start point; only a wholly absent
+            // end (both null) keeps the end=start convention, and a
+            // shot's end is its start by definition.
+            if (!onPitch(e.x, e.y)) {
+                c.skippedInvalidLocation++;
+                continue;
+            }
+            double startX = e.x;
+            double startY = e.y;
             boolean isShot = type == Type.SHOT;
-            double endX = isShot || e.endX == null || !Double.isFinite(e.endX)
-                    ? startX : clamp(e.endX, 0, 120);
-            double endY = isShot || e.endY == null || !Double.isFinite(e.endY)
-                    ? startY : clamp(e.endY, 0, 80);
+            double endX = startX;
+            double endY = startY;
+            if (!isShot && (e.endX != null || e.endY != null)) {
+                if (e.endX == null || e.endY == null
+                        || !onPitch(e.endX, e.endY)) {
+                    c.skippedInvalidLocation++;
+                    continue;
+                }
+                endX = e.endX;
+                endY = e.endY;
+            }
             String pattern = e.playPattern == null ? "" : e.playPattern;
             boolean setPiece = "From Corner".equals(pattern)
                     || "From Free Kick".equals(pattern)

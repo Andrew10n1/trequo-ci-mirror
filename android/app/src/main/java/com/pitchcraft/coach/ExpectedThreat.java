@@ -294,7 +294,8 @@ final class ExpectedThreat {
         int xgShotCount = 0;
         if (events != null) {
             for (StatsBombStore.Event e : events) {
-                if (e == null || !e.hasLocation()) continue;
+                if (e == null || !e.hasLocation()
+                        || !VaepModel.onPitch(e.x, e.y)) continue;
                 if ("Shot".equals(e.type)) {
                     int z = zoneOf(e.x, e.y);
                     shots[z]++;
@@ -309,7 +310,8 @@ final class ExpectedThreat {
                     actions++;
                     shotCount++;
                 } else if (("Pass".equals(e.type) || "Carry".equals(e.type))
-                        && e.endX != null && e.endY != null) {
+                        && e.endX != null && e.endY != null
+                        && VaepModel.onPitch(e.endX, e.endY)) {
                     // Only completed passes move the ball to the end zone; an
                     // incomplete pass ends possession where it started, so it is
                     // not a move to anywhere. Carries always end where they end.
@@ -478,7 +480,8 @@ final class ExpectedThreat {
         double totalActions = 0;
         for (StatsBombStore.Match m : usable) {
             for (StatsBombStore.Event e : m.events) {
-                if (e == null || !e.hasLocation()) continue;
+                if (e == null || !e.hasLocation()
+                        || !VaepModel.onPitch(e.x, e.y)) continue;
                 if (!"Shot".equals(e.type) && !"Pass".equals(e.type)
                         && !"Carry".equals(e.type)) continue;
                 zoneActions[zoneOf(e.x, e.y)]++;
@@ -568,7 +571,7 @@ final class ExpectedThreat {
      */
     static boolean isValued(Fit fit, StatsBombStore.Event e) {
         if (fit == null || !fit.available || e == null || !e.hasLocation()
-                || !Double.isFinite(e.x) || !Double.isFinite(e.y)) {
+                || !VaepModel.onPitch(e.x, e.y)) {
             return false;
         }
         if ("Shot".equals(e.type)) {
@@ -578,7 +581,7 @@ final class ExpectedThreat {
                 || ("Pass".equals(e.type)
                         && StatsBombStore.isCompletePass(e))) {
             return e.endX != null && e.endY != null
-                    && Double.isFinite(e.endX) && Double.isFinite(e.endY);
+                    && VaepModel.onPitch(e.endX, e.endY);
         }
         // An incomplete pass is valued from its start zone alone.
         return "Pass".equals(e.type);
@@ -658,7 +661,7 @@ final class ExpectedThreat {
         List<ValuedPass> out = new ArrayList<>();
         if (fit == null || !fit.available || events == null || team == null) return out;
         for (StatsBombStore.Event e : events) {
-            if (e == null || !team.equals(e.team) || !e.hasLocation()
+            if (e == null || !team.equals(e.team) || !isValued(fit, e)
                     || e.endX == null || e.endY == null) continue;
             if (!"Pass".equals(e.type) && !"Carry".equals(e.type)) continue;
             if ("Pass".equals(e.type) && !StatsBombStore.isCompletePass(e)) continue;
@@ -689,7 +692,8 @@ final class ExpectedThreat {
         int located = 0;
         if (events != null && team != null) {
             for (StatsBombStore.Event e : events) {
-                if (e == null || !team.equals(e.team) || !e.hasLocation()) continue;
+                if (e == null || !team.equals(e.team) || !e.hasLocation()
+                        || !VaepModel.onPitch(e.x, e.y)) continue;
                 located++;
                 int col = Math.min(cols - 1, (int) (e.x / (StatsBombStore.PITCH_LENGTH / cols)));
                 int row = Math.min(rows - 1, (int) (e.y / (StatsBombStore.PITCH_WIDTH / rows)));

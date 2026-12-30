@@ -179,3 +179,30 @@ test("restart after a goal does not leak goal probability", () => {
   const restart = r.actions[r.actions.length - 1];
   assert.ok(Math.abs(restart.total) < 0.05, `restart total ${restart.total}`);
 });
+
+test("off-pitch locations skipped, never clamped (Java parity)", () => {
+  const ev = synth().concat([
+    { type: "Pass", team: "Alpha", player: "Alpha 1", x: 200, y: -10, endX: 110, endY: 40, outcome: "" },
+    { type: "Pass", team: "Beta", player: "Beta 1", x: 60, y: 40, endX: 130, endY: 40, outcome: "" },
+    { type: "Carry", team: "Alpha", player: "Alpha 2", x: 60, y: 40, endX: 70, outcome: "" },
+  ]);
+  const r = V.value({ events: ev, matchLabel: "Alpha v Beta", sourceLabel: "synthetic" });
+  assert.equal(r.valid, true);
+  assert.equal(r.converted, 61);
+  assert.equal(r.skippedInvalidLocation, 3);
+  approx(r.coverage, 61 / 64, 1e-12, "coverage");
+  for (const a of r.actions) {
+    assert.ok(V._onPitch(a.startX, a.startY) && V._onPitch(a.endX, a.endY));
+  }
+  assert.match(V.headlineEn(r), /3 event\(s\) carried an off-pitch\/invalid location/);
+  assert.match(V.headlineEn(r), /never clamped/);
+  assert.match(V.headlineDe(r), /3 Ereignis\(se\)/);
+  assert.match(V.headlineDe(r), /nie aufs Spielfeld geklemmt/);
+  assert.match(V.guidedEn(r)[0], /never clamped/);
+  assert.match(V.guidedDe(r)[0], /nie aufs Spielfeld geklemmt/);
+  const edge = V.convert([
+    { type: "Pass", team: "A", player: "p", x: 120, y: 80, endX: 120, endY: 80, outcome: "" },
+  ]);
+  assert.equal(edge.converted, 1);
+  assert.equal(edge.skippedInvalidLocation, 0);
+});

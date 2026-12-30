@@ -8,7 +8,8 @@
 //   18 track lessons, 88 drills, 84 plannable, exactly the 4 known blocked
 //   drills stay blocked (sourceReleased=false), the mental-area pool the
 //   session engine draws mental-focus sessions from holds 24 released drills
-//   (content65 8->16, content67 16->24, no longer the thinnest area),
+//   (content65 8->16, content67 16->24), the koerperlich-area pool holds
+//   29 released drills (content68 21->29, was the thinnest area),
 //   players.max authored for
 //   every drill except the blocked video drill (never guessed), EN curated
 //   parity for all 18 lessons + 88 drills, DE overlay parity for all 18
@@ -166,12 +167,30 @@ function validate({ track, drills, library, translations }) {
       failures.push(`mental drill ${d.id} is not sourceReleased (planner cannot use it)`);
     }
   }
+  // Koerperlich pool (content68): after content67 mental (24/88) passed
+  // koerperlich (21/88), making it the thinnest area the session engine
+  // draws a koerperlich-focus session from. Eight released drills whose
+  // core demand is already physical (counter-press burst, three-second
+  // transition sprint, sprint after winning the ball, run before the
+  // throw-out, overlapping sprint, counter-attack pace, backwards covering
+  // run, acceleration out of a feint) now carry the area plus a guided
+  // physical coaching point DE+EN, taking the pool to 29/88 (28 released;
+  // ycc-counter-cones stays blocked and is never relabelled). Pin both
+  // numbers so the pool cannot silently shrink back.
+  const koerperlichDrills = drillList.filter((d) => ((meta[d.id] || {}).areas || []).includes("koerperlich"));
+  if (koerperlichDrills.length !== 29) {
+    failures.push(`koerperlich-area drills ${koerperlichDrills.length} != 29`);
+  }
+  const koerperlichReleased = koerperlichDrills.filter((d) => meta[d.id] && meta[d.id].sourceReleased);
+  if (koerperlichReleased.length !== 28) {
+    failures.push(`released koerperlich-area drills ${koerperlichReleased.length} != 28`);
+  }
   if (!/geprüft für persönliche Nutzung|checked for personal use/.test(JSON.stringify(translations && translations.status || ""))) {
     failures.push("translations status must keep the checked-for-personal-use label");
   }
   return { failures, counts: { lessons: lessons.length, drills: drillList.length,
     plannable: plannable.length, blocked: blocked.length, quizItems,
-    mentalDrills: mentalDrills.length, deOverlayLessons } };
+    mentalDrills: mentalDrills.length, koerperlichDrills: koerperlichDrills.length, deOverlayLessons } };
 }
 
 function loadRepo(root) {

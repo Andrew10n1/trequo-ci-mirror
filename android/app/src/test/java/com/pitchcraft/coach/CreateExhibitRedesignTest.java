@@ -44,6 +44,36 @@ public class CreateExhibitRedesignTest {
     }
 
     @Test
+    public void heroPaintingFillsTheFrameNeverAVoid() {
+        // Iteration 17 hero-void fix: at 411x891 the framed
+        // painting is 255dp of the 467dp hero (was a 199dp
+        // photo strip that stubbed to blank ground on mirror
+        // frames); 320/DE keeps the same plane, XL shrinks
+        // the frame before it ever crushes the wall label.
+        assertEquals(132, CreateBentoView.heroCopyReserveDp(411, 1f));
+        assertEquals(255, CreateBentoView.frameHeightDp(467, 0, 411, 1f));
+        assertEquals(254, CreateBentoView.frameHeightDp(467, 0, 320, 1f));
+        assertEquals(135, CreateBentoView.frameHeightDp(375, 0, 411, 2f));
+        assertTrue(CreateBentoView.frameHeightDp(300, 24, 320, 2f) >= 112);
+        // Rendered hub + session: guaranteed native painting
+        // present, decorative, wall label under the frame.
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("create");
+        View painting = a.body.findViewWithTag(
+                "create-hero-board-painting");
+        assertTrue("hub painting present", painting != null);
+        assertTrue("painting decorative",
+                painting.getImportantForAccessibility()
+                        == View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        assertTrue("painting not a target", !painting.isClickable());
+        assertTrue("wall label present", a.body.findViewWithTag(
+                "create-hero-wall-label") != null);
+        a.showPage("session");
+        assertTrue("session painting present", a.body.findViewWithTag(
+                "session-hero-board-painting") != null);
+    }
+
+    @Test
     public void studiosSurfacesAreUnboxedPlaques() {
         Context c = RuntimeEnvironment.getApplication();
         LinearLayout plate = CreateStudiosUi.plate(c, false);

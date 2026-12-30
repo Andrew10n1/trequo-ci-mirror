@@ -1165,6 +1165,14 @@ final class ProfileDeepExhibit {
                 german);
     }
 
+    /** Unavailable room, one spoken stop (profile18): the
+     *  fallback plaque speaks title + line together, EN/DE,
+     *  never two fragmented stops. Pure. */
+    static String unavailableSpoken(boolean german) {
+        return sectionUnavailableTitle(german) + ". "
+                + sectionUnavailableLine(german);
+    }
+
     /** One spoken record (profile17): a proof/licence row is
      *  one TalkBack stop -- kind/step, title, detail, date --
      *  never four fragmented caption stops. Empty parts drop

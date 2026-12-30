@@ -51,6 +51,8 @@ final class VaepXtCoverage {
         final int eligible;
         final int valued;
         final int noLocation;
+        /** Present but off-pitch start/end: never clamped into a zone. */
+        final int invalidLocation;
         final int missingEnd;
         final int shotMissingXg;
         /** Complete actions not valued because no xT grid is fitted. */
@@ -63,18 +65,20 @@ final class VaepXtCoverage {
         XtCoverage(String team, boolean fitAvailable, int eligible, int valued,
                    int noLocation, int missingEnd, int shotMissingXg,
                    double total, double meanAbsValued) {
-            this(team, fitAvailable, eligible, valued, noLocation, missingEnd,
+            this(team, fitAvailable, eligible, valued, noLocation, 0, missingEnd,
                     shotMissingXg, 0, total, meanAbsValued);
         }
 
         XtCoverage(String team, boolean fitAvailable, int eligible, int valued,
-                   int noLocation, int missingEnd, int shotMissingXg,
+                   int noLocation, int invalidLocation, int missingEnd,
+                   int shotMissingXg,
                    int unvaluedNoFit, double total, double meanAbsValued) {
             this.team = team;
             this.fitAvailable = fitAvailable;
             this.eligible = eligible;
             this.valued = valued;
             this.noLocation = noLocation;
+            this.invalidLocation = invalidLocation;
             this.missingEnd = missingEnd;
             this.shotMissingXg = shotMissingXg;
             this.unvaluedNoFit = unvaluedNoFit;
@@ -114,6 +118,7 @@ final class VaepXtCoverage {
         final int eligible;
         final int converted;
         final int skippedNoLocation;
+        final int skippedInvalidLocation;
         final int skippedUnknown;
         final int skippedNoTeam;
         final double coverage;
@@ -124,6 +129,7 @@ final class VaepXtCoverage {
             this.eligible = c.eligible;
             this.converted = c.actions.size();
             this.skippedNoLocation = c.skippedNoLocation;
+            this.skippedInvalidLocation = c.skippedInvalidLocation;
             this.skippedUnknown = c.skippedUnknown;
             this.skippedNoTeam = c.skippedNoTeam;
             this.coverage = c.coverage;
@@ -136,6 +142,7 @@ final class VaepXtCoverage {
         int eligible = 0;
         int valued = 0;
         int noLocation = 0;
+        int invalidLocation = 0;
         int missingEnd = 0;
         int shotMissingXg = 0;
         int unvaluedNoFit = 0;
@@ -154,6 +161,10 @@ final class VaepXtCoverage {
                     noLocation++;
                     continue;
                 }
+                if (!VaepModel.onPitch(e.x, e.y)) {
+                    invalidLocation++;
+                    continue;
+                }
                 if (shot && (e.xg == null || !Double.isFinite(e.xg)
                         || e.xg.doubleValue() <= 0.0
                         || e.xg.doubleValue() > 1.0)) {
@@ -170,6 +181,10 @@ final class VaepXtCoverage {
                     missingEnd++;
                     continue;
                 }
+                if (needsEnd && !VaepModel.onPitch(e.endX, e.endY)) {
+                    invalidLocation++;
+                    continue;
+                }
                 if (fit == null || !fit.available) {
                     // Complete but unvalued: count it, so the missing
                     // breakdown still sums to eligible - valued.
@@ -184,7 +199,7 @@ final class VaepXtCoverage {
         }
         return new XtCoverage(team == null ? "" : team,
                 fit != null && fit.available, eligible, valued, noLocation,
-                missingEnd, shotMissingXg, unvaluedNoFit, total,
+                invalidLocation, missingEnd, shotMissingXg, unvaluedNoFit, total,
                 valued == 0 ? Double.NaN : absSum / valued);
     }
 
@@ -223,6 +238,8 @@ final class VaepXtCoverage {
                         .append(" geeignete Pass-/Carry-/Schussaktionen (")
                         .append(pct1(s.coverage(), true)).append(" %; fehlend: ")
                         .append(s.noLocation).append(" ohne Ort, ")
+                        .append(s.invalidLocation)
+                        .append(" ung\u00fcltig verortet (nie geklemmt), ")
                         .append(s.missingEnd).append(" ohne Endpunkt, ")
                         .append(s.shotMissingXg)
                         .append(" Schüsse ohne verwertbares Anbieter-xG")
@@ -241,6 +258,8 @@ final class VaepXtCoverage {
                     .append(" geeignete Aktionen am Ball (")
                     .append(pct1(vaep.coverage, true)).append(" %; übersprungen: ")
                     .append(vaep.skippedNoLocation).append(" ohne Ort, ")
+                    .append(vaep.skippedInvalidLocation)
+                    .append(" ung\u00fcltig verortet (nie geklemmt), ")
                     .append(vaep.skippedUnknown).append(" unbekannter Typ, ")
                     .append(vaep.skippedNoTeam).append(" ohne Team; ")
                     .append(vaep.excluded)
@@ -265,6 +284,8 @@ final class VaepXtCoverage {
                         .append(" eligible pass/carry/shot actions (")
                         .append(pct1(s.coverage(), false)).append("%; missing: ")
                         .append(s.noLocation).append(" no location, ")
+                        .append(s.invalidLocation)
+                        .append(" invalidly located (never clamped), ")
                         .append(s.missingEnd).append(" no end point, ")
                         .append(s.shotMissingXg)
                         .append(" shots without usable provider xG")
@@ -282,6 +303,8 @@ final class VaepXtCoverage {
                     .append(" eligible on-ball actions (")
                     .append(pct1(vaep.coverage, false)).append("%; skipped: ")
                     .append(vaep.skippedNoLocation).append(" no location, ")
+                    .append(vaep.skippedInvalidLocation)
+                    .append(" invalidly located (never clamped), ")
                     .append(vaep.skippedUnknown).append(" unknown type, ")
                     .append(vaep.skippedNoTeam).append(" no team; ")
                     .append(vaep.excluded)

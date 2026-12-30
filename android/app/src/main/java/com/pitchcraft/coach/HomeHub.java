@@ -52,7 +52,8 @@ final class HomeHub {
                     Locale.getDefault().getLanguage());
             a.body.addView(HomeExhibit.roomHead(a, "01",
                     germanError ? "Inhalte nicht verfügbar"
-                            : "Academy content unavailable", ""));
+                            : "Academy content unavailable",
+                    HomeExhibit.roomMeta(germanError, 1)));
             TextView degraded = HomeExhibit.statement(a,
                     germanError
                     ? "Die Lektionen konnten nicht geladen werden. Fortschritt und \u201EAls Nächstes\u201C bleiben verborgen. Die Werkzeuge unten funktionieren weiter."
@@ -65,9 +66,36 @@ final class HomeHub {
                     HomeExhibit.COPY_GAP_DP),
                     PremiumUi.dp(a, HomeExhibit.MEASURE_DP), 0);
             a.body.addView(degraded);
+            // The empty room hung (redesign18): where the
+            // framed lesson would hang, an empty framed
+            // plate with an honest caption -- no substitute
+            // photo, no invented lesson or progress. The
+            // caption is the spoken absence; the plate is
+            // decorative.
+            int degradedWidthDp = Math.round(a.getResources()
+                    .getDisplayMetrics().widthPixels
+                    / a.getResources().getDisplayMetrics().density);
+            LinearLayout.LayoutParams plateLp =
+                    new LinearLayout.LayoutParams(-1, -2);
+            plateLp.topMargin = PremiumUi.dp(a,
+                    HomeExhibit.BLOCK_GAP_DP);
+            a.body.addView(HomeExhibit.absencePlate(a,
+                    degradedWidthDp), plateLp);
+            TextView absence = HomeExhibit.wallLabel(a,
+                    HomeExhibit.absenceCaption(germanError));
+            absence.setTag("home-absence-caption");
+            absence.setGravity(HomeExhibit.hangGravity());
+            absence.setPadding(PremiumUi.dp(a,
+                            HomeExhibit.COPY_COL_DP),
+                    PremiumUi.dp(a, HomeExhibit.COPY_GAP_DP),
+                    PremiumUi.dp(a, HomeExhibit.MEASURE_DP), 0);
+            a.body.addView(absence);
             TextView retry = HomeExhibit.plaqueAction(a,
                     germanError ? "Erneut versuchen" : "Try again",
                     () -> a.showPage("home"));
+            retry.setTag("home-degraded-retry");
+            retry.setContentDescription(
+                    HomeExhibit.retryCd(germanError));
             LinearLayout.LayoutParams retryLp =
                     new LinearLayout.LayoutParams(-1, -2);
             retryLp.topMargin = PremiumUi.dp(a,
@@ -345,7 +373,8 @@ final class HomeHub {
                 Locale.getDefault().getLanguage());
         door.addView(HomeExhibit.roomHead(a, "05",
                 germanDoor ? "Aus einem Problem planen"
-                        : "Plan from a problem", ""));
+                        : "Plan from a problem",
+                HomeExhibit.roomMeta(germanDoor, 5))));
         // No headline duplicating the plaque action below it
         // verbatim; the brief is the wall label, the plaque is
         // the door.
@@ -619,7 +648,8 @@ final class HomeHub {
         LinearLayout room = a.column(a);
         room.setTag("home-evidence");
         room.addView(HomeExhibit.roomHead(a, "11",
-                german ? "Belege" : "Evidence", ""));
+                german ? "Belege" : "Evidence",
+                HomeExhibit.roomMeta(german, 11)));
         if (!focusLine.isEmpty()) {
             TextView text = HomeExhibit.statement(a, focusLine);
             text.setTag("home-weakest-theme");
@@ -764,7 +794,9 @@ final class HomeHub {
         // unnumbered block between rooms 12 and 14.
         slot.addView(HomeExhibit.roomHead(a, "13",
                 "de".equals(Locale.getDefault().getLanguage())
-                        ? "Von Coach K" : "From Coach K", ""));
+                        ? "Von Coach K" : "From Coach K",
+                HomeExhibit.roomMeta("de".equals(
+                        Locale.getDefault().getLanguage()), 13)));
         JSONArray scenarios = null;
         try {
             scenarios = new JSONObject(DecisionTrainerScreen.readAsset(a, "decision_scenarios.json")).optJSONArray("scenarios");
@@ -857,7 +889,8 @@ final class HomeHub {
         LinearLayout block = a.column(a);
         boolean de = "de".equals(Locale.getDefault().getLanguage());
         block.addView(HomeExhibit.roomHead(a, "14",
-                de ? "Zuletzt gearbeitet" : "Recently worked on", ""));
+                de ? "Zuletzt gearbeitet" : "Recently worked on",
+                HomeExhibit.roomMeta(de, 14)));
         if (bestLabel == null) {
             // Statement ink by role (redesign12); one
             // statement hang (redesign17).
@@ -911,7 +944,7 @@ final class HomeHub {
         grid.setTag("home-footer");
         grid.addView(HomeExhibit.roomHead(a, "15",
                 german ? "Weiter im Haus" : "Elsewhere in the house",
-                ""));
+                HomeExhibit.roomMeta(german, 15)));
         // Closing framed work (train37 redfix): the plaque-on-ground
         // end-scroll read as void (rp-hero-home-end dominant 0.945);
         // one framed photograph closes the issue above the footer,
@@ -1285,10 +1318,13 @@ final class HomeHub {
     }
 
     private void addHomeTools() {
-        // Redesign16: degraded tools hang at the one room
-        // gap under room 01, in the exhibit grammar.
+        // Redesign18: the insight is room 01's second
+        // work, hung at block gap under the retry door --
+        // a full room gap made it read as an unnumbered
+        // room between rooms 01 and 02. Room 02 below
+        // keeps the one room gap.
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
-        p.topMargin = PremiumUi.dp(a, HomeExhibit.ROOM_GAP_DP);
+        p.topMargin = PremiumUi.dp(a, HomeExhibit.BLOCK_GAP_DP);
         a.body.addView(ExperienceCoachInsight.create(a, homeSnapshot(), CoachIntelligenceEvidence.ENV_HOME), p);
         new HomeEnvironmentMap(a, this).addEnvironmentMap();
     }

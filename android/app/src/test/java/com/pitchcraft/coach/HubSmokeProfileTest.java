@@ -299,6 +299,14 @@ public class HubSmokeProfileTest {
         }
         assertTrue("notebook plates: " + plates, plates >= 2);
         assertTrue("notebook plaque doors: " + doors, doors >= 2);
+        int plaqueEmpties = 0;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            if ("profile-notebook-plaque-empty".equals(v.getTag())) {
+                plaqueEmpties++;
+            }
+        }
+        assertTrue("notebook plaque empties: " + plaqueEmpties,
+                plaqueEmpties >= 1);
         HubSmokeSupport.nonNull("new-note fold door",
                 a.body.findViewWithTag(
                         "profile-notebook-new-toggle"));
@@ -338,6 +346,14 @@ public class HubSmokeProfileTest {
         }
         assertTrue("sync plates: " + plates, plates >= 3);
         assertTrue("sync plaque doors: " + doors, doors >= 4);
+        int plaqueLines = 0;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            if ("profile-sync-plaque-line".equals(v.getTag())) {
+                plaqueLines++;
+            }
+        }
+        assertTrue("sync plaque lines: " + plaqueLines,
+                plaqueLines >= 2);
         HubSmokeSupport.nonNull("requirements fold door",
                 a.body.findViewWithTag(
                         "profile-sync-fold-toggle"));

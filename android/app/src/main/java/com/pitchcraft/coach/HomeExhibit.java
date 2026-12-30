@@ -240,6 +240,107 @@ final class HomeExhibit {
     // word + selected flag), and no room opens with
     // two rules. Gold stays the hero frame hairline.
 
+    // Redesign18 (whole family, every room labelled, the
+    // empty room hung): redesign17 gave every block a
+    // room, but five room heads (05/11/13/14/15) and the
+    // degraded room 01 still opened with an empty meta
+    // line while rooms 02/06/07/08/12 name their job
+    // under the title -- two head grammars on one wall.
+    // The degraded Academy state was honest words over a
+    // void: no framed work, no caption, an untagged
+    // retry, and the insight block hung a full room gap
+    // below it, reading as an unnumbered room between
+    // rooms 01 and 02. Degraded room 02 also never got
+    // room 02's load label (redesign17, healthy only),
+    // its load/custom/IDP doors hung flush, and entries
+    // 05-07 arrived unnamed. Now every room head carries
+    // its meta EN+DE, the unavailable lesson hangs as an
+    // empty framed plate with an honest caption (no
+    // substitute photo, no invented lesson, progress
+    // still hidden), the insight is room 01's second
+    // work at block gap, and degraded room 02 speaks
+    // the healthy room 02 grammar whole. Gold stays
+    // the hero frame hairline only; the empty plate
+    // takes no gold and no warning ink.
+
+    /** Room meta line EN+DE for the rooms that opened
+     *  with an empty meta (05/11/13/14/15) and the
+     *  degraded room 01: the job of the room in one
+     *  quiet sentence, never a count the room cannot
+     *  prove. Pure. */
+    static String roomMeta(boolean german, int room) {
+        switch (room) {
+            case 1: return german
+                    ? "Keine Lektion wird gezeigt, solange die Inhalte fehlen"
+                    : "No lesson is shown while the content is missing";
+            case 5: return german
+                    ? "Eine Einheit aus deiner n\u00E4chsten Situation"
+                    : "One session from your next situation";
+            case 11: return german
+                    ? "Nur gespeicherte Belege, nichts Gesch\u00E4tztes"
+                    : "Stored evidence only, nothing estimated";
+            case 13: return german
+                    ? "Aus deinen gespeicherten Belegen geschrieben"
+                    : "Written from your stored evidence";
+            case 14: return german
+                    ? "Deine letzte gespeicherte Arbeit"
+                    : "Your most recent saved work";
+            case 15: return german
+                    ? "Profil, Planen, Einstellungen, D-Jugend"
+                    : "Profile, Plan, Settings, D-Jugend";
+            default: return "";
+        }
+    }
+
+    /** Empty-plate caption, degraded room 01: names the
+     *  absence honestly in the frame language; the plate
+     *  holds no photo and no lesson. Pure. */
+    static String absenceCaption(boolean german) {
+        return german
+                ? "Leerer Rahmen \u2014 die heutige Lektion kann nicht gezeigt werden."
+                : "Empty frame \u2014 today's lesson cannot be shown.";
+    }
+
+    /** Retry door spoken words, degraded room 01: the
+     *  action plus what it reloads, EN+DE. Pure. */
+    static String retryCd(boolean german) {
+        return german
+                ? "Erneut versuchen: die Akademie-Inhalte neu laden"
+                : "Try again: reload the academy content";
+    }
+
+    /** Environments wall label (degraded room 02,
+     *  entries 05-07): the three doors name their job
+     *  like the load cells do. Pure. */
+    static String envHeadLabel(boolean german) {
+        return german ? "Die drei R\u00E4ume"
+                : "The three rooms";
+    }
+
+    /** Empty framed plate for the degraded room: the
+     *  closing plate's mat and landscape height at the
+     *  room width, ground inside, nothing hung. Square,
+     *  decorative; the caption under it speaks. */
+    static LinearLayout absencePlate(Context c, int widthDp) {
+        LinearLayout plate = new LinearLayout(c);
+        plate.setOrientation(LinearLayout.VERTICAL);
+        plate.setTag("home-absence-plate");
+        plate.setBackgroundColor(ExhibitRoom.MAT);
+        int mat = PremiumUi.dp(c, CLOSING_MAT_DP);
+        plate.setPadding(mat, mat, mat, mat);
+        View empty = new View(c);
+        empty.setTag("home-absence-empty");
+        empty.setBackgroundColor(ExhibitRoom.GROUND);
+        empty.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        plate.addView(empty, new LinearLayout.LayoutParams(
+                -1, PremiumUi.dp(c,
+                        closingPlateHeightDp(widthDp))));
+        plate.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        return plate;
+    }
+
     /** Room 03 caption: issue line + eyebrow as one
      *  wall-label sentence, never two orphan labels
      *  over a self-drawing rule. Pure. */

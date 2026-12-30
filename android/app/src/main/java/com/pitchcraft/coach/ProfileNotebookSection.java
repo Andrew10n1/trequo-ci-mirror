@@ -101,18 +101,23 @@ final class ProfileNotebookSection {
         TextView t = TrequoUi.text(a, title, 20,
                 TrequoTheme.TEXT, true);
         t.setTypeface(TrequoType.headline(a));
-        t.setMaxLines(2);
+        t.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         words.addView(t);
         if (caption != null && !caption.isEmpty()) {
             TextView cap = EditorialUi.italic(a, caption, 14,
                     TrequoTheme.TEXT_SECONDARY);
             cap.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
+            cap.setImportantForAccessibility(
+                    View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             words.addView(cap);
         }
         row.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
         TextView go = TrequoUi.text(a, "\u2192", 20,
                 ProfileHubArt.labelInk(), true);
         go.setPadding(PremiumUi.dp(a, 12), 0, 0, 0);
+        go.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         row.addView(go, new LinearLayout.LayoutParams(-2, -2));
         row.setClickable(true);
         TrequoA11y.buttonRole(row);
@@ -132,7 +137,6 @@ final class ProfileNotebookSection {
                 TrequoTheme.TEXT, true);
         cell.setTypeface(TrequoType.headline(a));
         cell.setTag("profile-notebook-action");
-        cell.setMaxLines(2);
         cell.setGravity(Gravity.CENTER_VERTICAL);
         cell.setPadding(0, PremiumUi.dp(a, 10),
                 PremiumUi.dp(a, 12), PremiumUi.dp(a, 10));
@@ -146,6 +150,35 @@ final class ProfileNotebookSection {
         cell.setContentDescription(title);
         cell.setOnClickListener(v -> action.run());
         return cell;
+    }
+
+    /** Plaque empty room (profile18): an empty notebook /
+     *  no-results room stands in the exhibit -- serif title,
+     *  italic body, one plaque door when there is a way out --
+     *  replacing the shared GuidedUx empty card. Words are
+     *  the same string resources (EN+DE by locale). */
+    private View plaqueEmpty(int titleRes, int bodyRes,
+            int actionRes, Runnable action) {
+        LinearLayout room = a.column(a);
+        room.setTag("profile-notebook-plaque-empty");
+        room.setPadding(0, PremiumUi.dp(a, 8), 0,
+                PremiumUi.dp(a, 12));
+        TextView title = TrequoUi.text(a, a.getString(titleRes),
+                24, TrequoTheme.TEXT, true);
+        ExhibitRoom.exhibitHeadline(title, 24);
+        TrequoA11y.heading(title);
+        room.addView(title);
+        TextView body = EditorialUi.italic(a,
+                a.getString(bodyRes), 16,
+                TrequoTheme.TEXT_SECONDARY);
+        body.setPadding(0, PremiumUi.dp(a, 8), 0,
+                PremiumUi.dp(a, 8));
+        room.addView(body);
+        if (action != null && actionRes != 0) {
+            room.addView(plaqueAction(a.getString(actionRes),
+                    "", action));
+        }
+        return room;
     }
 
     void render(String query) {
@@ -184,7 +217,6 @@ final class ProfileNotebookSection {
                 a.getString(R.string.coaching_notebook_new), 24,
                 TrequoTheme.TEXT, true);
         ExhibitRoom.exhibitHeadline(doorTitle, 24);
-        doorTitle.setMaxLines(2);
         doorTitle.setImportantForAccessibility(
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         doorWords.addView(doorTitle);
@@ -428,11 +460,11 @@ final class ProfileNotebookSection {
                 }
             }
             if (shown == 0 && needle.isEmpty()) {
-                results.addView(GuidedUx.emptyWithNext(a, R.string.guided_notebook_empty_title,
+                results.addView(plaqueEmpty(R.string.guided_notebook_empty_title,
                         R.string.guided_notebook_empty_body, 0, null));
             } else if (shown == 0) {
                 // Search with no results used to render blank; name it and offer the way out.
-                results.addView(GuidedUx.emptyWithNext(a, R.string.guided_no_results_title,
+                results.addView(plaqueEmpty(R.string.guided_no_results_title,
                         R.string.guided_no_results_body, R.string.guided_clear_search,
                         () -> search.setText("")));
             }
@@ -474,10 +506,12 @@ final class ProfileNotebookSection {
                 PremiumUi.dp(a,
                         ProfileDeepExhibit.NUMERAL_WIDTH_DP), -2));
         LinearLayout words = a.column(a);
-        TextView kicker = TrequoUi.text(a,
-                ProfileCoachSection.clip(label, 48), 12,
-                ProfileHubArt.labelInk(), true);
-        kicker.setMaxLines(2);
+        // Profile18: entry label is an italic plaque line,
+        // never a 12sp kicker; whole at 320/XL/DE.
+        TextView kicker = EditorialUi.italic(a,
+                ProfileCoachSection.clip(label, 48), 14,
+                TrequoTheme.TEXT_SECONDARY);
+        kicker.setTag("profile-notebook-plaque-line");
         words.addView(kicker);
         TextView excerpt = EditorialUi.italic(a,
                 ProfileCoachSection.clip(content, 170), 16,

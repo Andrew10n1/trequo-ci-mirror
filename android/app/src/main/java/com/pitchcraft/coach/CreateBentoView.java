@@ -136,6 +136,37 @@ final class CreateBentoView {
         return 64;
     }
 
+    /** Pure: wall-label reserve under the framed painting
+     *  (iteration 17): serif title + board line + sub + pads,
+     *  scaled with the type it holds (cap 1.5x, the hero floor
+     *  scrolls past that) and a wrap allowance at 320dp where
+     *  the German sub takes a second line. */
+    static int heroCopyReserveDp(int screenWidthDp, float fontScale) {
+        float fs = Math.min(1.5f, Math.max(1f, fontScale));
+        int title = Math.round(headlineSp(screenWidthDp, fontScale)
+                * 0.95f * fs);
+        int lines = Math.round((20 + 4 + 18) * fs);
+        return title + lines + 18 + 11 + (screenWidthDp > 0
+                && screenWidthDp < 360 ? 20 : 0);
+    }
+
+    /** Pure: framed-painting height (iteration 17, hero-void
+     *  fix). The old frame was heroTotal-268 capped at 240: at
+     *  411x891 a 199dp photo strip inside a 467dp hero, and
+     *  when the photo asset is a stub/missing MockUi.Photo
+     *  draws ground colour only -- the mirror frames showed a
+     *  framed void. The painting now takes everything the
+     *  kicker band (64) and the wall label do not, so the
+     *  artwork, not empty wall, is the hero plane. Floor
+     *  112 keeps a painting at XL/short viewports (the page
+     *  scrolls; copy is never crushed into the frame). */
+    static int frameHeightDp(int heroTotalDp, int topInsetDp,
+                             int screenWidthDp, float fontScale) {
+        int frame = heroTotalDp - Math.max(0, topInsetDp) - 64
+                - heroCopyReserveDp(screenWidthDp, fontScale) - 16;
+        return Math.max(112, Math.min(300, frame));
+    }
+
     static int belowHeroDp(float fontScale) {
         return TrequoTokens.SPACE_ROW_DP + PRIMARY_PILL_DP
                 + TrequoTokens.SPACE_ROW_DP
@@ -247,8 +278,9 @@ final class CreateBentoView {
         int heroTotalDp = heroHeightDp(HeroState.viewportDp(a), topInsetDp,
                 a.getResources().getConfiguration().fontScale)
                 + HEAD_RESERVE_DP;
-        int frameHeightDp = Math.max(140, Math.min(240,
-                heroTotalDp - topInsetDp - 268));
+        int frameHeightDp = frameHeightDp(heroTotalDp, topInsetDp,
+                a.getResources().getConfiguration().screenWidthDp,
+                a.getResources().getConfiguration().fontScale);
         // Floor reflection: the same artwork flipped under the
         // frame, fading into the ground (scrim flips with it).
         MockUi.Photo reflection = MockUi.photo(a, "aerial", TrequoWorld.CREATE)
@@ -266,6 +298,26 @@ final class CreateBentoView {
                         new float[]{0f, 0.4f, 1f});
         ExhibitPainter.mountExhibitBand(hero, a, TrequoWorld.CREATE.bg,
                 TrequoWorld.CREATE.fg, frameTopPx, frameHeightDp, img, reflection);
+        // Iteration 17: no reflection strip. It was a second
+        // photo-dependent plane under the frame (blank ground
+        // when the asset is a stub) and it held the frame at
+        // strip height; the wall label below the painting
+        // replaces it, museum-style, and the painting grows.
+        reflection.setVisibility(View.GONE);
+        // Guaranteed artwork: the painted board (pitch line-work
+        // + formation discs, native drawing, no asset) sits
+        // inside the mat over the photo. With the real aerial
+        // photo it reads as the tactical overlay on the pitch;
+        // with a stub/missing photo it is the painting itself,
+        // never a framed void. Decorative: hero speaks once.
+        BoardPainting painting = new BoardPainting(a);
+        painting.setTag("create-hero-board-painting");
+        FrameLayout.LayoutParams paintLp = MockUi.fl(-1,
+                PremiumUi.dp(a, frameHeightDp - 16), Gravity.TOP);
+        paintLp.setMargins(PremiumUi.dp(a, 32),
+                frameTopPx + PremiumUi.dp(a, 8),
+                PremiumUi.dp(a, ExhibitRoom.COPY_COL_DP), 0);
+        hero.addView(painting, paintLp);
         TextView kicker = quietLabel(s(R.string.create_bento_workshop));
         kicker.setTextColor(TrequoWorld.CREATE.fg);
         // Hero is one TalkBack stop (its board description); the
@@ -279,8 +331,21 @@ final class CreateBentoView {
         // Headline before side copy in traversal order (focal ->
         // headline -> CTA); positioned low-left over the floor.
         LinearLayout copy = ProToolUi.column(a);
+        copy.setTag("create-hero-wall-label");
         copy.setPadding(PremiumUi.dp(a, 24), 0, PremiumUi.dp(a, 24),
                 PremiumUi.dp(a, 18));
+        // Wall label (iteration 17): hairline plaque rule over
+        // the serif title, the label a museum hangs under the
+        // painting -- headline + board line stand on it whole,
+        // never floating on empty floor.
+        View labelRule = new View(a);
+        labelRule.setBackgroundColor(TrequoWorld.CREATE.hairline());
+        labelRule.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams ruleLp = new LinearLayout.LayoutParams(
+                PremiumUi.dp(a, 48), Math.max(1, PremiumUi.dp(a, 1)));
+        ruleLp.bottomMargin = PremiumUi.dp(a, 10);
+        copy.addView(labelRule, ruleLp);
         int headlineSp = headlineSp(
                 a.getResources().getConfiguration().screenWidthDp,
                 a.getResources().getConfiguration().fontScale);
@@ -507,6 +572,103 @@ final class CreateBentoView {
         t.setHyphenationFrequency(
                 android.text.Layout.HYPHENATION_FREQUENCY_NONE);
         return t;
+    }
+
+    /**
+     * The painted board (iteration 17): native pitch line-work
+     * and formation discs, drawn over the hero photo inside
+     * the mat (hub) and across the session cover's lower band.
+     * No asset, so it can never stub to a void; transparent
+     * violet wash keeps a real photo readable under it.
+     * Lavender/white only -- gold stays spent once, on the
+     * primary arrow. Decorative for TalkBack, never a target.
+     */
+    static final class BoardPainting extends View {
+        private final android.graphics.Paint p =
+                new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.RectF oval =
+                new android.graphics.RectF();
+        // Home 4-3-3 (left) and away block (right), fractions
+        // of the painting; lowest dot stays above the mat edge.
+        private static final float[][] HOME = {
+                {0.06f, 0.50f}, {0.20f, 0.18f}, {0.18f, 0.40f},
+                {0.18f, 0.62f}, {0.20f, 0.84f}, {0.34f, 0.30f},
+                {0.32f, 0.52f}, {0.34f, 0.74f}, {0.46f, 0.16f},
+                {0.48f, 0.50f}, {0.46f, 0.86f}};
+        private static final float[][] AWAY = {
+                {0.94f, 0.50f}, {0.80f, 0.24f}, {0.78f, 0.48f},
+                {0.78f, 0.72f}, {0.80f, 0.88f}, {0.66f, 0.38f},
+                {0.66f, 0.64f}};
+
+        BoardPainting(android.content.Context c) {
+            super(c);
+            setImportantForAccessibility(
+                    IMPORTANT_FOR_ACCESSIBILITY_NO);
+            setClickable(false);
+            setFocusable(false);
+        }
+
+        @Override protected void onDraw(android.graphics.Canvas c) {
+            float w = getWidth(), h = getHeight();
+            if (w == 0 || h == 0) return;
+            float u = getResources().getDisplayMetrics().density;
+            int fg = TrequoWorld.CREATE.fg;
+            // Violet wash: a stub photo's blank ground becomes
+            // the painted pitch plane; a real photo is graded,
+            // not hidden.
+            p.setStyle(android.graphics.Paint.Style.FILL);
+            p.setColor(MockUi.alpha(TrequoWorld.CREATE.bg, 0.42f));
+            c.drawRect(0, 0, w, h, p);
+            // Pitch line-work, inset from the mat.
+            float l = w * 0.04f, r = w * 0.96f;
+            float t = h * 0.07f, b = h * 0.93f;
+            p.setStyle(android.graphics.Paint.Style.STROKE);
+            p.setStrokeWidth(Math.max(1f, 1.4f * u));
+            p.setColor(MockUi.alpha(fg, 0.75f));
+            c.drawRect(l, t, r, b, p);
+            c.drawLine(w / 2f, t, w / 2f, b, p);
+            float cr = Math.min(w, h) * 0.16f;
+            c.drawCircle(w / 2f, h / 2f, cr, p);
+            float boxW = w * 0.13f, boxH = h * 0.46f;
+            c.drawRect(l, (h - boxH) / 2f, l + boxW,
+                    (h + boxH) / 2f, p);
+            c.drawRect(r - boxW, (h - boxH) / 2f, r,
+                    (h + boxH) / 2f, p);
+            float sixW = w * 0.055f, sixH = h * 0.24f;
+            c.drawRect(l, (h - sixH) / 2f, l + sixW,
+                    (h + sixH) / 2f, p);
+            c.drawRect(r - sixW, (h - sixH) / 2f, r,
+                    (h + sixH) / 2f, p);
+            // One run arrow, home winger into the half-space.
+            p.setColor(MockUi.alpha(fg, 0.9f));
+            p.setStrokeWidth(Math.max(1f, 1.8f * u));
+            float ax = w * 0.46f, ay = h * 0.16f;
+            float bx = w * 0.60f, by = h * 0.30f;
+            c.drawLine(ax, ay, bx, by, p);
+            c.drawLine(bx, by, bx - 9 * u, by - 1 * u, p);
+            c.drawLine(bx, by, bx - 2 * u, by - 9 * u, p);
+            // Discs: home lavender-white, away violet ringed.
+            float rad = Math.max(5 * u, h * 0.038f);
+            for (float[] d : HOME) {
+                p.setStyle(android.graphics.Paint.Style.FILL);
+                p.setColor(MockUi.alpha(fg, 0.95f));
+                c.drawCircle(d[0] * w, d[1] * h, rad, p);
+                p.setStyle(android.graphics.Paint.Style.STROKE);
+                p.setStrokeWidth(Math.max(1f, u));
+                p.setColor(MockUi.alpha(TrequoWorld.CREATE.bg, 0.85f));
+                c.drawCircle(d[0] * w, d[1] * h, rad, p);
+            }
+            for (float[] d : AWAY) {
+                p.setStyle(android.graphics.Paint.Style.FILL);
+                p.setColor(MockUi.alpha(TrequoWorld.CREATE.bg, 0.92f));
+                c.drawCircle(d[0] * w, d[1] * h, rad, p);
+                p.setStyle(android.graphics.Paint.Style.STROKE);
+                p.setStrokeWidth(Math.max(1f, 1.4f * u));
+                p.setColor(MockUi.alpha(fg, 0.9f));
+                c.drawCircle(d[0] * w, d[1] * h, rad, p);
+            }
+            oval.setEmpty();
+        }
     }
 
     private void open(View tile, String description, String page) {

@@ -44,6 +44,10 @@ final class BoardWorkflowPanel {
     private final LinearLayout root;
     private final List<EditText> fields = new ArrayList<>();
     private final List<TextView> counters = new ArrayList<>();
+    private final List<TextView> stageNums = new ArrayList<>();
+    private final List<String> stageLabels = new ArrayList<>();
+    private final boolean[] capAnnounced =
+            new boolean[PitchBoardView.WORKFLOW_STAGES.length];
     private final TextView progress;
     private boolean refreshing;
 
@@ -93,6 +97,9 @@ final class BoardWorkflowPanel {
                     PremiumUi.dp(context, 4));
             TextView stageNum = BoardExhibit.numeral(context,
                     "9." + (i + 1));
+            stageNum.setTag("board-workflow-index-" + stage[0]);
+            stageNums.add(stageNum);
+            stageLabels.add(label);
             stageHead.addView(stageNum, new LinearLayout.LayoutParams(
                     PremiumUi.dp(context, BoardExhibit.INDEX_NUMERAL_COL_DP), -2));
             TextView stageLabel = new TextView(context);
@@ -206,12 +213,25 @@ final class BoardWorkflowPanel {
                     PitchBoardView.WORKFLOW_MAX, PitchBoardView.WORKFLOW_MAX));
             counter.setTextColor(TrequoTheme.WARNING);
             counter.setVisibility(View.VISIBLE);
+            // The cap truncates silently while typing
+            // (board17): say it once, when it is reached,
+            // instead of leaving it as a caption a
+            // TalkBack writer may never revisit. The
+            // counter itself stays a quiet caption, so
+            // 500-600 does not chatter on every key.
+            if (!capAnnounced[index]
+                    && counter.isAttachedToWindow()) {
+                capAnnounced[index] = true;
+                TrequoA11y.announce(counter, counter.getText());
+            }
         } else if (length >= COUNTER_FROM) {
+            capAnnounced[index] = false;
             counter.setText(context.getResources().getQuantityString(R.plurals.board_workflow_counter,
                     length, length, PitchBoardView.WORKFLOW_MAX));
             counter.setTextColor(TrequoTheme.TEXT_MUTED);
             counter.setVisibility(View.VISIBLE);
         } else {
+            capAnnounced[index] = false;
             counter.setText("");
             counter.setVisibility(View.GONE);
         }
@@ -222,7 +242,29 @@ final class BoardWorkflowPanel {
         int written = 0;
         String nextEmpty = null;
         for (int i = 0; i < fields.size(); i++) {
-            if (fields.get(i).getText().toString().trim().isEmpty()) {
+            boolean empty = fields.get(i).getText()
+                    .toString().trim().isEmpty();
+            // Written state in the index itself (board17):
+            // the progress line counted stages, but each
+            // 9.x head looked identical written or empty,
+            // so finding the gaps meant reading every
+            // field. A written stage's numeral turns
+            // cream (empty stays muted, gold never), and
+            // the field speaks its state after its name,
+            // EN+DE, one stop as before.
+            if (i < stageNums.size()) {
+                stageNums.get(i).setTextColor(empty
+                        ? ProToolUi.muted() : PremiumUi.CREAM);
+            }
+            if (i < stageLabels.size()) {
+                fields.get(i).setContentDescription(
+                        stageLabels.get(i) + ", "
+                        + BoardExhibit.word(context,
+                                empty ? "empty" : "written",
+                                empty ? "leer"
+                                        : "ausgef\u00fcllt"));
+            }
+            if (empty) {
                 if (nextEmpty == null) nextEmpty = context.getString(STAGE_LABELS[i]);
             } else {
                 written++;

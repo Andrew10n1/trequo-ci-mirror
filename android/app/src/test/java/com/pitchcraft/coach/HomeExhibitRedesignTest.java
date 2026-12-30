@@ -493,4 +493,45 @@ public class HomeExhibitRedesignTest {
         assertTrue(HomeExhibit.INDEX_ENTRY_MIN_DP >= 64);
         assertEquals(15, HomeExhibit.ROOM_COUNT);
     }
+
+    @Test public void redesign18EveryRoomLabelledPins() {
+        // Every formerly empty-meta room names its job
+        // EN+DE; unknown rooms stay empty, never invented.
+        for (int room : new int[]{1, 5, 11, 13, 14, 15}) {
+            assertFalse(HomeExhibit.roomMeta(false, room)
+                    .isEmpty());
+            assertFalse(HomeExhibit.roomMeta(true, room)
+                    .isEmpty());
+            assertFalse(HomeExhibit.roomMeta(false, room)
+                    .equals(HomeExhibit.roomMeta(true, room)));
+        }
+        assertEquals("", HomeExhibit.roomMeta(false, 99));
+        assertTrue(HomeExhibit.roomMeta(false, 1)
+                .contains("No lesson is shown"));
+        assertTrue(HomeExhibit.roomMeta(true, 11)
+                .contains("Belege"));
+        // Absence caption honest EN+DE, no fake lesson.
+        assertTrue(HomeExhibit.absenceCaption(false)
+                .startsWith("Empty frame"));
+        assertTrue(HomeExhibit.absenceCaption(true)
+                .startsWith("Leerer Rahmen"));
+        // Retry spoken words name what reloads EN+DE.
+        assertTrue(HomeExhibit.retryCd(false)
+                .contains("reload the academy content"));
+        assertTrue(HomeExhibit.retryCd(true)
+                .contains("neu laden"));
+        // Degraded room 02 doors name their job EN+DE.
+        assertEquals("The three rooms",
+                HomeExhibit.envHeadLabel(false));
+        assertTrue(HomeExhibit.envHeadLabel(true)
+                .contains("R\u00E4ume"));
+        // Empty plate hangs at the closing plate height
+        // at every phone width, square, no gold role.
+        assertEquals(HomeExhibit.closingPlateHeightDp(320),
+                176);
+        assertEquals(HomeExhibit.closingPlateHeightDp(411),
+                226);
+        assertEquals(0, HomeExhibit.PLAQUE_RADIUS_DP);
+        assertEquals(15, HomeExhibit.ROOM_COUNT);
+    }
 }

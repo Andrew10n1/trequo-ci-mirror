@@ -38,15 +38,15 @@ test("mental pool is 24/88 and every mental drill is plannable", () => {
   for (const d of mental) {
     assert.equal(library.drills[d.id].sourceReleased, true, d.id);
   }
-  // Mental is no longer the thinnest area: koerperlich (21) is now the
-  // smallest pool, mental (24) sits between it and sozial (28).
+  // Content68 took koerperlich 21 -> 29, so mental (24) is again the
+  // smallest pool, below sozial (28) and koerperlich (29).
   const counts = {};
   for (const m of Object.values(library.drills)) {
     for (const area of m.areas) counts[area] = (counts[area] || 0) + 1;
   }
   assert.deepEqual(counts, {
     kognitiv: 54, "technisch-koordinativ": 50, sozial: 28,
-    koerperlich: 21, mental: 24,
+    koerperlich: 29, mental: 24,
   });
 });
 

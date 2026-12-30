@@ -336,4 +336,39 @@ public class VaepModelTest {
         VaepModel.Action restart = r.actions.get(r.actions.size() - 1);
         assertTrue(Math.abs(restart.total) < 0.05);
     }
+
+    @Test
+    public void offPitchLocationsSkippedNeverClamped() {
+        List<StatsBombStore.Event> ev = synth();
+        // (200,-10) clamped to (120,0) would invent a corner-of-goal
+        // state; an off-pitch end and a half-recorded end pair are
+        // likewise unknown, never the start point.
+        ev.add(ev("Pass", "Alpha", "Alpha 1", 200, -10, 110.0, 40.0, ""));
+        ev.add(ev("Pass", "Beta", "Beta 1", 60, 40, 130.0, 40.0, ""));
+        ev.add(ev("Carry", "Alpha", "Alpha 2", 60, 40, 70.0, null, ""));
+        VaepModel.Report r = VaepModel.value(ev, "Alpha v Beta",
+                "synthetic", true);
+        assertTrue(r.valid);
+        assertEquals(61, r.converted);
+        assertEquals(3, r.skippedInvalidLocation);
+        assertEquals(61.0 / 64.0, r.coverage, 1e-12);
+        for (VaepModel.Action a : r.actions) {
+            assertTrue(VaepModel.onPitch(a.startX, a.startY));
+            assertTrue(VaepModel.onPitch(a.endX, a.endY));
+        }
+        assertTrue(r.headlineEn().contains(
+                "3 event(s) carried an off-pitch/invalid location"));
+        assertTrue(r.headlineEn().contains("never clamped"));
+        assertTrue(r.headlineDe().contains("3 Ereignis(se)"));
+        assertTrue(r.headlineDe().contains("nie aufs Spielfeld geklemmt"));
+        assertTrue(r.guidedEn()[0].contains("never clamped"));
+        assertTrue(r.guidedDe()[0].contains("nie aufs Spielfeld geklemmt"));
+        // Boundary points are real locations and still convert.
+        List<StatsBombStore.Event> edge = synth();
+        edge.add(ev("Pass", "Alpha", "Alpha 1", 120, 80, 120.0, 80.0, ""));
+        VaepModel.Report er = VaepModel.value(edge, "x", "synthetic", true);
+        assertEquals(62, er.converted);
+        assertEquals(0, er.skippedInvalidLocation);
+    }
+
 }

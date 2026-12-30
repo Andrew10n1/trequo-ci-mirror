@@ -683,6 +683,85 @@ public class BoardExhibitRedesignTest {
                 firstField.isFocused());
     }
 
+    @Test public void stateReadableAndNoDeadCue() {
+        // Board17: workflow index shows written state
+        // (cream numeral + spoken state, EN), and the
+        // formation cue is never a dead "More": visible
+        // cue words match their spoken direction, a
+        // hidden cue hides its fade with it.
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("board");
+        EditText problem = null;
+        TextView problemNum = null;
+        TextView more = null;
+        View fade = null;
+        int fields = 0;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            String tag = String.valueOf(v.getTag());
+            if (v instanceof EditText
+                    && tag.startsWith("board-workflow-")
+                    && !tag.contains("counter")
+                    && !tag.contains("head")
+                    && !"board-workflow-progress".equals(tag)) {
+                fields++;
+                String cd = String.valueOf(
+                        v.getContentDescription());
+                assertTrue("field speaks state " + tag,
+                        cd.endsWith(", empty")
+                                || cd.endsWith(", written"));
+                if ("board-workflow-problem".equals(tag)) {
+                    problem = (EditText) v;
+                }
+            }
+            if ("board-workflow-index-problem".equals(tag)) {
+                problemNum = (TextView) v;
+            }
+            if ("board-formation-more".equals(tag)) {
+                more = (TextView) v;
+            }
+            if ("board-formation-fade".equals(tag)) fade = v;
+        }
+        assertEquals(7, fields);
+        HubSmokeSupport.nonNull("problem field", problem);
+        HubSmokeSupport.nonNull("problem numeral", problemNum);
+        assertNotEquals("numeral never gold",
+                PremiumUi.MARK_GOLD,
+                problemNum.getCurrentTextColor());
+        problem.setText("Pressing trap on the left");
+        assertTrue("written spoken",
+                String.valueOf(problem.getContentDescription())
+                        .endsWith(", written"));
+        assertEquals("written numeral cream",
+                PremiumUi.CREAM,
+                problemNum.getCurrentTextColor());
+        problem.setText("");
+        assertTrue("empty spoken",
+                String.valueOf(problem.getContentDescription())
+                        .endsWith(", empty"));
+        assertNotEquals("empty numeral not cream",
+                PremiumUi.CREAM,
+                problemNum.getCurrentTextColor());
+        if (more != null) {
+            if (more.getVisibility() == View.VISIBLE) {
+                String word = String.valueOf(more.getText());
+                String cd = String.valueOf(
+                        more.getContentDescription());
+                assertTrue("cue word/direction agree",
+                        ("More".equals(word)
+                                && "More formations".equals(cd))
+                        || ("Start".equals(word)
+                                && "Back to the first formations"
+                                        .equals(cd)));
+                assertTrue("cue clickable", more.isClickable());
+            } else {
+                assertTrue("hidden cue hides fade",
+                        fade == null
+                                || fade.getVisibility()
+                                        != View.VISIBLE);
+            }
+        }
+    }
+
     private static void collect(View v, java.util.List<View> out) {
         out.add(v);
         if (v instanceof android.view.ViewGroup) {

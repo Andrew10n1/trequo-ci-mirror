@@ -516,6 +516,15 @@ public class ProfileDeepExhibitTest {
         assertEquals(0, ProfileDeepExhibit.GOLD_BELOW_FIRST_ROOM);
     }
 
+    @Test public void unavailableRoomSpeaksAsOneStop() {
+        // Profile18: fallback plaque is one spoken stop EN+DE.
+        assertTrue(ProfileDeepExhibit.unavailableSpoken(false)
+                .startsWith("This room is unavailable. "));
+        assertTrue(ProfileDeepExhibit.unavailableSpoken(true)
+                .startsWith("Dieser Raum ist nicht verf\u00FCgbar. "));
+        assertEquals(0, ProfileDeepExhibit.GOLD_BELOW_FIRST_ROOM);
+    }
+
     @Test public void recordRowsSpeakAsOneStop() {
         // Profile17: proof/licence rows are one TalkBack stop;
         // empty parts drop, DE words pass through untouched.

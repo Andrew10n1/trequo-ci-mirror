@@ -277,4 +277,39 @@ public class ExpectedThreatTest {
         }
         assertFalse(de.contains("unseen" + " matches"));
     }
+
+    @Test
+    public void offPitchEventsNeverFitOrValue() {
+        // Off-pitch events must not count toward the fit floors or be
+        // clamped into an edge zone: fit counts equal the clean pool.
+        List<StatsBombStore.Event> clean = fitEvents();
+        List<StatsBombStore.Event> dirty = fitEvents();
+        dirty.add(pass("Playmaker", "France", 200, -10, 110, 40, "", 90));
+        dirty.add(pass("Playmaker", "France", 60, 40, 130, 40, "", 91));
+        dirty.add(shot("Striker", "France", -5, 40, 0.9, "Goal", 92));
+        ExpectedThreat.Fit cleanFit = ExpectedThreat.fit(clean);
+        ExpectedThreat.Fit dirtyFit = ExpectedThreat.fit(dirty);
+        assertTrue(cleanFit.available);
+        assertTrue(dirtyFit.available);
+        assertEquals(cleanFit.fitActions, dirtyFit.fitActions);
+        assertEquals(cleanFit.fitShots, dirtyFit.fitShots);
+        assertEquals(ExpectedThreat.teamXt(cleanFit, clean, "France"),
+                ExpectedThreat.teamXt(dirtyFit, dirty, "France"), 1e-12);
+        assertFalse(ExpectedThreat.isValued(dirtyFit,
+                pass("P", "France", 200, -10, 110, 40, "", 93)));
+        assertFalse(ExpectedThreat.isValued(dirtyFit,
+                pass("P", "France", 60, 40, 130, 40, "", 94)));
+        for (ExpectedThreat.ValuedPass v
+                : ExpectedThreat.topPasses(dirtyFit, dirty, "France", 5)) {
+            assertTrue(VaepModel.onPitch(v.startX, v.startY));
+            assertTrue(VaepModel.onPitch(v.endX, v.endY));
+        }
+        double share = 0;
+        for (ExpectedThreat.ZoneShare z
+                : ExpectedThreat.zoneShare(dirty, "France")) {
+            share += z.share;
+        }
+        assertEquals(1.0, share, 1e-9);
+    }
+
 }

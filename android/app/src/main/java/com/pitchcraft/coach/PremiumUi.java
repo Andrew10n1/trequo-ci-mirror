@@ -221,12 +221,22 @@ final class PremiumUi {
     static final int CHALK_BOARD_DEEP = 0xFF0C2418;
     static final int CHALK = 0xFFF2EFE3;
     static final int CHALK_DIM = 0xFFCFC9B8;
-    static final int CHALK_FAINT = 0xFF8A8578;
+    // Lightened 2026-12-30 train67 proof: 0xFF8A8578 measured 4.31:1 on
+    // CHALK_BOARD and 4.45:1 on CHALK_BOARD_DEEP, under the 4.5:1 text
+    // floor for chalk annotation text; 0xFF959082 measures >=4.98:1 on
+    // both. Pinned by CraftGateTest intended-pair matrix.
+    static final int CHALK_FAINT = 0xFF959082;
     static final int CHALK_UI_BOARD = 0xFF0A3D2C;
     static final int CHALK_UI_BOARD_DEEP = 0xFF062B21;
     static final int CHALK_UI_DIM = 0xFFB9C4B4;
-    static final int DISC_RED = 0xFFE5484D;
-    static final int DISC_BLUE = 0xFF4C8DFF;
+    // Darkened 2026-12-30 train67 proof: magneticDisc draws the disc
+    // label in WHITE on these fills; 0xFFE5484D/0xFF4C8DFF measured
+    // 3.91:1/3.20:1, under the 4.5:1 text floor. The values below
+    // measure >=4.52:1 for the white label while the disc itself
+    // still clears 3:1 non-text on every board band (tightest
+    // DISC_BLUE on PITCH_B 3.11:1). Pinned by CraftGateTest.
+    static final int DISC_RED = 0xFFD34247;
+    static final int DISC_BLUE = 0xFF3E74D1;
     static final int DISC_INK = 0xFF20241F;
     static final int WHITE = 0xFFFFFFFF;
     /** Primary gold button tones (moved from TrequoButtons so colour

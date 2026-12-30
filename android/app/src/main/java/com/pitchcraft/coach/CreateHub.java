@@ -616,6 +616,23 @@ final class CreateHub {
         CinematicBleed cinematic = new CinematicBleed(a, TrequoWorld.SESSION, true);
         cinematic.setTag("session-hero-cinematic-bleed");
         hero.addView(cinematic, 2, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        // Painted board across the cover's lower band
+        // (iteration 17, same hero-void fix as the hub): the
+        // session cover was photo-only, so a stub/missing
+        // aerial asset left a 320dp blank under the type.
+        // Native line-work + discs fill that band over the
+        // photo and grade it when the photo is real.
+        // Decorative; the cover type speaks above it.
+        CreateBentoView.BoardPainting painting =
+                new CreateBentoView.BoardPainting(a);
+        painting.setTag("session-hero-board-painting");
+        android.widget.FrameLayout.LayoutParams paintLp =
+                new android.widget.FrameLayout.LayoutParams(
+                        -1, PremiumUi.dp(a, blocks.length() == 0 ? 150 : 110),
+                        Gravity.BOTTOM);
+        paintLp.setMargins(PremiumUi.dp(a, 16), 0,
+                PremiumUi.dp(a, 16), PremiumUi.dp(a, 16));
+        hero.addView(painting, paintLp);
         LinearLayout heroContent = a.column(a);
         heroContent.setPadding(PremiumUi.dp(a, 20), PremiumUi.dp(a, blocks.length() == 0 ? 72 : 56), PremiumUi.dp(a, 20), PremiumUi.dp(a, 22));
         heroContent.addView(PremiumUi.kicker(a, a.getString(R.string.create_hub_training_feature)));

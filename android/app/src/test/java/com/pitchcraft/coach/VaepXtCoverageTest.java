@@ -336,4 +336,40 @@ public class VaepXtCoverageTest {
         assertTrue(thinDe.indexOf(thinFraction) >= 0);
         assertFalse(thinEn.equals(thinDe));
     }
+
+    @Test
+    public void offPitchLocationsCountedInvalidNeverClamped() {
+        List<StatsBombStore.Event> events = new ArrayList<>();
+        events.add(valuedPass("Home", "P"));
+        StatsBombStore.Event badStart = valuedPass("Home", "P");
+        badStart.x = 200.0;
+        badStart.y = -10.0;
+        events.add(badStart);
+        StatsBombStore.Event badEnd = valuedPass("Home", "P");
+        badEnd.endX = 130.0;
+        events.add(badEnd);
+        StatsBombStore.Event badShot = event("Shot", "Home", "P");
+        badShot.x = -5.0;
+        badShot.y = 40.0;
+        badShot.xg = 0.5;
+        events.add(badShot);
+        VaepXtCoverage.XtCoverage home = VaepXtCoverage.xtCoverage(
+                gradientFit(), events, "Home");
+        assertEquals(4, home.eligible);
+        assertEquals(1, home.valued);
+        assertEquals(3, home.invalidLocation);
+        assertEquals(0, home.noLocation);
+        assertEquals(0.04, home.total, 1e-9);
+        VaepXtCoverage.VaepCoverage vaep =
+                VaepXtCoverage.vaepCoverage(events);
+        assertEquals(1, vaep.converted);
+        assertEquals(3, vaep.skippedInvalidLocation);
+        String en = VaepXtCoverage.reading(gradientFit(), events,
+                "Home", "Away", false);
+        String de = VaepXtCoverage.reading(gradientFit(), events,
+                "Home", "Away", true);
+        assertTrue(en.contains("3 invalidly located (never clamped)"));
+        assertTrue(de.contains("3 ung\u00fcltig verortet (nie geklemmt)"));
+    }
+
 }

@@ -259,10 +259,7 @@ final class BoardActionRail {
         View fade = new View(c);
         fade.setTag("board-formation-fade");
         fade.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        int ground = PremiumUi.GROUND;
-        fade.setBackground(new android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[]{android.graphics.Color.argb(0, android.graphics.Color.red(ground), android.graphics.Color.green(ground), android.graphics.Color.blue(ground)), ground}));
+        fade.setBackground(fadeGround(false));
         android.widget.FrameLayout.LayoutParams fadeLp =
                 new android.widget.FrameLayout.LayoutParams(
                         PremiumUi.dp(c, 64), -1, Gravity.END);
@@ -270,7 +267,7 @@ final class BoardActionRail {
         TextView more = new TextView(c);
         more.setTag("board-formation-more");
         // Scroll cue as a word (board14), same index cell
-        // as the words it scrolls. Handler/CD unchanged.
+        // as the words it scrolls.
         more.setText(BoardExhibit.word(c, "More", "Mehr"));
         BoardExhibit.indexCell(more, false, 19);
         more.setGravity(Gravity.CENTER);
@@ -280,11 +277,87 @@ final class BoardActionRail {
         more.setClickable(true);
         more.setFocusable(true);
         TrequoTheme.pressFeedback(more); // same press state as every cell (board9)
-        more.setOnClickListener(v -> scroll.fullScroll(View.FOCUS_RIGHT));
+        // State-aware cue (board17): "More" was a dead
+        // control at the strip's end -- still focusable,
+        // still announcing more formations when none were
+        // left, tapping it did nothing -- and it covered
+        // the tail even when every formation already fit.
+        // Now the cue reads the strip: More at the end
+        // edge while formations remain, Start/Anfang at
+        // the start edge once the end is reached (tap
+        // returns), and no cue/fade at all when nothing
+        // scrolls. Fade flips with the cue, gold never.
+        more.setOnClickListener(v -> scroll.fullScroll(
+                scroll.canScrollHorizontally(1)
+                        ? View.FOCUS_RIGHT : View.FOCUS_LEFT));
         strip.addView(more, new android.widget.FrameLayout.LayoutParams(
                 PremiumUi.dp(c, 64), -1, Gravity.END));
+        Runnable syncCue = () -> {
+            boolean forward = scroll.canScrollHorizontally(1);
+            boolean back = scroll.canScrollHorizontally(-1);
+            if (!forward && !back) {
+                more.setVisibility(View.GONE);
+                fade.setVisibility(View.GONE);
+                return;
+            }
+            more.setVisibility(View.VISIBLE);
+            fade.setVisibility(View.VISIBLE);
+            boolean atEnd = !forward;
+            String word = atEnd
+                    ? BoardExhibit.word(c, "Start", "Anfang")
+                    : BoardExhibit.word(c, "More", "Mehr");
+            if (!word.equals(String.valueOf(more.getText()))) {
+                more.setText(word);
+                BoardExhibit.indexCell(more, false, 19);
+                more.setGravity(Gravity.CENTER);
+                more.setContentDescription(atEnd
+                        ? (AppLanguage.german(c)
+                                ? "Zur\u00fcck zu den ersten Formationen"
+                                : "Back to the first formations")
+                        : (AppLanguage.german(c)
+                                ? "Weitere Formationen"
+                                : "More formations"));
+                int edge = atEnd ? Gravity.START : Gravity.END;
+                android.widget.FrameLayout.LayoutParams cueLp =
+                        (android.widget.FrameLayout.LayoutParams)
+                                more.getLayoutParams();
+                cueLp.gravity = edge;
+                more.setLayoutParams(cueLp);
+                android.widget.FrameLayout.LayoutParams fadeLp2 =
+                        (android.widget.FrameLayout.LayoutParams)
+                                fade.getLayoutParams();
+                fadeLp2.gravity = edge;
+                fade.setLayoutParams(fadeLp2);
+                fade.setBackground(fadeGround(atEnd));
+            }
+        };
+        scroll.setOnScrollChangeListener(
+                (v, x, y, oldX, oldY) -> syncCue.run());
+        scroll.addOnLayoutChangeListener(
+                (v, l, t, r, b, ol, ot, orr, ob) -> syncCue.run());
         row.addView(strip, new LinearLayout.LayoutParams(0, -2, 1));
         return row;
+    }
+
+    /** Strip edge fade to the page ground (board17):
+     *  transparent at the strip, ground at the edge the
+     *  cue sits on -- end edge for More, start edge for
+     *  Start, so the fade never lies about which way
+     *  the remaining formations lie. */
+    private static android.graphics.drawable.GradientDrawable
+            fadeGround(boolean startEdge) {
+        int ground = PremiumUi.GROUND;
+        int clear = android.graphics.Color.argb(0,
+                android.graphics.Color.red(ground),
+                android.graphics.Color.green(ground),
+                android.graphics.Color.blue(ground));
+        return new android.graphics.drawable.GradientDrawable(
+                startEdge
+                        ? android.graphics.drawable.GradientDrawable
+                                .Orientation.RIGHT_LEFT
+                        : android.graphics.drawable.GradientDrawable
+                                .Orientation.LEFT_RIGHT,
+                new int[]{clear, ground});
     }
 
     /** One-line formation index at the BoardLayout cap: never wraps,

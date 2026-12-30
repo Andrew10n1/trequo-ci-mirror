@@ -96,14 +96,22 @@ final class ProfileHub {
         LinearLayout words = a.column(a);
         TextView t = TrequoUi.text(a, title, 20, TrequoTheme.TEXT, true);
         t.setTypeface(TrequoType.headline(a));
+        // Profile18: the door is one TalkBack stop; its words
+        // and arrow never speak as fragments beside it.
+        t.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         words.addView(t);
         if (caption != null && !caption.isEmpty()) {
             TextView cap = EditorialUi.italic(a, caption, 14, TrequoTheme.TEXT_SECONDARY);
             cap.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
+            cap.setImportantForAccessibility(
+                    View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             words.addView(cap);
         }
         row.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
         TextView go = TrequoUi.text(a, "\u2192", 20, ProfileHubArt.labelInk(), true);
+        go.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         go.setPadding(PremiumUi.dp(a, 12), 0, 0, 0);
         row.addView(go, new LinearLayout.LayoutParams(-2, -2));
         row.setClickable(true);
@@ -327,7 +335,6 @@ final class ProfileHub {
         TextView head = TrequoUi.text(a, label, 18,
                 TrequoTheme.TEXT, true);
         head.setTypeface(TrequoType.headline(a));
-        head.setMaxLines(2);
         head.setPadding(0, PremiumUi.dp(a, 12), 0,
                 PremiumUi.dp(a, 4));
         head.setImportantForAccessibility(
@@ -341,34 +348,69 @@ final class ProfileHub {
         return field;
     }
 
-    /** Section isolation (profile16): one room that cannot
-     *  build -- stubbed asset, unreadable store, missing
-     *  record -- must not blank the whole family behind the
-     *  route error card (train62 mirror frame). The failed
-     *  room's partial views are removed, its plate numeral
-     *  is handed back, and an honest unavailable plaque
-     *  stands in its place EN+DE; every other room renders.
-     *  The failure is logged with its section key, never
-     *  swallowed silently. */
+    /** Section isolation (profile16, hardened profile18):
+     *  one room that cannot build -- stubbed asset, unreadable
+     *  store, missing record, missing class -- must not blank
+     *  the whole family behind the route error card (train62
+     *  mirror frame; error-card fragility residual). The
+     *  failed room's partial views are removed, its plate
+     *  numeral is handed back, and an honest unavailable
+     *  plaque stands in its place EN+DE as one spoken stop;
+     *  every other room renders. The fallback itself is
+     *  guarded: if the plaque cannot build either, a bare
+     *  line in the room's language stands instead, so the
+     *  guard can never escalate into the error card it exists
+     *  to prevent. Sub-rooms pass backDoor so a failed room
+     *  still offers the way back to the file. The failure is
+     *  logged with its section key, never swallowed. */
     private void guardSection(String key, Runnable build) {
+        guardSection(key, build, false);
+    }
+
+    private void guardSection(String key, Runnable build,
+            boolean backDoor) {
         int mark = a.body.getChildCount();
         int plateMark = deepPlate;
         try {
             build.run();
-        } catch (RuntimeException failure) {
+        } catch (RuntimeException | LinkageError failure) {
             android.util.Log.e("Trequo",
                     "Profile section failed: " + key, failure);
             while (a.body.getChildCount() > mark) {
                 a.body.removeViewAt(mark);
             }
             deepPlate = plateMark;
-            LinearLayout room = a.column(a);
-            room.setTag("profile-section-unavailable");
-            room.addView(exhibitPlate(ProfileDeepExhibit
-                    .sectionUnavailableTitle(german())));
-            room.addView(plaqueNote(ProfileDeepExhibit
-                    .sectionUnavailableLine(german())));
-            a.body.addView(room);
+            try {
+                if (backDoor) {
+                    a.body.addView(plaqueAction(
+                            lab("\u2190 Profile",
+                                    "\u2190 Profil"),
+                            lab("Back to your file",
+                                    "Zur\u00FCck zu deiner Akte"),
+                            () -> a.showPageBack("profile")));
+                }
+                LinearLayout room = a.column(a);
+                room.setTag("profile-section-unavailable");
+                room.setFocusable(true);
+                room.setContentDescription(ProfileDeepExhibit
+                        .unavailableSpoken(german()));
+                room.addView(exhibitPlate(ProfileDeepExhibit
+                        .sectionUnavailableTitle(german())));
+                room.addView(plaqueNote(ProfileDeepExhibit
+                        .sectionUnavailableLine(german())));
+                a.body.addView(room);
+            } catch (RuntimeException | LinkageError fallback) {
+                android.util.Log.e("Trequo",
+                        "Profile fallback failed: " + key,
+                        fallback);
+                TextView bare = new TextView(a);
+                bare.setTag("profile-section-unavailable");
+                bare.setText(ProfileDeepExhibit
+                        .unavailableSpoken(german()));
+                bare.setTextSize(16);
+                bare.setFocusable(true);
+                a.body.addView(bare);
+            }
         }
     }
 
@@ -395,10 +437,10 @@ final class ProfileHub {
         // are exactly the old doors'; gold stays once.
         // Squad is this page's own content below, so its door scrolls there instead of
         // re-opening the page it already sits on.
-        View squad = PlayerDevelopmentView.create(a);
+        View[] squadHolder = new View[1];
         doors.addView(plaqueAction(lab("Squad", "Kader"),
                 lab("My team \u00B7 Squad \u00B7 Players, development, welfare", "Meine Mannschaft \u00B7 Kader \u00B7 Spieler, Entwicklung, Wohlergehen"), () -> {
-                    if (a.pageScroll != null) a.pageScroll.post(() -> a.pageScroll.smoothScrollTo(0, squad.getTop()));
+                    if (a.pageScroll != null && squadHolder[0] != null) a.pageScroll.post(() -> a.pageScroll.smoothScrollTo(0, squadHolder[0].getTop()));
                 }));
         doors.addView(plaqueAction(lab("Tactics", "Taktik"),
                 lab("My team \u00B7 Tactics \u00B7 Shape and principles in play", "Meine Mannschaft \u00B7 Taktik \u00B7 Formation und Prinzipien im Spiel"), () -> a.showPage("model")));
@@ -413,9 +455,16 @@ final class ProfileHub {
                     lab("Today \u00B7 Today's decision \u00B7 Open the Decide flow", "Heute \u00B7 Die Entscheidung von heute \u00B7 Den Entscheidungs-Ablauf \u00F6ffnen"), () -> a.showPage("decide")));
         }
         a.body.addView(doors);
-        a.body.addView(squad);
+        // Profile18: squad + upgrade panels are guarded rooms;
+        // either failing stands as an unavailable plaque, the
+        // doors above stay open (error-card fragility).
+        guardSection("players-squad", () -> {
+            squadHolder[0] = PlayerDevelopmentView.create(a);
+            a.body.addView(squadHolder[0]);
+        });
         // Upgrade lanes (15 Dec 2026): season decision + rest defence, PremiumUi only.
-        a.body.addView(UpgradePanels.myTeam(a));
+        guardSection("players-upgrade",
+                () -> a.body.addView(UpgradePanels.myTeam(a)));
     }
 
     /** True when the decision trainer still has an unanswered scenario today. */
@@ -562,7 +611,15 @@ final class ProfileHub {
         guardSection("sources", this::renderSources);
         // Growth & progress lives on the Profile page now (the old growth page was folded in).
         guardSection("growth", this::renderGrowthSection);
-        foldProfileSection(tailMark, "profile.evidence-tail", "evidence-tail");
+        // Profile18: the fold itself is guarded; if folding
+        // fails the tail rooms stay open in place rather than
+        // blanking the family behind the route error card.
+        try {
+            foldProfileSection(tailMark, "profile.evidence-tail", "evidence-tail");
+        } catch (RuntimeException | LinkageError failure) {
+            android.util.Log.e("Trequo",
+                    "Profile tail fold failed", failure);
+        }
         // Bottom clearance: the last fold sat under the anchored nav pill
         // with no peek of what follows (render rd-new-profile).
         View clearance = new View(a);
@@ -601,7 +658,6 @@ final class ProfileHub {
         LinearLayout words = a.column(a);
         TextView title = TrequoUi.text(a, roomLabel, 24, TrequoTheme.TEXT, true);
         ExhibitRoom.exhibitHeadline(title, 24);
-        title.setMaxLines(2);
         title.setImportantForAccessibility(
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         words.addView(title);
@@ -1847,9 +1903,14 @@ final class ProfileHub {
 
     // ---- Phase 6 split delegates (same names/signatures as before) ----
 
-    void renderCloudSync() { syncSection.render(); }
+    void renderCloudSync() {
+        guardSection("cloud-sync", syncSection::render, true);
+    }
 
-    void renderNotebook(String query) { notebookSection.render(query); }
+    void renderNotebook(String query) {
+        guardSection("notebook",
+                () -> notebookSection.render(query), true);
+    }
 
     String needleFor(EditText field) { return notebookSection.needleFor(field); }
 

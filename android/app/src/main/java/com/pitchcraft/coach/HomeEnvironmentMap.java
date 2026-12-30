@@ -139,6 +139,17 @@ final class HomeEnvironmentMap {
                 HomeExhibit.BLOCK_GAP_DP);
         a.body.addView(decision, decisionParams);
 
+        // Load label (redesign18): degraded room 02
+        // never got the healthy room 02 load label
+        // (redesign17); same words, same tag, one grammar.
+        TextView loadHead = HomeExhibit.wallLabel(a,
+                HomeExhibit.loadHeadLabel(german));
+        loadHead.setTag("home-route-load-label");
+        LinearLayout.LayoutParams loadHeadParams =
+                new LinearLayout.LayoutParams(-1, -2);
+        loadHeadParams.topMargin = PremiumUi.dp(a,
+                HomeExhibit.BLOCK_GAP_DP);
+        a.body.addView(loadHead, loadHeadParams);
         LinearLayout loadRow = a.row(a);
         for (int mins : new int[]{15, 25, 35}) {
             final int load = mins;
@@ -170,7 +181,15 @@ final class HomeEnvironmentMap {
                         R.string.coaching_custom_load));
         customLoad.setInputType(
                 android.text.InputType.TYPE_CLASS_NUMBER);
-        a.body.addView(customLoad);
+        LinearLayout.LayoutParams customParams =
+                new LinearLayout.LayoutParams(-1, -2);
+        customParams.topMargin = PremiumUi.dp(a,
+                HomeExhibit.COPY_GAP_DP);
+        a.body.addView(customLoad, customParams);
+        LinearLayout.LayoutParams customDoorParams =
+                new LinearLayout.LayoutParams(-1, -2);
+        customDoorParams.topMargin = PremiumUi.dp(a,
+                HomeExhibit.COPY_GAP_DP);
         a.body.addView(HomeExhibit.plaqueAction(a,
                 a.getString(R.string.coaching_custom_load),
                 () -> {
@@ -193,7 +212,7 @@ final class HomeEnvironmentMap {
                         a.toast(a.getString(R.string
                                 .home_route_custom_number));
                     }
-                }));
+                }), customDoorParams);
 
         // IDP reviews due surface on Home, not only in IDP.
         try {
@@ -218,11 +237,15 @@ final class HomeEnvironmentMap {
                     : new PlayerIdp(idpKv).all())
                 idpDue += p.reviewsDue(today);
             if (idpDue > 0) {
+                LinearLayout.LayoutParams idpParams =
+                        new LinearLayout.LayoutParams(-1, -2);
+                idpParams.topMargin = PremiumUi.dp(a,
+                        HomeExhibit.COPY_GAP_DP);
                 a.body.addView(HomeExhibit.plaqueAction(a,
                         a.getResources().getQuantityString(
                                 R.plurals.home_route_idp_due,
                                 idpDue, idpDue),
-                        () -> a.showPage("idp")));
+                        () -> a.showPage("idp")), idpParams);
             }
         } catch (RuntimeException ignored) {
             // IDP due line is additive; Home must not fail.
@@ -232,6 +255,14 @@ final class HomeEnvironmentMap {
         // entries continuing room 02; tags and spoken
         // names keep the env-treatment contract, words
         // now follow the frame language.
+        TextView envHead = HomeExhibit.wallLabel(a,
+                HomeExhibit.envHeadLabel(german));
+        envHead.setTag("home-env-label");
+        LinearLayout.LayoutParams envHeadParams =
+                new LinearLayout.LayoutParams(-1, -2);
+        envHeadParams.topMargin = PremiumUi.dp(a,
+                HomeExhibit.BLOCK_GAP_DP);
+        a.body.addView(envHead, envHeadParams);
         String[] kinds = {"spatial", "workshop",
                 "intelligence"};
         Runnable[] envDoors = {
