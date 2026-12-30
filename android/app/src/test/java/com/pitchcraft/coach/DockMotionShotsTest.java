@@ -143,11 +143,23 @@ public class DockMotionShotsTest {
     }
 
     private static List<String> dockLabels(MainActivity a) {
+        // Labels/order only: the selected token legitimately moves
+        // to the destination tab (and is absent on non-dock routes
+        // like profile), so it is excluded from the order list and
+        // counted separately -- at most one tab may announce it.
         List<String> labels = new ArrayList<>();
+        int selected = 0;
         for (int i = 0; i < a.navigation.getChildCount(); i++) {
             CharSequence cd = a.navigation.getChildAt(i).getContentDescription();
-            labels.add(cd == null ? "" : cd.toString());
+            String label = cd == null ? "" : cd.toString();
+            if ("selected".equals(label) || "ausgew\u00e4hlt".equals(label)) {
+                selected++;
+            } else {
+                labels.add(label);
+            }
         }
+        Assert.assertTrue("at most one dock tab selected, was " + selected,
+                selected <= 1);
         return labels;
     }
 
@@ -2000,6 +2012,146 @@ public class DockMotionShotsTest {
         AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
         try {
             train61StateSwitch("320-DE", false);
+        } finally {
+            AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        }
+    }
+
+    /* Train62 state-open switch settle, one cell: switches
+     * were audited from default states and train60/61 states,
+     * never after entering the states train62 renders --
+     * home issue room 08 entered through its plaque door,
+     * create three-rooms hub, board transport index,
+     * profile plaque disclosure opened -- then switching
+     * family and returning: 4 switches x 411/320/XL/320-DE
+     * = 16/16 route-cells, was 0/16. Dock visible, height
+     * > 0, labels/order equal and non-empty on every leg.
+     * 411 shoots capture-*-state62 opened-state settle
+     * frames; narrow cells geometry+labels only. Pacing/jank
+     * stays emulator/device tier. */
+    private static java.util.List<String> train62DockSettled(
+            MainActivity a, String cell, String page,
+            java.util.List<String> labels) {
+        ShadowLooper.idleMainLooper();
+        Assert.assertEquals("dock visible " + cell + " " + page,
+                View.VISIBLE, a.navigation.getVisibility());
+        Assert.assertTrue("dock height settled >0 " + cell
+                + " on " + page, a.navigation.getHeight() > 0);
+        java.util.List<String> now = dockLabels(a);
+        if (labels != null) {
+            Assert.assertEquals("state switch to " + page + " at "
+                    + cell + " must not change dock labels/order",
+                    labels, now);
+        }
+        for (String label : now) {
+            Assert.assertTrue("dock item unlabelled at " + cell
+                    + " on " + page, label.trim().length() > 0);
+        }
+        return now;
+    }
+
+    private static void train62StateSwitch(String cell,
+            boolean shootFrames) throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        for (int i = 1; i <= 6; i++) {
+            a.store.put("quiz.l1-" + i, "4/5");
+            a.store.put("mastery.l1-" + i, i <= 3 ? "2" : "1");
+        }
+        a.store.put("session.blocks",
+                "[{\"name\":\"Warm-up\",\"minutes\":15,\"focus\":\"Passing rhythm\"},"
+                + "{\"name\":\"Rondo 4v1\",\"minutes\":20,\"focus\":\"Pressing triggers\"},"
+                + "{\"name\":\"Game\",\"minutes\":30,\"focus\":\"Transitions\"},"
+                + "{\"name\":\"Cool down\",\"minutes\":5,\"focus\":\"Review\"}]");
+        java.util.List<String> labels = null;
+        a.showPage("home");
+        labels = train62DockSettled(a, cell, "home", labels);
+        Assert.assertEquals("home", a.page);
+        View issueDoor = a.getWindow().getDecorView()
+                .findViewWithTag("home-daily-issue-door");
+        Assert.assertNotNull("home issue door exists " + cell,
+                issueDoor);
+        issueDoor.performClick();
+        ShadowLooper.idleMainLooper();
+        Assert.assertEquals("issue", a.page);
+        View controlCell = a.getWindow().getDecorView()
+                .findViewWithTag("home-control-cell");
+        Assert.assertNotNull("home issue control cell " + cell,
+                controlCell);
+        labels = train62DockSettled(a, cell, "issue", labels);
+        if (shootFrames) shoot(a, "capture-home-state62");
+        a.showPage("create");
+        labels = train62DockSettled(a, cell, "create", labels);
+        Assert.assertEquals("create", a.page);
+        View roomPlan = a.getWindow().getDecorView()
+                .findViewWithTag("create-room-plan");
+        Assert.assertNotNull("create room plan head " + cell,
+                roomPlan);
+        if (shootFrames) shoot(a, "capture-create-state62");
+        a.showPage("board");
+        labels = train62DockSettled(a, cell, "board", labels);
+        Assert.assertEquals("boardpro", a.page);
+        View transport = a.getWindow().getDecorView()
+                .findViewWithTag("board-plaque-index-1.2");
+        Assert.assertNotNull("board transport index " + cell,
+                transport);
+        if (shootFrames) shoot(a, "capture-board-state62");
+        a.showPage("profile");
+        labels = train62DockSettled(a, cell, "profile", labels);
+        Assert.assertEquals("profile", a.page);
+        View disclosureDoor = a.getWindow().getDecorView()
+                .findViewWithTag("profile-plaque-disclosure-door");
+        Assert.assertNotNull("profile disclosure door " + cell,
+                disclosureDoor);
+        disclosureDoor.performClick();
+        ShadowLooper.idleMainLooper();
+        View disclosureRoot = a.getWindow().getDecorView()
+                .findViewWithTag("profile-plaque-disclosure");
+        Assert.assertNotNull("profile disclosure root " + cell,
+                disclosureRoot);
+        View disclosureBody = disclosureRoot.findViewWithTag(
+                "dashboard-drawer-content");
+        Assert.assertTrue("profile disclosure open " + cell,
+                disclosureBody != null
+                        && disclosureBody.getVisibility()
+                                == View.VISIBLE);
+        if (shootFrames) shoot(a, "capture-profile-state62");
+        a.showPage("home");
+        labels = train62DockSettled(a, cell, "home", labels);
+        Assert.assertEquals("home", a.page);
+        System.out.println("MOTION train62 state-switch settle cell="
+                + cell + " switches=home-issue->create,"
+                + "create-rooms->board,board-transport->profile,"
+                + "profile-disclosure->home");
+    }
+
+    @Test
+    public void train62StateSwitchSettleFramesKeepDock()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train62StateSwitch("411", true);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi")
+    public void train62StateSwitchSettlesAt320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train62StateSwitch("320", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi",
+            fontScale = 2.0f)
+    public void train62StateSwitchSettlesAtXl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        train62StateSwitch("XL", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void train62StateSwitchSettlesAt320De() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        try {
+            train62StateSwitch("320-DE", false);
         } finally {
             AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
         }

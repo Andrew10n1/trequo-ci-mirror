@@ -893,7 +893,8 @@ final class StatsBombStore {
         // K16: a null team must degrade to empty, not NPE on team.equals(e.team).
         if (events == null || team == null) return out;
         for (Event e : events) {
-            if (e == null || !"Shot".equals(e.type) || !team.equals(e.team) || !e.hasLocation()) continue;
+            if (e == null || !"Shot".equals(e.type) || !team.equals(e.team) || !e.hasLocation()
+                    || !Double.isFinite(e.x) || !Double.isFinite(e.y)) continue;
             MapPoint p = new MapPoint();
             p.x = e.x;
             p.y = e.y;
@@ -904,7 +905,11 @@ final class StatsBombStore {
             p.period = e.period;
             p.player = e.player;
             p.outcome = e.outcome;
-            p.xg = e.xg == null ? 0.0 : e.xg.doubleValue();
+            // Missing/invalid provider xG maps to 0.0 (callers count it as
+            // outside the xG range); NaN/infinite/out-of-[0,1] must never
+            // poison a total or a drawn chance size.
+            p.xg = e.xg != null && Double.isFinite(e.xg)
+                    && e.xg >= 0.0 && e.xg <= 1.0 ? e.xg.doubleValue() : 0.0;
             p.bodyPart = e.bodyPart;
             p.goal = "Goal".equals(e.outcome);
             out.add(p);

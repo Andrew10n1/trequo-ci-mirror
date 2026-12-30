@@ -2082,4 +2082,218 @@ public class CoachSearchMatchLabTalkBackTest {
             AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
         }
     }
+
+    /* Train62 states, one cell: train62 redesigned Board14/
+     * Create14/Home15/Profile15 and shipped states the shown-
+     * page clickable audit never reaches -- Board's transport
+     * is one named plaque index 1.1-1.5 with Back/Library as
+     * words and the moment row a labelled doorway (glyph-only
+     * controls before), Create's hub is three rooms under an
+     * itinerary head spoken once with unnumbered room heads,
+     * Home's daily issue is room 08 continued behind one
+     * plaque door (nested TalkBack stop before) with pin/skip
+     * control cells reading state as a word, and Profile's
+     * records open behind plaque disclosure doors closed by
+     * default (old addDisclosure chrome before). Each state
+     * is entered by its real door and asserted actually in
+     * that state before the audit: 4 states x
+     * 411/320/XL/320-DE = 16/16 state-cells, was 0/16. */
+    private static void auditTrain62States(MainActivity a,
+            String cell) {
+        for (int i = 1; i <= 6; i++) {
+            a.store.put("quiz.l1-" + i, "4/5");
+            a.store.put("mastery.l1-" + i, i <= 3 ? "2" : "1");
+        }
+        a.store.put("session.blocks",
+                "[{\"name\":\"Warm-up\",\"minutes\":15,\"focus\":\"Passing rhythm\"},"
+                + "{\"name\":\"Rondo 4v1\",\"minutes\":20,\"focus\":\"Pressing triggers\"},"
+                + "{\"name\":\"Game\",\"minutes\":30,\"focus\":\"Transitions\"},"
+                + "{\"name\":\"Cool down\",\"minutes\":5,\"focus\":\"Review\"}]");
+        a.showPage("board");
+        ShadowLooper.idleMainLooper();
+        assertEquals("boardpro", a.page);
+        for (String numeral : new String[]{"1.1", "1.2", "1.3",
+                "1.4", "1.5"}) {
+            View num = findByTag(a, "board-plaque-index-" + numeral);
+            assertTrue("board transport row " + numeral + " " + cell,
+                    num != null);
+            assertEquals("board transport numeral decorative "
+                    + numeral + " " + cell,
+                    View.IMPORTANT_FOR_ACCESSIBILITY_NO,
+                    num.getImportantForAccessibility());
+        }
+        for (String tag : new String[]{"board-back",
+                "board-library"}) {
+            View word = findByTag(a, tag);
+            assertTrue("board word control " + tag + " " + cell,
+                    word instanceof TextView
+                            && ((TextView) word).getText() != null
+                            && ((TextView) word).getText().toString()
+                                    .trim().length() >= 4);
+        }
+        View momentEdit = findByTag(a, "board-moment-edit");
+        assertTrue("board moment edit exists " + cell,
+                momentEdit != null && momentEdit.getParent() != null);
+        View momentRow = (View) momentEdit.getParent();
+        assertTrue("board moment row doorway " + cell,
+                momentRow.isClickable());
+        assertEquals("board moment row spoken name " + cell,
+                String.valueOf(momentEdit.getContentDescription()),
+                String.valueOf(momentRow.getContentDescription()));
+        auditShown(a, "board/transport-words");
+        a.showPage("create");
+        ShadowLooper.idleMainLooper();
+        assertEquals("create", a.page);
+        for (String tag : new String[]{"create-room-plan",
+                "create-room-reference-week"}) {
+            View room = findByTag(a, tag);
+            assertTrue("create room head " + tag + " " + cell,
+                    room != null
+                            && room.getVisibility() == View.VISIBLE);
+            List<View> roomAll = new ArrayList<>();
+            collect(room, roomAll);
+            boolean roomWords = false;
+            for (View v : roomAll) {
+                if (v instanceof TextView
+                        && ((TextView) v).getText() != null
+                        && ((TextView) v).getText().toString()
+                                .trim().length() > 0) {
+                    roomWords = true;
+                }
+            }
+            assertTrue("create room head words " + tag + " " + cell,
+                    roomWords);
+        }
+        List<View> createAll = new ArrayList<>();
+        collect(a.getWindow().getDecorView(), createAll);
+        boolean itinerary = false;
+        for (View v : createAll) {
+            CharSequence cd = v.getContentDescription();
+            if (cd != null && (cd.toString().contains("Three rooms")
+                    || cd.toString().contains("Drei R\u00e4ume"))) {
+                itinerary = true;
+            }
+        }
+        assertTrue("create itinerary head spoken " + cell, itinerary);
+        auditShown(a, "create/three-rooms");
+        a.showPage("home");
+        ShadowLooper.idleMainLooper();
+        assertEquals("home", a.page);
+        View issueDoor = findByTag(a, "home-daily-issue-door");
+        assertTrue("home issue door exists " + cell, issueDoor != null);
+        CharSequence doorCd = issueDoor.getContentDescription();
+        assertTrue("home issue door spoken " + cell,
+                doorCd != null && doorCd.toString().trim().length() > 0);
+        issueDoor.performClick();
+        ShadowLooper.idleMainLooper();
+        assertEquals("issue", a.page);
+        View issueTitle = findByTag(a, "page-title");
+        assertTrue("home issue title " + cell,
+                issueTitle instanceof TextView
+                        && ((TextView) issueTitle).getText() != null
+                        && ((TextView) issueTitle).getText().toString()
+                                .trim().length() > 0);
+        List<View> issueAll = new ArrayList<>();
+        collect(a.getWindow().getDecorView(), issueAll);
+        int controlCells = 0;
+        for (View v : issueAll) {
+            if ("home-control-cell".equals(v.getTag())) {
+                controlCells++;
+                CharSequence cd = v.getContentDescription();
+                assertTrue("home control cell spoken " + cell,
+                        cd != null
+                                && cd.toString().trim().length() > 0);
+            }
+        }
+        assertTrue("home issue control cells " + cell,
+                controlCells > 0);
+        View primary = findByTag(a, "issue-primary-action");
+        if (primary == null) primary = findByTag(a, "home-start");
+        assertTrue("home issue primary exists " + cell, primary != null);
+        CharSequence primaryCd = primary.getContentDescription();
+        assertTrue("home issue primary spoken " + cell,
+                primaryCd != null
+                        && primaryCd.toString().trim().length() > 0);
+        auditShown(a, "home/issue-room08");
+        a.showPage("profile");
+        ShadowLooper.idleMainLooper();
+        assertEquals("profile", a.page);
+        List<View> profileAll = new ArrayList<>();
+        collect(a.getWindow().getDecorView(), profileAll);
+        int disclosureDoors = 0;
+        View firstDoor = null;
+        for (View v : profileAll) {
+            if ("profile-plaque-disclosure-door".equals(v.getTag())) {
+                disclosureDoors++;
+                if (firstDoor == null) firstDoor = v;
+                CharSequence cd = v.getContentDescription();
+                assertTrue("profile disclosure door spoken " + cell,
+                        cd != null
+                                && cd.toString().trim().length() > 0
+                                && !cd.toString()
+                                        .contains("Show detail"));
+            }
+        }
+        assertTrue("profile plaque disclosure doors " + cell,
+                disclosureDoors > 0);
+        View disclosureRoot = findByTag(a,
+                "profile-plaque-disclosure");
+        assertTrue("profile disclosure root " + cell,
+                disclosureRoot != null);
+        View disclosureBody = disclosureRoot.findViewWithTag(
+                "dashboard-drawer-content");
+        assertTrue("profile disclosure body " + cell,
+                disclosureBody != null);
+        assertEquals("profile disclosure closed by default " + cell,
+                View.GONE, disclosureBody.getVisibility());
+        CharSequence doorBefore = firstDoor.getContentDescription();
+        firstDoor.performClick();
+        ShadowLooper.idleMainLooper();
+        assertEquals("profile disclosure opens record " + cell,
+                View.VISIBLE, disclosureBody.getVisibility());
+        assertTrue("profile disclosure state word flips " + cell,
+                firstDoor.getContentDescription() != null
+                        && !firstDoor.getContentDescription()
+                                .equals(doorBefore));
+        auditShown(a, "profile/plaque-disclosures-open");
+        System.out.println("TALKBACK-AUDIT train62-states cell=" + cell
+                + " states=board/transport-words,create/three-rooms,"
+                + "home/issue-room08,"
+                + "profile/plaque-disclosures-open");
+    }
+
+    @Test
+    public void train62StatesClickablesAreLabelled()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        auditTrain62States(HubSmokeSupport.boot(), "411");
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi")
+    public void train62StatesClickablesAreLabelledAt320()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        auditTrain62States(HubSmokeSupport.boot(), "320");
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void train62StatesClickablesAreLabelledAtXl()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        auditTrain62States(HubSmokeSupport.boot(), "XL");
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void train62StatesClickablesAreLabelledAt320De()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        try {
+            auditTrain62States(HubSmokeSupport.boot(), "320-DE");
+        } finally {
+            AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        }
+    }
 }

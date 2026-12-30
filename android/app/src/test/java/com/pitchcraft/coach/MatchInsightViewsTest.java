@@ -60,8 +60,9 @@ public class MatchInsightViewsTest {
         View board = MatchInsightViews.leaderboard(c, "Most pressures", Arrays.asList(
                 new StatsBombAnalysis.PlayerCount("A", 9), new StatsBombAnalysis.PlayerCount("B", 3)));
         assertNotNull(board);
-        // title + (name row + bar) per player
-        assertEquals(1 + 2 * 2, ((ViewGroup) board).getChildCount());
+        // label + serif title + uncertainty plaque above figures
+        // + (plaque data row + bar) per player (matchlab14)
+        assertEquals(3 + 2 * 2, ((ViewGroup) board).getChildCount());
         assertTrue(board.getContentDescription().toString().contains("A 9"));
     }
 }

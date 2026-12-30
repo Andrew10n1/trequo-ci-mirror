@@ -575,6 +575,58 @@ public class RedesignShotsTest {
                             && ((android.widget.TextView) entry)
                                     .getText().length() > 20);
         }
+        // Coachk14 entrance plaque, one number, one gold:
+        // plan inside the state plaque (one entrance wall),
+        // threshold titles words-only under their numeral,
+        // programmes without the repeated prefix, every
+        // exhibit on its hairline hang, board head present
+        // loaded or not, file/rating rows tagged+labelled.
+        org.junit.Assert.assertNotNull("plan inside entrance",
+                findTag(state, "coach-gallery-index"));
+        for (int n = 1; n <= 5; n++) {
+            View wall = findTag(root, "coach-room-0" + n);
+            View title = findTag(wall, "coach-room-title-0" + n);
+            org.junit.Assert.assertNotNull("room title 0" + n,
+                    title);
+            String titleText = ((android.widget.TextView) title)
+                    .getText().toString();
+            org.junit.Assert.assertFalse("title one number 0" + n,
+                    titleText.startsWith("0" + n));
+            org.junit.Assert.assertTrue("title words 0" + n,
+                    titleText.length() > 5);
+            String programmeText = ((android.widget.TextView)
+                    findTag(wall, "coach-room-programme-0" + n))
+                    .getText().toString();
+            org.junit.Assert.assertFalse("programme prefix 0" + n,
+                    programmeText.startsWith("On this wall:")
+                            || programmeText.startsWith(
+                                    "An dieser Wand:"));
+        }
+        for (String tag : new String[] {
+                "coach-exhibit-challenge", "coach-exhibit-viva",
+                "coach-exhibit-thread", "coach-exhibit-memory",
+                "coach-exhibit-connect",
+                "coach-exhibit-disclosure",
+                "coach-exhibit-board"}) {
+            View hang = findTag(root, tag + "-hang");
+            org.junit.Assert.assertNotNull("exhibit hang " + tag,
+                    hang);
+            org.junit.Assert.assertTrue("hang visible " + tag,
+                    hang.getVisibility() == View.VISIBLE);
+            org.junit.Assert.assertNotNull("hang holds head "
+                    + tag, findTag(hang, tag));
+        }
+        View fileRow = findTag(root, "coach-file-revision");
+        org.junit.Assert.assertNotNull("file revision row", fileRow);
+        org.junit.Assert.assertTrue("file row tappable+labelled",
+                fileRow.isClickable()
+                        && fileRow.getContentDescription() != null
+                        && fileRow.getContentDescription().length() > 4);
+        View rating = findTag(root, "coach-self-rating");
+        org.junit.Assert.assertNotNull("self rating row", rating);
+        org.junit.Assert.assertTrue("rating labelled",
+                rating.getContentDescription() != null
+                        && rating.getContentDescription().length() > 4);
         if (askBar != null && h / density >= 800) {
             org.junit.Assert.assertTrue("ask starts above dock top="
                     + absTop(askBar) + " dockTop=" + dockTop,
@@ -819,6 +871,49 @@ public class RedesignShotsTest {
                 "coachk-disclosure-room");
         scrollToRoom(de, wall);
         shootSized(de, "edit-coach-disclosure-320de");
+    }
+
+    // Coachk14 (2026-12-30): entrance-plaque frames -- state
+    // + plan on one plaque EN, DE, 320-XL, 320-DE. edit-
+    // prefix survives the judge-subset cap.
+    @Test
+    public void editorialCoachEntrance() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = coachPage(); assertCoachRoom(a);
+        View wall = findTag(a.getWindow().getDecorView(),
+                "coach-state-plaque");
+        scrollToRoom(a, wall);
+        shoot(a, "edit-coach-entrance");
+    }
+
+    @Test @Config(sdk = 34, qualifiers = "de-w411dp-h891dp-xxhdpi")
+    public void editorialCoachEntranceDe() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity de = coachPage(); assertCoachRoom(de);
+        View wall = findTag(de.getWindow().getDecorView(),
+                "coach-state-plaque");
+        scrollToRoom(de, wall);
+        shootSized(de, "edit-coach-entrance-de411");
+    }
+
+    @Test @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void editorialCoachEntrance320Xl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity xl = coachPage(); assertCoachRoom(xl);
+        View wall = findTag(xl.getWindow().getDecorView(),
+                "coach-state-plaque");
+        scrollToRoom(xl, wall);
+        shootSized(xl, "edit-coach-entrance-320xl");
+    }
+
+    @Test @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void editorialCoachEntrance320De() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity de = coachPage(); assertCoachRoom(de);
+        View wall = findTag(de.getWindow().getDecorView(),
+                "coach-state-plaque");
+        scrollToRoom(de, wall);
+        shootSized(de, "edit-coach-entrance-320de");
     }
 
     // Coachk4 (2026-12-30): the viva room had NO frame in any publish

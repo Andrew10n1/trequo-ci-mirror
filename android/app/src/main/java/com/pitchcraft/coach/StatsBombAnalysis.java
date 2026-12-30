@@ -268,9 +268,10 @@ final class StatsBombAnalysis {
         String reading(boolean german) {
             if (!hasXg) {
                 return german
-                        ? "Kein xG für diesen Schuss aufgezeichnet — die Daten sagen"
+                        ? "Kein xG für diesen Schuss verwertbar aufgezeichnet — die Daten sagen"
                                 + " nicht, wie gut die Chance war."
-                        : "No xG recorded for this shot — the data does not say how good a chance it was.";
+                        : "No xG recorded for this shot that can be used — the data does not say"
+                                + " how good a chance it was.";
             }
             String where = german ? (central ? "zentral" : "aus spitzem Winkel")
                     : (central ? "central" : "wide");
@@ -670,7 +671,8 @@ final class StatsBombAnalysis {
         List<StatsBombStore.Event> ordered = ordered(events);
         for (int i = 0; i < ordered.size(); i++) {
             StatsBombStore.Event e = ordered.get(i);
-            if (e == null || !"Shot".equals(e.type) || !team.equals(e.team) || !e.hasLocation()) continue;
+            if (e == null || !"Shot".equals(e.type) || !team.equals(e.team) || !e.hasLocation()
+                    || !Double.isFinite(e.x) || !Double.isFinite(e.y)) continue;
             double distance = Math.hypot(120.0 - e.x, 40.0 - e.y);
             double angle = goalAngle(e.x, e.y);
             String preceding = "";
@@ -680,8 +682,11 @@ final class StatsBombAnalysis {
                 preceding = precedingAction(prev);
                 break;
             }
-            double xg = e.xg == null ? 0.0 : e.xg.doubleValue();
-            out.add(new ShotContext(e.player, e.minute, e.second, xg, e.xg != null,
+            // hasXg means usable provider xG (finite, 0..1): a NaN/>1/negative
+            // import must read as the refusal above, never as a formatted
+            // "NaN xG" / "most of the time" chance. Recorded 0.00 stays usable.
+            double xg = usableXg(e) ? e.xg.doubleValue() : 0.0;
+            out.add(new ShotContext(e.player, e.minute, e.second, xg, usableXg(e),
                     distance, angle, e.bodyPart, preceding, StatsBombStore.isGoal(e),
                     Math.abs(40.0 - e.y) <= 12.0, e.id == null ? "" : e.id));
         }

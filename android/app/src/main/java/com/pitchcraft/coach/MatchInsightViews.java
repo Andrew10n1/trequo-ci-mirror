@@ -1,24 +1,27 @@
 package com.pitchcraft.coach;
 
 import android.content.Context;
-import android.graphics.drawable.GradientDrawable;
-import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import java.util.List;
 import java.util.Locale;
 
 /**
- * Two small graphic surfaces over engines that already exist and are tested: a verdict chip for
- * {@link StatsBombClaimCheck} and a ranked-bar board for the {@link StatsBombAnalysis} player counts.
- * Both only draw what the engines return — counts and verdict words, no invented figure.
+ * Two graphic surfaces over engines that already exist and are
+ * tested: a claim verdict and a ranked-count board for the
+ * {@link StatsBombAnalysis} player counts (matchlab14 exhibit
+ * redesign). Both only draw what the engines return -- counts
+ * and verdict words, no invented figure. Grammar: muted label,
+ * cream serif head, uncertainty plaque in words EN+DE above
+ * the figures, data only as plaque lines, verdict carried by
+ * words (never green/red/amber, never a pill/dot), gold
+ * nowhere in these rooms.
  */
 final class MatchInsightViews {
     private MatchInsightViews() {}
 
-    /** Word and colour for a {@link StatsBombClaimCheck.Verdict} name; null when the name is empty or unknown. */
+    /** Word for a {@link StatsBombClaimCheck.Verdict} name; null when the name is empty or unknown. */
     static String verdictWord(String verdictName) {
         return verdictWord(verdictName, false);
     }
@@ -38,14 +41,8 @@ final class MatchInsightViews {
         return null;
     }
 
-    private static int verdictColor(String verdictName) {
-        if ("SUPPORTS".equals(verdictName)) return TrequoTheme.SUCCESS;
-        if ("CONTRADICTS".equals(verdictName)) return TrequoTheme.ERROR;
-        if ("INCONCLUSIVE".equals(verdictName)) return TrequoTheme.WARNING;
-        return TrequoTheme.TEXT_MUTED;
-    }
-
-    /** One pill: a colour dot plus the verdict in words (never colour alone). Null for an unknown verdict. */
+    /** Verdict as exhibit plaque: label, serif verdict words,
+     *  uncertainty above the read. Null for an unknown verdict. */
     static View verdictChip(Context c, String verdictName) {
         return verdictChip(c, verdictName, false);
     }
@@ -53,65 +50,50 @@ final class MatchInsightViews {
     static View verdictChip(Context c, String verdictName, boolean german) {
         String word = verdictWord(verdictName, german);
         if (word == null) return null;
-        int color = verdictColor(verdictName);
-        LinearLayout chip = new LinearLayout(c);
-        chip.setOrientation(LinearLayout.HORIZONTAL);
-        chip.setGravity(Gravity.CENTER_VERTICAL);
-        int pad = PremiumUi.dp(c, 12);
-        chip.setPadding(pad, PremiumUi.dp(c, 8), pad, PremiumUi.dp(c, 8));
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(TrequoTheme.SURFACE_DEEP);
-        bg.setCornerRadius(PremiumUi.dp(c, PremiumUi.RADIUS_SMALL_DP));
-        bg.setStroke(PremiumUi.dp(c, 1), color);
-        chip.setBackground(bg);
-        View dot = new View(c);
-        GradientDrawable d = new GradientDrawable();
-        d.setShape(GradientDrawable.OVAL);
-        d.setColor(color);
-        dot.setBackground(d);
-        chip.addView(dot, new LinearLayout.LayoutParams(PremiumUi.dp(c, 10), PremiumUi.dp(c, 10)));
-        TextView label = TrequoUi.text(c, word, PremiumUi.LABEL_SP, TrequoTheme.TEXT, true);
-        label.setLetterSpacing(PremiumUi.LABEL_TRACKING);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1f);
-        lp.leftMargin = PremiumUi.dp(c, 10);
-        chip.addView(label, lp);
-        chip.setContentDescription((german
+        LinearLayout plaque = MatchLabExhibit.plaque(c);
+        plaque.setTag("matchlab-verdict-plaque");
+        plaque.addView(MatchLabExhibit.label(c,
+                MatchLabExhibit.recordWord("verdictLabel", german)));
+        plaque.addView(MatchLabExhibit.head(c, word));
+        plaque.addView(MatchLabExhibit.uncertaintyPlaque(c, german,
+                MatchLabExhibit.recordWord("readBody", german)));
+        plaque.setContentDescription((german
                 ? "Deine Aussage gegen die gespeicherten Ereignisse geprüft: "
                 : "Your claim checked against the stored events: ")
-                + word.toLowerCase(Locale.ROOT));
-        return chip;
+                + word.toLowerCase(Locale.ROOT)
+                + ". " + MatchLabExhibit.recordWord("readBody", german));
+        return plaque;
     }
 
     /**
-     * Ranked bars: the title, then each player's name on its own line over a bar sized to the board's top count.
-     * Null when there is nothing to rank, so a caller never draws an empty board.
+     * Ranked counts as plaque room: label, serif title,
+     * uncertainty above the figures, then each player's name
+     * and count as a plaque data row over a cream bar sized to
+     * the board's top count (share stated in the spoken line).
+     * Null when there is nothing to rank, so a caller never
+     * draws an empty board.
      */
     static View leaderboard(Context c, String title, List<StatsBombAnalysis.PlayerCount> rows) {
         if (rows == null || rows.isEmpty()) return null;
+        boolean german = "de".equals(Locale.getDefault().getLanguage());
         int max = 1;
         for (StatsBombAnalysis.PlayerCount p : rows) max = Math.max(max, p.count);
-        LinearLayout box = new LinearLayout(c);
-        box.setOrientation(LinearLayout.VERTICAL);
-        TextView head = TrequoUi.text(c, title.toUpperCase(Locale.ROOT), PremiumUi.LABEL_SP, TrequoTheme.TEXT_MUTED, true);
-        head.setLetterSpacing(PremiumUi.LABEL_TRACKING);
-        box.addView(head);
+        LinearLayout box = MatchLabExhibit.plaque(c);
+        box.setTag("matchlab-counted-board");
+        box.addView(MatchLabExhibit.label(c,
+                MatchLabExhibit.recordWord("boardLabel", german)));
+        box.addView(MatchLabExhibit.head(c, title));
+        box.addView(MatchLabExhibit.uncertaintyPlaque(c, german,
+                MatchLabExhibit.recordWord("readBody", german)));
         StringBuilder desc = new StringBuilder(title).append(": ");
         for (StatsBombAnalysis.PlayerCount p : rows) {
-            LinearLayout line = new LinearLayout(c);
-            line.setOrientation(LinearLayout.HORIZONTAL);
-            TextView name = TrequoUi.text(c, p.player, PremiumUi.BODY_SP, TrequoTheme.TEXT, false);
-            TextView n = TrequoUi.text(c, String.valueOf(p.count), PremiumUi.BODY_SP, TrequoTheme.TEXT, true);
-            line.addView(name, new LinearLayout.LayoutParams(0, -2, 1f));
-            line.addView(n, new LinearLayout.LayoutParams(-2, -2));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-            lp.topMargin = PremiumUi.dp(c, 8);
-            box.addView(line, lp);
+            box.addView(MatchLabExhibit.dataRow(c, p.player,
+                    String.valueOf(p.count)));
             LinearLayout bar = new LinearLayout(c);
+            bar.setOrientation(LinearLayout.HORIZONTAL);
+            bar.setBackground(MatchLabExhibit.hairlineTop(c));
             View fill = new View(c);
-            GradientDrawable g = new GradientDrawable();
-            g.setColor(PremiumUi.GOLD);
-            g.setCornerRadius(PremiumUi.dp(c, PremiumUi.RADIUS_SMALL_DP));
-            fill.setBackground(g);
+            fill.setBackgroundColor(PremiumUi.CREAM);
             float share = Math.max(0.03f, (float) p.count / max);
             bar.addView(fill, new LinearLayout.LayoutParams(0, PremiumUi.dp(c, 8), share));
             bar.addView(new View(c), new LinearLayout.LayoutParams(0, 1, 1f - share));
@@ -120,7 +102,8 @@ final class MatchInsightViews {
             box.addView(bar, bp);
             desc.append(p.player).append(' ').append(p.count).append("; ");
         }
-        box.setContentDescription(desc.toString());
+        box.setContentDescription(desc.toString()
+                + MatchLabExhibit.recordWord("figuresSpoken", german));
         return box;
     }
 }

@@ -1079,6 +1079,61 @@ final class MatchLabExhibit {
         }
     }
 
+    /** Pure match-record words EN+DE (matchlab14): trends,
+     *  opponent memory, claim verdict, ranked counts and the
+     *  match week are own-record reads stated above their
+     *  figures; small samples and unmade entries are withheld
+     *  in words, selection/best/done are visible words, never
+     *  gold or verdict colour alone. No number invented. */
+    static String recordWord(String key, boolean german) {
+        switch (key) {
+            case "trendsLabel": return german
+                    ? "Die eigene Bilanz" : "Your own record";
+            case "opponentLabel": return german
+                    ? "Gegner-Ged\u00e4chtnis" : "Opponent memory";
+            case "readLabel": return german
+                    ? "Die Lesart" : "The read";
+            case "readBody": return german
+                    ? "Jede Zahl hier kommt aus deinen eigenen "
+                            + "Eintr\u00e4gen, nicht aus einer Messung. "
+                            + "Wenige Spiele tragen kein Urteil \u2014 "
+                            + "was die Eintr\u00e4ge nicht tragen, wird "
+                            + "zur\u00fcckgehalten statt erfunden."
+                    : "Every figure here comes from your own "
+                            + "entries, not from a measurement. A few "
+                            + "matches carry no verdict \u2014 what the "
+                            + "entries cannot carry is withheld rather "
+                            + "than invented.";
+            case "selected": return german
+                    ? "ausgew\u00e4hlt" : "selected";
+            case "best": return german
+                    ? "H\u00f6chster Wert" : "Highest value";
+            case "change": return german
+                    ? "Ver\u00e4nderung" : "Change";
+            case "first": return german ? "Erstes" : "First";
+            case "last": return german ? "Letztes" : "Last";
+            case "verdictLabel": return german
+                    ? "Deine Aussage, gepr\u00fcft"
+                    : "Your claim, checked";
+            case "boardLabel": return german
+                    ? "Gez\u00e4hlte Ereignisse" : "Counted events";
+            case "weekLabel": return german
+                    ? "Die Spielwoche" : "The match week";
+            case "warningLabel": return german
+                    ? "Bitte beachten" : "Please note";
+            case "doneLabel": return german
+                    ? "Eingetragen" : "Logged";
+            case "emptyHead": return german
+                    ? "Noch nichts zu lesen" : "Nothing to read yet";
+            case "nextStep": return german
+                    ? "N\u00e4chster Schritt" : "Next step";
+            case "figuresSpoken": return german
+                    ? "Eigene Eintr\u00e4ge, keine Messung"
+                    : "Your own entries, not a measurement";
+            default: return key;
+        }
+    }
+
     /** Selected-state chrome for a decision/picker row: gold
      *  hairline when selected (the family's one gold), quiet
      *  hairline otherwise. No fill, no box, no radius. */

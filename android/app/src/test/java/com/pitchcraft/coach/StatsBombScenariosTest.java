@@ -336,4 +336,78 @@ public class StatsBombScenariosTest {
             assertFalse(s.id + " has '1 yards'", t.matches("(?s).*[^\\d.]1 yards.*"));
         }
     }
+
+    private static StatsBombStore.Event shot(int minute, Double xg, String outcome,
+                                             String playPattern) {
+        StatsBombStore.Event e = new StatsBombStore.Event();
+        e.id = "t" + minute;
+        e.index = minute;
+        e.minute = minute;
+        e.type = "Shot";
+        e.team = "France";
+        e.player = "Tester";
+        e.x = 105.0;
+        e.y = 40.0;
+        e.outcome = outcome;
+        e.xg = xg;
+        e.bodyPart = "Right Foot";
+        e.playPattern = playPattern;
+        return e;
+    }
+
+    @Test
+    public void invalidProviderXgNeverBecomesAChanceOrATotal() {
+        // Best chance: 1.5/NaN imports are not probabilities; the valid
+        // 0.25 shot is the best chance, and its context reading refuses
+        // the invalid ones in EN+DE instead of formatting "NaN xG".
+        List<StatsBombStore.Event> best = new ArrayList<>();
+        best.add(shot(10, 1.5, "Saved", "Regular Play"));
+        best.add(shot(20, 0.25, "Saved", "Regular Play"));
+        best.add(shot(30, Double.NaN, "Saved", "Regular Play"));
+        List<StatsBombScenarios.Scenario> list = StatsBombScenarios.scenarios(
+                best, "France", "Croatia", "France v Croatia 2018", "test fixture");
+        StatsBombScenarios.Scenario chance =
+                find(list, "sb:france-v-croatia-2018:shot-france-20");
+        assertTrue(chance.title.contains("0.25 xG"));
+        List<StatsBombAnalysis.ShotContext> ctx =
+                StatsBombAnalysis.xgContext(best, "France");
+        assertEquals(3, ctx.size());
+        assertFalse(ctx.get(0).hasXg);
+        assertTrue(ctx.get(1).hasXg);
+        assertFalse(ctx.get(2).hasXg);
+        assertTrue(ctx.get(0).reading().contains("No xG recorded for this shot"));
+        assertTrue(ctx.get(0).reading(true).contains("Kein xG für diesen Schuss"));
+        assertFalse(ctx.get(2).reading().contains("NaN"));
+        for (StatsBombStore.MapPoint point : StatsBombStore.shotMap(best, "France")) {
+            assertTrue(Double.isFinite(point.xg) && point.xg >= 0.0 && point.xg <= 1.0);
+        }
+        // Set piece: all-unknown xG reads "xG unknown" with coverage,
+        // never a fake 0.00 total.
+        List<StatsBombStore.Event> corners = new ArrayList<>();
+        corners.add(shot(35, null, "Saved", "From Corner"));
+        corners.add(shot(36, 2.0, "Off T", "From Corner"));
+        StatsBombScenarios.Scenario setPiece = find(
+                StatsBombScenarios.scenarios(corners, "France", "Croatia",
+                        "France v Croatia 2018", "test fixture"),
+                "sb:france-v-croatia-2018:setpiece-france-from-corner-35");
+        assertTrue(setPiece.setup, setPiece.setup.contains("xG unknown"));
+        assertTrue(setPiece.setup, setPiece.setup.contains("xG covers 0 of 2 shots"));
+        assertTrue(setPiece.strongOption().text.contains("xG unknown"));
+        assertFalse(setPiece.setup.contains("0.00 xG"));
+        // Finishing: unknown-xG shots (incl. a goal) sit outside both
+        // counts, stated; the gap is read on usable shots only.
+        List<StatsBombStore.Event> finish = new ArrayList<>();
+        double[] usable = {0.5, 0.5, 0.5, 0.25, 0.25};
+        for (int i = 0; i < usable.length; i++) {
+            finish.add(shot((i + 1) * 10, usable[i], "Saved", "Regular Play"));
+        }
+        finish.add(shot(60, null, "Goal", "Regular Play"));
+        finish.add(shot(70, 9.0, "Saved", "Regular Play"));
+        StatsBombScenarios.Scenario gap = find(
+                StatsBombScenarios.scenarios(finish, "France", "Croatia",
+                        "France v Croatia 2018", "test fixture"),
+                "sb:france-v-croatia-2018:xggoals-france");
+        assertTrue(gap.check, gap.check.contains("2.00 xG from 5 shots, 0 goals"));
+        assertTrue(gap.setup, gap.setup.contains("2 shot(s) without usable provider xG"));
+    }
 }

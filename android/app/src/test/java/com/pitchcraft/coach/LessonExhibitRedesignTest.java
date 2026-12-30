@@ -286,4 +286,46 @@ public class LessonExhibitRedesignTest {
                 && ((TextView) back).getText().toString()
                         .contains("Assessment result"));
     }
+
+    @Test public void openingAndWayfindingAreExhibit() {
+        MainActivity a = HubSmokeSupport.boot();
+        a.learn.openLesson("f-13", 1);
+        ShadowLooper.idleMainLooper();
+        assertNotNull("framed opening artwork",
+                tagged(a.body, "lesson.reader-hero"));
+        View artwork = tagged(a.body, "lesson-opening-artwork");
+        assertNotNull("opening artwork kept", artwork);
+        assertTrue("opening artwork duotone-graded",
+                artwork instanceof ImageView
+                        && ((ImageView) artwork).getColorFilter() != null);
+        View headline = tagged(a.body, "lesson-opening-headline");
+        assertNotNull("serif lesson title under the frame", headline);
+        assertTrue("lesson title kept in words",
+                headline instanceof TextView
+                        && ((TextView) headline).getText().length() > 0);
+        assertNotNull("opening caption in words",
+                tagged(a.body, "lesson-opening-caption"));
+        assertNotNull("journey index plaque",
+                tagged(a.body, "learn.journey-strip"));
+        for (int i = 0; i < 4; i++) {
+            View stop = tagged(a.body, "learn.journey-stop-" + i);
+            assertNotNull("journey stop " + i + " in words", stop);
+            assertTrue("journey stop " + i + " 56dp floor",
+                    stop.getMinimumHeight() >= PremiumUi.dp(a, 56));
+            assertTrue("journey stop " + i + " named for TalkBack",
+                    stop.getContentDescription() != null
+                            && stop.getContentDescription().length() > 0);
+        }
+        a.learn.openLesson("f-13");
+        ShadowLooper.idleMainLooper();
+        View railCell = tagged(a.body, "scene-rail-1");
+        assertNotNull("scene rail cell kept", railCell);
+        assertTrue("scene rail cell clickable", railCell.isClickable());
+        assertTrue("scene rail TalkBack names the scene in words",
+                railCell.getContentDescription() != null
+                        && (railCell.getContentDescription().toString()
+                                .startsWith("Scene 1")
+                            || railCell.getContentDescription().toString()
+                                .startsWith("Szene 1")));
+    }
 }

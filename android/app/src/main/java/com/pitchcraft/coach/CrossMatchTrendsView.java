@@ -19,13 +19,16 @@ import java.util.Map;
  * 12 Dec 2026; logic, metric set, labels and honesty rules unchanged from
  * transform lane 7b / Lane C).
  *
- * <p>Broadcast chart theatre: ghost-dot hero, metric plates, a dots-only
- * chart on a deep pitch-grid plate, first/change/last as giant numerals, then
- * one value-bar row per match and opponent-memory plates with W/D/L pips.
+ * <p>Exhibit room (matchlab14): muted label, huge cream serif
+ * head, uncertainty plaque in words EN+DE above every figure,
+ * metric choice as plaque tabs (selected word visible, gold
+ * once as its hairline), chart framed as artwork, first/change/
+ * last and every match/opponent fact as plaque lines -- data
+ * only as plaque, never cockpit plates or gold numerals.
  * The small-n rule is enforced by {@link TrendReading} and drawn, not just
  * stated: one match is a single dot, two matches are two dots, never a line,
  * at any count. The change from first to last is a signed numeral, never a
- * slope. The best value reads gold. No totals, no averages-as-identity.
+ * slope. The best value is named in words. No totals, no averages-as-identity.
  * Sample honesty: the own-record stamp (Lane C, P3-3) and the reading line
  * stay visible beside the chart they qualify.
  */
@@ -45,23 +48,28 @@ final class CrossMatchTrendsView {
             if (s != null) latestEntry = Math.max(latestEntry, s.at);
         }
 
-        LinearLayout heroCopy = ArchiveTrainerStage.column(c);
-        heroCopy.addView(PremiumUi.kicker(c,
-                c.getString(R.string.studio_trends_title).toUpperCase(Locale.ROOT)));
-        heroCopy.addView(ArchiveTrainerStage.display(c,
-                c.getString(R.string.studio_trends_caption),
-                PremiumUi.HEADLINE_SP, TrequoTheme.TEXT),
-                ArchiveTrainerStage.matchWrap(8, c));
-        View hero = ArchiveTrainerStage.ghostHero(c, "• • •", heroCopy);
+        boolean german = "de".equals(Locale.getDefault().getLanguage());
+        LinearLayout hero = MatchLabExhibit.plaque(c);
+        hero.setTag("matchlab-trends-room");
+        hero.addView(MatchLabExhibit.label(c,
+                MatchLabExhibit.recordWord("trendsLabel", german)));
+        hero.addView(MatchLabExhibit.displayHead(c,
+                c.getString(R.string.studio_trends_title)));
+        hero.addView(MatchLabExhibit.uncertaintyPlaque(c, german,
+                MatchLabExhibit.recordWord("readBody", german)));
+        hero.addView(MatchLabExhibit.plaqueLine(c,
+                MatchLabExhibit.recordWord("readLabel", german),
+                c.getString(R.string.studio_trends_caption)));
         hero.setContentDescription(c.getString(R.string.studio_trends_title)
-                + ". " + c.getString(R.string.studio_trends_caption));
+                + ". " + c.getString(R.string.studio_trends_caption)
+                + ". " + MatchLabExhibit.recordWord("readBody", german));
         box.addView(hero);
         ArchiveTrainerStage.entrance(hero, 0);
         box.addView(VerifiedStampView.create(c, DatasetColophon.ownRecord(latestEntry,
                 c.getString(R.string.studio_stamp_own_source_trends))));
 
         if (matches.isEmpty()) {
-            View empty = ArchiveTrainerStage.emptyPlate(c,
+            View empty = MatchLabExhibit.emptyPlaque(c,
                     c.getString(R.string.studio_trends_empty_title),
                     c.getString(R.string.studio_trends_empty));
             box.addView(empty, ArchiveTrainerStage.matchWrap(12, c));
@@ -71,33 +79,22 @@ final class CrossMatchTrendsView {
             LinearLayout table = ArchiveTrainerStage.column(c);
             final String[] metric = {METRICS[0]};
             LinearLayout picker = new LinearLayout(c);
-            picker.setOrientation(LinearLayout.HORIZONTAL);
+            picker.setOrientation(LinearLayout.VERTICAL);
+            picker.setTag("matchlab-trends-picker");
             for (String m : METRICS) {
                 final String chosen = m;
-                TextView button = ArchiveTrainerStage.text(c, metricLabel(c, m),
-                        PremiumUi.BODY_SP, TrequoTheme.TEXT_SECONDARY, true);
-                button.setGravity(Gravity.CENTER);
-                button.setMinHeight(PremiumUi.dp(c, PremiumUi.TOUCH_DP));
-                button.setClickable(true);
-                TrequoA11y.buttonRole(button);
-                button.setFocusable(true);
-                button.setContentDescription(metricLabel(c, m));
-                ArchiveTrainerStage.applyOption(c, button, METRICS[0].equals(m));
-                if (METRICS[0].equals(m)) button.setTextColor(PremiumUi.GOLD);
-                button.setOnClickListener(v -> {
-                    metric[0] = chosen;
-                    rebuildTable(c, table, history, chosen);
-                    // Restyle the picker: the chosen metric reads gold on a gold border.
-                    for (int i = 0; i < picker.getChildCount(); i++) {
-                        TextView b = (TextView) picker.getChildAt(i);
-                        boolean sel = METRICS[i].equals(metric[0]);
-                        b.setTextColor(sel ? PremiumUi.GOLD : TrequoTheme.TEXT_SECONDARY);
-                        ArchiveTrainerStage.applyOption(c, b, sel);
-                    }
-                });
-                LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(0, -2, 1);
-                bp.rightMargin = PremiumUi.dp(c, 8);
-                picker.addView(button, bp);
+                TextView button = MatchLabExhibit.choiceTab(c,
+                        metricLabel(c, m), METRICS[0].equals(m), german,
+                        () -> {
+                            metric[0] = chosen;
+                            rebuildTable(c, table, history, chosen);
+                            restylePicker(c, picker, metric[0], german);
+                        });
+                if (METRICS[0].equals(m)) {
+                    button.setText(metricLabel(c, m) + " \u00b7 "
+                            + MatchLabExhibit.recordWord("selected", german));
+                }
+                picker.addView(button);
             }
             box.addView(picker, ArchiveTrainerStage.matchWrap(12, c));
             ArchiveTrainerStage.entrance(picker, 1);
@@ -106,7 +103,17 @@ final class CrossMatchTrendsView {
         }
 
         // Opponent memory: one plate per opponent, from the same archive.
-        box.addView(PremiumUi.sectionHead(c, "§", c.getString(R.string.studio_opponent_title)));
+        boolean germanRoom = "de".equals(Locale.getDefault().getLanguage());
+        LinearLayout opponentRoom = MatchLabExhibit.plaque(c);
+        opponentRoom.setTag("matchlab-opponent-room");
+        opponentRoom.addView(MatchLabExhibit.label(c,
+                MatchLabExhibit.recordWord("opponentLabel", germanRoom)));
+        opponentRoom.addView(MatchLabExhibit.head(c,
+                c.getString(R.string.studio_opponent_title)));
+        opponentRoom.addView(MatchLabExhibit.plaqueLine(c,
+                MatchLabExhibit.recordWord("readLabel", germanRoom),
+                MatchLabExhibit.recordWord("readBody", germanRoom)));
+        box.addView(opponentRoom);
         Map<String, MatchHistoryStore.OpponentCard> cards = new LinkedHashMap<>();
         for (MatchHistoryStore.Summary s : matches) {
             if (s.opponent == null || s.opponent.isEmpty()) continue;
@@ -117,7 +124,7 @@ final class CrossMatchTrendsView {
             }
         }
         if (cards.isEmpty()) {
-            View empty = ArchiveTrainerStage.emptyPlate(c,
+            View empty = MatchLabExhibit.emptyPlaque(c,
                     c.getString(R.string.studio_opponent_empty_title),
                     c.getString(R.string.studio_opponent_empty));
             box.addView(empty);
@@ -133,13 +140,34 @@ final class CrossMatchTrendsView {
         return box;
     }
 
+    /** Picker restyle: cream chosen under the one gold hairline,
+     *  selected word visible + spoken EN+DE, muted otherwise. */
+    private static void restylePicker(Context c, LinearLayout picker,
+            String metric, boolean german) {
+        for (int i = 0; i < picker.getChildCount(); i++) {
+            TextView b = (TextView) picker.getChildAt(i);
+            boolean sel = METRICS[i].equals(metric);
+            b.setText(metricLabel(c, METRICS[i]) + (sel ? " \u00b7 "
+                    + MatchLabExhibit.recordWord("selected", german) : ""));
+            b.setTextColor(sel ? PremiumUi.CREAM : TrequoTheme.TEXT_MUTED);
+            MatchLabExhibit.rowChrome(b, sel);
+            b.setContentDescription(metricLabel(c, METRICS[i])
+                    + (sel ? ", " + MatchLabExhibit.recordWord(
+                            "selected", german) : ""));
+        }
+    }
+
     private static void rebuildTable(Context c, LinearLayout table, MatchHistoryStore history, String metric) {
         table.removeAllViews();
         List<MatchHistoryStore.TrendPoint> points = history.trend(metric);
         int kind = TrendReading.kind(points);
-        // The reading line is the honesty label: visible, beside the chart.
-        TextView reading = ArchiveTrainerStage.caption(c, readingText(c, points, kind));
-        table.addView(reading, ArchiveTrainerStage.matchWrap(12, c));
+        boolean german = "de".equals(Locale.getDefault().getLanguage());
+        // The reading line is the honesty label: visible, beside the chart,
+        // as a plaque line above the framed artwork.
+        table.addView(MatchLabExhibit.plaqueLine(c,
+                MatchLabExhibit.recordWord("readLabel", german),
+                readingText(c, points, kind)),
+                ArchiveTrainerStage.matchWrap(12, c));
         if (points.isEmpty()) return;
 
         double best = Double.NEGATIVE_INFINITY;
@@ -154,21 +182,31 @@ final class CrossMatchTrendsView {
         }
         View chart = ArchiveTrainerStage.dotChart(c, values, bestIndex,
                 metricLabel(c, metric) + ". " + readingText(c, points, kind));
-        table.addView(chart, ArchiveTrainerStage.matchWrap(12, c));
-        ArchiveTrainerStage.entrance(chart, 1);
+        LinearLayout frame = MatchLabExhibit.artworkFrame(c,
+                metricLabel(c, metric));
+        frame.addView(chart);
+        table.addView(frame, ArchiveTrainerStage.matchWrap(12, c));
+        ArchiveTrainerStage.entrance(frame, 1);
 
         if (kind == TrendReading.MANY) {
             MatchHistoryStore.TrendPoint first = points.get(0);
             MatchHistoryStore.TrendPoint last = points.get(points.size() - 1);
-            table.addView(PremiumUi.statRow(c, new String[][]{
-                    {TrendReading.formatValue(first.value),
-                            new SimpleDateFormat("d MMM", Locale.UK).format(new Date(first.at))
-                                    .toUpperCase(Locale.ROOT)},
-                    {TrendReading.formatChange(TrendReading.change(points)), "Δ"},
-                    {TrendReading.formatValue(last.value),
-                            new SimpleDateFormat("d MMM", Locale.UK).format(new Date(last.at))
-                                    .toUpperCase(Locale.ROOT)},
-            }));
+            LinearLayout figures = MatchLabExhibit.plaque(c);
+            figures.setTag("matchlab-trends-figures");
+            figures.addView(MatchLabExhibit.dataRow(c,
+                    MatchLabExhibit.recordWord("first", german) + " \u00b7 "
+                            + new SimpleDateFormat("d MMM", Locale.UK)
+                                    .format(new Date(first.at)),
+                    TrendReading.formatValue(first.value)));
+            figures.addView(MatchLabExhibit.dataRow(c,
+                    MatchLabExhibit.recordWord("change", german),
+                    TrendReading.formatChange(TrendReading.change(points))));
+            figures.addView(MatchLabExhibit.dataRow(c,
+                    MatchLabExhibit.recordWord("last", german) + " \u00b7 "
+                            + new SimpleDateFormat("d MMM", Locale.UK)
+                                    .format(new Date(last.at)),
+                    TrendReading.formatValue(last.value)));
+            table.addView(figures);
         }
         for (int i = 0; i < points.size(); i++) {
             MatchHistoryStore.TrendPoint p = points.get(i);
@@ -192,17 +230,19 @@ final class CrossMatchTrendsView {
         }
     }
 
-    /** One dot as a row: date numeral, opponent, value bar, value numeral (gold = best). */
+    /** One dot as a plaque row: date, opponent, value bar, cream
+     *  value; best named in words, never gold. */
     private static LinearLayout dotRow(Context c, MatchHistoryStore.TrendPoint p,
                                        boolean best, float share) {
-        LinearLayout plate = ArchiveTrainerStage.raisedPlate(c, best);
+        boolean german = "de".equals(Locale.getDefault().getLanguage());
+        LinearLayout plate = MatchLabExhibit.plaque(c);
         LinearLayout row = new LinearLayout(c);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout dateBox = ArchiveTrainerStage.column(c);
         dateBox.addView(ArchiveTrainerStage.display(c,
                 new SimpleDateFormat("d", Locale.UK).format(new Date(p.at)),
-                PremiumUi.TITLE_SP, best ? PremiumUi.GOLD : TrequoTheme.TEXT_MUTED));
+                PremiumUi.TITLE_SP, TrequoTheme.TEXT_MUTED));
         TextView mon = ArchiveTrainerStage.text(c,
                 new SimpleDateFormat("MMM", Locale.UK).format(new Date(p.at))
                         .toUpperCase(Locale.ROOT),
@@ -212,25 +252,30 @@ final class CrossMatchTrendsView {
         row.addView(dateBox, new LinearLayout.LayoutParams(
                 PremiumUi.dp(c, 52), -2));
         LinearLayout copy = ArchiveTrainerStage.column(c);
-        copy.addView(ArchiveTrainerStage.text(c, p.opponent,
+        copy.addView(ArchiveTrainerStage.text(c, p.opponent + (best
+                        ? " \u00b7 " + MatchLabExhibit.recordWord("best", german)
+                        : ""),
                 PremiumUi.BODY_SP, TrequoTheme.TEXT, true));
-        copy.addView(ArchiveTrainerStage.valueBar(c, share, best),
+        copy.addView(ArchiveTrainerStage.valueBar(c, share, false),
                 ArchiveTrainerStage.matchWrap(8, c));
         row.addView(copy, new LinearLayout.LayoutParams(0, -2, 1f));
         TextView value = ArchiveTrainerStage.display(c, TrendReading.formatValue(p.value),
-                PremiumUi.NUMERAL_SP, best ? PremiumUi.GOLD : TrequoTheme.TEXT);
+                PremiumUi.NUMERAL_SP, TrequoTheme.TEXT);
         LinearLayout.LayoutParams valueLp = new LinearLayout.LayoutParams(-2, -2);
         valueLp.leftMargin = PremiumUi.dp(c, PremiumUi.BLOCK_GAP_DP);
         row.addView(value, valueLp);
         plate.addView(row);
         plate.setContentDescription(new SimpleDateFormat("d MMMM yyyy", Locale.UK).format(new Date(p.at))
-                + ". " + p.opponent + ". " + TrendReading.formatValue(p.value));
+                + ". " + p.opponent + (best ? ". "
+                        + MatchLabExhibit.recordWord("best", german) : "")
+                + ". " + TrendReading.formatValue(p.value));
         return plate;
     }
 
-    /** Opponent-memory plate: name headline, matches numeral, W/D/L pips, last result, note. */
+    /** Opponent-memory plaque: serif name, cream matches count,
+     *  record + W/D/L pips + note as plaque lines, gold nowhere. */
     private static LinearLayout opponentPlate(Context c, MatchHistoryStore.OpponentCard card) {
-        LinearLayout plate = ArchiveTrainerStage.theatre(c, 0);
+        LinearLayout plate = MatchLabExhibit.plaque(c);
         LinearLayout row = new LinearLayout(c);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -249,7 +294,7 @@ final class CrossMatchTrendsView {
         LinearLayout countBox = ArchiveTrainerStage.column(c);
         countBox.setGravity(Gravity.END);
         TextView count = ArchiveTrainerStage.display(c, String.valueOf(card.matches),
-                PremiumUi.NUMERAL_SP, PremiumUi.GOLD);
+                PremiumUi.NUMERAL_SP, TrequoTheme.TEXT);
         count.setGravity(Gravity.END);
         countBox.addView(count);
         TextView label = ArchiveTrainerStage.text(c,
@@ -263,9 +308,9 @@ final class CrossMatchTrendsView {
         row.addView(countBox, countLp);
         plate.addView(row);
         if (card.latestNote != null && !card.latestNote.isEmpty()) {
-            TextView note = ArchiveTrainerStage.caption(c, "“" + card.latestNote + "”");
-            note.setTypeface(EditorialUi.italic(c));
-            plate.addView(note, ArchiveTrainerStage.matchWrap(10, c));
+            plate.addView(MatchLabExhibit.plaqueLine(c, null,
+                    "\u201c" + card.latestNote + "\u201d"),
+                    ArchiveTrainerStage.matchWrap(10, c));
         }
         plate.setContentDescription(card.opponent + ". " + card.matches + " "
                 + c.getString(R.string.studio_opponent_matches) + ". " + record

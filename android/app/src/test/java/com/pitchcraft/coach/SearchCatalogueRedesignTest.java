@@ -292,7 +292,7 @@ public class SearchCatalogueRedesignTest {
                 String.valueOf(clear.getContentDescription()));
         List<View> proves = tagged(a, "search-action-prove");
         assertFalse("entries render DE", proves.isEmpty());
-        assertEquals("Beweisen\n60 s",
+        assertEquals("Beweisen \u00b7 60 s \u2192",
                 ((TextView) proves.get(0)).getText().toString());
         AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
     }
@@ -338,9 +338,10 @@ public class SearchCatalogueRedesignTest {
         ShadowLooper.idleMainLooper();
         awaitIndex(a);
         assertNotNull("head frame", a.body.findViewWithTag("search-head-frame"));
-        TextView kicker = (TextView) a.body.findViewWithTag("search-exhibit-kicker");
+        TextView kicker = (TextView) a.body.findViewWithTag("search-catalogue-label");
         assertNotNull(kicker);
-        assertEquals("Exhibit 01 \u00b7 Search", kicker.getText().toString());
+        assertEquals("Catalogue \u00b7 Exhibit 01 \u00b7 Search",
+                kicker.getText().toString());
         assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
         EditText field = (EditText) a.body.findViewWithTag("search-field");
         field.setText("pressing");
@@ -377,8 +378,8 @@ public class SearchCatalogueRedesignTest {
         ShadowLooper.idleMainLooper();
         awaitIndex(a);
         assertNotNull("head frame", a.body.findViewWithTag("search-head-frame"));
-        assertNotNull("exhibit kicker",
-                a.body.findViewWithTag("search-exhibit-kicker"));
+        assertNotNull("catalogue plaque line",
+                a.body.findViewWithTag("search-catalogue-label"));
         assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
         EditText field = (EditText) a.body.findViewWithTag("search-field");
         assertEquals(GlobalSearchScreen.fieldHint(false),
@@ -400,9 +401,10 @@ public class SearchCatalogueRedesignTest {
             ShadowLooper.idleMainLooper();
             Thread.sleep(100);
         }
-        TextView kicker = (TextView) a.body.findViewWithTag("search-exhibit-kicker");
+        TextView kicker = (TextView) a.body.findViewWithTag("search-catalogue-label");
         assertNotNull(kicker);
-        assertEquals("Exponat 01 \u00b7 Suche", kicker.getText().toString());
+        assertEquals("Katalog \u00b7 Exponat 01 \u00b7 Suche",
+                kicker.getText().toString());
         assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
         AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
     }
@@ -833,9 +835,9 @@ public class SearchCatalogueRedesignTest {
                         "Kompakt", true));
         assertTrue(GlobalSearchScreen.clockUrgent(10));
         assertFalse(GlobalSearchScreen.clockUrgent(11));
-        assertEquals("Clear \u00d7",
+        assertEquals("Clear",
                 GlobalSearchScreen.clearExitLabel(false));
-        assertEquals("L\u00f6schen \u00d7",
+        assertEquals("L\u00f6schen",
                 GlobalSearchScreen.clearExitLabel(true));
         assertEquals("Why", GlobalSearchScreen.verdictWhyLabel(false));
         assertEquals("Warum", GlobalSearchScreen.verdictWhyLabel(true));
@@ -905,7 +907,7 @@ public class SearchCatalogueRedesignTest {
         assertEquals("01 \u00b7 Find", ((TextView) step).getText().toString());
         View clear = a.body.findViewWithTag("search-clear");
         assertNotNull("clear renders", clear);
-        assertEquals("Clear \u00d7", ((TextView) clear).getText().toString());
+        assertEquals("Clear", ((TextView) clear).getText().toString());
         assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
         assertTrue(tagged(a, "search-concept-row").size() >= 3);
     }
@@ -1073,7 +1075,7 @@ public class SearchCatalogueRedesignTest {
                 tagged(a, "search-sequence-step").isEmpty());
         View clear = a.body.findViewWithTag("search-clear");
         assertNotNull("clear renders", clear);
-        assertEquals("Clear \u00d7", ((TextView) clear).getText().toString());
+        assertEquals("Clear", ((TextView) clear).getText().toString());
         assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
         assertTrue(tagged(a, "search-concept-row").size() >= 3);
     }
@@ -1482,8 +1484,8 @@ public class SearchCatalogueRedesignTest {
                 GlobalSearchScreen.optionIndexLabel(0, "Compact"));
         assertEquals("D \u00b7 Kompakt",
                 GlobalSearchScreen.optionIndexLabel(3, "Kompakt"));
-        assertEquals("Clear \u00d7", GlobalSearchScreen.clearExitLabel(false));
-        assertEquals("L\u00f6schen \u00d7",
+        assertEquals("Clear", GlobalSearchScreen.clearExitLabel(false));
+        assertEquals("L\u00f6schen",
                 GlobalSearchScreen.clearExitLabel(true));
         assertTrue(GlobalSearchScreen.proveExitStrong(1));
         assertFalse(GlobalSearchScreen.proveExitStrong(2));
@@ -1526,7 +1528,7 @@ public class SearchCatalogueRedesignTest {
                     ((TextView) prove).getText().toString());
         }
         TextView clear = (TextView) a.body.findViewWithTag("search-clear");
-        assertEquals("clear named in words", "Clear \u00d7",
+        assertEquals("clear named in words", "Clear",
                 clear.getText().toString());
         for (View prove : tagged(a, "search-action-prove")) {
             prove.performClick();
@@ -1587,7 +1589,7 @@ public class SearchCatalogueRedesignTest {
         field.setText("pressing");
         ShadowLooper.idleMainLooper();
         TextView clear = (TextView) a.body.findViewWithTag("search-clear");
-        assertEquals("DE clear named in words", "L\u00f6schen \u00d7",
+        assertEquals("DE clear named in words", "L\u00f6schen",
                 clear.getText().toString());
         assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
         AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
@@ -1719,6 +1721,148 @@ public class SearchCatalogueRedesignTest {
                 route.getText().toString());
         assertNotNull("cover plate framed DE",
                 a.body.findViewWithTag("search-head-frame").getBackground());
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+    }
+
+    /** Chrome-band threshold + dock-clear rhythm (search14):
+        mirror frames train61 showed the right-aligned Catalogue
+        title colliding with the floating search/TQ pair at
+        320dp/XL and the index starting sliced above an
+        oversized dock. Pins the pure geometry that removes
+        both. Pure. */
+    @Test public void chromeBandRules() {
+        assertEquals(116, GlobalSearchScreen.CHROME_PAIR_RESERVE_DP);
+        assertEquals(58, GlobalSearchScreen.CHROME_BAND_DP);
+        assertEquals("Catalogue \u00b7 Exhibit 01 \u00b7 Search",
+                GlobalSearchScreen.catalogueTitleLabel(false));
+        assertEquals("Katalog \u00b7 Exponat 01 \u00b7 Suche",
+                GlobalSearchScreen.catalogueTitleLabel(true));
+        assertTrue(GlobalSearchScreen.compactRoom(320, 1f));
+        assertTrue(GlobalSearchScreen.compactRoom(411, 2f));
+        assertTrue(GlobalSearchScreen.compactRoom(411, 1.3f));
+        assertFalse(GlobalSearchScreen.compactRoom(411, 1f));
+        assertFalse(GlobalSearchScreen.compactRoom(0, 1f));
+        assertEquals(8, GlobalSearchScreen.platePadVerticalDp(true));
+        assertEquals(12, GlobalSearchScreen.platePadVerticalDp(false));
+        float xl = GlobalSearchScreen.headlineSp(320, 2f);
+        assertTrue("compact headline effective <= 32sp: " + xl,
+                xl * 2f <= 32.001f);
+        assertEquals(34f, GlobalSearchScreen.headlineSp(411, 1f), 0.001f);
+        assertEquals(52, GlobalSearchScreen.fieldMinHeightDp(true));
+        assertEquals(60, GlobalSearchScreen.fieldMinHeightDp(false));
+        assertEquals(8, GlobalSearchScreen.ledgerTopPadDp(true));
+        assertEquals(14, GlobalSearchScreen.ledgerTopPadDp(false));
+        assertEquals(12, GlobalSearchScreen.groupHeadTopPadDp(true));
+        assertEquals(20, GlobalSearchScreen.groupHeadTopPadDp(false));
+        assertEquals(60, GlobalSearchScreen.conceptRowMinDp(0, true));
+        assertEquals(52, GlobalSearchScreen.conceptRowMinDp(1, true));
+        assertEquals(68, GlobalSearchScreen.conceptRowMinDp(0, false));
+        assertEquals(56, GlobalSearchScreen.conceptRowMinDp(1, false));
+        assertEquals(56, GlobalSearchScreen.optionRowMinDp(true));
+        assertEquals(64, GlobalSearchScreen.optionRowMinDp(false));
+        assertEquals(8, GlobalSearchScreen.wallEndPadVerticalDp(true));
+        assertEquals(12, GlobalSearchScreen.wallEndPadVerticalDp(false));
+        // Touch floors never drop under 48dp in the compact room.
+        assertTrue(GlobalSearchScreen.conceptRowMinDp(1, true) >= 48);
+        assertTrue(GlobalSearchScreen.optionRowMinDp(true) >= 48);
+        assertTrue(GlobalSearchScreen.fieldMinHeightDp(true) >= 48);
+    }
+
+    /** Render assertions (411): rail holds Back alone with the
+        chrome pair's width reserved empty at the end, catalogue
+        title is the cover plate's plaque line, gold once. */
+    @Test public void chromeBandRenders411() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        float density = a.getResources().getDisplayMetrics().density;
+        View rail = a.body.findViewWithTag("search-rail");
+        assertNotNull("rail", rail);
+        assertEquals("rail holds Back alone", 1,
+                ((ViewGroup) rail).getChildCount());
+        assertTrue("chrome reserve at rail end: " + rail.getPaddingRight(),
+                rail.getPaddingRight()
+                        >= GlobalSearchScreen.CHROME_PAIR_RESERVE_DP * density - 1);
+        assertTrue("rail is the chrome band: " + rail.getMinimumHeight(),
+                rail.getMinimumHeight()
+                        >= GlobalSearchScreen.CHROME_BAND_DP * density - 1);
+        TextView title = (TextView) a.body.findViewWithTag(
+                "search-catalogue-label");
+        assertNotNull("catalogue title", title);
+        assertEquals(GlobalSearchScreen.catalogueTitleLabel(false),
+                title.getText().toString());
+        assertTrue("title inside cover plate, below the band",
+                hasAncestorTag(title, "search-head-frame"));
+        assertEquals("title spoken whole",
+                GlobalSearchScreen.catalogueTitleLabel(false),
+                String.valueOf(title.getContentDescription()));
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        assertTrue(tagged(a, "search-concept-row").size() >= 3);
+    }
+
+    /** Render assertions (320dp/XL): no title in the chrome
+        band, compact headline/field, concept index starts,
+        gold once. */
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void chromeBandRenders320Xl() throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        float density = a.getResources().getDisplayMetrics().density;
+        View rail = a.body.findViewWithTag("search-rail");
+        assertEquals("rail holds Back alone narrow", 1,
+                ((ViewGroup) rail).getChildCount());
+        assertTrue("chrome reserve narrow",
+                rail.getPaddingRight()
+                        >= GlobalSearchScreen.CHROME_PAIR_RESERVE_DP * density - 1);
+        TextView title = (TextView) a.body.findViewWithTag(
+                "search-catalogue-label");
+        assertTrue("title in cover plate narrow",
+                hasAncestorTag(title, "search-head-frame"));
+        assertEquals("title wraps whole narrow", 2, title.getMaxLines());
+        TextView headline = (TextView) a.body.findViewWithTag("search-headline");
+        assertTrue("headline effective <= 32sp narrow: "
+                        + headline.getTextSize() / density,
+                headline.getTextSize() / density <= 32.5f);
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        assertTrue("compact field floor narrow",
+                field.getMinimumHeight()
+                        <= GlobalSearchScreen.fieldMinHeightDp(true) * density + 1);
+        assertTrue(tagged(a, "search-concept-row").size() >= 3);
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (DE 320dp): German catalogue plaque
+        line in the cover plate, Back alone in the band, gold
+        once, never silent English. */
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void chromeBandRendersDe320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        for (int i = 0; i < 100
+                && tagged(a, "search-concept-row").size() < 3; i++) {
+            ShadowLooper.idleMainLooper();
+            Thread.sleep(100);
+        }
+        assertTrue("DE 320 concept index settled",
+                tagged(a, "search-concept-row").size() >= 3);
+        View rail = a.body.findViewWithTag("search-rail");
+        assertEquals("rail holds Back alone DE", 1,
+                ((ViewGroup) rail).getChildCount());
+        TextView title = (TextView) a.body.findViewWithTag(
+                "search-catalogue-label");
+        assertEquals(GlobalSearchScreen.catalogueTitleLabel(true),
+                title.getText().toString());
+        assertTrue("DE title in cover plate",
+                hasAncestorTag(title, "search-head-frame"));
         assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
         AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
     }

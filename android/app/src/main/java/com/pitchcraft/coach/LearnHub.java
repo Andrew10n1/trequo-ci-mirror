@@ -818,57 +818,106 @@ final class LearnHub {
                 a.getString(R.string.learn_catalogue_journey_lesson),
                 a.getString(R.string.learn_catalogue_journey_study),
                 a.getString(R.string.learn_catalogue_journey_decision)};
-        LinearLayout strip = a.row(a);
-        strip.setTag("learn.journey-strip");
-        strip.setGravity(Gravity.CENTER_VERTICAL);
-        strip.setPadding(0, PremiumUi.dp(a, 10), 0, PremiumUi.dp(a, 4));
+        String[] states = new String[names.length];
         for (int s = 0; s < names.length; s++) {
-            boolean done = s < currentStage;
-            boolean current = s == currentStage;
-            // Exhibit index numerals, not gold state dots: the
-            // current stop reads cream serif, done/next muted,
-            // later stops quiet. Gold stays in the hero frame.
-            TextView dot = a.text(done ? "\u2713"
-                    : String.format(Locale.ROOT, "%02d", s + 1), 15,
-                    current ? PremiumUi.CREAM : TrequoTheme.TEXT_MUTED, current);
-            dot.setTypeface(current ? TrequoType.display(a)
-                    : TrequoType.monoMedium(a));
-            dot.setGravity(Gravity.CENTER);
-            dot.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            if (s == JOURNEY_SESSION && !sessionId.isEmpty()) {
-                dot.setClickable(true);
-                TrequoA11y.buttonRole(dot);
-                dot.setFocusable(true);
-                dot.setContentDescription(dot.getContext().getString(R.string.cd_today_session_open));
-                dot.setOnClickListener(v -> ImmersivePhaseSession.open(a, sessionId));
-            } else if (s == JOURNEY_LESSON && !nextId.isEmpty()) {
-                dot.setClickable(true);
-                TrequoA11y.buttonRole(dot);
-                dot.setFocusable(true);
-                dot.setContentDescription(dot.getContext().getString(R.string.cd_next_lesson_open));
-                dot.setOnClickListener(v -> openLesson(nextId));
-            }
-            int dotSize = dot.isClickable() ? TrequoTokens.TOUCH_MIN_DP : 28;
-            strip.addView(dot, new LinearLayout.LayoutParams(TrequoTokens.scaledPx(a, dotSize), TrequoTokens.scaledPx(a, dotSize)));
-            if (s < names.length - 1) {
-                View link = new View(a);
-                link.setBackgroundColor(s < currentStage ? PremiumUi.CREAM
-                        : TrequoWorld.LEARN.hairline());
-                strip.addView(link, new LinearLayout.LayoutParams(0, Math.max(1, PremiumUi.dp(a, 1) / 2), 1f));
-            }
-        }
-        String[] stops = new String[names.length];
-        for (int s = 0; s < names.length; s++) {
-            stops[s] = names[s] + " " + a.getString(s < currentStage
+            states[s] = a.getString(s < currentStage
                     ? R.string.learn_catalogue_journey_done
                     : s == currentStage ? R.string.learn_catalogue_journey_now
                     : s == currentStage + 1 ? R.string.learn_catalogue_journey_next
                     : R.string.learn_catalogue_journey_later);
         }
+        // Exhibit index (Lesson9): the four stops in full words
+        // EN+DE -- numeral, name and state per stop -- in one
+        // square hairline plaque, never numerals/check glyphs
+        // alone with the words hidden in a description. Cream
+        // marks the current stop, gold stays on the way-on.
+        LinearLayout strip = a.column(a);
+        strip.setTag("learn.journey-strip");
+        GradientDrawable plaque = new GradientDrawable();
+        plaque.setColor(ExhibitRoom.GROUND);
+        plaque.setStroke(Math.max(1, PremiumUi.dp(a, 1)),
+                PremiumUi.HAIRLINE);
+        strip.setBackground(plaque);
+        strip.setPadding(PremiumUi.dp(a, 12), PremiumUi.dp(a, 10),
+                PremiumUi.dp(a, 12), PremiumUi.dp(a, 10));
+        LinearLayout stopsRow = a.row(a);
+        stopsRow.setGravity(Gravity.TOP);
+        for (int s = 0; s < names.length; s++) {
+            boolean current = s == currentStage;
+            LinearLayout cell = a.column(a);
+            cell.setTag("learn.journey-stop-" + s);
+            cell.setMinimumHeight(PremiumUi.dp(a, 56));
+            cell.setPadding(s == 0 ? 0 : PremiumUi.dp(a, 8), 0,
+                    PremiumUi.dp(a, 4), 0);
+            View segment = new View(a);
+            segment.setBackgroundColor(current
+                    ? PremiumUi.CREAM : PremiumUi.HAIRLINE);
+            segment.setImportantForAccessibility(
+                    View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            cell.addView(segment, new LinearLayout.LayoutParams(
+                    -1, Math.max(1, PremiumUi.dp(a, current ? 3 : 1))));
+            TextView numeral = a.text(String.format(Locale.ROOT,
+                    "%02d", s + 1), 15,
+                    current ? PremiumUi.CREAM : TrequoTheme.TEXT_MUTED,
+                    current);
+            numeral.setTypeface(current ? TrequoType.display(a)
+                    : TrequoType.monoMedium(a));
+            numeral.setPadding(0, PremiumUi.dp(a, 8), 0, 0);
+            numeral.setImportantForAccessibility(
+                    View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            cell.addView(numeral);
+            TextView name = a.text(names[s], 13,
+                    current ? TrequoTheme.TEXT : TrequoTheme.TEXT_SECONDARY,
+                    current);
+            name.setTypeface(TrequoType.headlineUpright(a));
+            name.setSingleLine(false);
+            name.setMaxLines(3);
+            name.setEllipsize(null);
+            name.setHyphenationFrequency(
+                    android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+            name.setAutoSizeTextTypeUniformWithConfiguration(9, 13, 1,
+                    android.util.TypedValue.COMPLEX_UNIT_SP);
+            name.setImportantForAccessibility(
+                    View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            cell.addView(name);
+            TextView state = a.text(states[s], 12,
+                    TrequoTheme.TEXT_MUTED, false);
+            state.setSingleLine(false);
+            state.setMaxLines(3);
+            state.setEllipsize(null);
+            state.setHyphenationFrequency(
+                    android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+            state.setImportantForAccessibility(
+                    View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            cell.addView(state);
+            cell.setContentDescription(names[s] + " " + states[s]);
+            if (s == JOURNEY_SESSION && !sessionId.isEmpty()) {
+                cell.setClickable(true);
+                TrequoA11y.buttonRole(cell);
+                cell.setFocusable(true);
+                cell.setContentDescription(cell.getContext().getString(R.string.cd_today_session_open));
+                cell.setOnClickListener(v -> ImmersivePhaseSession.open(a, sessionId));
+            } else if (s == JOURNEY_LESSON && !nextId.isEmpty()) {
+                cell.setClickable(true);
+                TrequoA11y.buttonRole(cell);
+                cell.setFocusable(true);
+                cell.setContentDescription(cell.getContext().getString(R.string.cd_next_lesson_open));
+                cell.setOnClickListener(v -> openLesson(nextId));
+            }
+            stopsRow.addView(cell, new LinearLayout.LayoutParams(0, -2, 1f));
+        }
+        strip.addView(stopsRow, new LinearLayout.LayoutParams(-1, -2));
+        String[] stops = new String[names.length];
+        for (int s = 0; s < names.length; s++) {
+            stops[s] = names[s] + " " + states[s];
+        }
         strip.setContentDescription(a.getString(
                 R.string.learn_catalogue_journey_cd,
                 stops[0], stops[1], stops[2], stops[3]));
-        EditorialUi.addSpaced(a, into, strip, 0, 0);
+        LinearLayout.LayoutParams stripLp =
+                new LinearLayout.LayoutParams(-1, -2);
+        stripLp.topMargin = PremiumUi.dp(a, 12);
+        into.addView(strip, stripLp);
     }
 
     /** Builds the features for a slice of a track and adds them to a section index. */
@@ -2471,6 +2520,77 @@ final class LearnHub {
         a.body.addView(plate, plateLp);
     }
 
+    /** Exhibit opening for steps past the scene: the track
+     *  photograph (or the lesson photograph) duotone-graded in a
+     *  square hairline frame with a mat, a caption in full words
+     *  EN+DE under the frame, and the lesson title as a serif
+     *  headline that wraps whole at 411/320/XL/320-DE -- never
+     *  type over a scrim, never a clipped broadcast band. Gold
+     *  stays on the screen's way-on. The frame keeps the
+     *  lesson.reader-hero tag: it is the shared-element target
+     *  when a cover expand lands past step 0. */
+    private void addLessonOpening(JSONObject lesson) {
+        JSONObject track = trackOfLesson(a.lessonId);
+        int photo = track == null ? 0
+                : LearnHubText.trackHeroRes(track.optInt("num"));
+        android.widget.ImageView artwork =
+                new android.widget.ImageView(a);
+        PhotoPanel.gradedPhoto(artwork,
+                photo != 0 ? photo : R.drawable.hero_lesson,
+                PhotoDecode.HERO_W, PhotoDecode.HERO_H);
+        artwork.setTag("lesson-opening-artwork");
+        artwork.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        FrameLayout frame = new FrameLayout(a);
+        frame.setTag("lesson.reader-hero");
+        GradientDrawable frameBg = new GradientDrawable();
+        frameBg.setColor(ExhibitRoom.GROUND);
+        frameBg.setStroke(Math.max(1, PremiumUi.dp(a, 1)),
+                PremiumUi.HAIRLINE);
+        frame.setBackground(frameBg);
+        int mat = PremiumUi.dp(a, ExhibitRoom.MAT_DP);
+        frame.setPadding(mat, mat, mat, mat);
+        frame.addView(artwork, new FrameLayout.LayoutParams(-1, -1));
+        float fs = Math.max(1f, Math.min(2f,
+                a.getResources().getConfiguration().fontScale));
+        LinearLayout.LayoutParams frameLp = new LinearLayout.LayoutParams(
+                -1, PremiumUi.dp(a, Math.round(150f / fs)));
+        frameLp.topMargin = PremiumUi.dp(a, 12);
+        a.body.addView(frame, frameLp);
+        String trackLine = LearnHubText.readerTrackLine(
+                lesson.optString("track"), AppLanguage.german(a));
+        TextView caption = a.text(a.chrome("Lesson", "Lektion")
+                + (trackLine.isEmpty() ? "" : " \u00b7 " + trackLine),
+                13f, TrequoTheme.TEXT_MUTED, false);
+        caption.setTag("lesson-opening-caption");
+        caption.setSingleLine(false);
+        caption.setEllipsize(null);
+        caption.setHyphenationFrequency(
+                android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+        caption.setLineSpacing(0f, 1.25f);
+        caption.setPadding(0, PremiumUi.dp(a, 10),
+                PremiumUi.dp(a, 8), 0);
+        a.body.addView(caption, new LinearLayout.LayoutParams(-1, -2));
+        TextView headline = MockUi.disp(a,
+                lesson.optString("title"), 36, TrequoTheme.TEXT);
+        headline.setTag("lesson-opening-headline");
+        ExhibitRoom.exhibitHeadline(headline, 36);
+        headline.setMaxLines(4);
+        headline.setLineSpacing(0f, 1.08f);
+        headline.setPadding(0, PremiumUi.dp(a, 10),
+                PremiumUi.dp(a, 8), 0);
+        TrequoA11y.heading(headline);
+        a.body.addView(headline, new LinearLayout.LayoutParams(-1, -2));
+        View rule = new View(a);
+        rule.setBackgroundColor(PremiumUi.HAIRLINE);
+        rule.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams ruleLp = new LinearLayout.LayoutParams(
+                PremiumUi.dp(a, 40), Math.max(1, PremiumUi.dp(a, 2)));
+        ruleLp.setMargins(0, PremiumUi.dp(a, 14), 0, 0);
+        a.body.addView(rule, ruleLp);
+    }
+
     void renderLesson() {
         JSONObject lesson = a.curriculum.lesson(a.lessonId);
         final android.view.View[] sceneStage = new android.view.View[1];
@@ -2506,15 +2626,11 @@ final class LearnHub {
             addJourneyStrip(a.body, JOURNEY_LESSON);
         } else {
             a.body.setClipToPadding(false);
-            // Lesson opening: a photographic band, the authored title, then the five-step bar.
-            android.view.View readerHero = EditorialUi.hero(a, R.drawable.hero_lesson, 190, // Lane A redo
-                    a.chrome("Lesson 0", "Lektion 0") + (a.lessonStep + 1) + " / 05",
-                    a.chrome("Step by step", "Schritt für Schritt"),
-                    lesson.optString("title"), LearnHubText.readerTrackLine(lesson.optString("track"), AppLanguage.german(a)), 3);
-            // Shared-element target when a cover expand lands past step 0
-            // (story handoff): the hero band the overlay settles onto.
-            readerHero.setTag("lesson.reader-hero");
-            EditorialUi.addBleed(a, a.body, readerHero);
+            // Lesson opening (Lesson9): framed artwork plate and
+            // the authored title as a serif headline under it,
+            // then the step index -- no broadcast photo band with
+            // kickers and title over the photograph.
+            addLessonOpening(lesson);
             LinearLayout stepWrap = addEditorialStepBar();
             addJourneyStrip(a.body, JOURNEY_LESSON);
         }

@@ -230,11 +230,13 @@ public class CoachKExhibitRedesignTest {
     public void roomProgrammeOneHeadlineCoachk12() {
         // Programme in words EN+DE for every room, no EN leak
         // in DE; the one interior head size sits below the
-        // room headline (32) so no exhibit outranks its room.
+        // room headline (38) so no exhibit outranks its room.
         for (int n = 1; n <= 5; n++) {
-            assertTrue(CoachKScreen.programmeLine(false, n)
+            // Coachk14: programme is wall text, no repeated
+            // prefix in either language.
+            assertFalse(CoachKScreen.programmeLine(false, n)
                     .startsWith("On this wall:"));
-            assertTrue(CoachKScreen.programmeLine(true, n)
+            assertFalse(CoachKScreen.programmeLine(true, n)
                     .startsWith("An dieser Wand:"));
             assertFalse(CoachKScreen.programmeLine(true, n)
                     .contains("On this wall"));
@@ -292,6 +294,42 @@ public class CoachKExhibitRedesignTest {
                 .contains("session builder"));
         assertTrue(CoachKScreen.programmeLine(true, 5)
                 .contains("Sitzungsbauer"));
+    }
+
+    @Test
+    public void entranceOneNumberOneGoldCoachk14() {
+        // Threshold title carries words only EN+DE for every
+        // room; the numeral is the one number. Unnumbered
+        // titles pass through untouched.
+        for (int n = 1; n <= 5; n++) {
+            for (boolean german : new boolean[]{false, true}) {
+                String stripped = CoachKScreen.roomTitleLine(
+                        MockCoach.sectionTitle(n, german));
+                assertFalse("title number " + n + " " + german,
+                        stripped.startsWith("0" + n));
+                assertTrue("title words " + n + " " + german,
+                        stripped.length() > 5);
+            }
+        }
+        assertEquals("Work through this moment",
+                CoachKScreen.roomTitleLine(
+                        "01  Work through this moment"));
+        assertEquals("Plain title",
+                CoachKScreen.roomTitleLine("Plain title"));
+        // Entrance plan label EN+DE, no EN leak in DE.
+        assertEquals("Gallery plan",
+                CoachKScreen.galleryPlanLabel(false));
+        assertEquals("Galerieplan",
+                CoachKScreen.galleryPlanLabel(true));
+        assertFalse(CoachKScreen.galleryPlanLabel(true)
+                .contains("Gallery"));
+        // Programme wall text still names each wall's work.
+        assertTrue(CoachKScreen.programmeLine(false, 1)
+                .contains("the thread"));
+        assertTrue(CoachKScreen.programmeLine(true, 4)
+                .contains("Endpunkt"));
+        assertFalse(CoachKScreen.programmeLine(true, 1)
+                .contains("The moment"));
     }
 
     @Test

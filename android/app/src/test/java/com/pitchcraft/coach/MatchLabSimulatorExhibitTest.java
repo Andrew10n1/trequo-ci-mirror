@@ -854,4 +854,74 @@ public class MatchLabSimulatorExhibitTest {
                 room.getMeasuredHeight() > 0);
         assertPlaqueGrammar(room, "play-room-320xl-de");
     }
+
+    @Test public void recordWordsEnDe() {
+        assertEquals("Your own record",
+                MatchLabExhibit.recordWord("trendsLabel", false));
+        assertEquals("Die eigene Bilanz",
+                MatchLabExhibit.recordWord("trendsLabel", true));
+        assertTrue(MatchLabExhibit.recordWord("readBody", false)
+                .contains("withheld rather than invented"));
+        assertTrue(MatchLabExhibit.recordWord("readBody", true)
+                .contains("statt erfunden"));
+        assertEquals("selected",
+                MatchLabExhibit.recordWord("selected", false));
+        assertEquals("H\u00f6chster Wert",
+                MatchLabExhibit.recordWord("best", true));
+        assertEquals("Eingetragen",
+                MatchLabExhibit.recordWord("doneLabel", true));
+    }
+
+    @Test public void verdictAndCountedBoardArePlaques() {
+        Context c = RuntimeEnvironment.getApplication();
+        View verdict = MatchInsightViews.verdictChip(c, "TOO_THIN", true);
+        assertNotNull(verdict);
+        assertPlaqueGrammar(verdict, "verdict-plaque-de");
+        assertTrue(String.valueOf(verdict.getContentDescription())
+                .contains("zu wenig daten"));
+        java.util.List<StatsBombAnalysis.PlayerCount> rows =
+                new ArrayList<>();
+        rows.add(new StatsBombAnalysis.PlayerCount("A", 9));
+        rows.add(new StatsBombAnalysis.PlayerCount("B", 3));
+        View board = MatchInsightViews.leaderboard(c, "Most pressures", rows);
+        assertNotNull(board);
+        assertPlaqueGrammar(board, "counted-board");
+        int uncertaintyAt = -1, dataAt = -1, at = 0;
+        for (View v : all(board)) {
+            if ("matchlab-uncertainty-plaque".equals(v.getTag())
+                    && uncertaintyAt < 0) uncertaintyAt = at;
+            if ("matchlab-data-row".equals(v.getTag()) && dataAt < 0) {
+                dataAt = at;
+            }
+            at++;
+        }
+        assertTrue("uncertainty present", uncertaintyAt >= 0);
+        assertTrue("uncertainty above counted figures",
+                uncertaintyAt < dataAt);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp", fontScale = 2.0f)
+    public void recordRoomSurvives320XlDe() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout room = MatchLabExhibit.plaque(c);
+        room.addView(MatchLabExhibit.label(c,
+                MatchLabExhibit.recordWord("trendsLabel", true)));
+        room.addView(MatchLabExhibit.head(c,
+                MatchLabExhibit.recordWord("opponentLabel", true)));
+        room.addView(MatchLabExhibit.uncertaintyPlaque(c, true,
+                MatchLabExhibit.recordWord("readBody", true)));
+        room.addView(MatchLabExhibit.emptyPlaque(c,
+                MatchLabExhibit.recordWord("emptyHead", true),
+                MatchLabExhibit.recordWord("nextStep", true)));
+        room.measure(View.MeasureSpec.makeMeasureSpec(
+                        Math.round(320 * c.getResources()
+                                .getDisplayMetrics().density),
+                        View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0,
+                        View.MeasureSpec.UNSPECIFIED));
+        assertTrue("320XL DE record room has height",
+                room.getMeasuredHeight() > 0);
+        assertPlaqueGrammar(room, "record-room-320xl-de");
+    }
 }

@@ -216,6 +216,9 @@ final class StatsBombScenarios {
 
     /** "most of the time" at 0.50 xG or better, else "about once in N tries". */
     static String xgPhrase(double xg) {
+        // Only called on usable xG; guard anyway so 0/NaN never renders
+        // "once in 9223372036854775807 tries" and >1 never claims a rate.
+        if (!Double.isFinite(xg) || xg <= 0.0 || xg > 1.0) return "almost never";
         if (xg >= 0.5) return "most of the time";
         return "about once in " + Math.max(2, Math.round(1.0 / xg)) + " tries";
     }
@@ -287,7 +290,7 @@ final class StatsBombScenarios {
             if (team == null || team.isEmpty()) continue;
             List<StatsBombAnalysis.ShotContext> shots = new ArrayList<>();
             for (StatsBombAnalysis.ShotContext s : StatsBombAnalysis.xgContext(ordered, team)) {
-                if (s.hasXg && s.xg > 0) shots.add(s);
+                if (s.hasXg && Double.isFinite(s.xg) && s.xg > 0 && s.xg <= 1.0) shots.add(s);
             }
             if (shots.isEmpty()) continue;
             StatsBombAnalysis.ShotContext best = shots.get(0);
@@ -343,6 +346,17 @@ final class StatsBombScenarios {
             if (groups.size() > 2) groups = new ArrayList<>(groups.subList(0, 2));
             for (StatsBombAnalysis.SetPieceGroup g : groups) {
                 int firstMinute = g.minutes.isEmpty() ? 0 : g.minutes.get(0);
+                // g.xg sums usable provider xG only: state its coverage, and
+                // never render an all-unknown group as a fake "0.00 xG" total
+                // (same rule as SetPieceGroup.reading).
+                String xgText = g.xgUnknownShots >= g.shots ? "xG unknown"
+                        : formatXg(g.xg) + " xG";
+                String coverage = g.xgUnknownShots > 0
+                        ? " xG covers " + (g.shots - g.xgUnknownShots) + " of " + g.shots
+                                + " shots; " + g.xgUnknownShots
+                                + " shot(s) had unknown/invalid provider xG and were"
+                                + " excluded, never counted as 0."
+                        : "";
                 List<Cue> cues = new ArrayList<>();
                 cues.add(new Cue("count", g.shots + " shots from " + g.pattern, true,
                         "Count the shots first — a set piece is judged by what it creates."));
@@ -352,10 +366,10 @@ final class StatsBombScenarios {
                         "When the first one fell does not say how dangerous the routine was."));
                 List<Option> options = new ArrayList<>();
                 options.add(new Option("read",
-                        g.shots + " shots, " + g.goals + (g.goals == 1 ? " goal, " : " goals, ") + formatXg(g.xg) + " xG.",
+                        g.shots + " shots, " + g.goals + (g.goals == 1 ? " goal, " : " goals, ") + xgText + ".",
                         "strong",
                         "That is the count in this file: " + g.shots + " shots at " + joinMinutes(g.shotMinutes)
-                                + "', " + formatXg(g.xg) + " xG.",
+                                + "', " + xgText + "." + coverage,
                         "None — this is what the numbers say."));
                 options.add(new Option("alt1", "No shots came from it.", "risky",
                         "There were " + g.shots + " shots from " + g.pattern + " in this file. Count before you judge.",
@@ -363,7 +377,7 @@ final class StatsBombScenarios {
                 if (g.goals == 0) {
                     options.add(new Option("alt2", "A goal came from it.", "risky",
                             "No goal came from " + g.pattern + " in this file — " + g.shots + " shots, "
-                                    + formatXg(g.xg) + " xG, none in.",
+                                    + xgText + ", none in.",
                             "You would misstate the outcome."));
                 } else {
                     options.add(new Option("alt2", "No goals at all.", "risky",
@@ -376,13 +390,13 @@ final class StatsBombScenarios {
                         team + "'s " + g.pattern,
                         label + ". " + team + " from " + g.pattern + ": " + plural(g.events, "event", "events")
                                 + ", " + g.shots
-                                + " shots, " + formatXg(g.xg) + " xG, " + g.goals
+                                + " shots, " + xgText + ", " + g.goals
                                 + (g.goals == 1 ? " goal" : " goals") + " in this file. Shot minutes: "
-                                + joinMinutes(g.shotMinutes) + "'.",
+                                + joinMinutes(g.shotMinutes) + "'." + coverage,
                         "What did " + team + "'s " + g.pattern + " produce in this file?",
                         sources, judgment(), cues, options,
                         "Name the " + g.shots + " shots from " + g.pattern + " — minutes " + joinMinutes(g.shotMinutes)
-                                + "' — and say the xG total (" + formatXg(g.xg) + ") from memory."));
+                                + "' — and say the xG total (" + xgText + ") from memory."));
             }
         }
 
@@ -776,21 +790,33 @@ final class StatsBombScenarios {
         // defending, so no scenario.
         for (String team : new String[]{homeTeam, awayTeam}) {
             if (team == null || team.isEmpty()) continue;
-            List<StatsBombStore.MapPoint> shots = StatsBombStore.shotMap(ordered, team);
-            if (shots.size() < 5) continue;
+            // Usable provider xG only, goals counted on those same shots:
+            // shotMap maps missing/invalid xG to 0.0, so summing it would
+            // silently treat unknown chances as worthless and bias the gap.
+            int usableShots = 0;
+            int unknownShots = 0;
             double total = 0.0;
             int goals = 0;
-            for (StatsBombStore.MapPoint p : shots) {
-                total += p.xg;
-                if (p.goal) goals++;
+            for (StatsBombStore.Event e : ordered) {
+                if (e == null || !"Shot".equals(e.type) || !team.equals(e.team)) continue;
+                if (!StatsBombAnalysis.usableXg(e)) { unknownShots++; continue; }
+                usableShots++;
+                total += e.xg.doubleValue();
+                if (StatsBombStore.isGoal(e)) goals++;
             }
+            if (usableShots < 5) continue;
+            String coverage = unknownShots > 0
+                    ? " xG and goals cover the " + usableShots + " shots with usable"
+                            + " provider xG; " + unknownShots
+                            + " shot(s) without usable provider xG sit outside both counts."
+                    : "";
             long worth = Math.round(total);
             if (worth < 1 || Math.abs(goals - worth) < 1) continue;
             boolean over = goals > worth;
             String worthText = worth == 1 ? "one goal's" : worth + " goals'";
             String goalsWorth = goals == 1 ? "one goal's" : goals + " goals'";
             List<Cue> cues = new ArrayList<>();
-            cues.add(new Cue("xg", formatXg(total) + " xG from " + shots.size() + " shots", true,
+            cues.add(new Cue("xg", formatXg(total) + " xG from " + usableShots + " shots", true,
                     "xG says what the chances were worth; the goals do not change that."));
             cues.add(new Cue("goals", "Scored " + goals, true,
                     "The goals are the outcome — the question is what the chances were worth."));
@@ -799,8 +825,8 @@ final class StatsBombScenarios {
             List<Option> options = new ArrayList<>();
             options.add(new Option("read",
                     "About " + worthText + " worth of chances — and scored " + goals + ".", "strong",
-                    "Created " + formatXg(total) + " xG from " + shots.size() + " shots — about " + worthText
-                            + " worth — and scored " + goals + ". That is finishing "
+                    "Created " + formatXg(total) + " xG from " + usableShots + " shots — about " + worthText
+                            + " worth — and scored " + goals + "." + coverage + " That is finishing "
                             + (over ? "above" : "below") + " the chances.",
                     "None — this is what the numbers say."));
             options.add(new Option("alt1",
@@ -819,12 +845,12 @@ final class StatsBombScenarios {
                     "sb:" + slug + ":xggoals-" + slug(team),
                     "Finishing",
                     team + " scored " + goals + " from " + formatXg(total) + " xG",
-                    label + ". " + team + " created " + formatXg(total) + " xG from " + shots.size()
+                    label + ". " + team + " created " + formatXg(total) + " xG from " + usableShots
                             + " shots in this file — about " + worthText + " worth of chances — and scored "
-                            + goals + ".",
+                            + goals + "." + coverage,
                     "Did " + team + " finish above or below their chances?",
                     sources, judgment(), cues, options,
-                    "Say both numbers from memory: " + formatXg(total) + " xG from " + shots.size()
+                    "Say both numbers from memory: " + formatXg(total) + " xG from " + usableShots
                             + " shots, " + goals + " goals."));
         }
 

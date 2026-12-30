@@ -164,7 +164,21 @@ final class CoachKScreen {
         // A repaint (remember / edit / delete / save settings)
         // returns scroll + TalkBack focus to its room below.
         final boolean german = AppLanguage.german(a);
-        paintStatePlaque(german);
+        // Coachk14 whole-family (entrance plaque, one number,
+        // one gold): state and gallery plan were two plaque
+        // slabs with two hairlines before room 01; every
+        // threshold said its number three times (44sp numeral,
+        // room-of label, numbered title); every programme
+        // repeated its wall prefix; exhibits ran
+        // together on the wall with no hang line; room 01
+        // carried two gold rows; the absent evidence board
+        // was the family's one headless exhibit. Now one
+        // entrance plaque holds state + plan, the numeral is
+        // the threshold's one number over a stripped huge
+        // serif title, programmes read as wall text, every
+        // exhibit hangs under its own hairline, gold is once
+        // per room, and the board keeps its head loaded or not.
+        paintEntrance(german);
         // Coachk10 whole-family (gallery plan, one wall per
         // room): the open gallery was a long undifferentiated
         // scroll -- nine identical plaque slabs, a hairline and
@@ -203,7 +217,6 @@ final class CoachKScreen {
         // wall, EN+DE) under the title, and every interior head
         // in the family is one exhibit caption through a single
         // helper at one size, below the room's one headline.
-        paintGalleryIndex(german);
         askSection = openRoom(1, german, () -> {
             paintFigure();
             paintGuidedMoment();
@@ -265,7 +278,12 @@ final class CoachKScreen {
                         + "open \u2014 scroll, nothing is folded away.";
     }
 
-    private void paintStatePlaque(boolean german) {
+    /** The entrance plaque (coachk14): state in words and the
+     *  gallery plan on ONE plaque under one hairline -- the
+     *  museum entrance wall, not two slabs before room 01.
+     *  Plan rows keep their tags, handlers and labels; each
+     *  reads its wall at tap time. */
+    private void paintEntrance(boolean german) {
         LinearLayout plaque = plaqueRoom();
         plaque.setTag("coach-state-plaque");
         plaque.addView(TrequoUi.text(a, german ? "Stand" : "State",
@@ -274,7 +292,48 @@ final class CoachKScreen {
                 TrequoTheme.TEXT_BODY, TrequoTheme.TEXT, false);
         line.setTag("coach-state-line");
         plaque.addView(line);
+        LinearLayout index = new LinearLayout(a);
+        index.setOrientation(LinearLayout.VERTICAL);
+        index.setTag("coach-gallery-index");
+        galleryIndex = index;
+        TextView planLabel = TrequoUi.text(a,
+                galleryPlanLabel(german),
+                TrequoTheme.TEXT_LABEL, labelInk(), true);
+        LinearLayout.LayoutParams planParams =
+                new LinearLayout.LayoutParams(-1, -2);
+        planParams.topMargin = PremiumUi.dp(a, 18);
+        index.addView(planLabel, planParams);
+        for (int n = 1; n <= 5; n++) {
+            final int room = n;
+            String title = MockCoach.sectionTitle(room, german);
+            Button row = plaqueButton(button(a, title + " \u2192",
+                    false, () -> {
+                        scrollToSection(roomWalls[room]);
+                        TrequoA11y.announce(body, german
+                                ? "Raum 0" + room + "."
+                                : "Room 0" + room + ".");
+                    }), false);
+            row.setTag("coach-index-0" + room);
+            row.setContentDescription((german ? "Zu " : "Go to ")
+                    + title);
+            index.addView(row);
+        }
+        plaque.addView(index);
         body.addView(plaque);
+    }
+
+    /** Entrance plan label (coachk14). Pure pin. */
+    static String galleryPlanLabel(boolean german) {
+        return german ? "Galerieplan" : "Gallery plan";
+    }
+
+    /** The room title without its number (coachk14): the
+     *  threshold numeral is the room's one number, so the
+     *  huge serif headline carries words only. The full
+     *  numbered title stays the head's content description
+     *  and the plan/foot row label. Pure pin. */
+    static String roomTitleLine(String title) {
+        return title.replaceFirst("^0[1-5]\\s+", "");
     }
 
     /** One open room of the gallery (coachk9), one wall of it
@@ -301,11 +360,15 @@ final class CoachKScreen {
         numeral.setIncludeFontPadding(false);
         numeral.setTag("coach-room-numeral-0" + number);
         head.addView(numeral);
-        head.addView(TrequoUi.text(a, roomOfLine(german, number),
-                TrequoTheme.TEXT_LABEL, labelInk(), true));
-        TextView titleView = TrequoA11y.heading(TrequoUi.text(a, title,
-                32, TrequoTheme.TEXT, true));
+        // Coachk14: one number per threshold -- the numeral
+        // above; no room-of label, no number in the headline.
+        // The stripped title stands huge serif (38) and wraps
+        // whole at 320/XL/320-DE.
+        TextView titleView = TrequoA11y.heading(TrequoUi.text(a,
+                roomTitleLine(title), 38, TrequoTheme.TEXT, true));
         titleView.setTypeface(TrequoType.headlineUpright(a));
+        titleView.setIncludeFontPadding(false);
+        titleView.setTag("coach-room-title-0" + number);
         head.addView(titleView);
         // Programme (coachk12): the wall text under the title
         // says what hangs in this room before the viewer
@@ -389,41 +452,43 @@ final class CoachKScreen {
                 : "Room 0" + number + " of 05";
     }
 
-    /** What hangs on this wall, in words (coachk12). Pure pin. */
+    /** What hangs on this wall, in words (coachk12; coachk14
+     *  drops the repeated prefix -- the programme is wall
+     *  text, not a labelled field). Pure pin. */
     static String programmeLine(boolean german, int number) {
         switch (number) {
             case 1: return german
-                    ? "An dieser Wand: der Moment, der gef\u00fchrte "
+                    ? Der Moment, der gef\u00fchrte "
                             + "Gang, deine Herausforderung, der Faden."
-                    : "On this wall: the moment, the guided walk, "
+                    : The moment, the guided walk, "
                             + "your challenge, the thread.";
             case 2: return german
-                    ? "An dieser Wand: eine Entscheidung, laut "
+                    ? Eine Entscheidung, laut "
                             + "verteidigt, Zug um Zug."
-                    : "On this wall: one decision, defended out "
+                    : One decision, defended out "
                             + "loud, turn by turn.";
             case 3: return german
-                    ? "An dieser Wand: was gemerkt ist und was die "
+                    ? Was gemerkt ist und was die "
                             + "Belegtafel wei\u00df."
-                    : "On this wall: what is remembered, and what "
+                    : What is remembered, and what "
                             + "the evidence board knows.";
             case 4: return german
-                    ? "An dieser Wand: dein Endpunkt, dein Token "
+                    ? Dein Endpunkt, dein Token "
                             + "und was geteilt wird."
-                    : "On this wall: your endpoint, your token, "
+                    : Your endpoint, your token, "
                             + "and what is shared.";
             default: return german
-                    ? "An dieser Wand: die Herausforderung von "
+                    ? Die Herausforderung von "
                             + "heute und der Sitzungsbauer, eine "
                             + "Entscheidung zum Festlegen."
-                    : "On this wall: today's challenge and the "
+                    : Today's challenge and the "
                             + "session builder, one decision to "
                             + "commit to.";
         }
     }
 
     /** The one interior head size of the family (coachk12):
-     *  an exhibit caption under the room's one headline (32),
+     *  an exhibit caption under the room's one headline (38),
      *  never a second headline competing with it. */
     static final int EXHIBIT_HEAD_SP = 22;
 
@@ -493,43 +558,30 @@ final class CoachKScreen {
      *  (coachk12): serif, one size, tagged per exhibit so the
      *  render assertions can prove no head outranks its room.
      *  Same words and heading role as the heads it replaces. */
-    private TextView exhibitHead(String title, String tag) {
+    private LinearLayout exhibitHead(String title, String tag) {
+        // Coachk14: every exhibit hangs under its own hairline
+        // on the wall, so figure/guided/challenge/thread (and
+        // every later room's exhibits) read as separate works,
+        // never one run-on column. Head words, size, heading
+        // role and tag unchanged inside the hang.
+        LinearLayout hang = new LinearLayout(a);
+        hang.setOrientation(LinearLayout.VERTICAL);
+        hang.setTag(tag + "-hang");
+        View rule = new View(a);
+        rule.setBackgroundColor(PremiumUi.LABEL_MUTED_LAVENDER);
+        LinearLayout.LayoutParams ruleParams =
+                new LinearLayout.LayoutParams(-1,
+                        Math.max(1, PremiumUi.dp(a, 1)));
+        ruleParams.topMargin = PremiumUi.dp(a, 18);
+        ruleParams.bottomMargin = PremiumUi.dp(a, 10);
+        hang.addView(rule, ruleParams);
         TextView head = TrequoA11y.heading(TrequoUi.text(a, title,
                 EXHIBIT_HEAD_SP, TrequoTheme.TEXT, true));
         head.setTypeface(TrequoType.headlineUpright(a));
         head.setIncludeFontPadding(false);
         head.setTag(tag);
-        return head;
-    }
-
-    /** The gallery plan (coachk10): five numbered rows under
-     *  the state plaque, each jumping straight to its room --
-     *  the long open scroll gets wayfinding without folding
-     *  anything away. Quiet rows, no gold: gold stays on the
-     *  one primary row inside each room. Rows are built before
-     *  the rooms; each reads its wall at tap time. */
-    private void paintGalleryIndex(boolean german) {
-        LinearLayout index = plaqueRoom();
-        index.setTag("coach-gallery-index");
-        galleryIndex = index;
-        index.addView(TrequoUi.text(a, german ? "Galerieplan" : "Gallery plan",
-                TrequoTheme.TEXT_LABEL, labelInk(), true));
-        for (int n = 1; n <= 5; n++) {
-            final int room = n;
-            String title = MockCoach.sectionTitle(room, german);
-            Button row = plaqueButton(button(a, title + " \u2192",
-                    false, () -> {
-                        scrollToSection(roomWalls[room]);
-                        TrequoA11y.announce(body, german
-                                ? "Raum 0" + room + "."
-                                : "Room 0" + room + ".");
-                    }), false);
-            row.setTag("coach-index-0" + room);
-            row.setContentDescription((german ? "Zu " : "Go to ")
-                    + title);
-            index.addView(row);
-        }
-        body.addView(index);
+        hang.addView(head);
+        return hang;
     }
 
     /** A block on the current room wall (coachk10): same side
@@ -775,16 +827,22 @@ final class CoachKScreen {
             // Coachk9: context detail stands open under its
             // label -- recorded facts are never behind a tap.
             detail.setTag("coach-context-detail");
-            figure.addView(TrequoUi.text(a, tr("Context detail",
-                    "Kontextdetails"), TrequoTheme.TEXT_LABEL,
-                    labelInk(), true));
+            // Coachk14: the fact count belongs in the label
+            // over the detail, not as a trailing caption under
+            // it that reads as one more fact.
+            figure.addView(TrequoUi.text(a, tr(
+                    "Context detail \u00b7 "
+                            + context.contextLines.size()
+                            + " recorded fact"
+                            + (context.contextLines.size() == 1
+                                    ? "" : "s"),
+                    "Kontextdetails \u00b7 "
+                            + context.contextLines.size()
+                            + " aufgezeichnete"
+                            + (context.contextLines.size() == 1
+                                    ? " Tatsache" : " Tatsachen")),
+                    TrequoTheme.TEXT_LABEL, labelInk(), true));
             figure.addView(detail);
-            figure.addView(text(a, tr(
-                    context.contextLines.size() + " recorded fact"
-                            + (context.contextLines.size() == 1 ? "" : "s"),
-                    context.contextLines.size() + " aufgezeichnete"
-                            + (context.contextLines.size() == 1 ? " Tatsache" : " Tatsachen")),
-                    TrequoTheme.TEXT_CAPTION, MUTED, false));
         }
         LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(-1, -2);
         fp.topMargin = TrequoTheme.space(a, 4);
@@ -1324,16 +1382,23 @@ final class CoachKScreen {
         final Button ratingButton = plaqueButton(
                 button(a, ratingLabel(rating[0]), false, () -> {
         }), false);
+        ratingButton.setTag("coach-self-rating");
+        ratingButton.setContentDescription(ratingLabel(rating[0]));
         ratingButton.setOnClickListener(v -> {
             // 0 (unrated) → 1 → … → 5 → back to unrated, never 5 → 1.
             rating[0] = CoachKThreadStore.nextSelfRating(rating[0]);
             ratingButton.setText(ratingLabel(rating[0]));
+            ratingButton.setContentDescription(
+                    ratingLabel(rating[0]));
             TrequoA11y.announce(ratingButton, ratingLabel(rating[0]));
         });
         card.addView(ratingButton);
         final TextView filed = TrequoA11y.liveRegion(
                 text(a, "", TrequoTheme.TEXT_CAPTION, MUTED, false));
-        card.addView(plaqueButton(button(a, tr("File revision as evidence",
+        // Coachk14: gold once per room -- room 01's gold row
+        // is Challenge me above; filing stays a full plaque
+        // row, quiet, same handler and words.
+        Button fileRow = plaqueButton(button(a, tr("File revision as evidence",
                 "Revision als Beleg ablegen"), true, () -> {
             thread.revision = revision.getText().toString().trim();
             if (thread.revision.isEmpty()) {
@@ -1364,7 +1429,11 @@ final class CoachKScreen {
                             : a.getString(R.string.coachk_filed_no_rating),
                     row == null ? "" : a.getResources().getQuantityString(R.plurals.coachk_filed_evidence,
                             threadStore.evidence().size(), threadStore.evidence().size()))));
-        }), true));
+        }), false);
+        fileRow.setTag("coach-file-revision");
+        fileRow.setContentDescription(tr("File revision as evidence",
+                "Revision als Beleg ablegen"));
+        card.addView(fileRow);
         card.addView(filed);
         card.addView(plaqueButton(button(a, tr(
                 "Remember this conclusion (verbatim)",
@@ -1501,6 +1570,12 @@ final class CoachKScreen {
             // Coachk6: inside its plaque room, never a loose paragraph.
             LinearLayout absent = wallBlock();
             absent.setTag("coach-evidence-room");
+            // Coachk14: the board keeps its exhibit head and
+            // hang whether loaded or not -- never the family's
+            // one headless block under room 03's threshold.
+            absent.addView(exhibitHead(
+                    tr("What the board knows.", "Was die Tafel weiß."),
+                    "coach-exhibit-board"));
             absent.addView(text(a, tr("The plain reading from your records is not loaded on this "
                             + "visit. Your saved conclusions above still stand; filing a "
                             + "revision in the thread adds to the evidence it reads.",

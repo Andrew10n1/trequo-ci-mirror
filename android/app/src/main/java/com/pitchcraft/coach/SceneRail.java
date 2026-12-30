@@ -1,7 +1,6 @@
 package com.pitchcraft.coach;
 
 import android.content.Context;
-import android.graphics.Paint;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -17,7 +16,8 @@ import org.json.JSONObject;
  * One numeral per real scene of the lesson; the scene's caption is the
  * annotation text shown as the headline below. Numerals stay numerals —
  * they are the scene's identity, not UI chrome. The current numeral is
- * gold and underlined: the one gold element, the scene being decided.
+ * cream over a cream hairline segment: gold stays on the
+ * screen's way-on, never on the rail.
  * Scenes with a logged moment carry a small magnetic disc under the
  * numeral (the chalkboard instrument: tap "Log what you see" in the
  * player and the magnet drops here). No phase or timestamp is inferred
@@ -75,17 +75,36 @@ final class SceneRail extends LinearLayout {
             t.setMinHeight(Math.round(56 * d));
             t.setMinWidth(Math.round(48 * d));
             boolean on = i == current;
-            t.setTextColor(on ? EditorialUi.GOLD : TrequoTheme.TEXT_MUTED);
+            // Exhibit rail (Lesson9): current scene in cream over
+            // a cream segment, the rest muted over hairlines --
+            // no gold numeral, no underline competing with the
+            // way-on. TalkBack names the scene in full EN+DE.
+            t.setTextColor(on ? PremiumUi.CREAM : TrequoTheme.TEXT_MUTED);
             t.setTypeface(TrequoType.headlineUpright(c));
-            if (on) t.setPaintFlags(t.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
             t.setClickable(true);
             TrequoA11y.buttonRole(t);
             t.setFocusable(true);
-            t.setContentDescription("Scene " + (i + 1) + " of " + n + (cap.isEmpty() ? "" : ": " + cap) + (on ? ", showing" : "")
-                    + (logged != null && logged.contains(i) ? ", logged moment" : ""));
+            boolean german = AppLanguage.german(c);
+            t.setContentDescription((german ? "Szene " : "Scene ")
+                    + (i + 1) + (german ? " von " : " of ") + n
+                    + (cap.isEmpty() ? "" : ": " + cap)
+                    + (on ? (german ? ", wird gezeigt" : ", showing") : "")
+                    + (logged != null && logged.contains(i)
+                            ? (german ? ", protokollierter Moment"
+                                    : ", logged moment") : ""));
             final int index = i;
             t.setOnClickListener(v -> { if (index != current) select.open(index); });
             cell.addView(t);
+            View segment = new View(c);
+            segment.setBackgroundColor(on
+                    ? PremiumUi.CREAM : PremiumUi.HAIRLINE);
+            segment.setImportantForAccessibility(
+                    View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            LinearLayout.LayoutParams segmentLp =
+                    new LinearLayout.LayoutParams(Math.round(24 * d),
+                            Math.max(1, Math.round((on ? 3 : 1) * d)));
+            segmentLp.bottomMargin = Math.round(4 * d);
+            cell.addView(segment, segmentLp);
             // logged moment: a magnetic disc under the numeral
             View magnet = new View(c);
             float r = 4 * d;

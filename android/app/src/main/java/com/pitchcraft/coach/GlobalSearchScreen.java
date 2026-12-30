@@ -282,6 +282,69 @@ final class GlobalSearchScreen {
         return widthDp > 0 && widthDp < 340 ? 12 : 16;
     }
 
+    /** Chrome-band threshold (search14): the floating search/TQ
+        pair owns the top-end band (48dp discs at end margins
+        68/12dp, top margin 10dp). The old rail right-aligned
+        "Catalogue" into that band, so at 320dp/XL the title
+        collided with both icons. The rail now holds Back alone
+        at the start with the pair's whole width reserved empty
+        at the end, the band is exactly the discs' height, and
+        the catalogue title hangs inside the cover plate below
+        the band as its plaque line. Pure, pinned. */
+    static final int CHROME_PAIR_RESERVE_DP = 116;
+    static final int CHROME_BAND_DP = 58;
+
+    static String catalogueTitleLabel(boolean german) {
+        return ui(german, "Catalogue", "Katalog") + " \u00b7 "
+                + exhibitKicker(german);
+    }
+
+    /** Dock-clear rhythm (search14): at narrow width or XL type
+        the dock grows with its labels and the first viewport
+        shrinks, so every plate, ledger, room head, concept,
+        entry, option and wall end in the family tightens its
+        vertical air by the same rule instead of the index
+        starting sliced above an oversized dock. Touch floors
+        stay >=48dp; only air and capped serif size step down.
+        Pure, pinned. */
+    static boolean compactRoom(int widthDp, float fontScale) {
+        return (widthDp > 0 && widthDp < 340) || fontScale >= 1.3f;
+    }
+
+    static int platePadVerticalDp(boolean compact) {
+        return compact ? 8 : 12;
+    }
+
+    static float headlineSp(int widthDp, float fontScale) {
+        return cappedSp(34f, fontScale,
+                compactRoom(widthDp, fontScale) ? 32f : 36f);
+    }
+
+    static int fieldMinHeightDp(boolean compact) {
+        return compact ? 52 : 60;
+    }
+
+    static int ledgerTopPadDp(boolean compact) {
+        return compact ? 8 : 14;
+    }
+
+    static int groupHeadTopPadDp(boolean compact) {
+        return compact ? 12 : 20;
+    }
+
+    static int conceptRowMinDp(int index, boolean compact) {
+        if (compact) return index == 0 ? 60 : 52;
+        return index == 0 ? SUGGESTION_MIN_DP + 12 : SUGGESTION_MIN_DP;
+    }
+
+    static int optionRowMinDp(boolean compact) {
+        return compact ? 56 : SUGGESTION_MIN_DP + 8;
+    }
+
+    static int wallEndPadVerticalDp(boolean compact) {
+        return compact ? 8 : 12;
+    }
+
     /** Route as one line (search13): the three steps at full
         measure, joined by a dash, wrapping whole in DE at
         320dp/XL instead of three squeezed third-width columns.
@@ -564,7 +627,7 @@ final class GlobalSearchScreen {
         narrow room no longer trades the word for field width.
         TalkBack name unchanged. Pure, pinned EN+DE. */
     static String clearExitLabel(boolean german) {
-        return ui(german, "Clear \u00d7", "L\u00f6schen \u00d7");
+        return ui(german, "Clear", "L\u00f6schen");
     }
 
     /** Verdict why is labelled as the explanation, apart from
@@ -801,11 +864,16 @@ final class GlobalSearchScreen {
         return plate;
     }
 
+    private boolean compact() {
+        return compactRoom(widthDp(),
+                a.getResources().getConfiguration().fontScale);
+    }
+
     private void framePlate(View plate) {
         int pad = PremiumUi.dp(a, platePadDp(widthDp()));
+        int padV = PremiumUi.dp(a, platePadVerticalDp(compact()));
         plate.setBackground(plateBackground());
-        plate.setPadding(pad, PremiumUi.dp(a, 12), pad,
-                PremiumUi.dp(a, 12));
+        plate.setPadding(pad, padV, pad, padV);
     }
 
     /** Light the current route step in the one route line and
@@ -830,12 +898,18 @@ final class GlobalSearchScreen {
 
     private void show() {
         a.body.removeAllViews();
-        // Reading-room rail, not an old button: quiet return left,
-        // catalogue label right. Back follows the visit (FAB/header
-        // reach search from any page); Learn is the cold fallback.
+        // Chrome-band threshold (search14): Back alone at the
+        // start of the floating search/TQ pair's band, the pair's
+        // width reserved empty at the end, so nothing in this
+        // family ever hangs under the icons. The catalogue title
+        // is the cover plate's plaque line below the band. Back
+        // follows the visit; Learn is the cold fallback.
         LinearLayout rail = a.row(a);
         rail.setTag("search-rail");
         rail.setGravity(Gravity.CENTER_VERTICAL);
+        rail.setMinimumHeight(PremiumUi.dp(a, CHROME_BAND_DP));
+        rail.setPadding(0, 0,
+                PremiumUi.dp(a, CHROME_PAIR_RESERVE_DP), 0);
         TextView back = a.text(ui("\u2190 Back", "\u2190 Zur\u00fcck"),
                 capped(15f, 18f), TrequoTheme.TEXT_SECONDARY, false);
         back.setTag("search-back");
@@ -850,13 +924,7 @@ final class GlobalSearchScreen {
         TrequoA11y.buttonRole(back);
         back.setContentDescription(ui("Back", "Zur\u00fcck"));
         back.setOnClickListener(v -> a.goBackOr("learn"));
-        rail.addView(back);
-        TextView room = EditorialUi.label(a, ui("Catalogue", "Katalog"), labelInk());
-        room.setTag("search-catalogue-label");
-        LinearLayout.LayoutParams roomParams =
-                new LinearLayout.LayoutParams(0, -2, 1f);
-        room.setGravity(Gravity.END);
-        rail.addView(room, roomParams);
+        rail.addView(back, new LinearLayout.LayoutParams(-2, -2));
         a.body.addView(rail);
         // Editorial head (2026-12-27): one huge quiet headline in
         // negative space, no intro paragraph -- the field hint and
@@ -876,15 +944,19 @@ final class GlobalSearchScreen {
         headFrame.setTag("search-head-frame");
         framePlate(headFrame);
         LinearLayout headCol = headFrame;
-        TextView exhibit = EditorialUi.label(a, exhibitKicker(german), labelInk());
-        exhibit.setTag("search-exhibit-kicker");
+        TextView exhibit = EditorialUi.label(a,
+                catalogueTitleLabel(german), labelInk());
+        exhibit.setTag("search-catalogue-label");
+        exhibit.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        exhibit.setContentDescription(catalogueTitleLabel(german));
         exhibit.setSingleLine(false);
         exhibit.setMaxLines(LABEL_MAX_LINES);
         exhibit.setEllipsize(android.text.TextUtils.TruncateAt.END);
         exhibit.setPadding(0, PremiumUi.dp(a, 2), 0, 0);
         headCol.addView(exhibit);
         TextView headline = EditorialUi.italic(a, ui("Find it. Prove it.", "Finde es. Beweise es."),
-                searchHeadlineSp(a.getResources().getConfiguration().fontScale),
+                headlineSp(widthDp(),
+                        a.getResources().getConfiguration().fontScale),
                 TrequoTheme.TEXT);
         headline.setTag("search-headline");
         headline.setIncludeFontPadding(true);
@@ -929,11 +1001,13 @@ final class GlobalSearchScreen {
         // and clipped the hint), one hairline under the writing line.
         field.setTag("search-field");
         field.setTypeface(TrequoType.headlineUpright(a));
-        field.setTextSize(capped(19f, 22f));
+        field.setTextSize(capped(19f, 20f));
         field.setBackgroundColor(PremiumUi.TRANSPARENT);
-        field.setPadding(PremiumUi.dp(a, 2), PremiumUi.dp(a, 14),
-                PremiumUi.dp(a, 2), PremiumUi.dp(a, 10));
-        field.setMinHeight(PremiumUi.dp(a, 60));
+        field.setPadding(PremiumUi.dp(a, 2),
+                PremiumUi.dp(a, compact() ? 10 : 14),
+                PremiumUi.dp(a, 2),
+                PremiumUi.dp(a, compact() ? 8 : 10));
+        field.setMinHeight(PremiumUi.dp(a, fieldMinHeightDp(compact())));
         field.setContentDescription(field.getContext().getString(R.string.cd_search_lessons_drills_notes));
         // Writing line with a clear mark that exists only while
         // there is writing to clear: recovery without selecting
@@ -1177,7 +1251,8 @@ final class GlobalSearchScreen {
         LinearLayout line = a.column(a);
         line.setTag("search-ledger-line");
         line.setPadding(PremiumUi.dp(a, axisDp(widthDp())),
-                PremiumUi.dp(a, 14), 0, PremiumUi.dp(a, 8));
+                PremiumUi.dp(a, ledgerTopPadDp(compact())), 0,
+                PremiumUi.dp(a, compact() ? 6 : 8));
         TextView step = EditorialUi.label(a, findRoomLabel(german),
                 labelInk());
         step.setTag("search-route-step");
@@ -1214,9 +1289,9 @@ final class GlobalSearchScreen {
         line.setMaxLines(WALL_END_MAX_LINES);
         line.setEllipsize(android.text.TextUtils.TruncateAt.END);
         line.setLineSpacing(0f, 1.2f);
+        int wallPadV = PremiumUi.dp(a, wallEndPadVerticalDp(compact()));
         line.setPadding(PremiumUi.dp(a, axisDp(widthDp())),
-                PremiumUi.dp(a, 12), PremiumUi.dp(a, 2),
-                PremiumUi.dp(a, 12));
+                wallPadV, PremiumUi.dp(a, 2), wallPadV);
         line.setContentDescription(label);
         end.addView(line);
         end.addView(frameRule("search-wall-end-rule-bottom"));
@@ -1332,7 +1407,8 @@ final class GlobalSearchScreen {
                 + label);
         kick.setPadding(0, PremiumUi.dp(a, 2), 0, 0);
         col.addView(kick);
-        TextView head = EditorialUi.italic(a, headline, capped(30f, 34f),
+        TextView head = EditorialUi.italic(a, headline,
+                compact() ? capped(28f, 30f) : capped(30f, 34f),
                 TrequoTheme.TEXT);
         head.setTag("search-plaque-headline");
         head.setIncludeFontPadding(true);
@@ -1370,7 +1446,7 @@ final class GlobalSearchScreen {
         }
         LinearLayout row = a.column(a);
         row.setMinimumHeight(PremiumUi.dp(a,
-                index == 0 ? SUGGESTION_MIN_DP + 12 : SUGGESTION_MIN_DP));
+                conceptRowMinDp(index, compact())));
         row.setTag("search-concept-row");
         row.setPadding(PremiumUi.dp(a, index == 0 ? 0 : axisDp(widthDp())),
                 PremiumUi.dp(a, 6), PremiumUi.dp(a, 2), PremiumUi.dp(a, 6));
@@ -1477,7 +1553,8 @@ final class GlobalSearchScreen {
         // Child 0 stays the title for the pinned render contract.
         LinearLayout head = a.column(a);
         head.setTag("search-group-head");
-        head.setPadding(0, PremiumUi.dp(a, 20), 0, PremiumUi.dp(a, 6));
+        head.setPadding(0, PremiumUi.dp(a, groupHeadTopPadDp(compact())),
+                0, PremiumUi.dp(a, 6));
         TextView header = a.text(label, capped(roomTitleSp(widthDp()), 30f),
                 TrequoTheme.TEXT, false);
         header.setTag("search-group-title");
@@ -1540,8 +1617,9 @@ final class GlobalSearchScreen {
         // exhibit label with one quiet way in and one way to prove.
         LinearLayout row = a.column(a);
         row.setTag("search-entry");
-        row.setPadding(0, PremiumUi.dp(a, featuredEntry(number) ? 0 : 10),
-                0, PremiumUi.dp(a, featuredEntry(number) ? 0 : 10));
+        int entryPadV = featuredEntry(number) ? 0 : (compact() ? 6 : 10);
+        row.setPadding(0, PremiumUi.dp(a, entryPadV),
+                0, PremiumUi.dp(a, entryPadV));
         LinearLayout content = a.column(a);
         content.setTag("search-action-open");
         content.setPadding(PremiumUi.dp(a,
@@ -1829,7 +1907,8 @@ final class GlobalSearchScreen {
         LinearLayout questionFrame = a.column(a);
         questionFrame.setTag("search-prove-frame");
         framePlate(questionFrame);
-        TextView question = EditorialUi.italic(a, check.question, capped(26f, 30f),
+        TextView question = EditorialUi.italic(a, check.question,
+                compact() ? capped(24f, 27f) : capped(26f, 30f),
                 TrequoTheme.TEXT);
         question.setIncludeFontPadding(true);
         question.setLineSpacing(0f, 1.12f);
@@ -1851,7 +1930,8 @@ final class GlobalSearchScreen {
             LinearLayout optionRow = a.row(a);
             optionRow.setTag("search-prove-option");
             optionRow.setGravity(Gravity.CENTER_VERTICAL);
-            optionRow.setMinimumHeight(PremiumUi.dp(a, SUGGESTION_MIN_DP + 8));
+            optionRow.setMinimumHeight(PremiumUi.dp(a,
+                    optionRowMinDp(compact())));
             optionRow.setPadding(PremiumUi.dp(a, axisDp(widthDp())),
                     PremiumUi.dp(a, 8), PremiumUi.dp(a, 2), PremiumUi.dp(a, 8));
             TextView option = a.text(optionIndexLabel(i, check.options.get(i)),
@@ -1984,7 +2064,8 @@ final class GlobalSearchScreen {
                 routePositionDescription(2, german) + verdict);
         reviewRoom.setPadding(0, PremiumUi.dp(a, 2), 0, 0);
         verdictCol.addView(reviewRoom);
-        TextView verdictView = EditorialUi.italic(a, verdict, capped(30f, 34f),
+        TextView verdictView = EditorialUi.italic(a, verdict,
+                compact() ? capped(28f, 31f) : capped(30f, 34f),
                 TrequoTheme.TEXT);
         verdictView.setTag("search-verdict");
         verdictView.setIncludeFontPadding(true);
