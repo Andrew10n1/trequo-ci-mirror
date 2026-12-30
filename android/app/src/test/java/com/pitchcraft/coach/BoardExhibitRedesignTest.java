@@ -139,7 +139,7 @@ public class BoardExhibitRedesignTest {
         HubSmokeSupport.nonNull("formation head", formationHead);
         assertEquals("Formation",
                 String.valueOf(formationHead.getText()));
-        assertEquals(TextView.AUTOSIZE_TEXT_TYPE_UNIFORM,
+        assertEquals(1 /* AUTOSIZE_TEXT_TYPE_UNIFORM */,
                 formationHead.getAutoSizeTextType());
         assertNotEquals("formation head not gold",
                 PremiumUi.MARK_GOLD,
@@ -277,7 +277,7 @@ public class BoardExhibitRedesignTest {
                             (tab.getGravity()
                                     & android.view.Gravity.START) != 0);
                     assertEquals("rail autosize " + tab.getText(),
-                            TextView.AUTOSIZE_TEXT_TYPE_UNIFORM,
+                            1 /* AUTOSIZE_TEXT_TYPE_UNIFORM */,
                             tab.getAutoSizeTextType());
                     if (tab.getCurrentTextColor()
                             == PremiumUi.MARK_GOLD) gold++;
@@ -301,16 +301,16 @@ public class BoardExhibitRedesignTest {
         // autosize uniform on status/pose/progress, status
         // on the 8dp deck inset under the rail words.
         HubSmokeSupport.nonNull("tool status", status);
-        assertEquals(TextView.AUTOSIZE_TEXT_TYPE_UNIFORM,
+        assertEquals(1 /* AUTOSIZE_TEXT_TYPE_UNIFORM */,
                 status.getAutoSizeTextType());
         assertEquals(Math.round(8 * a.getResources()
                         .getDisplayMetrics().density),
                 status.getPaddingLeft());
         HubSmokeSupport.nonNull("pose caption", caption);
-        assertEquals(TextView.AUTOSIZE_TEXT_TYPE_UNIFORM,
+        assertEquals(1 /* AUTOSIZE_TEXT_TYPE_UNIFORM */,
                 caption.getAutoSizeTextType());
         HubSmokeSupport.nonNull("workflow progress", progress);
-        assertEquals(TextView.AUTOSIZE_TEXT_TYPE_UNIFORM,
+        assertEquals(1 /* AUTOSIZE_TEXT_TYPE_UNIFORM */,
                 progress.getAutoSizeTextType());
         // Formation scroll cue, when the strip mode shows
         // it, is a hairline index cell like the words.
@@ -338,7 +338,7 @@ public class BoardExhibitRedesignTest {
                 // One DIP numeral grammar (board9): autosize
                 // uniform, silent, never gold.
                 assertEquals("numeral autosize " + tag,
-                        TextView.AUTOSIZE_TEXT_TYPE_UNIFORM,
+                        1 /* AUTOSIZE_TEXT_TYPE_UNIFORM */,
                         num.getAutoSizeTextType());
                 assertEquals("numeral silent " + tag,
                         View.IMPORTANT_FOR_ACCESSIBILITY_NO,
@@ -364,7 +364,7 @@ public class BoardExhibitRedesignTest {
         }
         assertEquals(21, numerals);
         HubSmokeSupport.nonNull("phase time numeral", phaseTime);
-        assertEquals(TextView.AUTOSIZE_TEXT_TYPE_UNIFORM,
+        assertEquals(1 /* AUTOSIZE_TEXT_TYPE_UNIFORM */,
                 phaseTime.getAutoSizeTextType());
         // Glyph cell centred like the formation chevron.
         HubSmokeSupport.nonNull("library glyph cell", library);
@@ -432,11 +432,11 @@ public class BoardExhibitRedesignTest {
                     .getCurrentTextColor() == PremiumUi.MARK_GOLD) gold++;
         }
         HubSmokeSupport.nonNull("library title", title);
-        assertEquals(TextView.AUTOSIZE_TEXT_TYPE_UNIFORM,
+        assertEquals(1 /* AUTOSIZE_TEXT_TYPE_UNIFORM */,
                 title.getAutoSizeTextType());
         HubSmokeSupport.nonNull("library close", close);
         assertEquals("Close", String.valueOf(close.getText()));
-        assertEquals(TextView.AUTOSIZE_TEXT_TYPE_UNIFORM,
+        assertEquals(1 /* AUTOSIZE_TEXT_TYPE_UNIFORM */,
                 close.getAutoSizeTextType());
         assertTrue("close 48dp", close.getMinimumHeight() >= Math.round(
                 48 * a.getResources().getDisplayMetrics().density));
@@ -445,7 +445,7 @@ public class BoardExhibitRedesignTest {
         // Empty state is a wall label, not SP sans body text;
         // a seeded library instead shows numeral index rows.
         if (empty != null) {
-            assertEquals(TextView.AUTOSIZE_TEXT_TYPE_UNIFORM,
+            assertEquals(1 /* AUTOSIZE_TEXT_TYPE_UNIFORM */,
                     empty.getAutoSizeTextType());
             assertTrue(String.valueOf(empty.getText())
                     .startsWith("Nothing saved yet"));
