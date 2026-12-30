@@ -374,7 +374,7 @@ final class HomeHub {
         door.addView(HomeExhibit.roomHead(a, "05",
                 germanDoor ? "Aus einem Problem planen"
                         : "Plan from a problem",
-                HomeExhibit.roomMeta(germanDoor, 5))));
+                HomeExhibit.roomMeta(germanDoor, 5)));
         // No headline duplicating the plaque action below it
         // verbatim; the brief is the wall label, the plaque is
         // the door.
