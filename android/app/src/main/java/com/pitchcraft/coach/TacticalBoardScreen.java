@@ -189,6 +189,24 @@ final class TacticalBoardScreen {
         formationRoom.setTag("board-formation-room");
         formationRoom.setBackground(BoardExhibit.hairlineTop(a));
         formationRoom.setPadding(0, PremiumUi.dp(a, 6), 0, 0);
+        // The formation deck is named (board13): it was
+        // the one anonymous control band on the board --
+        // a glyph cell and bare shape numerals with no
+        // wall label saying what they set, while every
+        // room under the rope carries a head. Quiet
+        // caption on the 8dp deck inset, heading for
+        // TalkBack, no numeral (the deck sits above
+        // room 01, it does not restart the index) and
+        // no gold. Below the tool index, so the tool
+        // row above the dock is unmoved.
+        TextView formationHead = BoardActionRail.quietLabel(a,
+                BoardExhibit.word(a, "Formation", "Formation"),
+                ProToolUi.muted());
+        formationHead.setTag("board-formation-head");
+        BoardExhibit.caption(formationHead, ProToolUi.muted(), 12);
+        formationHead.setPadding(PremiumUi.dp(a, 8), 0, 0,
+                PremiumUi.dp(a, 2));
+        formationRoom.addView(TrequoA11y.heading(formationHead));
         formationRoom.addView(formationRow());
         plaque.addView(formationRoom, ProToolUi.lp(-1, -2, a, 0, 10, 0, 0));
         root.addView(plaque, fullBleedLp());
@@ -907,15 +925,12 @@ final class TacticalBoardScreen {
         phaseCaption.setAccessibilityLiveRegion(
                 View.ACCESSIBILITY_LIVE_REGION_POLITE);
         panel.addView(phaseCaption, ProToolUi.lp(-1, -2, a, 0, 2, 0, 0));
-        LinearLayout playbackRow = ProToolUi.row(a);
         restartButton = ProToolUi.action(a, BoardExhibit.word(a, "Restart", "Neustart"), BoardExhibit.word(a, "Restart playback from the first phase", "Wiedergabe ab der ersten Phase neu starten"), () -> {
             board.pausePlayback();
             board.seekPlayback(0f);
             sync();
         });
         BoardLayout.wrapWhole(a, restartButton, 3);
-        playbackRow.addView(restartButton, ProToolUi.lp(0, -2, a, 0, 6, 6, 0));
-        ((LinearLayout.LayoutParams) restartButton.getLayoutParams()).weight = 1;
         speedButton = ProToolUi.action(a, BoardExhibit.word(a, "Speed 1x", "Tempo 1x"), BoardExhibit.word(a, "Playback speed", "Wiedergabegeschwindigkeit"), () -> {
             float cur = board.playbackSpeed();
             float next = cur < 0.4f ? 0.5f : cur < 0.75f ? 1f : cur < 1.5f ? 2f : 0.25f;
@@ -923,12 +938,18 @@ final class TacticalBoardScreen {
             sync();
         });
         BoardLayout.wrapWhole(a, speedButton, 3);
-        playbackRow.addView(speedButton, ProToolUi.lp(0, -2, a, 0, 6, 0, 0));
-        ((LinearLayout.LayoutParams) speedButton.getLayoutParams()).weight = 1;
         for (TextView b : new TextView[]{restartButton, speedButton}) {
             BoardExhibit.restylePlaque(b);
         }
-        panel.addView(playbackRow);
+        // Playback joins the sub-index (board13): 1.1
+        // Restart, 1.2 Speed as full-width plaque rows
+        // like the sheet below, not a two-cell row whose
+        // DE words shared a half-width cell. Words,
+        // handlers and state grammar unchanged.
+        panel.addView(BoardExhibit.indexedRow(a, "1.1",
+                restartButton), ProToolUi.lp(-1, -2, a, 0, 6, 0, 0));
+        panel.addView(BoardExhibit.indexedRow(a, "1.2",
+                speedButton));
         board.setOnPlaybackListener((position, playing) -> {
             playButton.setText(playButton.getContext().getString(
                     playing ? R.string.lint_b_pause_glyph : R.string.lint_b_play_glyph));
@@ -996,9 +1017,19 @@ final class TacticalBoardScreen {
         room.addView(BoardExhibit.sectionHead(a, "03",
                 BoardExhibit.word(a, "Edit", "Bearbeiten")),
                 ProToolUi.lp(-1, -2, a, 0, 24, 0, 4));
-        room.addView(BoardLayout.grid(a,
-                new TextView[]{undoButton, redoButton, labelButton, deleteButton},
-                BoardLayout.editColumns(BoardLayout.widthDp(a), BoardLayout.fontScale(a))));
+        // Edit joins the sub-index (board13): 3.1-3.4 as
+        // full-width plaque rows, not a grid -- the grid
+        // was the last boxed-cell system under the rope
+        // and squeezed Rueckgaengig into a half-width
+        // cell at 320-DE. Same buttons, words, handlers
+        // and state grammar; only the room layout joins
+        // the one index the sheet rows already speak.
+        TextView[] editActions = {undoButton, redoButton,
+                labelButton, deleteButton};
+        for (int i = 0; i < editActions.length; i++) {
+            room.addView(BoardExhibit.indexedRow(a,
+                    "3." + (i + 1), editActions[i]));
+        }
         return room;
     }
 

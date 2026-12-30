@@ -49,7 +49,7 @@ final class CreateBentoView {
     // into the second viewport. First viewport geometry untouched.
     static final int[] TILE_NOMINAL_DP = {176, 168, 168, 124};
     /** Plaque index below the fold: one numbered hairline row per tool. */
-    static final int PLAQUE_COUNT = 6;
+    static final int PLAQUE_COUNT = 5;
     static final int PLAQUE_ROW_DP = 72;
     /** Pure: plaque rows never shrink under the 48dp touch floor. */
     static int plaqueRowDp(float fontScale) {
@@ -100,7 +100,7 @@ final class CreateBentoView {
      * never sliced -- and the peek label ends whole above it.
      * Short viewports stop at the floor and scroll.
      */
-    /** Index head ("6 tools") as a serif plaque head, not a 92dp
+    /** Index head ("5 tools") as a serif plaque head, not a 92dp
      *  scaled peek void: the old peek left a bold-sans label over
      *  empty room and sliced plaque row 01 under the dock. Pure. */
     static final int INDEX_HEAD_DP = 56;
@@ -204,7 +204,7 @@ final class CreateBentoView {
 
     // All copy from strings_create_bento.xml (EN/DE): this surface
     // was hardcoded English, so the DE render kept "Create." /
-    // "Tactical board" / "Start a session" / "6 tools" verbatim.
+    // "Tactical board" / "Start a session" / "5 tools" verbatim.
     private String s(int id) { return a.getString(id); }
     private String s(int id, Object... args) { return a.getString(id, args); }
     private String q(int id, int n, Object... args) {
@@ -353,12 +353,15 @@ final class CreateBentoView {
                 28, TrequoWorld.CREATE.fg);
         peekTitle.setEllipsize(null);
         peekLine.addView(peekTitle, new LinearLayout.LayoutParams(-1, -2));
-        // Index head complete in both states (iteration 10):
-        // with no plan it said only "6 tools" over empty room;
-        // the next step now stands under the count, EN+DE.
+        // Guided index head (iteration 13): the count names
+        // the five tools below and the line under it names
+        // the one next step in words, EN+DE -- no plan, the
+        // session door above; plan standing, continue it
+        // there. The index itself never repeats that door.
         TextView peekPlan = ProToolUi.text(a,
                 blocks > 0
                         ? q(R.plurals.create_bento_peek_plan, blocks, blocks, minutes)
+                                + " \u00b7 " + s(R.string.create_index_next_plan)
                         : s(R.string.create_index_no_plan),
                 14, ProToolUi.muted(), false);
         peekPlan.setEllipsize(null);
@@ -377,24 +380,25 @@ final class CreateBentoView {
                 a, 0, 0, 0, TrequoTokens.SPACE_SECTION_DP));
 
         // Plaque index, below the fold: the next room of the same
-        // exhibit. Six numbered hairline rows, serif title, quiet
+        // exhibit. Five numbered hairline rows, serif title, quiet
         // live sub, one arrow -- the bento/photo/flat tile grid was
         // a second genre (Data/Loud) spent under the exhibit shell.
-        root.addView(plaqueRow("01", s(R.string.create_bento_session_builder),
-                blocks == 0 ? s(R.string.create_bento_start_session)
-                        : q(R.plurals.create_bento_plan_sub, blocks, blocks, minutes),
-                "session"));
-        root.addView(plaqueRow("02", s(R.string.create_bento_analyse_clip),
+        // One door per destination (iteration 13): the session
+        // stood three times in this room (gold primary, plaque
+        // 01, plan plaque tap) plus a closing door at the foot;
+        // the primary above is its one door, so the index lists
+        // only the tools that have no other door in the room.
+        root.addView(plaqueRow("01", s(R.string.create_bento_analyse_clip),
                 s(R.string.create_bento_matches_footage), "clipimport"));
-        root.addView(plaqueRow("03", s(R.string.create_bento_djugend),
+        root.addView(plaqueRow("02", s(R.string.create_bento_djugend),
                 s(R.string.create_bento_djugend_sub), "djugend"));
-        root.addView(plaqueRow("04", s(R.string.create_bento_game_model),
+        root.addView(plaqueRow("03", s(R.string.create_bento_game_model),
                 s(R.string.create_bento_game_model_sub), "modelstudio"));
-        root.addView(plaqueRow("05", s(R.string.create_bento_new_drill),
+        root.addView(plaqueRow("04", s(R.string.create_bento_new_drill),
                 ownDrills == 0 ? s(R.string.create_bento_new_drill_sub)
                         : q(R.plurals.create_bento_own_drills, ownDrills, ownDrills),
                 "drillnew"));
-        root.addView(plaqueRow("06", s(R.string.create_bento_coach_k),
+        root.addView(plaqueRow("05", s(R.string.create_bento_coach_k),
                 s(R.string.create_bento_coach_k_sub), "coach"));
         return root;
     }

@@ -292,4 +292,39 @@ public class HomeExhibitRedesignTest {
                 "Warum diese Einheit", true, true)
                 .contains("ge\u00F6ffnet"));
     }
+
+    @Test public void redesign14NoForeignRoomPins() {
+        // Ledger rhythm from the one interval scale.
+        assertEquals(HomeExhibit.COPY_GAP_DP,
+                HomeExhibit.LEDGER_LINE_GAP_DP);
+        // Editor's-note words EN+DE, setup as a word.
+        assertEquals("COACH K \u00B7 THE EDITOR'S NOTE",
+                HomeExhibit.noteKicker(false));
+        assertTrue(HomeExhibit.noteKicker(true)
+                .contains("REDAKTEURS"));
+        assertEquals("From your stored evidence: 3 reads",
+                HomeExhibit.noteGrounding(false, "3 reads"));
+        assertTrue(HomeExhibit.noteGrounding(true, "3")
+                .startsWith("Aus deinen"));
+        assertEquals("Ask the editor",
+                HomeExhibit.noteAskLabel(false, true));
+        assertTrue(HomeExhibit.noteAskLabel(false, false)
+                .contains("setup needed"));
+        assertTrue(HomeExhibit.noteAskLabel(true, false)
+                .contains("Einrichtung"));
+        assertTrue(HomeExhibit.noteSetupLine(true)
+                .contains("Coach K"));
+        assertTrue(HomeExhibit.noteQuestion(true, "Warum?")
+                .startsWith("Die Frage des Redakteurs:"));
+        assertTrue(HomeExhibit.noteCd(false, "H", "S", "V",
+                true).startsWith("Coach K, the editor's note."));
+        assertTrue(HomeExhibit.noteCd(true, "H", "S", "V",
+                false).startsWith("Coach K, die Notiz"));
+        // Ledger spoken block: title + each line once.
+        assertEquals("Axes. One. Two. ",
+                HomeExhibit.ledgerCd("Axes",
+                        java.util.Arrays.asList("One", "Two")));
+        assertEquals("Axes. ",
+                HomeExhibit.ledgerCd("Axes", null));
+    }
 }

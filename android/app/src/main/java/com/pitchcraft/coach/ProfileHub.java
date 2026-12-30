@@ -125,6 +125,76 @@ final class ProfileHub {
         return body;
     }
 
+    /** Plaque fold door (profile14): serif title, italic
+     *  summary + visible state word, quiet glyph, hairline
+     *  above, content closed by default below. Replaces the
+     *  DashboardVisualDrawer accent label + chevron + English
+     *  "Show detail" spoken label. The door row itself is the
+     *  one clickable stop (evidence-index rows tap this door
+     *  row, never the content, so reading an open studio
+     *  cannot close it); callers keep
+     *  their dashboard-*-drawer tag on the returned root and
+     *  the content keeps dashboard-drawer-content. */
+    private View plaqueDrawer(String title, String summary, View content) {
+        final boolean german = german();
+        LinearLayout box = a.column(a);
+        box.addView(AnalyseHubArt.rule(a));
+        LinearLayout door = a.row(a);
+        door.setTag("profile-plaque-drawer-door");
+        door.setGravity(Gravity.CENTER_VERTICAL);
+        door.setPadding(0, PremiumUi.dp(a, 12), 0, PremiumUi.dp(a, 12));
+        float scale = a.getResources().getConfiguration().fontScale;
+        door.setMinimumHeight(PremiumUi.dp(a,
+                ProfileDeepExhibit.plaqueRowDp(scale)));
+        LinearLayout words = a.column(a);
+        TextView t = TrequoUi.text(a, title, 24, TrequoTheme.TEXT, true);
+        ExhibitRoom.exhibitHeadline(t, 24);
+        t.setMaxLines(2);
+        t.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        words.addView(t);
+        final TextView caption = EditorialUi.italic(a,
+                ProfileDeepExhibit.drawerCaption(summary, false, german),
+                14, TrequoTheme.TEXT_SECONDARY);
+        caption.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
+        caption.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        words.addView(caption);
+        door.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
+        final TextView glyph = TrequoUi.text(a,
+                ProfileDeepExhibit.foldGlyph(false), 20,
+                ProfileHubArt.labelInk(), true);
+        glyph.setPadding(PremiumUi.dp(a, 12), 0, 0, 0);
+        glyph.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        door.addView(glyph, new LinearLayout.LayoutParams(-2, -2));
+        box.addView(door);
+        if (content != null) {
+            content.setTag("dashboard-drawer-content");
+            content.setVisibility(View.GONE);
+            box.addView(content, new LinearLayout.LayoutParams(-1, -2));
+        }
+        door.setClickable(true);
+        TrequoA11y.buttonRole(door);
+        door.setFocusable(true);
+        door.setContentDescription(ProfileDeepExhibit
+                .drawerSpoken(title, summary, false, german));
+        View.OnClickListener toggle = v -> {
+            boolean open = content != null
+                    && content.getVisibility() != View.VISIBLE;
+            if (content != null) {
+                content.setVisibility(open ? View.VISIBLE : View.GONE);
+            }
+            caption.setText(ProfileDeepExhibit
+                    .drawerCaption(summary, open, german));
+            glyph.setText(ProfileDeepExhibit.foldGlyph(open));
+            door.setContentDescription(ProfileDeepExhibit
+                    .drawerSpoken(title, summary, open, german));
+        };
+        door.setOnClickListener(toggle);
+        return box;
+    }
+
     /** Numbered evidence line on the plaque: muted numeral, italic record line, hairline below. */
     private View evidenceRow(int index, String line) {
         LinearLayout wrap = a.column(a);
@@ -254,7 +324,7 @@ final class ProfileHub {
                 new LinearLayout.LayoutParams(-1, -2));
         // The radar is the focal visual. Three real counts sit under it; the other domains stay reachable in a drawer.
         View detail = DashboardCompetencyModel.view(a, competency);
-        View drawer = DashboardVisualDrawer.view(a, plate("six-domains"), lab("Stored evidence, limits and next priorities", "Gespeicherte Nachweise, Grenzen und n\u00E4chste Priorit\u00E4ten"), detail);
+        View drawer = plaqueDrawer(plate("six-domains"), lab("Stored evidence, limits and next priorities", "Gespeicherte Nachweise, Grenzen und n\u00E4chste Priorit\u00E4ten"), detail);
         drawer.setTag("dashboard-competency-drawer");
         // Profile12: the three evidence chips are a numbered
         // plaque index under their own plate, not boxed glass
@@ -263,7 +333,11 @@ final class ProfileHub {
         // observations, each row a door into the drawer below.
         a.body.addView(exhibitPlate(plate("evidence-index")));
         a.body.addView(new ProfileHubArt.EvidenceIndex(a,
-                competency, german(), () -> drawer.performClick()),
+                competency, german(), () -> {
+                    View door = drawer.findViewWithTag(
+                            "profile-plaque-drawer-door");
+                    if (door != null) door.performClick();
+                }),
                 new LinearLayout.LayoutParams(-1, -2));
         LinearLayout.LayoutParams drawerLp = new LinearLayout.LayoutParams(-1, -2);
         drawerLp.topMargin = TrequoTheme.space(a, 3);
@@ -275,7 +349,7 @@ final class ProfileHub {
         intelLp.topMargin = TrequoTheme.space(a, 4);
         CoachIntelligenceView intel = new CoachIntelligenceView(a, profileIntel, CoachIntelligenceEvidence.ENV_PROFILE);
         String why = profileIntel.recommendations.isEmpty() ? "" : profileIntel.recommendations.get(0).title;
-        View intelDrawer = DashboardVisualDrawer.view(a, plate("why-step"), why, intel);
+        View intelDrawer = plaqueDrawer(plate("why-step"), why, intel);
         intelDrawer.setTag("dashboard-intelligence-drawer");
         a.body.addView(intelDrawer, intelLp);
         // Profile11: the track record is a numbered plaque
@@ -864,13 +938,13 @@ final class ProfileHub {
         LinearLayout.LayoutParams drawerLp = new LinearLayout.LayoutParams(-1, -2);
         drawerLp.topMargin = TrequoTheme.space(a, 4);
         View opposition = OppositionWorkflowView.create(a, kv, stored, refresh);
-        View oppositionDrawer = DashboardVisualDrawer.view(a, a.getString(R.string.studio_opposition_title),
+        View oppositionDrawer = plaqueDrawer(a.getString(R.string.studio_opposition_title),
                 a.getString(R.string.studio_opposition_caption), opposition);
         oppositionDrawer.setTag("dashboard-opposition-drawer");
         a.body.addView(oppositionDrawer, drawerLp);
         DatasetColophon.Meta meta = DatasetColophon.canonical(readCanonicalFile());
         View setPiece = SetPieceDesignView.create(a, kv, CanonicalLibrary.all(), stored, refresh, meta);
-        View setPieceDrawer = DashboardVisualDrawer.view(a, a.getString(R.string.studio_setpiece_title),
+        View setPieceDrawer = plaqueDrawer(a.getString(R.string.studio_setpiece_title),
                 a.getString(R.string.studio_setpiece_caption), setPiece);
         setPieceDrawer.setTag("dashboard-setpiece-drawer");
         a.body.addView(setPieceDrawer, drawerLp);
@@ -880,7 +954,7 @@ final class ProfileHub {
         stampLp.topMargin = TrequoTheme.space(a, 4);
         a.body.addView(VerifiedStampView.create(a, meta), stampLp);
         View colophon = VerifiedStampView.colophon(a, meta);
-        View colophonDrawer = DashboardVisualDrawer.view(a, a.getString(R.string.studio_colophon_title),
+        View colophonDrawer = plaqueDrawer(a.getString(R.string.studio_colophon_title),
                 a.getString(R.string.studio_colophon_summary), colophon);
         colophonDrawer.setTag("dashboard-colophon-drawer");
         a.body.addView(colophonDrawer, drawerLp);
@@ -1537,7 +1611,7 @@ final class ProfileHub {
     String needleFor(EditText field) { return notebookSection.needleFor(field); }
 
     void addNotebookCard(LinearLayout parent, String label, String content, String action) {
-        notebookSection.addNotebookCard(parent, label, content, action);
+        notebookSection.addNotebookCard(parent, parent.getChildCount() + 1, label, content, action);
     }
 
     String buildCoachContext() { return coachSection.buildCoachContext(); }

@@ -120,6 +120,42 @@ public class HubSmokeProfileTest {
             assertTrue(fold + " visible state word",
                     HubSmokeSupport.hasText((android.view.ViewGroup) toggle, "Show"));
         }
+        // Profile14: the five drawers are plaque fold doors,
+        // not DashboardVisualDrawer accent labels with an
+        // English "Show detail" spoken label; content stays
+        // closed by default and the six-domains door tap
+        // (evidence-index rows) opens it.
+        assertTrue("old drawer grammar gone",
+                a.body.findViewWithTag("dashboard-visual-drawer") == null);
+        int plaqueDrawers = 0;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            if ("profile-plaque-drawer-door".equals(v.getTag())) {
+                plaqueDrawers++;
+                assertTrue("drawer door below 72dp plaque floor",
+                        v.getMinimumHeight()
+                                >= Math.round(72 * density) - 1);
+                assertTrue("drawer door spoken state",
+                        v.getContentDescription() != null
+                                && v.getContentDescription().toString()
+                                        .startsWith("Show: ")
+                                && !v.getContentDescription().toString()
+                                        .contains("Show detail"));
+            }
+        }
+        assertEquals("five plaque drawers", 5, plaqueDrawers);
+        View sixDomains = HubSmokeSupport.nonNull("six domains",
+                a.body.findViewWithTag("dashboard-competency-drawer"));
+        View sixContent = sixDomains.findViewWithTag(
+                "dashboard-drawer-content");
+        HubSmokeSupport.nonNull("six domains content", sixContent);
+        assertEquals("drawer closed by default",
+                View.GONE, sixContent.getVisibility());
+        View sixDoor = sixDomains.findViewWithTag(
+                "profile-plaque-drawer-door");
+        HubSmokeSupport.nonNull("six domains door", sixDoor);
+        sixDoor.performClick();
+        assertEquals("evidence-index tap opens drawer",
+                View.VISIBLE, sixContent.getVisibility());
         // Licence rows exist inside the fold, gold-free grammar
         // is asserted in ProfileDeepExhibitTest (pure).
         HubSmokeSupport.nonNull("licence row",

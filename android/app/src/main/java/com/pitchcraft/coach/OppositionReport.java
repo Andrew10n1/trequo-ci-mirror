@@ -128,6 +128,17 @@ final class OppositionReport {
                         + "excluded, never counted as 0.";
     }
 
+    /**
+     * A y the lane/central reads may use: recorded, finite, inside the
+     * 0..80 frame. Lane and central need y only, so a y-only shot counts;
+     * no-y/NaN/out-of-frame shots are excluded and counted by the caller,
+     * never assigned a lane or read as non-central.
+     */
+    static boolean usableY(StatsBombStore.Event e) {
+        return e != null && e.y != null && Double.isFinite(e.y)
+                && e.y >= 0.0 && e.y <= 80.0;
+    }
+
     static final class ShapePoint {
         final String player; final double x; final double y; final int events;
         ShapePoint(String player, double x, double y, int events) {
@@ -237,6 +248,16 @@ final class OppositionReport {
     final int dirForward;
     final double lineSum;
     final int lineCount;
+    /** Defensive actions recorded for the team, located or not (all matches). */
+    final int lineRecorded;
+    /** Recorded defensive actions excluded from the line mean: no usable x. */
+    final int lineExcluded;
+    /** Team shots with a usable y: the central-share denominator. */
+    final int centralKnownShots;
+    /** Opponent shots recorded, located or not: the weak-zone denominator. */
+    final int weakZoneRecordedShots;
+    /** Recorded opponent shots excluded from weak zones: no usable y. */
+    final int weakZoneExcludedShots;
     final int clusterCol;
     final int clusterRow;
 
@@ -250,7 +271,9 @@ final class OppositionReport {
             List<String> setPieceLines, List<SetPieceSummary> setPieceSummaries,
             List<Zone> weakZones, String defensiveLineReading, int xgUnknownShots,
             int dirPasses, int dirForward, double lineSum, int lineCount,
-            int clusterCol, int clusterRow) {
+            int clusterCol, int clusterRow, int lineRecorded, int lineExcluded,
+            int centralKnownShots, int weakZoneRecordedShots,
+            int weakZoneExcludedShots) {
         this.team = team; this.matches = matches; this.teamEvents = teamEvents;
         this.opponentEvents = opponentEvents; this.minutesApprox = minutesApprox;
         this.trimmedExcluded = trimmedExcluded; this.shapeIn = shapeIn;
@@ -267,6 +290,11 @@ final class OppositionReport {
         this.xgUnknownShots = xgUnknownShots; this.dirPasses = dirPasses;
         this.dirForward = dirForward; this.lineSum = lineSum; this.lineCount = lineCount;
         this.clusterCol = clusterCol; this.clusterRow = clusterRow;
+        this.lineRecorded = Math.max(lineCount, lineRecorded);
+        this.lineExcluded = Math.max(0, lineExcluded);
+        this.centralKnownShots = Math.max(0, centralKnownShots);
+        this.weakZoneRecordedShots = Math.max(0, weakZoneRecordedShots);
+        this.weakZoneExcludedShots = Math.max(0, weakZoneExcludedShots);
     }
 
     /** Teams present in the imported matches, most matches first. */
@@ -308,7 +336,8 @@ final class OppositionReport {
         Map<String, Integer> edges = new LinkedHashMap<>();
         int dirPasses = 0, dirForward = 0;
         String busiestLane = "";
-        int shots = 0, goals = 0, central = 0, xgUnknown = 0;
+        int shots = 0, goals = 0, central = 0, centralKnown = 0, xgUnknown = 0;
+        int weakRecorded = 0, weakExcluded = 0;
         double xg = 0.0;
         int[] threatShots = new int[THREAT_IDS.length];
         int[] threatGoals = new int[THREAT_IDS.length];
@@ -318,7 +347,7 @@ final class OppositionReport {
         Map<String, Double> setPieceXg = new LinkedHashMap<>();
         int[] weakShots = new int[3], weakGoals = new int[3], weakUnknown = new int[3];
         double[] weakXg = new double[3];
-        double lineSum = 0.0; int lineCount = 0;
+        double lineSum = 0.0; int lineCount = 0, lineRecorded = 0, lineExcluded = 0;
 
         for (StatsBombStore.Match m : mine) {
             List<StatsBombStore.Event> events = m.events == null
@@ -345,7 +374,10 @@ final class OppositionReport {
                         xg += sx;
                         if (!usable) xgUnknown++;
                         if (StatsBombStore.isGoal(e)) goals++;
-                        if (e.hasLocation() && Math.abs(40.0 - e.y) <= 12.0) central++;
+                        if (usableY(e)) {
+                            centralKnown++;
+                            if (Math.abs(40.0 - e.y) <= 12.0) central++;
+                        }
                         int t = threatIndex(e.playPattern);
                         threatShots[t]++; threatXg[t] += sx;
                         if (!usable) threatUnknown[t]++;
@@ -354,15 +386,20 @@ final class OppositionReport {
                 } else if (e.team != null && !e.team.isEmpty()) {
                     oppEvents++;
                     if ("Pass".equals(e.type)) oppPasses++;
-                    if ("Shot".equals(e.type) && e.hasLocation()) {
-                        int lane = laneIndex(e.y);
-                        weakShots[lane]++;
-                        if (StatsBombAnalysis.usableXg(e)) {
-                            weakXg[lane] += e.xg.doubleValue();
+                    if ("Shot".equals(e.type)) {
+                        weakRecorded++;
+                        if (!usableY(e)) {
+                            weakExcluded++;
                         } else {
-                            weakUnknown[lane]++;
+                            int lane = laneIndex(e.y);
+                            weakShots[lane]++;
+                            if (StatsBombAnalysis.usableXg(e)) {
+                                weakXg[lane] += e.xg.doubleValue();
+                            } else {
+                                weakUnknown[lane]++;
+                            }
+                            if (StatsBombStore.isGoal(e)) weakGoals[lane]++;
                         }
-                        if (StatsBombStore.isGoal(e)) weakGoals[lane]++;
                     }
                 }
             }
@@ -402,6 +439,8 @@ final class OppositionReport {
             StatsBombAnalysis.LineHeight line = StatsBombAnalysis.defensiveLineHeight(events, name);
             lineSum += line.meanX * line.count;
             lineCount += line.count;
+            lineRecorded += line.recorded;
+            lineExcluded += line.excluded;
             for (StatsBombAnalysis.SetPieceGroup g : StatsBombAnalysis.setPieceGroups(events, name)) {
                 int[] agg = setPieces.get(g.pattern);
                 if (agg == null) { agg = new int[4]; setPieces.put(g.pattern, agg); }
@@ -465,18 +504,22 @@ final class OppositionReport {
         }
         List<String> spLines = new ArrayList<>();
         for (SetPieceSummary s : spSummaries) spLines.add(s.line(false));
-        String lineReading = lineCount < 5
-                ? "Only " + lineCount + " defensive actions in this sample — too few to read a line from."
+        String lineReading = (lineCount < 5
+                ? "Only " + lineCount + " defensive actions"
+                        + (lineExcluded > 0 ? " with a usable x" : "")
+                        + " in this sample — too few to read a line from."
                 : name + "'s defensive actions averaged "
                         + Math.round(lineSum / lineCount) + " yards from their own goal (n="
-                        + lineCount + ", event-derived).";
+                        + lineCount + ", event-derived).")
+                + lineCoverageCaveat(lineCount, lineRecorded, lineExcluded, false);
 
         return new OppositionReport(name, includedMatches, teamEvents, oppEvents, minutes,
                 trimmedExcluded,
                 shape(inSums), shape(outSums), pressures, oppPasses, triggersMet, outcomes,
                 preceded, cluster, clusterShare, progLane, topEdge, topEdgeCount, direction,
                 shots, xg, goals, central, threats, spLines, spSummaries, weak, lineReading,
-                xgUnknown, dirPasses, dirForward, lineSum, lineCount, clusterCol, clusterRow);
+                xgUnknown, dirPasses, dirForward, lineSum, lineCount, clusterCol, clusterRow,
+                lineRecorded, lineExcluded, centralKnown, weakRecorded, weakExcluded);
     }
 
     // ---- readings ----
@@ -515,15 +558,53 @@ final class OppositionReport {
                 + dirPasses + " verorteten Pässen gingen vorwärts.";
     }
 
+    /**
+     * Line-mean coverage: recorded defensive actions without a usable x
+     * are excluded and counted here, never assigned a place. Empty when
+     * coverage is full, so full-coverage wording is unchanged.
+     */
+    static String lineCoverageCaveat(int count, int recorded, int excluded,
+            boolean german) {
+        if (excluded <= 0) return "";
+        return german
+                ? " Die Zahlen decken " + count + " von " + recorded
+                        + " aufgezeichneten Defensivaktionen ab; " + excluded
+                        + " ohne nutzbares x ausgeschlossen, nie einem Ort zugeordnet."
+                : " Figures cover " + count + " of " + recorded
+                        + " recorded defensive actions; " + excluded
+                        + " without a usable x were excluded, never assigned a place.";
+    }
+
+    String lineCoverageCaveat(boolean german) {
+        return lineCoverageCaveat(lineCount, lineRecorded, lineExcluded, german);
+    }
+
+    /** Weak-zone coverage, same discipline for opponent shots without a usable y. */
+    String weakZoneCoverageCaveat(boolean german) {
+        if (weakZoneExcludedShots <= 0) return "";
+        int covered = weakZoneRecordedShots - weakZoneExcludedShots;
+        return german
+                ? " Die Spurwerte decken " + covered + " von " + weakZoneRecordedShots
+                        + " aufgezeichneten Gegnerschüssen ab; "
+                        + weakZoneExcludedShots
+                        + " ohne nutzbares y ausgeschlossen, nie einer Spur zugeordnet."
+                : " Lane figures cover " + covered + " of " + weakZoneRecordedShots
+                        + " recorded opponent shots; " + weakZoneExcludedShots
+                        + " without a usable y were excluded, never assigned a lane.";
+    }
+
     String defensiveLineReading(boolean german) {
         if (!german) return defensiveLineReading;
         if (lineCount < 5) {
-            return "Nur " + lineCount + " Defensivaktionen in dieser Stichprobe — "
-                    + "zu wenige, um daraus eine Linie zu lesen.";
+            return "Nur " + lineCount + " Defensivaktionen"
+                    + (lineExcluded > 0 ? " mit nutzbarem x" : "")
+                    + " in dieser Stichprobe — zu wenige, um daraus eine Linie zu lesen."
+                    + lineCoverageCaveat(true);
         }
         return "Die Defensivaktionen von " + team + " lagen im Mittel "
                 + Math.round(lineSum / lineCount) + " Yards vor dem eigenen Tor (n="
-                + lineCount + ", aus Ereignissen abgeleitet).";
+                + lineCount + ", aus Ereignissen abgeleitet)."
+                + lineCoverageCaveat(true);
     }
 
     /** Excluded trimmed samples, named with the route that replaces them. */
@@ -652,8 +733,14 @@ final class OppositionReport {
                     + " aus " + shots + " Schüssen"
                     + (allUnknown ? "" : " (" + fmt(xg / known, true)
                             + " xG je Schuss mit nutzbarem Provider-xG)")
-                    + ", erzielte " + goals + " Tore; " + centralShots + " von " + shots
-                    + " Schüssen waren zentral (|y-40| <= 12).";
+                    + ", erzielte " + goals + " Tore; " + centralShots + " von "
+                    + centralKnownShots
+                    + (centralKnownShots < shots
+                            ? " Schüssen mit nutzbarem y waren zentral (|y-40| <= 12); "
+                                    + (shots - centralKnownShots)
+                                    + " Schuss/Schüsse ohne nutzbares y ausgeschlossen, "
+                                    + "nie als nicht zentral gezählt."
+                            : " Schüssen waren zentral (|y-40| <= 12).");
         } else {
             base = team + " created " + (allUnknown ? "xG unknown" : fmt(xg) + " xG")
                     + " from " + shots + " shots"
@@ -661,7 +748,13 @@ final class OppositionReport {
                             + (xgUnknownShots > 0 ? " xG per shot with usable provider xG"
                                     : " xG per shot") + ")")
                     + ", scored " + goals + "; " + centralShots
-                    + " of " + shots + " shots were central (|y-40| <= 12).";
+                    + " of " + centralKnownShots
+                    + (centralKnownShots < shots
+                            ? " shots with a usable y were central (|y-40| <= 12); "
+                                    + (shots - centralKnownShots)
+                                    + " shot(s) without a usable y were excluded, "
+                                    + "never counted as non-central."
+                            : " shots were central (|y-40| <= 12).");
         }
         return base + xgCoverageCaveat(shots, xgUnknownShots, german);
     }
@@ -673,18 +766,32 @@ final class OppositionReport {
         boolean allUnknown = z.shots > 0 && z.xgUnknownShots >= z.shots;
         int totalShots = 0, totalUnknown = 0;
         for (Zone w : weakZones) { totalShots += w.shots; totalUnknown += w.xgUnknownShots; }
-        String base = german
-                ? "Gegner erzeugten das meiste xG mit Schüssen aus der Spur "
-                        + laneLabel(z.lane, true) + " (ihr Angriffsrahmen): "
-                        + (allUnknown ? "xG unbekannt" : fmt(z.xg, true) + " xG")
-                        + " aus " + z.shots + " Schüssen, " + z.goals
-                        + (z.goals == 1 ? " Tor" : " Tore") + ". Alle Spuren: "
-                        + zoneList(true) + "."
-                : "Opponents created most xG shooting from the " + z.lane + " lane (their attacking "
-                        + "frame): " + (allUnknown ? "xG unknown" : fmt(z.xg) + " xG")
-                        + " from " + z.shots + " shots, " + z.goals
-                        + (z.goals == 1 ? " goal" : " goals") + ". All lanes: " + zoneList() + ".";
-        return base + xgCoverageCaveat(totalShots, totalUnknown, german);
+        String base;
+        if (totalShots == 0) {
+            // No opponent shot carries a usable y: there is no weak lane
+            // to read, and a 0.00 xG lane would be a fake number.
+            base = german
+                    ? "Keine Gegnerschüsse mit nutzbarem y in dieser Stichprobe — "
+                            + "keine Schwachspur kann gelesen werden."
+                    : "No opponent shots with a usable y in this sample — "
+                            + "no weak lane can be read.";
+        } else {
+            base = german
+                    ? "Gegner erzeugten das meiste xG mit Schüssen aus der Spur "
+                            + laneLabel(z.lane, true) + " (ihr Angriffsrahmen): "
+                            + (allUnknown ? "xG unbekannt" : fmt(z.xg, true) + " xG")
+                            + " aus " + z.shots + " Schüssen, " + z.goals
+                            + (z.goals == 1 ? " Tor" : " Tore") + ". Alle Spuren: "
+                            + zoneList(true) + "."
+                    : "Opponents created most xG shooting from the " + z.lane
+                            + " lane (their attacking "
+                            + "frame): " + (allUnknown ? "xG unknown" : fmt(z.xg) + " xG")
+                            + " from " + z.shots + " shots, " + z.goals
+                            + (z.goals == 1 ? " goal" : " goals") + ". All lanes: "
+                            + zoneList() + ".";
+        }
+        return base + xgCoverageCaveat(totalShots, totalUnknown, german)
+                + weakZoneCoverageCaveat(german);
     }
 
     String zoneList() { return zoneList(false); }

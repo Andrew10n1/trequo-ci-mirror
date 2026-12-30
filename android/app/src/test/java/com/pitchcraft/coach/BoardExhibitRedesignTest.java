@@ -128,6 +128,22 @@ public class BoardExhibitRedesignTest {
                 && statusAt > railAt);
         assertTrue("formation below tool deck",
                 formationAt > statusAt);
+        // The formation deck is named (board13): a wall
+        // label head, not an anonymous glyph/shape band.
+        TextView formationHead = null;
+        for (View v : all) {
+            if ("board-formation-head".equals(v.getTag())) {
+                formationHead = (TextView) v;
+            }
+        }
+        HubSmokeSupport.nonNull("formation head", formationHead);
+        assertEquals("Formation",
+                String.valueOf(formationHead.getText()));
+        assertEquals(TextView.AUTOSIZE_TEXT_TYPE_UNIFORM,
+                formationHead.getAutoSizeTextType());
+        assertNotEquals("formation head not gold",
+                PremiumUi.MARK_GOLD,
+                formationHead.getCurrentTextColor());
         assertEquals("gold once on selected rail tab",
                 1, goldRailTabs);
         assertTrue("pose caption names the phase",
@@ -168,9 +184,11 @@ public class BoardExhibitRedesignTest {
                 "Copy", "New", "Coach K", "Analyse"}) {
             HubSmokeSupport.nonNull(label, findText(a, label));
         }
-        // Sheet rows carry the room sub-index on the one
-        // numeral column: 4.1-4.3, 5.1-5.6, 6.1-6.3, 7.1-7.2,
-        // each exactly once, in tree order (board6).
+        // Every action room carries the sub-index on the
+        // one numeral column: 1.1-1.2 playback, 2.1
+        // moment, 3.1-3.4 edit, 4.1-4.3, 5.1-5.6,
+        // 6.1-6.3, 7.1-7.2, each exactly once, in tree
+        // order (board13 closes 01/03).
         java.util.List<String> indexes = new java.util.ArrayList<>();
         for (View v : HubSmokeSupport.all(a.body)) {
             String tag = String.valueOf(v.getTag());
@@ -178,7 +196,8 @@ public class BoardExhibitRedesignTest {
                 indexes.add(tag.substring("board-plaque-index-".length()));
             }
         }
-        assertEquals(java.util.Arrays.asList("2.1",
+        assertEquals(java.util.Arrays.asList("1.1", "1.2",
+                "2.1", "3.1", "3.2", "3.3", "3.4",
                 "4.1", "4.2", "4.3",
                 "5.1", "5.2", "5.3", "5.4", "5.5", "5.6",
                 "6.1", "6.2", "6.3", "7.1", "7.2"), indexes);
@@ -343,7 +362,7 @@ public class BoardExhibitRedesignTest {
                 }
             }
         }
-        assertEquals(15, numerals);
+        assertEquals(21, numerals);
         HubSmokeSupport.nonNull("phase time numeral", phaseTime);
         assertEquals(TextView.AUTOSIZE_TEXT_TYPE_UNIFORM,
                 phaseTime.getAutoSizeTextType());

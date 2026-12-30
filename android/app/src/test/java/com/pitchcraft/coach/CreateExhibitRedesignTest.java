@@ -370,7 +370,7 @@ public class CreateExhibitRedesignTest {
                 ((ColorDrawable) track.getChildAt(0).getBackground()).getColor());
         // Lower room complete EN+DE: no-plan index, week cue/commit,
         // routine trigger/counter/basis, closing next step.
-        assertEquals("Noch kein Plan \u2014 beginne unten mit Werkzeug 01",
+        assertEquals("Noch kein Plan \u2014 n\u00e4chster Schritt: Einheit oben starten",
                 deCtx.getString(R.string.create_index_no_plan));
         assertTrue(deCtx.getString(R.string.create_week_cue_0).contains("Zweik\u00e4mpfe"));
         assertTrue(deCtx.getString(R.string.create_week_commit_5).startsWith("Festlegen"));
@@ -497,5 +497,27 @@ public class CreateExhibitRedesignTest {
         assertTrue(deCtx.getString(R.string.create_concept_reason_pressing)
                 .contains("trainiert"));
         assertEquals("Spielphase", deCtx.getString(R.string.create_hub_phase));
+    }
+
+    @Test
+    public void oneDoorPerDestinationGuidedIndexEnDe() {
+        Context c = RuntimeEnvironment.getApplication();
+        android.content.res.Configuration de =
+                new android.content.res.Configuration(c.getResources().getConfiguration());
+        de.setLocale(java.util.Locale.GERMAN);
+        Context deCtx = c.createConfigurationContext(de);
+        // Iteration 13: session door stands once (gold primary);
+        // the plaque index lists the five tools with no other
+        // door in the room, count + next step in both languages.
+        assertEquals(5, CreateBentoView.PLAQUE_COUNT);
+        assertEquals("5 tools", c.getString(R.string.create_bento_tools_count));
+        assertEquals("5 Werkzeuge", deCtx.getString(R.string.create_bento_tools_count));
+        assertEquals("No plan yet \u2014 next step: start a session above",
+                c.getString(R.string.create_index_no_plan));
+        assertEquals("next step: continue the plan above",
+                c.getString(R.string.create_index_next_plan));
+        assertEquals("n\u00e4chster Schritt: Plan oben fortsetzen",
+                deCtx.getString(R.string.create_index_next_plan));
+        assertTrue(CreateBentoView.plaqueRowDp(1f) >= 72);
     }
 }

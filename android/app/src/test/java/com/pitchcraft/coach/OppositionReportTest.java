@@ -278,4 +278,127 @@ public class OppositionReportTest {
         assertTrue(u.toText().contains("never counted as 0"));
         assertTrue(u.toText(true).contains("nie als 0 gezählt"));
     }
+
+    @Test
+    public void locationCoverageExcludedAndCountedNeverAssigned() {
+        // Full coverage: original wording, no caveat anywhere.
+        OppositionReport full = OppositionReport.build(
+                Collections.singletonList(fixture()), "Alpha");
+        assertEquals(0, full.lineRecorded);
+        assertEquals(0, full.lineExcluded);
+        assertEquals(4, full.centralKnownShots);
+        assertEquals(3, full.weakZoneRecordedShots);
+        assertEquals(0, full.weakZoneExcludedShots);
+        assertEquals("Only 0 defensive actions in this sample "
+                + "\u2014 too few to read a line from.", full.defensiveLineReading(false));
+        assertTrue(full.chanceLine().contains("4 of 4 shots were central"));
+        assertTrue(!full.weakLine().contains("Lane figures cover"));
+
+        StatsBombStore.Match m = fixture();
+        int i = 10000;
+        // Line: 5 located clearances (mean x 40) + no-x + NaN-x + x=999.
+        for (double x : new double[] {20, 30, 40, 50, 60}) {
+            m.events.add(ev(i++, "Clearance", "Alpha", "A Two", x, 40, null, null,
+                    "Regular Play", null, "", 80, 0));
+        }
+        StatsBombStore.Event noX = ev(i++, "Clearance", "Alpha", "A Two", 0, 40,
+                null, null, "Regular Play", null, "", 81, 0);
+        noX.x = null;
+        m.events.add(noX);
+        m.events.add(ev(i++, "Clearance", "Alpha", "A Two", Double.NaN, 40, null,
+                null, "Regular Play", null, "", 82, 0));
+        m.events.add(ev(i++, "Clearance", "Alpha", "A Two", 999, 40, null, null,
+                "Regular Play", null, "", 83, 0));
+        // Central: one y-only non-central shot (counts, y is enough) and
+        // one NaN-y shot (excluded, never read as non-central).
+        StatsBombStore.Event yOnly = ev(i++, "Shot", "Alpha", "A One", 0, 70,
+                null, null, "Regular Play", 0.10, "Off T", 84, 0);
+        yOnly.x = null;
+        m.events.add(yOnly);
+        m.events.add(ev(i++, "Shot", "Alpha", "A One", 108, Double.NaN, null, null,
+                "Regular Play", 0.10, "Off T", 85, 0));
+        // Weak zones: one y-only Beta shot in the left lane (counts), one
+        // y=999 goal and one no-y shot (excluded, never assigned a lane).
+        StatsBombStore.Event betaYOnly = ev(i++, "Shot", "Beta", "B One", 0, 10,
+                null, null, "Regular Play", 0.30, "Saved", 86, 0);
+        betaYOnly.x = null;
+        m.events.add(betaYOnly);
+        m.events.add(ev(i++, "Shot", "Beta", "B One", 108, 999, null, null,
+                "Regular Play", 0.90, "Goal", 87, 0));
+        StatsBombStore.Event betaNoY = ev(i++, "Shot", "Beta", "B One", 108, 40,
+                null, null, "Regular Play", 0.20, "Saved", 88, 0);
+        betaNoY.y = null;
+        m.events.add(betaNoY);
+
+        OppositionReport r = OppositionReport.build(
+                Collections.singletonList(m), "Alpha");
+        assertEquals(5, r.lineCount);
+        assertEquals(8, r.lineRecorded);
+        assertEquals(3, r.lineExcluded);
+        assertTrue(r.defensiveLineReading(false).contains("averaged 40 yards"));
+        assertTrue(r.defensiveLineReading(false).contains(
+                "Figures cover 5 of 8 recorded defensive actions; 3 without "
+                        + "a usable x were excluded, never assigned a place."));
+        assertTrue(r.defensiveLineReading(true).contains(
+                "Die Zahlen decken 5 von 8 aufgezeichneten Defensivaktionen ab; "
+                        + "3 ohne nutzbares x ausgeschlossen"));
+        assertEquals(6, r.shots);
+        assertEquals(5, r.centralKnownShots);
+        assertEquals(4, r.centralShots);
+        assertTrue(r.chanceLine().contains(
+                "4 of 5 shots with a usable y were central"));
+        assertTrue(r.chanceLine().contains(
+                "1 shot(s) without a usable y were excluded, "
+                        + "never counted as non-central."));
+        assertTrue(r.chanceLine(true).contains(
+                "4 von 5 Schüssen mit nutzbarem y waren zentral"));
+        assertTrue(r.chanceLine(true).contains("nie als nicht zentral gezählt"));
+        assertEquals(6, r.weakZoneRecordedShots);
+        assertEquals(2, r.weakZoneExcludedShots);
+        assertEquals("left", r.weakZones.get(0).lane);
+        assertEquals(2, r.weakZones.get(0).shots);
+        assertEquals(0.70, r.weakZones.get(0).xg, 0.0001);
+        assertTrue(r.weakLine().contains(
+                "Lane figures cover 4 of 6 recorded opponent shots; 2 without "
+                        + "a usable y were excluded, never assigned a lane."));
+        assertTrue(r.weakLine(true).contains(
+                "Die Spurwerte decken 4 von 6 aufgezeichneten Gegnerschüssen ab; "
+                        + "2 ohne nutzbares y ausgeschlossen"));
+
+        // Thin + excluded: usable count named, never the recorded total.
+        StatsBombStore.Match thin = fixture();
+        thin.events.add(ev(20000, "Clearance", "Alpha", "A Two", 30, 40, null,
+                null, "Regular Play", null, "", 80, 0));
+        thin.events.add(ev(20001, "Clearance", "Alpha", "A Two", 50, 40, null,
+                null, "Regular Play", null, "", 81, 0));
+        for (int k = 0; k < 3; k++) {
+            StatsBombStore.Event e = ev(20002 + k, "Clearance", "Alpha", "A Two",
+                    0, 40, null, null, "Regular Play", null, "", 82, k);
+            e.x = null;
+            thin.events.add(e);
+        }
+        OppositionReport t = OppositionReport.build(
+                Collections.singletonList(thin), "Alpha");
+        assertEquals(2, t.lineCount);
+        assertEquals(5, t.lineRecorded);
+        assertTrue(t.defensiveLineReading(false).contains(
+                "Only 2 defensive actions with a usable x"));
+        assertTrue(t.defensiveLineReading(true).contains(
+                "Nur 2 Defensivaktionen mit nutzbarem x"));
+        assertTrue(t.defensiveLineReading(true).contains("zu wenige"));
+
+        // No opponent shot with a usable y: no weak lane, no fake 0.00 lane.
+        StatsBombStore.Match blind = fixture();
+        for (StatsBombStore.Event e : blind.events) {
+            if ("Shot".equals(e.type) && "Beta".equals(e.team)) e.y = null;
+        }
+        OppositionReport b = OppositionReport.build(
+                Collections.singletonList(blind), "Alpha");
+        assertEquals(3, b.weakZoneRecordedShots);
+        assertEquals(3, b.weakZoneExcludedShots);
+        assertTrue(b.weakLine().contains("no weak lane can be read"));
+        assertTrue(b.weakLine().contains(
+                "Lane figures cover 0 of 3 recorded opponent shots"));
+        assertTrue(b.weakLine(true).contains("keine Schwachspur kann gelesen werden"));
+    }
 }

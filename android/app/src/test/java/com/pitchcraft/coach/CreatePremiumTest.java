@@ -53,10 +53,10 @@ public class CreatePremiumTest {
     }
 
     @Test
-    public void plaqueIndexIsSixRowsAboveTouchFloor() {
-        // Whole-family redesign: bento grid replaced by a numbered
-        // plaque index in the same exhibit room.
-        assertEquals(6, CreateBentoView.PLAQUE_COUNT);
+    public void plaqueIndexIsFiveRowsAboveTouchFloor() {
+        // Whole-family redesign iteration 13: one door per
+        // destination; session is the gold primary, index = 5.
+        assertEquals(5, CreateBentoView.PLAQUE_COUNT);
         assertTrue(CreateBentoView.plaqueRowDp(1f) >= 72);
         assertTrue(CreateBentoView.plaqueRowDp(0.85f) >= 48);
         assertTrue(CreateBentoView.plaqueRowDp(1.3f)

@@ -1627,4 +1627,140 @@ public class CoachSearchMatchLabTalkBackTest {
             AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
         }
     }
+
+    /* Train59 return states, one cell: train58 audited the
+     * Board/Profile/Create/Home disclosure states opened, but
+     * never after leaving and returning -- the rebuild on
+     * return (disclosure reset or persisted, fold/door labels
+     * re-rendered, board library dialog reopened after dismiss)
+     * was 0/16 state-cells, so an unlabelled or a11y-hidden
+     * control that only appears on the return render shipped
+     * unseen. Each state is opened by its real door, left for
+     * its room, returned to, then audited: 4 states x
+     * 411/320/XL/320-DE = 16/16 state-cells, was 0/16. The
+     * return audit asserts the page, not whether the state
+     * persisted: either contract is labelled or it fails. */
+    private static void auditTrain59ReturnStates(MainActivity a,
+            String cell) {
+        for (int i = 1; i <= 6; i++) {
+            a.store.put("quiz.l1-" + i, "4/5");
+            a.store.put("mastery.l1-" + i, i <= 3 ? "2" : "1");
+        }
+        a.store.put("session.blocks",
+                "[{\"name\":\"Warm-up\",\"minutes\":15,\"focus\":\"Passing rhythm\"},"
+                + "{\"name\":\"Rondo 4v1\",\"minutes\":20,\"focus\":\"Pressing triggers\"},"
+                + "{\"name\":\"Game\",\"minutes\":30,\"focus\":\"Transitions\"},"
+                + "{\"name\":\"Cool down\",\"minutes\":5,\"focus\":\"Review\"}]");
+        a.showPage("home");
+        ShadowLooper.idleMainLooper();
+        assertEquals("home", a.page);
+        int opened = 0;
+        for (String tag : new String[]{"home-plan-line",
+                "home-skill-gain-line"}) {
+            View block = findByTag(a, tag);
+            if (block instanceof ViewGroup
+                    && ((ViewGroup) block).getChildCount() >= 2) {
+                ((ViewGroup) block).getChildAt(0).performClick();
+                ShadowLooper.idleMainLooper();
+                opened++;
+            }
+        }
+        assertTrue("home disclosure exists " + cell, opened > 0);
+        a.showPage("profile");
+        ShadowLooper.idleMainLooper();
+        assertEquals("profile", a.page);
+        a.showPage("home");
+        ShadowLooper.idleMainLooper();
+        assertEquals("home", a.page);
+        auditShown(a, "home/disclosure-return");
+        a.showPage("create");
+        ShadowLooper.idleMainLooper();
+        assertEquals("create", a.page);
+        View doorWhy = findByTag(a, "create-problem-door-why");
+        assertTrue("create door-why exists " + cell, doorWhy != null);
+        doorWhy.performClick();
+        ShadowLooper.idleMainLooper();
+        a.showPage("session");
+        ShadowLooper.idleMainLooper();
+        assertEquals("session", a.page);
+        a.showPage("create");
+        ShadowLooper.idleMainLooper();
+        assertEquals("create", a.page);
+        auditShown(a, "create/door-why-return");
+        a.showPage("profile");
+        ShadowLooper.idleMainLooper();
+        assertEquals("profile", a.page);
+        for (String fold : new String[]{"profile.licence-studios",
+                "profile.evidence-tail"}) {
+            View toggle = findByTag(a, fold + "-toggle");
+            assertTrue(fold + " toggle exists " + cell, toggle != null);
+            toggle.performClick();
+            ShadowLooper.idleMainLooper();
+        }
+        a.showPage("settings");
+        ShadowLooper.idleMainLooper();
+        assertEquals("settings", a.page);
+        a.showPage("profile");
+        ShadowLooper.idleMainLooper();
+        assertEquals("profile", a.page);
+        auditShown(a, "profile/folds-return");
+        a.showPage("board");
+        ShadowLooper.idleMainLooper();
+        assertEquals("boardpro", a.page);
+        for (int open = 1; open <= 2; open++) {
+            View library = findByTag(a, "board-library");
+            assertTrue("board library cell exists " + cell,
+                    library != null);
+            library.performClick();
+            ShadowLooper.idleMainLooper();
+            android.app.Dialog dialog = org.robolectric.shadows
+                    .ShadowDialog.getLatestDialog();
+            assertTrue("board library dialog open " + open + " " + cell,
+                    dialog != null && dialog.isShowing());
+            if (open == 2) {
+                auditShownRoot(a, dialog.getWindow().getDecorView(),
+                        "board/library-reopen");
+            }
+            dialog.dismiss();
+            ShadowLooper.idleMainLooper();
+        }
+        System.out.println("TALKBACK-AUDIT train59-return cell=" + cell
+                + " states=home/disclosure-return,create/door-why-return,"
+                + "profile/folds-return,board/library-reopen");
+    }
+
+    @Test
+    public void train59ReturnStatesClickablesAreLabelled()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        auditTrain59ReturnStates(HubSmokeSupport.boot(), "411");
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi")
+    public void train59ReturnStatesClickablesAreLabelledAt320()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        auditTrain59ReturnStates(HubSmokeSupport.boot(), "320");
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void train59ReturnStatesClickablesAreLabelledAtXl()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        auditTrain59ReturnStates(HubSmokeSupport.boot(), "XL");
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void train59ReturnStatesClickablesAreLabelledAt320De()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        try {
+            auditTrain59ReturnStates(HubSmokeSupport.boot(), "320-DE");
+        } finally {
+            AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        }
+    }
 }

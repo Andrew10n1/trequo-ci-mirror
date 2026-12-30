@@ -440,4 +440,31 @@ public class ProfileDeepExhibitTest {
         assertEquals("Abbrechen",
                 ProfileDeepExhibit.syncCancel(true));
     }
+
+    @Test public void plaqueDrawersSpeakBothLanguages() {
+        // Profile14: five drawers leave the accent-label /
+        // chevron / English "Show detail" grammar; caption
+        // keeps the stored summary whole plus a visible state
+        // word, spoken label is one stop in the room language.
+        assertEquals("Stored evidence \u00B7 Show",
+                ProfileDeepExhibit.drawerCaption(
+                        "Stored evidence", false, false));
+        assertEquals("Gespeicherte Nachweise \u00B7 Ausblenden",
+                ProfileDeepExhibit.drawerCaption(
+                        "Gespeicherte Nachweise", true, true));
+        assertEquals("Show",
+                ProfileDeepExhibit.drawerCaption("", false, false));
+        assertEquals("Anzeigen",
+                ProfileDeepExhibit.drawerCaption(null, false, true));
+        assertEquals("Show: Six domains. Stored evidence",
+                ProfileDeepExhibit.drawerSpoken(
+                        "Six domains", "Stored evidence", false, false));
+        assertEquals("Ausblenden: Sechs Bereiche",
+                ProfileDeepExhibit.drawerSpoken(
+                        "Sechs Bereiche", "", true, true));
+        assertFalse(ProfileDeepExhibit.drawerSpoken(
+                "Sechs Bereiche", "Nachweise", false, true)
+                .contains("Show detail"));
+        assertEquals(0, ProfileDeepExhibit.GOLD_BELOW_FIRST_ROOM);
+    }
 }

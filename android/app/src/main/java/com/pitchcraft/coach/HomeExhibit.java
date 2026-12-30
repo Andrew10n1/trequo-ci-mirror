@@ -201,6 +201,86 @@ final class HomeExhibit {
     static final int INDEX_ENTRY_MIN_DP = SESSION_ROW_MIN_DP;
     static final int FOOTER_CELL_MIN_DP = FOOTER_MIN_DP + 28;
     static final int HERO_PLAQUE_MIN_DP = 64;
+    // Redesign14 (whole family, no foreign room left):
+    // redesign13 unified every surface HomeHub/MockHome/
+    // ClubPhotoStrip hand-rolled, but two rooms still
+    // imported foreign grammar -- room 13 (EditorsNoteView:
+    // sans TrequoUi labels, tracked kicker, WARNING ink,
+    // EN-only kicker/grounding/ask/setup words in the DE
+    // frame, plaque door double-indented by slot margin +
+    // factory column) and room 11 axes (DashboardCompetency
+    // Model.axesView: tracked sans kicker, sans rows, every
+    // row its own TalkBack stop under a box description
+    // repeating them all, double copy-column margins).
+    // Now the note and the evidence ledger are factories
+    // below: one serif voice, ink by role, copy column
+    // carried once by the factory, children decorative
+    // under one spoken block, note words EN+DE. Gold stays
+    // the hero frame hairline only; no warning ink on Home.
+    static final int LEDGER_LINE_GAP_DP = COPY_GAP_DP;
+
+    /** Editor's-note kicker, EN+DE. Pure. */
+    static String noteKicker(boolean german) {
+        return german ? "COACH K \u00B7 DIE NOTIZ DES REDAKTEURS"
+                : "COACH K \u00B7 THE EDITOR'S NOTE";
+    }
+
+    /** Editor's-note grounding line, EN+DE. Pure. */
+    static String noteGrounding(boolean german,
+                                String grounding) {
+        return (german ? "Aus deinen gespeicherten Belegen: "
+                : "From your stored evidence: ") + grounding;
+    }
+
+    /** Editor's-note door words, EN+DE, setup as a word. */
+    static String noteAskLabel(boolean german,
+                               boolean configured) {
+        if (german) return configured
+                ? "Den Redakteur fragen"
+                : "Den Redakteur fragen \u2014 Einrichtung n\u00F6tig";
+        return configured ? "Ask the editor"
+                : "Ask the editor \u2014 setup needed";
+    }
+
+    /** Editor's-note setup line, EN+DE. Pure. */
+    static String noteSetupLine(boolean german) {
+        return german
+                ? "Coach K ist noch nicht eingerichtet, der Redakteur kann also nicht antworten. Die Notiz oben stammt aus deinen gespeicherten Belegen und braucht keine Einrichtung."
+                : "Coach K is not set up yet, so the editor cannot answer. The note above is written from your stored evidence and needs no setup.";
+    }
+
+    /** Editor's-note question line, EN+DE. Pure. */
+    static String noteQuestion(boolean german,
+                               String question) {
+        return (german ? "Die Frage des Redakteurs: "
+                : "The editor's question: ") + question;
+    }
+
+    /** Editor's-note spoken block, EN+DE. Pure. */
+    static String noteCd(boolean german, String headline,
+                         String standfirst, String view,
+                         boolean hasEvidence) {
+        StringBuilder spoken = new StringBuilder(german
+                ? "Coach K, die Notiz des Redakteurs. "
+                : "Coach K, the editor's note. ")
+                .append(headline).append(" ")
+                .append(standfirst);
+        if (hasEvidence) spoken.append(" ").append(view);
+        return spoken.toString();
+    }
+
+    /** Evidence-ledger spoken block: title then every line
+     *  once, in order. Pure. */
+    static String ledgerCd(String title,
+                           java.util.List<String> lines) {
+        StringBuilder spoken = new StringBuilder(title)
+                .append(". ");
+        if (lines != null) for (String line : lines) {
+            if (line != null && !line.isEmpty())
+                spoken.append(line).append(". ");
+        }
+        return spoken.toString();
+    }
 
     /** Visible detail of an index entry: the description
      *  minus its spoken kicker prefix. Pure, EN+DE. */
@@ -974,5 +1054,58 @@ final class HomeExhibit {
         go.setOnClickListener(v -> action.run());
         TrequoTheme.pressFeedback(go);
         return go;
+    }
+
+    /** Italic wall line (editor's view/question): the
+     *  statement's spoken voice at body size, ink by role,
+     *  copy column carried by the factory. */
+    static TextView italicLine(Context c, String text,
+                               boolean titleInk) {
+        TextView t = EditorialUi.italic(c, text, BODY_SP,
+                titleInk ? INK_TITLE : INK_BODY);
+        wholeWords(t);
+        leading(t, BODY_SP);
+        t.setPadding(PremiumUi.dp(c, COPY_COL_DP), 0,
+                PremiumUi.dp(c, MEASURE_DP), 0);
+        return t;
+    }
+
+    /** Evidence ledger (room 11 axes): wall-label title
+     *  over serif evidence lines in the copy column, lit
+     *  lines in body ink, empty lines in label ink, one
+     *  spoken block, children decorative. Replaces the
+     *  foreign DashboardCompetencyModel.axesView grammar
+     *  on Home (tracked sans kicker, sans rows, a TalkBack
+     *  stop per row under a repeating box description);
+     *  the debrief keeps its own axesView. */
+    static LinearLayout ledger(Context c, String title,
+                               java.util.List<String> lines,
+                               java.util.List<Boolean> lit,
+                               String tag) {
+        LinearLayout box = new LinearLayout(c);
+        box.setOrientation(LinearLayout.VERTICAL);
+        if (tag != null) box.setTag(tag);
+        TextView head = wallLabel(c, title);
+        head.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        box.addView(head);
+        if (lines != null) {
+            for (int i = 0; i < lines.size(); i++) {
+                boolean on = lit != null && i < lit.size()
+                        && Boolean.TRUE.equals(lit.get(i));
+                TextView row = bodyText(c, lines.get(i));
+                row.setTextColor(on ? INK_BODY : INK_LABEL);
+                row.setPadding(PremiumUi.dp(c, COPY_COL_DP),
+                        PremiumUi.dp(c, LEDGER_LINE_GAP_DP),
+                        PremiumUi.dp(c, MEASURE_DP), 0);
+                row.setImportantForAccessibility(
+                        View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                box.addView(row);
+            }
+        }
+        box.setContentDescription(ledgerCd(title, lines));
+        box.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+        return box;
     }
 }

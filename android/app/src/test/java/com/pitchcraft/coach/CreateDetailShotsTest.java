@@ -199,7 +199,7 @@ public class CreateDetailShotsTest {
             // Index peek: plaque row 01 whole above the dock in the
             // first viewport, not sliced under it / lost in a void.
             View root0 = a.getWindow().getDecorView();
-            View first = findTag(root0, "create-plaque-session");
+            View first = findTag(root0, "create-plaque-clipimport");
             Assert.assertNotNull(name + " first plaque missing", first);
             int firstBottom = absTop(first, root0) + first.getHeight();
             int dockTop = absTop(a.navigation, root0);

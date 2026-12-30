@@ -2,7 +2,7 @@
 <!-- Create bento (CreateBentoView): every visible label and spoken
      description, formerly hardcoded English in the view, so the DE
      render kept "Create." / "Tactical board" / "Start a session" /
-     "6 tools". EN in values/ and values-en/ (byte-identical, former
+     "5 tools". EN in values/ and values-en/ (byte-identical, former
      literals verbatim), DE in values-de/. -->
 <resources>
     <string name="create_bento_workshop">Workshop</string>
@@ -11,15 +11,15 @@
     <string name="create_bento_continue_plan">Continue the plan</string>
     <string name="create_bento_primary_cd_start">Session. Start a session</string>
     <string name="create_bento_primary_cd_continue">Session. Continue the plan</string>
-    <string name="create_bento_tools_count">6 tools</string>
-    <string name="create_bento_peek_cd">Workshop. 6 tools below.</string>
+    <string name="create_bento_tools_count">5 tools</string>
+    <string name="create_bento_peek_cd">Workshop. 5 tools below.</string>
     <plurals name="create_bento_peek_plan">
         <item quantity="one">%1$d block · %2$d minutes planned</item>
         <item quantity="other">%1$d blocks · %2$d minutes planned</item>
     </plurals>
     <plurals name="create_bento_peek_cd_plan">
-        <item quantity="one">Workshop. 6 tools below. %1$d block, %2$d minutes planned.</item>
-        <item quantity="other">Workshop. 6 tools below. %1$d blocks, %2$d minutes planned.</item>
+        <item quantity="one">Workshop. 5 tools below. %1$d block, %2$d minutes planned.</item>
+        <item quantity="other">Workshop. 5 tools below. %1$d blocks, %2$d minutes planned.</item>
     </plurals>
     <string name="create_bento_plan_kicker">Plan</string>
     <string name="create_bento_session_builder">Session builder</string>
@@ -356,7 +356,8 @@
     </plurals>
     <string name="create_lead_opens_session">" Opens the session."</string>
     <string name="create_ladder_feedback_head">"3 · Feedback — deterministic rubric (labelled as such): "</string>
-    <string name="create_index_no_plan">No plan yet — start with tool 01 below</string>
+    <string name="create_index_no_plan">No plan yet — next step: start a session above</string>
+    <string name="create_index_next_plan">next step: continue the plan above</string>
     <string name="create_week_load_units">%1$d load units · intensity cap %2$d%%</string>
     <string name="create_week_focus_strength">Strength and duels</string>
     <string name="create_week_focus_endurance">Endurance game</string>

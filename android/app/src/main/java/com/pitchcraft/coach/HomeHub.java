@@ -617,15 +617,27 @@ final class HomeHub {
         }
         if (axes != null) {
             try {
-                View axesView = DashboardCompetencyModel
-                        .axesView(a, axes);
+                // Redesign14: evidence ledger from the one
+                // factory (serif lines, one spoken block,
+                // copy column once) -- the foreign axesView
+                // grammar and its double margins are gone
+                // from Home; same axes, lines and tag.
+                java.util.List<String> lines =
+                        new ArrayList<>();
+                java.util.List<Boolean> lit =
+                        new ArrayList<>();
+                for (SessionDebrief.EvidenceAxis axis : axes) {
+                    if (axis == null) continue;
+                    lines.add(axis.displayLine(a.getString(
+                            R.string.evidence_no_evidence)));
+                    lit.add(axis.n != 0);
+                }
+                View axesView = HomeExhibit.ledger(a,
+                        a.getString(R.string.evidence_axes_title),
+                        lines, lit, "evidence-axes");
                 LinearLayout.LayoutParams ap =
                         new LinearLayout.LayoutParams(-1, -2);
                 ap.topMargin = PremiumUi.dp(a, HomeExhibit.BLOCK_GAP_DP);
-                ap.leftMargin = PremiumUi.dp(a,
-                        HomeExhibit.COPY_COL_DP);
-                ap.rightMargin = PremiumUi.dp(a,
-                        HomeExhibit.MEASURE_DP);
                 room.addView(axesView, ap);
             } catch (Exception ignored) {
                 // Optional evidence-axes omitted when unreadable.
@@ -749,11 +761,9 @@ final class HomeHub {
             @Override public void askEditor(CoachKContext context) { a.pendingCoachContext = context; a.showPage("coach"); }
             @Override public void openDecide() { a.showPage("decision"); }
         };
-        LinearLayout.LayoutParams ep =
-                new LinearLayout.LayoutParams(-1, -2);
-        ep.leftMargin = PremiumUi.dp(a, HomeExhibit.COPY_COL_DP);
-        ep.rightMargin = PremiumUi.dp(a,
-                HomeExhibit.MEASURE_DP);
+        // Redesign14: no slot margins -- the note factories
+        // carry the copy column once (slot margin + factory
+        // column double-indented the plaque door).
         slot.addView(EditorsNoteView.view(a, new StoreKeyValue(a.store), scenarios, history, lessonIds,
                 id -> {
                     try {
@@ -767,7 +777,7 @@ final class HomeHub {
                     } catch (Exception ignored) { /* Lesson name unreadable: fall through to the lesson id. */ }
                     return id;
                 },
-                coachConfigured, host), ep);
+                coachConfigured, host));
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
         p.topMargin = PremiumUi.dp(a, HomeExhibit.ROOM_GAP_DP);
         a.body.addView(slot, p);

@@ -51,52 +51,107 @@ final class EditorsNoteView extends LinearLayout {
         // Exhibit plaque column, not a boxed card: hairline rule
         // on the room ground, serif headline, plaque action
         // (whole-family redesign 2026-12-30, base a715ac80).
+        // Redesign14: every word from the HomeExhibit
+        // factories (wall label / index title / body /
+        // italic line / plaque door), copy column carried
+        // once, note words EN+DE -- no sans labels, no
+        // tracked kicker, no warning ink, no EN-only words
+        // in the DE frame.
+        boolean german = "de".equals(
+                java.util.Locale.getDefault().getLanguage());
         LinearLayout page = new LinearLayout(c);
         page.setOrientation(LinearLayout.VERTICAL);
         page.setBackground(HomeExhibit.hairlineTop(c));
-        page.setPadding(0, PremiumUi.dp(c, 18), 0, 0);
-        page.addView(TrequoUi.text(c, "COACH K · THE EDITOR'S NOTE", TrequoTheme.TEXT_LABEL, TrequoTheme.TEXT_MUTED, true));
+        page.setPadding(0, PremiumUi.dp(c,
+                HomeExhibit.HEAD_PAD_DP), 0, 0);
+        page.addView(HomeExhibit.wallLabel(c,
+                HomeExhibit.noteKicker(german)));
         if (!note.sessionLabel.isEmpty()) {
-            TextView session = TrequoUi.text(c, note.sessionLabel.toUpperCase(java.util.Locale.ROOT),
-                    TrequoTheme.TEXT_LABEL, TrequoTheme.TEXT_MUTED, true);
-            session.setPadding(0, TrequoTheme.space(c, 1), 0, 0);
+            TextView session = HomeExhibit.wallLabel(c,
+                    note.sessionLabel.toUpperCase(
+                            java.util.Locale.ROOT));
+            session.setPadding(PremiumUi.dp(c,
+                    HomeExhibit.COPY_COL_DP), PremiumUi.dp(c,
+                    HomeExhibit.COPY_GAP_DP), PremiumUi.dp(c,
+                    HomeExhibit.MEASURE_DP), 0);
             page.addView(session);
         }
-        TextView headline = TrequoUi.text(c, note.headline, TrequoTheme.TEXT_TITLE, TrequoTheme.TEXT, true);
-        headline.setTypeface(TrequoType.display(c));
+        TextView headline = HomeExhibit.indexTitle(c,
+                note.headline);
+        headline.setPadding(PremiumUi.dp(c,
+                HomeExhibit.COPY_COL_DP), PremiumUi.dp(c,
+                HomeExhibit.COPY_GAP_DP), PremiumUi.dp(c,
+                HomeExhibit.MEASURE_DP), 0);
         page.addView(headline);
-        page.addView(TrequoUi.text(c, note.standfirst, TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_SECONDARY, false));
+        TextView standfirst = HomeExhibit.bodyText(c,
+                note.standfirst);
+        standfirst.setPadding(PremiumUi.dp(c,
+                HomeExhibit.COPY_COL_DP), PremiumUi.dp(c,
+                HomeExhibit.COPY_GAP_DP), PremiumUi.dp(c,
+                HomeExhibit.MEASURE_DP), 0);
+        page.addView(standfirst);
         if (note.hasEvidence) {
-            page.addView(TrequoUi.text(c, "From your stored evidence: " + note.grounding,
-                    TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false));
-            TextView view = EditorialUi.italic(c, note.view, TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_SECONDARY);
-            LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(-1, -2);
-            vp.topMargin = TrequoTheme.space(c, 3);
+            TextView grounding = HomeExhibit.wallLabel(c,
+                    HomeExhibit.noteGrounding(german,
+                            note.grounding));
+            grounding.setPadding(PremiumUi.dp(c,
+                    HomeExhibit.COPY_COL_DP), PremiumUi.dp(c,
+                    HomeExhibit.COPY_GAP_DP), PremiumUi.dp(c,
+                    HomeExhibit.MEASURE_DP), 0);
+            page.addView(grounding);
+            TextView view = HomeExhibit.italicLine(c,
+                    note.view, false);
+            LinearLayout.LayoutParams vp =
+                    new LinearLayout.LayoutParams(-1, -2);
+            vp.topMargin = PremiumUi.dp(c,
+                    HomeExhibit.BLOCK_GAP_DP);
             page.addView(view, vp);
-            // The question is the note's punchline: set it in italic serif, the editorial voice.
-            page.addView(EditorialUi.italic(c,
-                    ("de".equals(java.util.Locale.getDefault().getLanguage())
-                            ? "Die Frage des Redakteurs: " : "The editor's question: ")
-                            + note.question,
-                    TrequoTheme.TEXT_BODY, TrequoTheme.TEXT));
+            // The question is the note's punchline: italic
+            // serif at body size, title ink.
+            TextView question = HomeExhibit.italicLine(c,
+                    HomeExhibit.noteQuestion(german,
+                            note.question), true);
+            question.setPadding(PremiumUi.dp(c,
+                    HomeExhibit.COPY_COL_DP), PremiumUi.dp(c,
+                    HomeExhibit.COPY_GAP_DP), PremiumUi.dp(c,
+                    HomeExhibit.MEASURE_DP), 0);
+            page.addView(question);
         }
         if (host != null) {
             if (note.hasEvidence) {
-                page.addView(HomeExhibit.plaqueAction(c, coachConfigured ? "Ask the editor" : "Ask the editor — setup needed", () -> host.askEditor(note.context)));
+                LinearLayout.LayoutParams dp =
+                        new LinearLayout.LayoutParams(-1, -2);
+                dp.topMargin = PremiumUi.dp(c,
+                        HomeExhibit.BLOCK_GAP_DP);
+                page.addView(HomeExhibit.plaqueAction(c,
+                        HomeExhibit.noteAskLabel(german,
+                                coachConfigured),
+                        () -> host.askEditor(note.context)), dp);
                 if (!coachConfigured) {
-                    page.addView(TrequoUi.text(c, "Coach K is not set up yet, so the editor cannot answer. The note above is written from your stored evidence and needs no setup.",
-                            TrequoTheme.TEXT_CAPTION, TrequoTheme.WARNING, false));
+                    TextView setup = HomeExhibit.wallLabel(c,
+                            HomeExhibit.noteSetupLine(german));
+                    setup.setPadding(PremiumUi.dp(c,
+                            HomeExhibit.COPY_COL_DP),
+                            PremiumUi.dp(c,
+                                    HomeExhibit.COPY_GAP_DP),
+                            PremiumUi.dp(c,
+                                    HomeExhibit.MEASURE_DP), 0);
+                    page.addView(setup);
                 }
             } else {
+                LinearLayout.LayoutParams dp =
+                        new LinearLayout.LayoutParams(-1, -2);
+                dp.topMargin = PremiumUi.dp(c,
+                        HomeExhibit.BLOCK_GAP_DP);
                 page.addView(HomeExhibit.plaqueAction(c,
-                        "de".equals(java.util.Locale.getDefault().getLanguage())
-                                ? "Erstes Szenario entscheiden"
-                                : "Decide your first scenario", host::openDecide));
+                        german ? "Erstes Szenario entscheiden"
+                                : "Decide your first scenario",
+                        host::openDecide), dp);
             }
         }
-        StringBuilder spoken = new StringBuilder("Coach K, the editor's note. ").append(note.headline).append(" ").append(note.standfirst);
-        if (note.hasEvidence) spoken.append(" ").append(note.view);
-        page.setContentDescription(spoken.toString());
+        page.setContentDescription(HomeExhibit.noteCd(
+                german, note.headline, note.standfirst,
+                note.view, note.hasEvidence));
         addView(page);
         // The note arrives alive (owner: more life, 3 Dec 2026): a short fade-and-rise on first
         // appearance, on the page-motion token — and not at all when reduced motion is on.

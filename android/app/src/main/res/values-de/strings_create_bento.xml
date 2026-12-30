@@ -10,15 +10,15 @@
     <string name="create_bento_continue_plan">Plan fortsetzen</string>
     <string name="create_bento_primary_cd_start">Einheit starten.</string>
     <string name="create_bento_primary_cd_continue">Einheitenplan fortsetzen.</string>
-    <string name="create_bento_tools_count">6 Werkzeuge</string>
-    <string name="create_bento_peek_cd">Werkstatt. 6 Werkzeuge unten.</string>
+    <string name="create_bento_tools_count">5 Werkzeuge</string>
+    <string name="create_bento_peek_cd">Werkstatt. 5 Werkzeuge unten.</string>
     <plurals name="create_bento_peek_plan">
         <item quantity="one">%1$d Block · %2$d Minuten geplant</item>
         <item quantity="other">%1$d Blöcke · %2$d Minuten geplant</item>
     </plurals>
     <plurals name="create_bento_peek_cd_plan">
-        <item quantity="one">Werkstatt. 6 Werkzeuge unten. %1$d Block, %2$d Minuten geplant.</item>
-        <item quantity="other">Werkstatt. 6 Werkzeuge unten. %1$d Blöcke, %2$d Minuten geplant.</item>
+        <item quantity="one">Werkstatt. 5 Werkzeuge unten. %1$d Block, %2$d Minuten geplant.</item>
+        <item quantity="other">Werkstatt. 5 Werkzeuge unten. %1$d Blöcke, %2$d Minuten geplant.</item>
     </plurals>
     <string name="create_bento_plan_kicker">Planen</string>
     <string name="create_bento_session_builder">Einheitenplaner</string>
@@ -352,7 +352,8 @@
     </plurals>
     <string name="create_lead_opens_session">" Öffnet die Einheit."</string>
     <string name="create_ladder_feedback_head">"3 · Rückmeldung — deterministische Bewertungsmatrix (als solche gekennzeichnet): "</string>
-    <string name="create_index_no_plan">Noch kein Plan — beginne unten mit Werkzeug 01</string>
+    <string name="create_index_no_plan">Noch kein Plan — nächster Schritt: Einheit oben starten</string>
+    <string name="create_index_next_plan">nächster Schritt: Plan oben fortsetzen</string>
     <string name="create_week_load_units">%1$d Belastungseinheiten · Intensitätsgrenze %2$d%%</string>
     <string name="create_week_focus_strength">Kraft und Zweikämpfe</string>
     <string name="create_week_focus_endurance">Ausdauerspiel</string>

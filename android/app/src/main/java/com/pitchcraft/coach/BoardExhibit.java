@@ -127,6 +127,32 @@ final class BoardExhibit {
         return row;
     }
 
+    /** Indexed row around an existing action (board13):
+     *  rooms 01 playback and 03 edit were the last action
+     *  rooms outside the sub-index -- Restart/Speed sat in
+     *  a two-cell row and Undo/Redo/Number/Delete in a
+     *  grid, so the index read 2.1 then jumped to 4.1.
+     *  Same silent 44dp numeral column and hairline as
+     *  plaqueAction; the action view keeps its exact
+     *  words, spoken name, handler, enabled state and
+     *  56dp target, only its own hairline moves to the
+     *  row so the rule runs under the numeral too. */
+    static View indexedRow(Context c, String numeral,
+            TextView action) {
+        LinearLayout row = ProToolUi.row(c);
+        row.setTag("board-plaque-row");
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setBackground(hairlineTop(c));
+        row.setMinimumHeight(PremiumUi.dp(c, PLAQUE_MIN_DP));
+        TextView num = numeral(c, numeral);
+        num.setTag("board-plaque-index-" + numeral);
+        row.addView(num, new LinearLayout.LayoutParams(
+                PremiumUi.dp(c, INDEX_NUMERAL_COL_DP), -2));
+        action.setBackground(null);
+        row.addView(action, new LinearLayout.LayoutParams(0, -2, 1));
+        return row;
+    }
+
     /** Room numeral (board9): the index column was the
      *  deck's last SP system -- mono 12sp numerals doubled
      *  at XL and pushed every label off its column. Same

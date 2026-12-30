@@ -113,6 +113,19 @@ package com.pitchcraft.coach;
  * TalkBack stop per finding) and the settle sheet is
  * plaque doors; same stored findings, verdicts, tags and
  * routes, no card, no slab, no gold.
+ *
+ * Profile14 (2026-12-30): the drawers join the plaque index.
+ * Five rooms still opened through DashboardVisualDrawer --
+ * accent letter-spaced label, chevron pair and an English
+ * "Show detail / Hide detail" spoken label in both
+ * languages, the last old-menu grammar mounted in the
+ * family (six domains, why-this-step, opposition and
+ * set-piece studios, colophon). They are now plaque fold
+ * doors in the profile5 grammar: serif title, italic
+ * summary with a visible state word, quiet glyph,
+ * hairline, one TalkBack stop in the room's language.
+ * Same titles, summaries, content, tags and closed-by-
+ * default state; no accent label, no chevron, no gold.
  */
 final class ProfileDeepExhibit {
     private ProfileDeepExhibit() {
@@ -235,6 +248,26 @@ final class ProfileDeepExhibit {
     static String foldSpoken(String roomLabel, boolean open,
             boolean german) {
         return foldStateWord(open, german) + ": " + roomLabel;
+    }
+
+    /** Plaque-drawer caption: stored summary whole, then the
+     *  visible state word; summary alone never hides the
+     *  state, state alone never invents a summary. Pure. */
+    static String drawerCaption(String summary, boolean open,
+            boolean german) {
+        String s = summary == null ? "" : summary.trim();
+        return s.isEmpty() ? foldStateWord(open, german)
+                : s + " \u00B7 " + foldStateWord(open, german);
+    }
+
+    /** Plaque-drawer spoken label: state word + room name,
+     *  then the summary when there is one. One TalkBack
+     *  stop, in the room's language. Pure. */
+    static String drawerSpoken(String title, String summary,
+            boolean open, boolean german) {
+        String s = summary == null ? "" : summary.trim();
+        return foldSpoken(title, open, german)
+                + (s.isEmpty() ? "" : ". " + s);
     }
 
     /** Fold-door glyph: down when open, right when closed.

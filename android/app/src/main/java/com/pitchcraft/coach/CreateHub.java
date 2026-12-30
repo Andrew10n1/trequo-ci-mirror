@@ -94,9 +94,14 @@ final class CreateHub {
         // empty state + next step stands instead of a void.
         // The route index lives on the session page, where
         // chapters are actually opened.
-        a.body.addView(new CreateHubArt.Focal(a, planBlocks, () -> a.showPage("session")), tileParams(0, 16, 0, 16));
+        // Plan plaque is data, not a door (iteration 13): it
+        // tapped through to the session the gold primary and
+        // plaque index already opened. One door per
+        // destination; this plaque stands as the framed plan
+        // summary, one TalkBack stop, no click.
+        a.body.addView(new CreateHubArt.Focal(a, planBlocks, null), tileParams(0, 16, 0, 16));
 
-        a.body.addView(PremiumUi.sectionHead(a, "07", a.getString(R.string.create_hub_work_on_game)));
+        a.body.addView(PremiumUi.sectionHead(a, "06", a.getString(R.string.create_hub_work_on_game)));
         // The same one door as Heute (audit 14 Dec 2026): problem first,
         // brief prefilled from last use. Session Builder stays in session
         // context; this is its door, not a second builder.
@@ -161,7 +166,7 @@ final class CreateHub {
         // framed board artwork and its tap target. A second photo
         // tile of the same board was template repetition, not a room.
 
-        a.body.addView(PremiumUi.sectionHead(a, "08", a.getString(R.string.create_hub_reference)));
+        a.body.addView(PremiumUi.sectionHead(a, "07", a.getString(R.string.create_hub_reference)));
         a.body.addView(referencePlate("1", a.getString(R.string.deep_create_drill_library), a.getResources().getQuantityString(R.plurals.deep_create_drill_library_sub, DrillLibraryData.all().size(), DrillLibraryData.all().size()),
                 SessionIcons.Kind.DRILL,
                 () -> TrequoTheme.startScreen(a, new android.content.Intent(a, DrillLibraryActivity.class))));
@@ -207,7 +212,7 @@ final class CreateHub {
         }
         PeriodisationWeekBuilder.WeekPlan w =
                 PeriodisationWeekBuilder.build((int) previous, 20, false);
-        p.addView(PremiumUi.sectionHead(a, "09", a.getString(R.string.create_hub_teaching_week)));
+        p.addView(PremiumUi.sectionHead(a, "08", a.getString(R.string.create_hub_teaching_week)));
         LinearLayout load = CreateStudiosUi.plate(a, false);
         load.setTag("create-week-load");
         TextView loadLine = a.text(a.getString(R.string.create_hub_load_line,
@@ -264,7 +269,7 @@ final class CreateHub {
         p.addView(CreateStudiosUi.caption(a,
                 a.getString(R.string.create_hub_teaching_tradeoff)));
 
-        p.addView(PremiumUi.sectionHead(a, "10", a.getString(R.string.create_hub_set_piece_shelf)));
+        p.addView(PremiumUi.sectionHead(a, "09", a.getString(R.string.create_hub_set_piece_shelf)));
         int i = 0;
         for (SetPieceRoutines.Routine r : SetPieceRoutines.library()) {
             LinearLayout routine = CreateStudiosUi.plate(a, false);
@@ -308,14 +313,28 @@ final class CreateHub {
         }
         p.addView(CreateStudiosUi.caption(a,
                 a.getString(R.string.create_hub_routines_honesty)));
-        // Closing plaque (iteration 10): the room ended on a
-        // honesty caption over empty lower room, no next step.
-        // One quiet door back to the session closes the index;
-        // gold was spent once, on the hero primary.
-        p.addView(CreateStudiosUi.door(a,
+        // Closing plaque (iteration 13): the next step stands
+        // in words at the foot of the room, but it is not a
+        // fourth session door -- the gold primary at the head
+        // of the room is the one door back. Focusable summary,
+        // no click, gold spent once on that primary.
+        LinearLayout closing = CreateStudiosUi.plate(a, false);
+        closing.setTag("create-closing-plaque");
+        TextView closingTitle = a.text(
                 a.getString(R.string.create_closing_title),
-                a.getString(R.string.create_closing_caption),
-                false, () -> a.showPage("session")));
+                PremiumUi.TITLE_SP, MainActivity.NAVY, true);
+        closingTitle.setTypeface(EditorialUi.display(a));
+        closingTitle.setSingleLine(false);
+        closingTitle.setEllipsize(null);
+        closing.addView(closingTitle);
+        closing.addView(CreateStudiosUi.caption(a,
+                a.getString(R.string.create_closing_caption)));
+        closing.setContentDescription(
+                a.getString(R.string.create_closing_title) + ". "
+                        + a.getString(R.string.create_closing_caption));
+        hideChildren(closing);
+        closing.setFocusable(true);
+        p.addView(closing);
         return p;
     }
 
