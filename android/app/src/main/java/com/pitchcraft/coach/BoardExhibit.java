@@ -124,6 +124,7 @@ final class BoardExhibit {
         t.setOnClickListener(v -> handler.run());
         TrequoTheme.pressFeedback(t);
         row.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
+        doorway(row, handler);
         return row;
     }
 
@@ -150,7 +151,32 @@ final class BoardExhibit {
                 PremiumUi.dp(c, INDEX_NUMERAL_COL_DP), -2));
         action.setBackground(null);
         row.addView(action, new LinearLayout.LayoutParams(0, -2, 1));
+        doorway(row, () -> {
+            if (action.isEnabled()) action.performClick();
+        });
+        row.setClickable(action.isEnabled());
+        row.setEnabled(action.isEnabled());
         return row;
+    }
+
+    /** Whole-plaque touch surface (board16): the numeral
+     *  column and the row's empty width were dead ground --
+     *  only the word itself answered a tap, while the
+     *  moment row and library cell already opened from
+     *  anywhere on their plaque. Now every plaque row is
+     *  one doorway to the same handler: touch anywhere on
+     *  the row, press feedback on the row, and the word
+     *  stays the single TalkBack stop (row leaves the
+     *  accessibility tree, never focusable, no second
+     *  spoken name in EN or DE). Words, handlers, order
+     *  and the one gold are unchanged; no new motion. */
+    static void doorway(View row, Runnable handler) {
+        row.setClickable(true);
+        row.setFocusable(false);
+        row.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        TrequoTheme.pressFeedback(row);
+        row.setOnClickListener(v -> handler.run());
     }
 
     /** Room numeral (board9): the index column was the
@@ -190,6 +216,15 @@ final class BoardExhibit {
         t.setEnabled(enabled);
         t.setAlpha(1f);
         t.setTextColor(enabled ? PremiumUi.CREAM : ProToolUi.muted());
+        // The plaque doorway follows the word (board16): a
+        // disabled transport/edit row must not ripple as if
+        // live while its word reads muted and dead.
+        if (t.getParent() instanceof View
+                && "board-plaque-row".equals(
+                        ((View) t.getParent()).getTag())) {
+            ((View) t.getParent()).setClickable(enabled);
+            ((View) t.getParent()).setEnabled(enabled);
+        }
     }
 
     /** Restyle an existing board button into the plaque

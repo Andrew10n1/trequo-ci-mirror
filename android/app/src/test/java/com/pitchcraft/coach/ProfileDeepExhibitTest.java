@@ -515,4 +515,19 @@ public class ProfileDeepExhibitTest {
                 .contains("unver\u00E4ndert"));
         assertEquals(0, ProfileDeepExhibit.GOLD_BELOW_FIRST_ROOM);
     }
+
+    @Test public void recordRowsSpeakAsOneStop() {
+        // Profile17: proof/licence rows are one TalkBack stop;
+        // empty parts drop, DE words pass through untouched.
+        assertEquals("Quiz. Pressing. Detail. 1 Jan 2026",
+                ProfileDeepExhibit.recordSpoken(
+                        "Quiz", "Pressing", "Detail",
+                        "1 Jan 2026"));
+        assertEquals("UEFA B. Nicht eingetragen",
+                ProfileDeepExhibit.recordSpoken(
+                        "UEFA B", "Nicht eingetragen", "", null));
+        assertEquals("", ProfileDeepExhibit.recordSpoken(
+                null, " ", "", ""));
+        assertEquals(0, ProfileDeepExhibit.GOLD_BELOW_FIRST_ROOM);
+    }
 }

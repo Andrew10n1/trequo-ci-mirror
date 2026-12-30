@@ -96,7 +96,6 @@ final class ProfileHub {
         LinearLayout words = a.column(a);
         TextView t = TrequoUi.text(a, title, 20, TrequoTheme.TEXT, true);
         t.setTypeface(TrequoType.headline(a));
-        t.setMaxLines(2);
         words.addView(t);
         if (caption != null && !caption.isEmpty()) {
             TextView cap = EditorialUi.italic(a, caption, 14, TrequoTheme.TEXT_SECONDARY);
@@ -155,7 +154,6 @@ final class ProfileHub {
         LinearLayout words = a.column(a);
         TextView t = TrequoUi.text(a, title, 24, TrequoTheme.TEXT, true);
         ExhibitRoom.exhibitHeadline(t, 24);
-        t.setMaxLines(2);
         t.setImportantForAccessibility(
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         words.addView(t);
@@ -190,6 +188,10 @@ final class ProfileHub {
                     && content.getVisibility() != View.VISIBLE;
             if (content != null) {
                 content.setVisibility(open ? View.VISIBLE : View.GONE);
+                if (open) {
+                    content.setAlpha(0f);
+                    content.animate().alpha(1f).setDuration(180).start();
+                }
             }
             caption.setText(ProfileDeepExhibit
                     .drawerCaption(summary, open, german));
@@ -263,6 +265,53 @@ final class ProfileHub {
                 TrequoTheme.TEXT_SECONDARY);
         wrap.addView(note);
         return wrap;
+    }
+
+    /** Plaque caption (profile17): proof/licence captions join
+     *  the room -- italic plaque line, never TEXT_CAPTION
+     *  small-sans under a plate. Same words, readable at XL. */
+    private TextView plaqueCaption(String text, int color) {
+        TextView cap = EditorialUi.italic(a, text, 14, color);
+        cap.setTag("profile-plaque-caption");
+        cap.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
+        return cap;
+    }
+
+    /** Plaque live status (profile17): source/cycle status is
+     *  an italic plaque line and a live region, never 13sp. */
+    private TextView plaqueLiveStatus() {
+        TextView status = TrequoA11y.liveRegion(
+                EditorialUi.italic(a, "", 14,
+                        TrequoTheme.TEXT_SECONDARY));
+        status.setTag("profile-plaque-status");
+        status.setPadding(0, PremiumUi.dp(a, 8), 0,
+                PremiumUi.dp(a, 8));
+        return status;
+    }
+
+    /** Plaque empty room (profile17): an empty proof/practice
+     *  room stands in the exhibit -- serif title, italic body,
+     *  one plaque door to the next step -- replacing the shared
+     *  GuidedUx empty card. Words are the same string
+     *  resources (EN+DE by locale); no card, no gold. */
+    private View plaqueEmpty(int titleRes, int bodyRes,
+            int actionRes, Runnable action) {
+        LinearLayout room = plaqueBody();
+        room.setTag("profile-plaque-empty");
+        TextView title = TrequoUi.text(a, a.getString(titleRes),
+                24, TrequoTheme.TEXT, true);
+        ExhibitRoom.exhibitHeadline(title, 24);
+        TrequoA11y.heading(title);
+        room.addView(title);
+        TextView body = EditorialUi.italic(a,
+                a.getString(bodyRes), 16,
+                TrequoTheme.TEXT_SECONDARY);
+        body.setPadding(0, PremiumUi.dp(a, 8), 0,
+                PremiumUi.dp(a, 8));
+        room.addView(body);
+        room.addView(plaqueAction(a.getString(actionRes), "",
+                action));
+        return room;
     }
 
     /** Plaque edit (profile16): a stored-record field under a
@@ -671,7 +720,7 @@ final class ProfileHub {
         final android.widget.EditText quote = addPlaqueEdit(a.body,
                 lab("Exact quote", "Genaues Zitat"),
                 lab("Exact quote from the page (20+ characters)", "Genaues Zitat von der Seite (20+ Zeichen)"));
-        final android.widget.TextView status = TrequoA11y.liveRegion(a.text("", TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false));
+        final android.widget.TextView status = plaqueLiveStatus();
         a.body.addView(status);
         a.body.addView(plaqueAction(lab("Check source", "Quelle pr\u00FCfen"), lab("Fetch the page and look for the quote", "Seite laden und das Zitat suchen"), () -> {
             final String u = url.getText().toString().trim();
@@ -783,10 +832,12 @@ final class ProfileHub {
         // uncertainty facts, gap and mission were English
         // plain text under a German plate (EN lines
         // byte-identical to the model lines).
-        host.addView(TrequoUi.text(a,
+        TextView axisHead = TrequoUi.text(a,
                 ProfileDeepExhibit.domainName(axis.domain, german())
                         + lab(" \u00B7 evidence reveal", " \u00B7 Nachweis-Enth\u00FCllung"),
-                TrequoTheme.TEXT_LABEL, ProfileHubArt.labelInk(), true));
+                18, TrequoTheme.TEXT, true);
+        axisHead.setTypeface(TrequoType.headline(a));
+        host.addView(axisHead);
         String lastDate = java.text.DateFormat.getDateInstance(
                 java.text.DateFormat.MEDIUM,
                 german() ? Locale.GERMAN : Locale.UK)
@@ -867,9 +918,8 @@ final class ProfileHub {
                 break;
             }
         }
-        a.addTextTo(a.body,
-                lab("Completeness is not quality, and a keyword rubric is not a validated grade.", "Vollst\u00E4ndigkeit ist keine Qualit\u00E4t, und eine Stichwort-Rubrik ist keine gepr\u00FCfte Note."),
-                TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false);
+        a.body.addView(plaqueNote(
+                lab("Completeness is not quality, and a keyword rubric is not a validated grade.", "Vollst\u00E4ndigkeit ist keine Qualit\u00E4t, und eine Stichwort-Rubrik ist keine gepr\u00FCfte Note.")));
     }
 
     /**
@@ -912,8 +962,10 @@ final class ProfileHub {
         List<ProfileEvidence.Proof> proof = ProfileEvidence.recentProof(new StoreKeyValue(a.store), ids, plans, reviews, clips);
 
         if (proof.isEmpty()) {
-            a.body.addView(GuidedUx.emptyWithNext(a, R.string.guided_profile_evidence_title,
-                    R.string.guided_profile_evidence_body, R.string.guided_profile_evidence_action,
+            a.body.addView(plaqueEmpty(
+                    R.string.guided_profile_evidence_title,
+                    R.string.guided_profile_evidence_body,
+                    R.string.guided_profile_evidence_action,
                     () -> a.showPage("learn")));
         } else {
             // Feature: the biggest moment, with a real photo. The photo is the best track's
@@ -928,7 +980,7 @@ final class ProfileHub {
                 View photo = EditorialUi.thumb(a, res, 320, 180);
                 feature.addView(photo, new LinearLayout.LayoutParams(-1, PremiumUi.dp(a, 180)));
             }
-            a.addTextTo(feature, proofKind(first.kind), TrequoTheme.TEXT_LABEL, ProfileHubArt.labelInk(), true);
+            feature.addView(plaqueCaption(proofKind(first.kind), ProfileHubArt.labelInk()));
             TextView featureHeadline = EditorialUi.italic(a, first.label, TrequoTheme.TEXT_TITLE, TrequoTheme.TEXT);
             featureHeadline.setPadding(0, PremiumUi.dp(a, 8), 0, 0);
             feature.addView(featureHeadline);
@@ -937,7 +989,7 @@ final class ProfileHub {
                 featureDek.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
                 feature.addView(featureDek);
             }
-            if (first.at > 0) a.addTextTo(feature, proofDate(first.at), TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_SECONDARY, false);
+            if (first.at > 0) feature.addView(plaqueCaption(proofDate(first.at), TrequoTheme.TEXT_SECONDARY));
             LinearLayout.LayoutParams featureLp = new LinearLayout.LayoutParams(-1, -2);
             featureLp.topMargin = TrequoTheme.space(a, 2);
             a.body.addView(feature, featureLp);
@@ -954,19 +1006,29 @@ final class ProfileHub {
                         PremiumUi.dp(a, ProfileDeepExhibit.NUMERAL_WIDTH_DP), -2));
                 LinearLayout copy = a.column(a);
                 copy.setPadding(PremiumUi.dp(a, 12), 0, 0, 0);
-                a.addTextTo(copy, proofKind(item.kind), TrequoTheme.TEXT_LABEL, ProfileHubArt.labelInk(), true);
+                copy.addView(plaqueCaption(proofKind(item.kind), ProfileHubArt.labelInk()));
                 TextView label = TrequoUi.text(a, item.label, TrequoTheme.TEXT_BODY, TrequoTheme.TEXT, true);
                 copy.addView(label);
                 if (!item.detail.isEmpty()) {
-                    a.addTextTo(copy, item.detail, TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_SECONDARY, false);
+                    copy.addView(plaqueCaption(item.detail, TrequoTheme.TEXT_SECONDARY));
                 }
-                if (item.at > 0) a.addTextTo(copy, proofDate(item.at), TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_SECONDARY, false);
+                if (item.at > 0) copy.addView(plaqueCaption(proofDate(item.at), TrequoTheme.TEXT_SECONDARY));
                 row.addView(copy, new LinearLayout.LayoutParams(0, -2, 1));
+                row.setTag("profile-proof-row");
+                row.setFocusable(true);
+                row.setContentDescription(ProfileDeepExhibit
+                        .recordSpoken(proofKind(item.kind),
+                                item.label, item.detail,
+                                item.at > 0 ? proofDate(item.at) : ""));
+                number.setImportantForAccessibility(View
+                        .IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+                copy.setImportantForAccessibility(View
+                        .IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
                 a.body.addView(row);
                 if (i < shown - 1) a.body.addView(AnalyseHubArt.rule(a));
             }
             if (proof.size() > shown) {
-                a.addTextTo(a.body, "+" + (proof.size() - shown) + lab(" more pieces of evidence in the portfolio", " weitere Nachweise im Portfolio"), TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_SECONDARY, false);
+                a.body.addView(plaqueNote("+" + (proof.size() - shown) + lab(" more pieces of evidence in the portfolio", " weitere Nachweise im Portfolio")));
             }
         }
         // Simplify (4 Dec 2026): the decision-retention line lived here AND in "Evidence
@@ -984,8 +1046,7 @@ final class ProfileHub {
      */
     private void renderLicencePathway() {
         a.body.addView(exhibitPlate(plate("licence-pathway")));
-        a.addTextTo(a.body, lab("Your own record. Trequo does not verify qualifications.", "Deine eigene Akte. Trequo pr\u00FCft keine Qualifikationen."),
-                TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false);
+        a.body.addView(plaqueNote(lab("Your own record. Trequo does not verify qualifications.", "Deine eigene Akte. Trequo pr\u00FCft keine Qualifikationen.")));
         PracticalPortfolio portfolio = new PracticalPortfolioStore(new StoreKeyValue(a.store)).load();
         long now = System.currentTimeMillis();
         String[] steps = {"UEFA C", "UEFA B", "UEFA A", "UEFA Pro"};
@@ -1021,15 +1082,27 @@ final class ProfileHub {
             stepTitle.setTypeface(TrequoType.headline(a));
             copy.addView(stepTitle);
             if (held == null) {
-                a.addTextTo(copy, lab("Not recorded", "Nicht eingetragen"), TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false);
+                copy.addView(plaqueCaption(lab("Not recorded", "Nicht eingetragen"), TrequoTheme.TEXT_SECONDARY));
             } else {
                 String status = lab("Earned ", "Erworben ") + PracticalPortfolio.dateText(held.earnedAt);
                 if (!held.awardingBody.isEmpty()) status += " \u00b7 " + held.awardingBody;
                 status += " \u00b7 " + PracticalPortfolio.expiryText(held.expiresAt, now);
                 boolean due = PracticalPortfolio.needsAttention(held.expiresAt, now);
-                a.addTextTo(copy, status, TrequoTheme.TEXT_CAPTION, due ? TrequoTheme.WARNING : TrequoTheme.TEXT_SECONDARY, false);
+                copy.addView(plaqueCaption(status, due ? TrequoTheme.WARNING : TrequoTheme.TEXT_SECONDARY));
             }
             row.addView(copy, new LinearLayout.LayoutParams(0, -2, 1));
+            row.setFocusable(true);
+            row.setContentDescription(ProfileDeepExhibit
+                    .recordSpoken(steps[i],
+                            held == null
+                                    ? lab("Not recorded", "Nicht eingetragen")
+                                    : lab("Earned ", "Erworben ")
+                                            + PracticalPortfolio.dateText(held.earnedAt),
+                            "", ""));
+            numeral.setImportantForAccessibility(View
+                    .IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            copy.setImportantForAccessibility(View
+                    .IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
             a.body.addView(row);
             if (i < steps.length - 1) a.body.addView(AnalyseHubArt.rule(a));
         }
@@ -1415,8 +1488,10 @@ final class ProfileHub {
         List<AssessmentHistory.Entry> entries = AssessmentHistory.collect(lessonIds, new StoreKeyValue(a.store), 40);
         a.body.addView(exhibitPlate(plate("practice-history"), true));
         if (entries.isEmpty()) {
-            a.body.addView(GuidedUx.emptyWithNext(a, R.string.guided_profile_practice_title,
-                    R.string.guided_profile_practice_body, R.string.guided_profile_practice_action,
+            a.body.addView(plaqueEmpty(
+                    R.string.guided_profile_practice_title,
+                    R.string.guided_profile_practice_body,
+                    R.string.guided_profile_practice_action,
                     () -> a.showPage("learn")));
             return;
         }
@@ -1547,7 +1622,7 @@ final class ProfileHub {
                     lab("How would you adapt, and what evidence would guide you?", "Wie w\u00FCrdest du dich anpassen, und welche Nachweise w\u00FCrden dich leiten?"));
             adaptation.setMinLines(3);
             adaptation.setText(assessment == null ? "" : assessment.optString("response"));
-            TextView status = TrequoA11y.liveRegion(a.text("", 13, TrequoTheme.TEXT_MUTED, false));
+            TextView status = plaqueLiveStatus();
             cycleCard.addView(status);
             Button assess = a.button(assessment == null
                     ? lab("Assess cycle & transfer with Coach K", "Zyklus & Transfer mit Coach K bewerten")

@@ -178,16 +178,11 @@ final class ClubPhotoStrip {
                     a.getString(R.string.cd_club_photo_credit),
                     () -> openSource());
             root.addView(credit);
-            TextView note = new TextView(a);
-            note.setText(R.string.lint_a_club_photo_note);
-            note.setTextSize(HomeExhibit.WALL_LABEL_SP);
-            note.setTextColor(HomeExhibit.INK_LABEL);
-            HomeExhibit.voice(note);
-            // Credit note visible as a quiet wall-label line,
-            // whole, no drawer/accordion grammar (redesign5).
-            HomeExhibit.wholeWords(note);
-            HomeExhibit.leading(note,
-                    HomeExhibit.WALL_LABEL_SP);
+            // Credit note from the one wall-label factory
+            // (redesign17): the last hand-rolled text on
+            // Home, same words/ink/size/hang.
+            TextView note = HomeExhibit.wallLabel(a,
+                    a.getString(R.string.lint_a_club_photo_note));
             note.setPadding(PremiumUi.dp(a,
                     HomeExhibit.COPY_COL_DP), PremiumUi.dp(a,
                     HomeExhibit.COPY_GAP_DP),

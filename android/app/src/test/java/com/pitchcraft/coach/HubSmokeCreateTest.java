@@ -34,7 +34,11 @@ public class HubSmokeCreateTest {
         // The bento carries the plan state and its one primary action
         // (copy updated to the bento redesign; the old hero line is gone).
         assertTrue(HubSmokeSupport.hasText(a.body, "Session builder"));
-        assertTrue(HubSmokeSupport.hasText(a.body, "Work on the game"));
+        // Iteration 14/16: rooms stand numbered in the itinerary
+        // (01 tools, 02 plan/problem, 03 reference/week); the
+        // retired "Work on the game" head is gone.
+        assertTrue(HubSmokeSupport.hasText(a.body, "02 \u00b7 Plan and problem"));
+        assertTrue(HubSmokeSupport.hasText(a.body, "03 \u00b7 Reference and week"));
         assertTrue(HubSmokeSupport.hasText(a.body, "Reference"));
         // Test updated to the redesign: the Session Designer tile left the Create hub (owner decision
         // 3 Dec 2026, 19fec325 CreateHub.renderCreate comment "Session Designer no longer lives here: it
@@ -114,14 +118,14 @@ public class HubSmokeCreateTest {
     /**
      * The teaching week and its set-piece shelf belong to the page the nav calls Plan, so they must be
      * mounted by renderCreate, not only by the session screen. The band must also add real height to
-     * that page, and the page must carry the "01 · Work on the game" head once: the lane-1 merge left a
+     * that page, and the page must carry the "Teaching week" head once: the lane-1 merge left a
      * second copy of the route graphic and that head behind the problem door.
      */
     @Test public void planBandIsMountedOnThePlanPageAndAddsHeight() {
         MainActivity a = create();
         assertTrue("teaching week missing from Plan", HubSmokeSupport.hasText(a.body, "Teaching week"));
         assertTrue("set-piece shelf missing from Plan", HubSmokeSupport.hasText(a.body, "Set-piece shelf"));
-        assertEquals("the plan head repeats", 1, heads(a.body, "Work on the game"));
+        assertEquals("the week head repeats", 1, heads(a.body, "Teaching week"));
 
         int width = a.getResources().getDisplayMetrics().widthPixels;
         int withBand = measuredHeight(a.body, width);

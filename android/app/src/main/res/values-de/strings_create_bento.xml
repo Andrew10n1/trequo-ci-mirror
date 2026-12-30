@@ -116,6 +116,8 @@
     <string name="create_hub_diagram_playing">Übungsdiagramm: %1$s. Läuft.</string>
     <string name="create_hub_diagram_paused">Übungsdiagramm: %1$s. Pausiert. Antippen, um die Bewegung abzuspielen.</string>
     <string name="create_hub_coach_board">Trainertafel · antippen, um die Bewegung abzuspielen</string>
+    <string name="create_act_group_drill">Übung</string>
+    <string name="create_act_group_chapter">Kapitel</string>
     <string name="create_act_find">Finden</string>
     <string name="create_act_find_cd">Übungen finden</string>
     <string name="create_act_run">Starten</string>

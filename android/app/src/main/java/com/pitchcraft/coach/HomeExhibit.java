@@ -219,6 +219,65 @@ final class HomeExhibit {
     // under one spoken block, note words EN+DE. Gold stays
     // the hero frame hairline only; no warning ink on Home.
     static final int LEDGER_LINE_GAP_DP = COPY_GAP_DP;
+    // Redesign17 (whole family, no orphan block, every
+    // entry an index entry): redesign16 closed the
+    // degraded path, but the healthy walk still carried
+    // two unnumbered orphans and two foreign rows -- the
+    // magazine masthead (issue date + eyebrow + a rule
+    // that drew itself in) floating between rooms 03
+    // and 04, the closing plate + German-only tagline
+    // floating before room 15, room 02's four lanes as
+    // one-line plaque sentences while rooms 01/06/08
+    // speak numbered index entries, and room 12's
+    // follow rows as numbered plaque sentences. The
+    // editor's note also hung a second hairline under
+    // room 13's head. Now every block belongs to its
+    // numbered room: the masthead is room 03's caption
+    // line (one wall label, no rule, no motion), the
+    // closing plate is room 15's framed work under its
+    // head with a caption in the frame language, lanes
+    // and follow rows are index entries (state as a
+    // word + selected flag), and no room opens with
+    // two rules. Gold stays the hero frame hairline.
+
+    /** Room 03 caption: issue line + eyebrow as one
+     *  wall-label sentence, never two orphan labels
+     *  over a self-drawing rule. Pure. */
+    static String mastheadLine(String issueLine,
+                               String eyebrow) {
+        String issue = issueLine == null ? ""
+                : issueLine.trim();
+        String eye = eyebrow == null ? ""
+                : eyebrow.trim();
+        if (issue.isEmpty()) return eye;
+        if (eye.isEmpty()) return issue;
+        return issue + " \u00B7 " + eye;
+    }
+
+    /** Closing caption in the frame language: the
+     *  German inscription was German-only in the EN
+     *  frame. Pure. */
+    static String closingCaption(boolean german) {
+        return german ? "Disziplin schafft Freiheit"
+                : "Discipline creates freedom";
+    }
+
+    /** Follow-row detail: state as a word under the
+     *  theme title, EN+DE. Pure. */
+    static String followDetail(boolean german,
+                               boolean followed) {
+        return german
+                ? (followed ? "gefolgt" : "folgen")
+                : (followed ? "following" : "follow");
+    }
+
+    /** Today's-load wall label (room 02): the load
+     *  cells named their minutes but never their job.
+     *  Pure. */
+    static String loadHeadLabel(boolean german) {
+        return german ? "Heutige Belastung"
+                : "Today's load";
+    }
 
     /** Editor's-note kicker, EN+DE. Pure. */
     static String noteKicker(boolean german) {
@@ -1052,6 +1111,23 @@ final class HomeExhibit {
         row.setOnClickListener(v -> action.run());
         TrequoTheme.pressFeedback(row);
         return row;
+    }
+
+    /** State index entry (room 12 follow rows): the
+     *  one index-entry grammar plus the selected flag;
+     *  state is also a word in the detail, never ink
+     *  alone. Replaces the numbered plaque sentence. */
+    static LinearLayout indexStateEntry(Context c,
+                                        String numeral,
+                                        String title,
+                                        String detail,
+                                        boolean selected,
+                                        String cd,
+                                        Runnable action) {
+        LinearLayout entry = indexEntry(c, numeral, title,
+                detail, selected, cd, action);
+        entry.setSelected(selected);
+        return entry;
     }
 
     /** Closing-index cell: numeral over one sized caption

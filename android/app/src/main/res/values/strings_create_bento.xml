@@ -120,6 +120,8 @@
     <string name="create_hub_diagram_playing">Drill diagram: %1$s. Playing.</string>
     <string name="create_hub_diagram_paused">Drill diagram: %1$s. Paused. Tap to play the movement.</string>
     <string name="create_hub_coach_board">"Coach's board · tap to play the movement"</string>
+    <string name="create_act_group_drill">Drill</string>
+    <string name="create_act_group_chapter">Chapter</string>
     <string name="create_act_find">Find</string>
     <string name="create_act_find_cd">Find drills</string>
     <string name="create_act_run">Run</string>

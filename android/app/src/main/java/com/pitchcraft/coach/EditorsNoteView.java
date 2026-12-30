@@ -61,9 +61,12 @@ final class EditorsNoteView extends LinearLayout {
                 java.util.Locale.getDefault().getLanguage());
         LinearLayout page = new LinearLayout(c);
         page.setOrientation(LinearLayout.VERTICAL);
-        page.setBackground(HomeExhibit.hairlineTop(c));
+        // No second hairline (redesign17): room 13's
+        // head already opens with the rule; the note
+        // hangs COPY_GAP under it like every room's
+        // first words.
         page.setPadding(0, PremiumUi.dp(c,
-                HomeExhibit.HEAD_PAD_DP), 0, 0);
+                HomeExhibit.COPY_GAP_DP), 0, 0);
         page.addView(HomeExhibit.wallLabel(c,
                 HomeExhibit.noteKicker(german)));
         if (!note.sessionLabel.isEmpty()) {

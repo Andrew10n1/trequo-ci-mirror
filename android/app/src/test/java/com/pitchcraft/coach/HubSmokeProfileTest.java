@@ -414,4 +414,30 @@ public class HubSmokeProfileTest {
                     HubSmokeSupport.descStarting(a.body, t));
         }
     }
+
+    @Test public void emptyRoomsAndCaptionsArePlaque() {
+        // Profile17 render assertion: empty proof/practice
+        // rooms are plaque empties (serif title + plaque door,
+        // no GuidedUx card), captions/status are plaque lines,
+        // licence rows are one spoken stop each.
+        MainActivity a = profile();
+        int empties = 0, captions = 0, statuses = 0;
+        int licenceSpoken = 0;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            Object tag = v.getTag();
+            if ("profile-plaque-empty".equals(tag)) empties++;
+            if ("profile-plaque-caption".equals(tag)) captions++;
+            if ("profile-plaque-status".equals(tag)) statuses++;
+            if ("profile-licence-row".equals(tag)
+                    && v.getContentDescription() != null
+                    && v.getContentDescription().length() > 0) {
+                licenceSpoken++;
+            }
+        }
+        assertTrue("plaque empties: " + empties, empties >= 1);
+        assertTrue("plaque captions: " + captions, captions >= 4);
+        assertTrue("plaque statuses: " + statuses, statuses >= 1);
+        assertTrue("licence spoken rows: " + licenceSpoken,
+                licenceSpoken >= 4);
+    }
 }

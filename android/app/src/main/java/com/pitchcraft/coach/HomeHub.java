@@ -53,12 +53,26 @@ final class HomeHub {
             a.body.addView(HomeExhibit.roomHead(a, "01",
                     germanError ? "Inhalte nicht verfügbar"
                             : "Academy content unavailable", ""));
-            a.body.addView(HomeExhibit.statement(a, germanError
+            TextView degraded = HomeExhibit.statement(a,
+                    germanError
                     ? "Die Lektionen konnten nicht geladen werden. Fortschritt und \u201EAls Nächstes\u201C bleiben verborgen. Die Werkzeuge unten funktionieren weiter."
-                    : "The lessons could not be loaded, so progress and \u201CUp next\u201D are hidden. The tools below still work."));
-            a.body.addView(HomeExhibit.plaqueAction(a,
+                    : "The lessons could not be loaded, so progress and \u201CUp next\u201D are hidden. The tools below still work.");
+            // One statement hang (redesign17): every
+            // statement sits COPY_GAP under its head,
+            // degraded room 01 included.
+            degraded.setPadding(PremiumUi.dp(a,
+                    HomeExhibit.COPY_COL_DP), PremiumUi.dp(a,
+                    HomeExhibit.COPY_GAP_DP),
+                    PremiumUi.dp(a, HomeExhibit.MEASURE_DP), 0);
+            a.body.addView(degraded);
+            TextView retry = HomeExhibit.plaqueAction(a,
                     germanError ? "Erneut versuchen" : "Try again",
-                    () -> a.showPage("home")));
+                    () -> a.showPage("home"));
+            LinearLayout.LayoutParams retryLp =
+                    new LinearLayout.LayoutParams(-1, -2);
+            retryLp.topMargin = PremiumUi.dp(a,
+                    HomeExhibit.BLOCK_GAP_DP);
+            a.body.addView(retry, retryLp);
             addHomeTools();
             return;
         }
@@ -209,13 +223,26 @@ final class HomeHub {
                 () -> a.showPage("boardpro")};
         for (int i = 0; i < lanes.length; i++) {
             final Runnable door = doors[i];
-            TextView lane = HomeExhibit.plaqueAction(a,
-                    String.format(Locale.ROOT, "%02d  ", i + 1)
-                            + lanes[i] + " \u2014 " + nexts[i], door);
+            // Index entries (redesign17): room 02's lanes
+            // were one-line plaque sentences while rooms
+            // 01/06/08 speak numeral/title/detail. Same
+            // lanes, next steps, doors and spoken words.
+            LinearLayout lane = HomeExhibit.indexEntry(a,
+                    String.format(Locale.ROOT, "%02d", i + 1),
+                    lanes[i], nexts[i], true,
+                    lanes[i] + ". " + nexts[i], door);
             lane.setTag("home-route-lane-" + i);
-            lane.setContentDescription(lanes[i] + ". " + nexts[i]);
             a.body.addView(lane);
         }
+        TextView loadHead = HomeExhibit.wallLabel(a,
+                HomeExhibit.loadHeadLabel("de".equals(
+                        Locale.getDefault().getLanguage())));
+        loadHead.setTag("home-route-load-label");
+        LinearLayout.LayoutParams loadHeadLp =
+                new LinearLayout.LayoutParams(-1, -2);
+        loadHeadLp.topMargin = PremiumUi.dp(a,
+                HomeExhibit.BLOCK_GAP_DP);
+        a.body.addView(loadHead, loadHeadLp);
         LinearLayout loadRow = a.row(a);
         for (int mins : new int[]{15, 25, 35}) {
             final int load = mins;
@@ -280,48 +307,28 @@ final class HomeHub {
                 new LinearLayout.LayoutParams(-1, -2);
         coverLp.topMargin = PremiumUi.dp(a, HomeExhibit.ROOM_GAP_DP);
         a.body.addView(cover, coverLp);
-        // Issue line pinned under the cover headline block, then the
-        // Coach's Notebook eyebrow and the masthead rule that draws itself
-        // in (the page's one signature moment, ~320 ms, skipped for
-        // reduced motion).
+        // Room 03 caption (redesign17): the issue date
+        // and eyebrow were an unnumbered magazine
+        // masthead between rooms 03 and 04, over a rule
+        // that drew itself in -- orphan grammar under a
+        // numbered gallery, duplicating room 08's issue
+        // line. One wall-label caption under the cover
+        // entry now, same words EN+DE, no second rule,
+        // no motion to reduce.
         String date = java.text.DateFormat.getDateInstance(
                         java.text.DateFormat.FULL, Locale.getDefault())
                 .format(new java.util.Date());
-        TextView issueLine = HomeExhibit.wallLabel(a,
-                a.getString(R.string.hero_home_daily_issue, date));
-        issueLine.setTag("home-issue-line");
-        LinearLayout masthead = a.column(a);
-        masthead.setTag("home-masthead");
-        masthead.addView(issueLine);
-        // Muted, not accent: gold stays once per viewport on
-        // the hero frame (redesign5 gold-once sweep).
-        TextView eyebrow = HomeExhibit.wallLabel(a,
-                a.getString(R.string.hero_home_eyebrow));
-        eyebrow.setTag("home-eyebrow");
-        eyebrow.setPadding(PremiumUi.dp(a,
-                HomeExhibit.COPY_COL_DP), PremiumUi.dp(a,
-                HomeExhibit.COPY_GAP_DP),
-                PremiumUi.dp(a, HomeExhibit.MEASURE_DP), 0);
-        masthead.addView(eyebrow);
-        View coverRule = HomeExhibit.rule(a);
-        LinearLayout.LayoutParams rp =
-                (LinearLayout.LayoutParams)
-                        coverRule.getLayoutParams();
-        rp.topMargin = PremiumUi.dp(a, HomeExhibit.COPY_GAP_DP);
-        coverRule.setTag("home-cover-rule");
-        masthead.addView(coverRule);
-        LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(-1, -2);
-        mp.topMargin = PremiumUi.dp(a, HomeExhibit.COPY_GAP_DP);
-        a.body.addView(masthead, mp);
-        if (!TrequoTheme.reduceMotion(a)) {
-            coverRule.post(() -> {
-                coverRule.setScaleX(0f);
-                coverRule.setPivotX(0f);
-                coverRule.animate().scaleX(1f).setDuration(MotionTokens.SHEET_MS)
-                        .setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f))
-                        .start();
-            });
-        }
+        TextView caption = HomeExhibit.wallLabel(a,
+                HomeExhibit.mastheadLine(
+                        a.getString(R.string.hero_home_daily_issue,
+                                date),
+                        a.getString(R.string.hero_home_eyebrow)));
+        caption.setTag("home-issue-line");
+        LinearLayout.LayoutParams captionLp =
+                new LinearLayout.LayoutParams(-1, -2);
+        captionLp.topMargin = PremiumUi.dp(a,
+                HomeExhibit.COPY_GAP_DP);
+        a.body.addView(caption, captionLp);
         ClubPhotoStrip.create(a, a.body);
         problemDoor();
     }
@@ -543,7 +550,15 @@ final class HomeHub {
                 german ? "Die heutige Ausgabe" : "Today's issue",
                 (german ? "Nr. " : "No. ") + issue.issueNumber));
         String headline = !issue.purposeHeadline.isEmpty() ? issue.purposeHeadline : issue.summaryLine;
-        if (!headline.isEmpty()) block.addView(HomeExhibit.statement(a, headline));
+        if (!headline.isEmpty()) {
+            TextView statement = HomeExhibit.statement(a,
+                    headline);
+            statement.setPadding(PremiumUi.dp(a,
+                    HomeExhibit.COPY_COL_DP), PremiumUi.dp(a,
+                    HomeExhibit.COPY_GAP_DP),
+                    PremiumUi.dp(a, HomeExhibit.MEASURE_DP), 0);
+            block.addView(statement);
+        }
         String resume = issue.resumeLine();
         if (!resume.isEmpty()) {
             block.addView(HomeExhibit.disclosure(a,
@@ -708,19 +723,26 @@ final class HomeHub {
             for (String theme : ThemeTags.CANONICAL) {
                 boolean followed = InterestStore.follows(store, theme);
                 final String picked = theme;
-                // State plaque door (redesign12): one factory,
-                // ink by state, state also a word in the label.
-                TextView chip = HomeExhibit.plaqueStateAction(a,
-                        HomeExhibit.followLabel(german, themeIndex++,
-                                theme, followed),
-                        followed, () -> {
+                // State index entry (redesign17): theme
+                // title over its state word, numeral in
+                // the margin like every entry; selected
+                // flag + spoken words unchanged.
+                LinearLayout chip = HomeExhibit
+                        .indexStateEntry(a,
+                        String.format(Locale.ROOT, "%02d",
+                                ++themeIndex),
+                        theme,
+                        HomeExhibit.followDetail(german,
+                                followed),
+                        followed,
+                        HomeExhibit.followCd(german, theme,
+                                followed),
+                        () -> {
                             InterestStore.toggleTheme(
                                     new StoreKeyValue(a.store), picked);
                             a.showPage("home");
                         });
                 chip.setTag("home-follow-" + theme);
-                chip.setContentDescription(
-                        HomeExhibit.followCd(german, theme, followed));
                 block.addView(chip);
             }
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
@@ -837,11 +859,16 @@ final class HomeHub {
         block.addView(HomeExhibit.roomHead(a, "14",
                 de ? "Zuletzt gearbeitet" : "Recently worked on", ""));
         if (bestLabel == null) {
-            // Statement ink by role (redesign12): the empty
-            // line was the one statement re-inked as a label.
-            block.addView(HomeExhibit.statement(a,
+            // Statement ink by role (redesign12); one
+            // statement hang (redesign17).
+            TextView empty = HomeExhibit.statement(a,
                     de ? "Noch nichts gespeichert."
-                            : "Nothing saved yet."));
+                            : "Nothing saved yet.");
+            empty.setPadding(PremiumUi.dp(a,
+                    HomeExhibit.COPY_COL_DP), PremiumUi.dp(a,
+                    HomeExhibit.COPY_GAP_DP),
+                    PremiumUi.dp(a, HomeExhibit.MEASURE_DP), 0);
+            block.addView(empty);
         } else {
             final String page = bestPage;
             // Plaque door, not a statement (redesign12): the
@@ -873,6 +900,18 @@ final class HomeHub {
     }
 
     private void footer() {
+        // Room 15's framed work (redesign17): the
+        // closing plate + tagline floated unnumbered
+        // before room 15 and the tagline was German-only
+        // in the EN frame. Head first, then the work,
+        // its caption in the frame language, then the
+        // closing index -- one room, like room 04.
+        boolean german = "de".equals(Locale.getDefault().getLanguage());
+        LinearLayout grid = a.column(a);
+        grid.setTag("home-footer");
+        grid.addView(HomeExhibit.roomHead(a, "15",
+                german ? "Weiter im Haus" : "Elsewhere in the house",
+                ""));
         // Closing framed work (train37 redfix): the plaque-on-ground
         // end-scroll read as void (rp-hero-home-end dominant 0.945);
         // one framed photograph closes the issue above the footer,
@@ -916,50 +955,37 @@ final class HomeHub {
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(
                 -1, PremiumUi.dp(a, HomeExhibit
                         .closingPlateHeightDp(closingWidthDp)));
-        cp.topMargin = PremiumUi.dp(a, HomeExhibit.ROOM_GAP_DP);
-        a.body.addView(plate, cp);
-        // Plate caption (redesign11): the closing inscription
-        // hangs directly under the closing work in the copy
-        // column, like the club caption under its plate --
-        // not trailing after the footer index.
+        cp.topMargin = PremiumUi.dp(a, HomeExhibit.BLOCK_GAP_DP);
+        grid.addView(plate, cp);
+        // Plate caption under the closing work in the
+        // copy column, in the frame language.
         TextView tagline = HomeExhibit.wallLabel(a,
-                "Disziplin schafft Freiheit");
+                HomeExhibit.closingCaption(german));
         tagline.setTag("home-plate-caption");
         tagline.setGravity(HomeExhibit.hangGravity());
         tagline.setPadding(PremiumUi.dp(a,
                         HomeExhibit.COPY_COL_DP),
                 PremiumUi.dp(a, HomeExhibit.COPY_GAP_DP),
                 PremiumUi.dp(a, HomeExhibit.MEASURE_DP), 0);
-        a.body.addView(tagline,
+        grid.addView(tagline,
                 new LinearLayout.LayoutParams(-1, -2));
-        // No standalone rule here (redesign6): the room 15
-        // head carries the hairline; two rules 8dp apart read
-        // as a double border under the closing plate.
         // Redesign4 closing index: 2x2 grid, not a 4-across
         // icon bar. Quarter-width cells clipped DE/XL captions
         // (Einstellungen) even autoshrunk; half-width cells hold
         // every caption on one line at 320/XL/DE, and the grid
         // reads as the issue's closing index, not an old menu.
-        boolean german = "de".equals(Locale.getDefault().getLanguage());
-        LinearLayout grid = a.column(a);
-        grid.setTag("home-footer");
-        // Room 15 closing index (redesign6 numbering):
-        // numbered serif
-        // index cells, no glyph menu. The glyph-over-caption
-        // cells were the last old-menu grammar on Home; the
-        // closing index now speaks the same numbered-plaque
-        // language as rooms 01-11. Destinations unchanged.
-        grid.addView(HomeExhibit.roomHead(a, "15",
-                german ? "Weiter im Haus" : "Elsewhere in the house",
-                ""));
         LinearLayout rowTop = a.row(a);
+        LinearLayout.LayoutParams rowTopLp =
+                new LinearLayout.LayoutParams(-1, -2);
+        rowTopLp.topMargin = PremiumUi.dp(a,
+                HomeExhibit.BLOCK_GAP_DP);
         footerCell(rowTop, "01", german ? "Profil" : "Profile",
                 () -> a.showPage("profile"));
         // The one planning door on Home: Plan (the Create hub, which holds the Session Builder hero, the board,
         // drills and notebook). The Home "Session" tile duplicated the builder and is gone (16 Dec 2026).
         footerCell(rowTop, "02", german ? "Planen" : "Plan",
                 () -> a.showPage("create"));
-        grid.addView(rowTop);
+        grid.addView(rowTop, rowTopLp);
         LinearLayout rowBottom = a.row(a);
         footerCell(rowBottom, "03",
                 german ? "Einstellungen" : "Settings",

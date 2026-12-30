@@ -2296,4 +2296,178 @@ public class CoachSearchMatchLabTalkBackTest {
             AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
         }
     }
+
+    /* Proof trends states, one cell: the cross-match trends
+     * room inside Profile's licence-studios fold was audited
+     * only as part of the whole folds-open page (train58),
+     * never in its own states -- empty archive (empty plaque,
+     * no picker), populated archive (metric picker, first
+     * metric selected) and metric switched (selected word
+     * moves). Those three states are now asserted at
+     * 411/320/XL/320-DE: 3 states x 4 cells = 12/12
+     * state-cells, was 0/12. The selected state must read as
+     * a visible word and a spoken word EN+DE (selected /
+     * ausgewählt), exactly one tab at a time, and must move
+     * synchronously on click: state is never conveyed by the
+     * entrance motion or the gold hairline alone, so no
+     * animation settle is waited for before asserting.
+     * Seeding uses MatchHistoryStore's own key/JSON shape. */
+    private static void assertTrendsSelected(MainActivity a,
+            View picker, int expected, String word, String cell) {
+        ViewGroup tabs = (ViewGroup) picker;
+        assertEquals("trends picker tabs " + cell, 4,
+                tabs.getChildCount());
+        int visibleSelected = 0;
+        int spokenSelected = 0;
+        for (int i = 0; i < tabs.getChildCount(); i++) {
+            TextView tab = (TextView) tabs.getChildAt(i);
+            String text = String.valueOf(tab.getText());
+            String spoken = String.valueOf(
+                    tab.getContentDescription());
+            assertTrue("trends tab labelled " + i + " " + cell,
+                    text.trim().length() > 0
+                            && spoken.trim().length() > 0);
+            assertTrue("trends tab focusable " + i + " " + cell,
+                    tab.isClickable() && tab.isFocusable());
+            if (text.contains(word)) visibleSelected++;
+            if (spoken.contains(word)) spokenSelected++;
+            if (i == expected) {
+                assertTrue("trends selected visible " + cell,
+                        text.contains(" \u00b7 " + word));
+                assertTrue("trends selected spoken " + cell,
+                        spoken.contains(", " + word));
+            } else {
+                assertTrue("trends unselected plain " + i + " "
+                        + cell, !text.contains(word)
+                        && !spoken.contains(word));
+            }
+        }
+        assertEquals("trends exactly one visible selected "
+                + cell, 1, visibleSelected);
+        assertEquals("trends exactly one spoken selected "
+                + cell, 1, spokenSelected);
+    }
+
+    private static void auditProofTrendsStates(MainActivity a,
+            String cell) {
+        String word = "320-DE".equals(cell)
+                ? "ausgew\u00e4hlt" : "selected";
+        // Empty archive: fold opened by its real door, empty
+        // plaque spoken as one stop, no picker rendered.
+        a.store.put("match.history.v1", "");
+        a.showPage("profile");
+        ShadowLooper.idleMainLooper();
+        assertEquals("profile", a.page);
+        View toggle = findByTag(a,
+                "profile.licence-studios-toggle");
+        assertTrue("trends fold toggle exists " + cell,
+                toggle != null);
+        toggle.performClick();
+        ShadowLooper.idleMainLooper();
+        View group = findByTag(a, "profile.licence-studios-group");
+        assertTrue("trends fold open " + cell, group != null
+                && group.getVisibility() == View.VISIBLE);
+        assertTrue("trends room exists " + cell,
+                findByTag(a, "matchlab-trends-room") != null);
+        assertTrue("trends empty has no picker " + cell,
+                findByTag(a, "matchlab-trends-picker") == null);
+        List<View> emptyAll = new ArrayList<>();
+        collect(a.getWindow().getDecorView(), emptyAll);
+        int emptyPlaques = 0;
+        for (View v : emptyAll) {
+            if ("matchlab-empty-plaque".equals(v.getTag())) {
+                emptyPlaques++;
+                assertTrue("trends empty plaque spoken " + cell,
+                        v.getContentDescription() != null
+                                && v.getContentDescription()
+                                        .toString().trim()
+                                        .length() > 0);
+            }
+        }
+        assertTrue("trends+opponent empty plaques " + cell,
+                emptyPlaques >= 2);
+        // Populated archive: three own-record matches, picker
+        // renders with the first metric selected.
+        a.store.put("match.history.v1",
+                "{\"v\":1,\"matches\":["
+                + "{\"at\":1700000000000,\"opponent\":\"Alpha\","
+                + "\"n\":20,\"goalsUs\":1,\"goalsThem\":0,"
+                + "\"shotsUs\":5,\"shotsThem\":3,\"xgUs\":0.8,"
+                + "\"xgThem\":0.4,\"zonesUs\":[1,1,1],"
+                + "\"zonesThem\":[1,1,1],\"note\":\"\"},"
+                + "{\"at\":1700604800000,\"opponent\":\"Beta\","
+                + "\"n\":22,\"goalsUs\":2,\"goalsThem\":1,"
+                + "\"shotsUs\":7,\"shotsThem\":4,\"xgUs\":1.4,"
+                + "\"xgThem\":0.9,\"zonesUs\":[1,1,1],"
+                + "\"zonesThem\":[1,1,1],\"note\":\"\"},"
+                + "{\"at\":1701209600000,\"opponent\":\"Alpha\","
+                + "\"n\":21,\"goalsUs\":3,\"goalsThem\":1,"
+                + "\"shotsUs\":9,\"shotsThem\":5,\"xgUs\":2.1,"
+                + "\"xgThem\":1.1,\"zonesUs\":[1,1,1],"
+                + "\"zonesThem\":[1,1,1],\"note\":\"\"}]}");
+        a.showPage("profile");
+        ShadowLooper.idleMainLooper();
+        assertEquals("profile", a.page);
+        toggle = findByTag(a, "profile.licence-studios-toggle");
+        assertTrue("trends fold toggle return " + cell,
+                toggle != null);
+        toggle.performClick();
+        ShadowLooper.idleMainLooper();
+        View picker = findByTag(a, "matchlab-trends-picker");
+        assertTrue("trends picker exists " + cell, picker != null);
+        assertTrendsSelected(a, picker, 0, word, cell);
+        auditShownRoot(a, picker, "profile/trends-picker");
+        // Metric switched: selected word moves synchronously,
+        // before any entrance/restyle motion could settle.
+        ((ViewGroup) picker).getChildAt(1).performClick();
+        assertTrendsSelected(a, picker, 1, word, cell);
+        ShadowLooper.idleMainLooper();
+        assertTrendsSelected(a, picker, 1, word, cell);
+        auditShownRoot(a, picker, "profile/trends-switched");
+        System.out.println("TALKBACK-AUDIT proof-trends cell="
+                + cell + " states=profile/trends-empty,"
+                + "profile/trends-picker,profile/trends-switched");
+    }
+
+    @Test
+    public void proofTrendsStatesClickablesAreLabelled()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(),
+                AppLanguage.EN);
+        auditProofTrendsStates(HubSmokeSupport.boot(), "411");
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi")
+    public void proofTrendsStatesClickablesAreLabelledAt320()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(),
+                AppLanguage.EN);
+        auditProofTrendsStates(HubSmokeSupport.boot(), "320");
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi",
+            fontScale = 2.0f)
+    public void proofTrendsStatesClickablesAreLabelledAtXl()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(),
+                AppLanguage.EN);
+        auditProofTrendsStates(HubSmokeSupport.boot(), "XL");
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void proofTrendsStatesClickablesAreLabelledAt320De()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(),
+                AppLanguage.DE);
+        try {
+            auditProofTrendsStates(HubSmokeSupport.boot(),
+                    "320-DE");
+        } finally {
+            AppLanguage.set(RuntimeEnvironment.getApplication(),
+                    AppLanguage.EN);
+        }
+    }
 }

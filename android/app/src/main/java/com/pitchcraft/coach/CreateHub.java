@@ -108,7 +108,7 @@ final class CreateHub {
         // primary arrow; room order is carried by the
         // itinerary head above the tools, in words, EN+DE.
         LinearLayout roomPlan = PremiumUi.sectionHead(a,
-                a.getString(R.string.create_room_plan_problem));
+                "02 \u00b7 " + a.getString(R.string.create_room_plan_problem));
         roomPlan.setTag("create-room-plan");
         a.body.addView(roomPlan);
         a.body.addView(new CreateHubArt.Focal(a, planBlocks, null), tileParams(0, 16, 0, 16));
@@ -180,19 +180,18 @@ final class CreateHub {
         // set-piece shelf under one room head; week and shelf
         // keep their own unnumbered subheads inside it.
         LinearLayout roomReference = PremiumUi.sectionHead(a,
-                a.getString(R.string.create_room_reference_week));
+                "03 \u00b7 " + a.getString(R.string.create_room_reference_week));
         roomReference.setTag("create-room-reference-week");
         a.body.addView(roomReference);
         a.body.addView(referencePlate("1", a.getString(R.string.deep_create_drill_library), a.getResources().getQuantityString(R.plurals.deep_create_drill_library_sub, DrillLibraryData.all().size(), DrillLibraryData.all().size()),
-                SessionIcons.Kind.DRILL,
                 () -> TrequoTheme.startScreen(a, new android.content.Intent(a, DrillLibraryActivity.class))));
         a.body.addView(referencePlate("2", a.getString(R.string.deep_create_notebook), a.getString(R.string.deep_create_notebook_sub),
-                SessionIcons.Kind.NOTE, () -> a.showPage("notebook")));
+                () -> a.showPage("notebook")));
         // No second D-Jugend / drill-creator rows: plaque index
         // 03/05 above are their one door each (duplicate rows were
         // the below-fold index repeating itself).
         a.body.addView(referencePlate("3", a.getString(R.string.deep_create_constraint), a.getString(R.string.deep_create_constraint_sub),
-                SessionIcons.Kind.DRILL, () -> a.showPage("constraint")));
+                () -> a.showPage("constraint")));
 
         // The Plan surface carries the teaching week and its set-piece shelf: the planning
         // content the upgrade lane adds belongs on the page the nav calls Plan.
@@ -241,7 +240,29 @@ final class CreateHub {
         loadLine.setHyphenationFrequency(
                 android.text.Layout.HYPHENATION_FREQUENCY_NONE);
         load.addView(loadLine);
-        load.setContentDescription(loadLine.getText());
+        // Iteration 16: load, model honesty and trade-off are
+        // one plaque, not three stacked plates/captions -- the
+        // week head reads as one framed statement, then the
+        // day index follows. Tags kept for render pins.
+        LinearLayout model = a.column(a);
+        model.setTag("create-week-model");
+        model.addView(CreateStudiosUi.label(a, a.getString(R.string.create_hub_model),
+                TrequoTheme.TEXT_MUTED));
+        TextView status = a.text(a.getString(R.string.create_week_evidence),
+                PremiumUi.TITLE_SP, MainActivity.NAVY, true);
+        status.setTypeface(EditorialUi.display(a));
+        status.setSingleLine(false);
+        model.addView(status);
+        model.addView(CreateStudiosUi.caption(a,
+                a.getString(R.string.create_week_model_label)));
+        load.addView(model);
+        load.addView(CreateStudiosUi.caption(a,
+                a.getString(R.string.create_hub_teaching_tradeoff)));
+        load.setContentDescription(loadLine.getText() + ". "
+                + a.getString(R.string.create_hub_model) + ". "
+                + a.getString(R.string.create_week_evidence) + ". "
+                + a.getString(R.string.create_week_model_label) + " "
+                + a.getString(R.string.create_hub_teaching_tradeoff));
         hideChildren(load);
         load.setFocusable(true);
         p.addView(load);
@@ -251,9 +272,6 @@ final class CreateHub {
         // Nothing is deleted: detail stays in the tree (GONE),
         // in each plaque's spoken description, and one tap away.
         List<View> weekDetail = new ArrayList<>();
-        p.addView(disclosureRow(R.string.create_week_detail_show,
-                R.string.create_week_detail_hide, weekDetail,
-                "create-week-detail-toggle"));
         int dayIndex = 0;
         for (PeriodisationWeekBuilder.DayPlan d : w.days()) {
             String code = d.day().name().replace("MD_MINUS_", "MD-")
@@ -271,37 +289,21 @@ final class CreateHub {
                     a.getString(WEEK_COMMIT[dayIndex]), weekDetail));
             dayIndex++;
         }
+        // Disclosure stands after the index it expands
+        // (iteration 16): index first, detail toggle as its
+        // foot -- never an orphan toggle above the days.
+        p.addView(disclosureRow(R.string.create_week_detail_show,
+                R.string.create_week_detail_hide, weekDetail,
+                "create-week-detail-toggle"));
         for (String warning : w.warnings()) {
             p.addView(CreateStudiosUi.caption(a, weekWarning(warning)));
         }
-        LinearLayout model = CreateStudiosUi.plate(a, false);
-        model.setTag("create-week-model");
-        model.addView(CreateStudiosUi.label(a, a.getString(R.string.create_hub_model),
-                TrequoTheme.TEXT_MUTED));
-        TextView status = a.text(a.getString(R.string.create_week_evidence),
-                PremiumUi.TITLE_SP, MainActivity.NAVY, true);
-        status.setTypeface(EditorialUi.display(a));
-        status.setSingleLine(false);
-        model.addView(status);
-        model.addView(CreateStudiosUi.caption(a,
-                a.getString(R.string.create_week_model_label)));
-        model.setContentDescription(a.getString(R.string.create_hub_model)
-                + ". " + a.getString(R.string.create_week_evidence)
-                + ". " + a.getString(R.string.create_week_model_label));
-        hideChildren(model);
-        model.setFocusable(true);
-        p.addView(model);
-        p.addView(CreateStudiosUi.caption(a,
-                a.getString(R.string.create_hub_teaching_tradeoff)));
 
         p.addView(PremiumUi.sectionHead(a, a.getString(R.string.create_hub_set_piece_shelf)));
         // Same de-text grammar: routine names stand as the
         // index; line/cue/trigger/counter/basis fold behind
         // one disclosure row, spoken whole on each plaque.
         List<View> routineDetail = new ArrayList<>();
-        p.addView(disclosureRow(R.string.create_routine_detail_show,
-                R.string.create_routine_detail_hide, routineDetail,
-                "create-routine-detail-toggle"));
         int i = 0;
         for (SetPieceRoutines.Routine r : SetPieceRoutines.library()) {
             LinearLayout routine = CreateStudiosUi.plate(a, false);
@@ -346,6 +348,9 @@ final class CreateHub {
             routine.setFocusable(true);
             p.addView(routine);
         }
+        p.addView(disclosureRow(R.string.create_routine_detail_show,
+                R.string.create_routine_detail_hide, routineDetail,
+                "create-routine-detail-toggle"));
         p.addView(CreateStudiosUi.caption(a,
                 a.getString(R.string.create_hub_routines_honesty)));
         // Closing plaque (iteration 13): the next step stands
@@ -504,45 +509,41 @@ final class CreateHub {
      * target; only the plate material and numeral voice change.
      */
     private View referencePlate(String number, String title, String subtitle,
-                                SessionIcons.Kind kind, Runnable action) {
+                                Runnable action) {
+        // Iteration 16: reference rows join the tool plaque
+        // index grammar exactly -- mono number column, serif
+        // title, quiet sub, arrow -- instead of a stacked
+        // numeral/icon head that made room 03 a second index
+        // genre under room 01. One index grammar family-wide.
         LinearLayout plate = new LinearLayout(a);
         plate.setOrientation(LinearLayout.VERTICAL);
+        plate.setTag("create-reference-" + number);
         View hairline = new View(a);
         hairline.setBackgroundColor(PremiumUi.HAIRLINE);
         hairline.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        plate.addView(hairline, new LinearLayout.LayoutParams(-1, Math.max(1, PremiumUi.dp(a, 1) / 2)));
+        plate.addView(hairline, new LinearLayout.LayoutParams(-1,
+                Math.max(1, PremiumUi.dp(a, 1))));
         LinearLayout row = CreateStudiosUi.row(a);
+        row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(0, PremiumUi.dp(a, TrequoTokens.SPACE_ROW_DP), 0,
                 PremiumUi.dp(a, TrequoTokens.SPACE_ROW_DP));
-        // Numeral always stands (iteration 9), stacked over
-        // the title: dropping it at 320dp/XL hid the index
-        // order exactly where the room is hardest to scan,
-        // and the 52dp column squeezed the copy sideways.
-        LinearLayout copy = a.column(a);
-        // Numeral + quiet icon head (iteration 10): the icon
-        // kind was passed in and silently never rendered, so
-        // reference rows read as bare text under the index.
-        LinearLayout head = CreateStudiosUi.row(a);
-        TextView headNum = CreateStudiosUi.label(a, "0" + number,
+        TextView n = CreateStudiosUi.label(a, "0" + number,
                 TrequoTheme.TEXT_MUTED);
-        head.addView(headNum, new LinearLayout.LayoutParams(0, -2, 1));
-        SessionIcons.IconView icon = new SessionIcons.IconView(a, kind, title);
-        icon.setClickable(false);
-        icon.setFocusable(false);
-        icon.setColour(TrequoTheme.TEXT_MUTED);
-        icon.setImportantForAccessibility(
-                View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-        head.addView(icon, new LinearLayout.LayoutParams(
-                PremiumUi.dp(a, 40), PremiumUi.dp(a, 40)));
-        copy.addView(head);
-        TextView t = a.text(title, PremiumUi.TITLE_SP, MainActivity.NAVY, true);
-        t.setTypeface(EditorialUi.display(a));
-        t.setSingleLine(false);
-        t.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);
-        copy.addView(t);
+        row.addView(n, new LinearLayout.LayoutParams(
+                PremiumUi.dp(a, 52), -2));
+        LinearLayout copy = a.column(a);
+        TextView titleView = a.text(title, PremiumUi.TITLE_SP,
+                MainActivity.NAVY, true);
+        titleView.setTypeface(EditorialUi.display(a));
+        titleView.setSingleLine(false);
+        titleView.setEllipsize(null);
+        titleView.setHyphenationFrequency(
+                android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+        copy.addView(titleView);
         TextView cap = CreateStudiosUi.caption(a, subtitle);
         cap.setSingleLine(false);
-        cap.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+        cap.setHyphenationFrequency(
+                android.text.Layout.HYPHENATION_FREQUENCY_NONE);
         copy.addView(cap);
         row.addView(copy, new LinearLayout.LayoutParams(0, -2, 1));
         TextView arrow = a.text("\u2192", PremiumUi.TITLE_SP,
@@ -838,6 +839,13 @@ final class CreateHub {
                         a.getString(R.string.create_hub_coach_board)), boardParams);
             }
             final int chapterMinutes = block.optInt("minutes", -1);
+            // Iteration 16: chapter actions stand in two named
+            // groups (drill, then chapter) with the destructive
+            // remove last -- seven undifferentiated rows read as
+            // a cockpit menu and put delete mid-list.
+            detail.addView(CreateStudiosUi.label(a,
+                    a.getString(R.string.create_act_group_drill),
+                    TrequoTheme.TEXT_MUTED));
             LinearLayout findRow = a.column(a); // plaque rows stack, never tile sideways
             findRow.addView(CreateStudiosUi.iconAction(a, SessionIcons.Kind.SEARCH, a.getString(R.string.create_act_find), a.getString(R.string.create_act_find_cd), () -> TrequoTheme.startScreen(a,
                     new android.content.Intent(a, DrillLibraryActivity.class).putExtra(DrillLibraryActivity.EXTRA_SEARCH, blockName))));
@@ -857,9 +865,13 @@ final class CreateHub {
                 }));
             }
             detail.addView(findRow);
+            detail.addView(CreateStudiosUi.label(a,
+                    a.getString(R.string.create_act_group_chapter),
+                    TrequoTheme.TEXT_MUTED));
             LinearLayout actions = a.column(a); // plaque rows stack, never tile sideways
             if (i > 0) actions.addView(CreateStudiosUi.iconAction(a, SessionIcons.Kind.UP, a.getString(R.string.create_act_up), a.getString(R.string.create_act_up_cd), () -> { a.store.put("session.blocks", CreateHubArt.move(blocks, at, -1).toString()); selectedBlock = at - 1; renderSessionRefresh(); }));
             if (i < blocks.length() - 1) actions.addView(CreateStudiosUi.iconAction(a, SessionIcons.Kind.DOWN, a.getString(R.string.create_act_down), a.getString(R.string.create_act_down_cd), () -> { a.store.put("session.blocks", CreateHubArt.move(blocks, at, 1).toString()); selectedBlock = at + 1; renderSessionRefresh(); }));
+            actions.addView(CreateStudiosUi.iconAction(a, SessionIcons.Kind.EDIT, a.getString(R.string.create_act_edit), editBlockOpen ? a.getString(R.string.create_act_close_editor) : a.getString(R.string.create_act_edit_cd), () -> { editBlockOpen = !editBlockOpen; renderSessionRefresh(); }));
             actions.addView(CreateStudiosUi.iconAction(a, SessionIcons.Kind.CLOSE, a.getString(R.string.create_act_remove), a.getString(R.string.create_act_remove_cd), () ->
                 // Destructive, no undo (route audit (b) slice 7): confirm
                 // first, naming the chapter (and its text) that goes.
@@ -870,7 +882,6 @@ final class CreateHub {
                             a.store.put("session.blocks", CreateHubArt.remove(blocks, at).toString());
                             renderSessionRefresh();
                         })));
-            actions.addView(CreateStudiosUi.iconAction(a, SessionIcons.Kind.EDIT, a.getString(R.string.create_act_edit), editBlockOpen ? a.getString(R.string.create_act_close_editor) : a.getString(R.string.create_act_edit_cd), () -> { editBlockOpen = !editBlockOpen; renderSessionRefresh(); }));
             detail.addView(actions);
             if (editBlockOpen) {
                 EditText name = a.edit(a.getString(R.string.create_field_chapter_name));

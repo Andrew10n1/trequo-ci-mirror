@@ -544,4 +544,63 @@ public class CreateExhibitRedesignTest {
         assertEquals("Referenz und Woche", deCtx.getString(R.string.create_room_reference_week));
         assertTrue(deCtx.getString(R.string.create_rooms_line).contains("Woche"));
     }
+
+    @Test
+    public void itineraryRoomsOneIndexGrammarEnDe() {
+        Context c = RuntimeEnvironment.getApplication();
+        android.content.res.Configuration de =
+                new android.content.res.Configuration(c.getResources().getConfiguration());
+        de.setLocale(java.util.Locale.GERMAN);
+        Context deCtx = c.createConfigurationContext(de);
+        // Chapter action groups speak both languages (iteration 16).
+        assertEquals("Drill", c.getString(R.string.create_act_group_drill));
+        assertEquals("Chapter", c.getString(R.string.create_act_group_chapter));
+        assertEquals("\u00dcbung", deCtx.getString(R.string.create_act_group_drill));
+        assertEquals("Kapitel", deCtx.getString(R.string.create_act_group_chapter));
+        // Rendered hub: numbered rooms, reference rows in the tool
+        // plaque grammar (tagged, >=56dp, one spoken stop), week
+        // load+model one plaque, disclosures after their index.
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("create");
+        java.util.List<View> all = HubSmokeSupport.all(a.body);
+        int weekToggle = -1, routineToggle = -1, lastDay = -1, lastRoutine = -1;
+        boolean room2 = false, room3 = false;
+        for (int i = 0; i < all.size(); i++) {
+            View v = all.get(i);
+            if ("create-week-detail-toggle".equals(v.getTag())) weekToggle = i;
+            if ("create-routine-detail-toggle".equals(v.getTag())) routineToggle = i;
+            if ("create-plaque-surface".equals(v.getTag())) lastDay = i;
+            if (String.valueOf(v.getTag()).startsWith("create-routine-")
+                    && !"create-routine-detail".equals(v.getTag())
+                    && !"create-routine-detail-toggle".equals(v.getTag())) lastRoutine = i;
+            if (v instanceof TextView) {
+                String text = String.valueOf(((TextView) v).getText());
+                if (text.contains("02 \u00b7 Plan and problem")) room2 = true;
+                if (text.contains("03 \u00b7 Reference and week")) room3 = true;
+            }
+        }
+        assertTrue("room 02 head", room2);
+        assertTrue("room 03 head", room3);
+        for (String tag : new String[]{"create-reference-1",
+                "create-reference-2", "create-reference-3"}) {
+            View ref = a.body.findViewWithTag(tag);
+            assertTrue(tag + " present", ref != null);
+            assertTrue(tag + " 56dp floor",
+                    ref.getMinimumHeight() >= PremiumUi.dp(a, 56));
+            assertTrue(tag + " clickable", ref.isClickable());
+            assertTrue(tag + " spoken",
+                    String.valueOf(ref.getContentDescription()).contains("."));
+        }
+        View load = a.body.findViewWithTag("create-week-load");
+        View model = a.body.findViewWithTag("create-week-model");
+        assertTrue("week plaque", load != null && model != null);
+        assertTrue("model inside load plaque",
+                String.valueOf(load.getContentDescription())
+                        .contains(c.getString(R.string.create_week_evidence)));
+        assertTrue("week disclosure after day index",
+                weekToggle > 0 && lastDay > 0 && weekToggle > lastDay);
+        assertTrue("routine disclosure after routine index",
+                routineToggle > 0 && lastRoutine > 0
+                        && routineToggle > lastRoutine);
+    }
 }

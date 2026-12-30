@@ -373,7 +373,7 @@ final class CreateBentoView {
         // reference/week. No numbered gold heads carry the
         // sequence any more; the itinerary words do, EN+DE.
         TextView peekRooms = ProToolUi.text(a,
-                s(R.string.create_bento_tools_count) + " \u00b7 "
+                "01 \u00b7 " + s(R.string.create_bento_tools_count) + " \u00b7 "
                         + s(R.string.create_rooms_line),
                 14, ProToolUi.muted(), false);
         peekRooms.setEllipsize(null);

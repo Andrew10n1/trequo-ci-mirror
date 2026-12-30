@@ -91,8 +91,9 @@ final class CrossMatchTrendsView {
                             restylePicker(c, picker, metric[0], german);
                         });
                 if (METRICS[0].equals(m)) {
-                    button.setText(metricLabel(c, m) + " \u00b7 "
-                            + MatchLabExhibit.recordWord("selected", german));
+                    button.setText(c.getString(R.string.ui_two_parts_dot,
+                            metricLabel(c, m),
+                            MatchLabExhibit.recordWord("selected", german)));
                 }
                 picker.addView(button);
             }
@@ -147,8 +148,10 @@ final class CrossMatchTrendsView {
         for (int i = 0; i < picker.getChildCount(); i++) {
             TextView b = (TextView) picker.getChildAt(i);
             boolean sel = METRICS[i].equals(metric);
-            b.setText(metricLabel(c, METRICS[i]) + (sel ? " \u00b7 "
-                    + MatchLabExhibit.recordWord("selected", german) : ""));
+            b.setText(sel ? c.getString(R.string.ui_two_parts_dot,
+                            metricLabel(c, METRICS[i]),
+                            MatchLabExhibit.recordWord("selected", german))
+                    : metricLabel(c, METRICS[i]));
             b.setTextColor(sel ? PremiumUi.CREAM : TrequoTheme.TEXT_MUTED);
             MatchLabExhibit.rowChrome(b, sel);
             b.setContentDescription(metricLabel(c, METRICS[i])

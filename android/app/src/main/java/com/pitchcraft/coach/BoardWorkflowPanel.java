@@ -138,6 +138,18 @@ final class BoardWorkflowPanel {
                     PremiumUi.dp(context, 8), 0, PremiumUi.dp(context, 12));
             field.setMinHeight(PremiumUi.dp(context, BoardExhibit.FIELD_MIN_DP));
             field.setHint(context.getString(STAGE_HINTS[i]));
+            // Stage head is a doorway to its writing line
+            // (board16): numeral + stage word were dead
+            // ground above the field they name. Touching
+            // the head focuses the field at its end; the
+            // field keeps its labelFor/content description
+            // as the single spoken stop, EN+DE unchanged.
+            stageHead.setTag("board-workflow-head-" + key);
+            final LinearLayout headRow = stageHead;
+            BoardExhibit.doorway(headRow, () -> {
+                field.requestFocus();
+                field.setSelection(field.getText().length());
+            });
             field.setMinLines(2);
             field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
                     | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);

@@ -618,6 +618,71 @@ public class BoardExhibitRedesignTest {
                         .contains("\u00b7 Phase "));
     }
 
+    @Test public void wholePlaqueIsTheTouchSurface() {
+        // Board16: every plaque row (sheet, transport,
+        // edit) is one touch doorway -- numeral column
+        // included -- while the word stays the single
+        // TalkBack stop; disabled words disable their row;
+        // workflow stage heads focus their writing line.
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("board");
+        int plaqueRows = 0;
+        int workflowHeads = 0;
+        View firstHead = null;
+        EditText firstField = null;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            if ("board-plaque-action".equals(v.getTag())) {
+                View row = (View) v.getParent();
+                assertTrue("plaque row doorway " + ((TextView) v).getText(),
+                        row.isClickable());
+                assertEquals("plaque row one stop "
+                                + ((TextView) v).getText(),
+                        View.IMPORTANT_FOR_ACCESSIBILITY_NO,
+                        row.getImportantForAccessibility());
+                assertTrue("plaque row not focusable",
+                        !row.isFocusable());
+                assertTrue("plaque word spoken stop",
+                        v.isClickable()
+                                && String.valueOf(
+                                        v.getContentDescription())
+                                        .length() > 1);
+                plaqueRows++;
+            }
+            String tag = String.valueOf(v.getTag());
+            if (tag.startsWith("board-workflow-head-")) {
+                workflowHeads++;
+                assertTrue("stage head doorway " + tag,
+                        v.isClickable());
+                assertEquals("stage head one stop " + tag,
+                        View.IMPORTANT_FOR_ACCESSIBILITY_NO,
+                        v.getImportantForAccessibility());
+                if (firstHead == null) firstHead = v;
+            }
+            if ("board-workflow-problem".equals(tag)) {
+                firstField = (EditText) v;
+            }
+        }
+        assertEquals(14, plaqueRows);
+        assertEquals(7, workflowHeads);
+        // Disabled edit/transport words disable the row.
+        for (String label : new String[]{"Undo", "Redo",
+                "Number", "Delete", "Previous phase",
+                "Next phase", "Restart"}) {
+            TextView cell = HubSmokeSupport.nonNull(label,
+                    HubSmokeSupport.textButton(a.body, label));
+            View row = (View) cell.getParent();
+            assertEquals(label + " row follows word",
+                    cell.isEnabled(), row.isClickable());
+            assertEquals(label + " row enabled follows word",
+                    cell.isEnabled(), row.isEnabled());
+        }
+        HubSmokeSupport.nonNull("first stage head", firstHead);
+        HubSmokeSupport.nonNull("first workflow field", firstField);
+        firstHead.performClick();
+        assertTrue("stage head focuses its field",
+                firstField.isFocused());
+    }
+
     private static void collect(View v, java.util.List<View> out) {
         out.add(v);
         if (v instanceof android.view.ViewGroup) {

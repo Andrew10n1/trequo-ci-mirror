@@ -1164,4 +1164,21 @@ final class ProfileDeepExhibit {
                         + "deiner Akte ist unten weiter offen.",
                 german);
     }
+
+    /** One spoken record (profile17): a proof/licence row is
+     *  one TalkBack stop -- kind/step, title, detail, date --
+     *  never four fragmented caption stops. Empty parts drop
+     *  out; words pass through in the room's language. Pure. */
+    static String recordSpoken(String head, String title,
+            String detail, String date) {
+        StringBuilder out = new StringBuilder();
+        for (String part : new String[] {head, title, detail,
+                date}) {
+            String clean = part == null ? "" : part.trim();
+            if (clean.isEmpty()) continue;
+            if (out.length() > 0) out.append(". ");
+            out.append(clean);
+        }
+        return out.toString();
+    }
 }

@@ -10,7 +10,9 @@
 //   session engine draws mental-focus sessions from holds 16 released drills
 //   (content65; was 8/88, thinnest of the five areas), players.max authored for
 //   every drill except the blocked video drill (never guessed), EN curated
-//   parity for all 18 lessons + 88 drills, content/asset byte parity.
+//   parity for all 18 lessons + 88 drills, DE overlay parity for all 18
+//   lessons (content66: dj-13..18 had no DE overlay side and dj-9/dj-12 had
+//   already diverged from the track source), content/asset byte parity.
 // Safety labels are carried verbatim from content; this tool invents no
 // official rule and adds no medical/safeguarding content.
 // Usage: node tools/export-djugend.js [--check] [--root <repo>]
@@ -74,12 +76,27 @@ function validate({ track, drills, library, translations }) {
 
   const trLessons = (translations && translations.lessons) || {};
   let quizItems = 0;
+  let deOverlayLessons = 0;
   const words = (s) => (s || "").trim().split(/\s+/).filter(Boolean).length;
   for (const l of lessons) {
     const en = trLessons[l.id] && trLessons[l.id].en;
     if (!en || !en.title || !en.claim || !en.parts
         || !en.parts.why || !en.parts.example || !en.parts.check || !en.parts.lookFor) {
       failures.push(`lesson ${l.id} lacks full EN curated parity`);
+    }
+    // DE overlay parity (content66): the overlay claims de:"source" for every
+    // lesson, so its DE side must exist and match the track source exactly
+    // (title/objective/why/example/check/lookFor). dj-13..18 shipped without
+    // a DE side and dj-9/dj-12 had drifted a word each; fail closed so the
+    // two copies can never silently diverge again. Quiz stays track-only DE
+    // with the EN structured mirror checked below.
+    const de = trLessons[l.id] && trLessons[l.id].de;
+    if (!de || de.title !== l.title || de.claim !== l.objective || !de.parts
+        || de.parts.why !== l.why || de.parts.example !== l.example
+        || de.parts.check !== l.check || de.parts.lookFor !== l.lookFor) {
+      failures.push(`lesson ${l.id} DE overlay missing/diverged from track source (sync owed)`);
+    } else {
+      deOverlayLessons++;
     }
     // Graded quiz (content64): exactly 2 items per lesson, DE primary in the
     // track file, EN structured mirror in the overlay parts.quiz. Fail-closed:
@@ -151,7 +168,7 @@ function validate({ track, drills, library, translations }) {
   }
   return { failures, counts: { lessons: lessons.length, drills: drillList.length,
     plannable: plannable.length, blocked: blocked.length, quizItems,
-    mentalDrills: mentalDrills.length } };
+    mentalDrills: mentalDrills.length, deOverlayLessons } };
 }
 
 function loadRepo(root) {

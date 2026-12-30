@@ -455,4 +455,42 @@ public class HomeExhibitRedesignTest {
         assertTrue(HomeExhibit.envDoorDetail(true, "workshop")
                 .contains("Mannschaft"));
     }
+
+    @Test public void redesign17NoOrphanBlockPins() {
+        // Masthead is one caption sentence; empty parts
+        // never leave a dangling separator.
+        assertEquals("Issue \u00B7 Eyebrow",
+                HomeExhibit.mastheadLine("Issue", "Eyebrow"));
+        assertEquals("Issue",
+                HomeExhibit.mastheadLine("Issue", ""));
+        assertEquals("Eyebrow",
+                HomeExhibit.mastheadLine(null, "Eyebrow"));
+        assertEquals("",
+                HomeExhibit.mastheadLine(null, null));
+        assertFalse(HomeExhibit.mastheadLine("Issue",
+                "Eyebrow").contains("\u2192"));
+        // Closing caption in the frame language, DE
+        // inscription verbatim.
+        assertEquals("Disziplin schafft Freiheit",
+                HomeExhibit.closingCaption(true));
+        assertEquals("Discipline creates freedom",
+                HomeExhibit.closingCaption(false));
+        // Follow state as a detail word EN+DE.
+        assertEquals("following",
+                HomeExhibit.followDetail(false, true));
+        assertEquals("follow",
+                HomeExhibit.followDetail(false, false));
+        assertEquals("gefolgt",
+                HomeExhibit.followDetail(true, true));
+        assertEquals("folgen",
+                HomeExhibit.followDetail(true, false));
+        // Load cells name their job EN+DE.
+        assertEquals("Today's load",
+                HomeExhibit.loadHeadLabel(false));
+        assertTrue(HomeExhibit.loadHeadLabel(true)
+                .contains("Belastung"));
+        // Entries keep the touch floor; rooms stay 15.
+        assertTrue(HomeExhibit.INDEX_ENTRY_MIN_DP >= 64);
+        assertEquals(15, HomeExhibit.ROOM_COUNT);
+    }
 }
