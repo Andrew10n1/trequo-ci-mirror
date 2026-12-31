@@ -31,7 +31,9 @@ public class TrequoVideoInstrumentation extends Instrumentation {
     private Context target;
     private int passed, failed;
     // Emulator shard: -1 = all (default/local), 0 = video checks 1-8 +
-    // audit routes 0-29, 1 = audit routes 30-58 + checks 10-11.
+    // audit routes 0-29, 1 = audit routes 30-58 + checks 10-15
+    // (14 = motion capture, 15 = notes->GameLab chain walk, the
+    // P0 install gate).
     // Union of shards 0+1 is the full suite; no check/route dropped.
     private int shard = -1;
     private int reported;
@@ -488,11 +490,65 @@ public class TrequoVideoInstrumentation extends Instrumentation {
         }
     }
 
+    // Chain-walk (check 15) view finders: by tag / contentDescription /
+    // EditText hint / exact button text, never by screen position.
+    private static android.widget.EditText editByHint(View v, String hint) {
+        if (v instanceof android.widget.EditText
+                && hint.equals(String.valueOf(((android.widget.EditText) v).getHint())))
+            return (android.widget.EditText) v;
+        if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) {
+            android.widget.EditText r = editByHint(((ViewGroup) v).getChildAt(i), hint);
+            if (r != null) return r;
+        }
+        return null;
+    }
+    private static View byContentDescription(View v, String label) {
+        if (v.isClickable() && label.equals(String.valueOf(v.getContentDescription()))) return v;
+        if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) {
+            View r = byContentDescription(((ViewGroup) v).getChildAt(i), label);
+            if (r != null) return r;
+        }
+        return null;
+    }
+    private static View byExactText(View v, String text) {
+        if (v instanceof TextView && text.equals(String.valueOf(((TextView) v).getText())))
+            return v;
+        if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) {
+            View r = byExactText(((ViewGroup) v).getChildAt(i), text);
+            if (r != null) return r;
+        }
+        return null;
+    }
+    private void clickTag(Activity a, String tag) {
+        final View[] v = new View[1];
+        runOnMainSync(() -> v[0] = find(a.getWindow().getDecorView(), tag));
+        if (v[0] == null) fail("chain action tag=" + tag + " not found");
+        runOnMainSync(() -> v[0].performClick());
+    }
+    private void clickButtonText(Activity a, String text) {
+        final View[] v = new View[1];
+        runOnMainSync(() -> v[0] = byExactText(a.getWindow().getDecorView(), text));
+        if (v[0] == null) fail("chain button text=" + text + " not found");
+        runOnMainSync(() -> {
+            View target = v[0];
+            while (target != null && !target.isClickable()) target = (View) target.getParent();
+            if (target != null) target.performClick();
+        });
+    }
+    private String loopSteps(Activity a) {
+        final String[] s = {""};
+        runOnMainSync(() -> {
+            View v = find(a.getWindow().getDecorView(), "gamelab.loop.steps");
+            if (v instanceof TextView) s[0] = String.valueOf(((TextView) v).getText());
+        });
+        return s[0];
+    }
+
     @Override public void onStart() {
         super.onStart();
         target = getTargetContext();
         final Activity[] holder = new Activity[1];
-        final int total = 14;
+        final int total = 15;
         test(1, total, "clipOpensAndReportsDuration", () -> {
             Uri uri = copyClip();
             Intent i = new Intent(target, VideoPlayerActivity.class).setData(uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -878,6 +934,268 @@ public class TrequoVideoInstrumentation extends Instrumentation {
                         captureSeq("reduced-exhibit", () -> go.accept("learn")), true);
             } finally {
                 setAnimScales("0");
+            }
+        });
+        // P0 install gate (owner 2026-12-31): the whole chain walked
+        // on the emulator with real stored data, Muse verifying, the
+        // owner never the tester: create a match note in the notebook
+        // UI -> turn it into a principle in the GameLab UI -> cover
+        // every game-model phase -> run the GameLab stress-test and
+        // assert stored simulation evidence + open flags move the loop
+        // to REVISE -> record the feedback revision in the notebook ->
+        // loop returns to STRESS (retest) -> everything persists
+        // across an activity restart. Plus TalkBack traversal on the
+        // four chain routes and the Coach K honest offline/setup
+        // state with no endpoint (no fake reply, no crash). Chain
+        // store keys are snapshotted first and restored in finally,
+        // so the walk is deterministic on a fresh emulator and never
+        // destroys a populated device's model/notes if run there.
+        // Every step logs AUDIT-CHAIN via logFlip before asserting.
+        test(15, total, "notesToGameLabChainWalk", () -> {
+            if (main[0] == null) infra("no main activity (device/process lost)");
+            PitchCraftStore store = new PitchCraftStore(target);
+            String[] chainKeys = {"notebook.entries", "notebook.note", "notebook.tags",
+                    GameModelStore.KEY, GameModelStore.LEGACY_GAMELAB,
+                    GameLabResults.KEY, GameLabLoop.REVISION_KEY,
+                    "gamelab.sparring.v1", "coach.endpoint"};
+            java.util.Map<String, String> snapshot = new java.util.HashMap<>();
+            for (String k : chainKeys)
+                snapshot.put(k, store.contains(k) ? store.get(k, "") : null);
+            String marker = "Chain walk note " + System.currentTimeMillis()
+                    + ": their six drops in, our striker is left alone, second ball lost.";
+            try {
+                AppLanguage.set(target, AppLanguage.EN);
+                for (String k : chainKeys) store.remove(k);
+                // Fresh activity over the cleared chain store.
+                runOnMainSync(() -> main[0].finish());
+                SystemClock.sleep(800);
+                main[0] = startActivitySync(new Intent(target, MainActivity.class)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                Activity a = main[0];
+                SystemClock.sleep(3000);
+                java.lang.reflect.Method show = MainActivity.class
+                        .getDeclaredMethod("showPage", String.class);
+                show.setAccessible(true);
+                java.util.function.Consumer<String> go = route -> {
+                    if (a.isFinishing() || a.isDestroyed())
+                        infra("chain route " + route + " killed activity (device/process lost)");
+                    runOnMainSync(() -> {
+                        try { show.invoke(a, route); } catch (Throwable e) { throw new RuntimeException(e); }
+                    });
+                    SystemClock.sleep(700);
+                    int[] c = waitForRoute(a, route);
+                    if (c[0] < 5) fail("chain route " + route + " rendered only " + c[0] + " views");
+                };
+
+                // 1. Create the match note through the notebook UI.
+                go.accept("notebook");
+                String noteHint = target.getString(R.string.coaching_notebook_text);
+                String saveLabel = target.getString(R.string.coaching_notebook_save);
+                final android.widget.EditText[] noteField = new android.widget.EditText[1];
+                final View[] savePlaque = new View[1];
+                runOnMainSync(() -> {
+                    noteField[0] = editByHint(a.getWindow().getDecorView(), noteHint);
+                    savePlaque[0] = byContentDescription(a.getWindow().getDecorView(), saveLabel);
+                });
+                if (noteField[0] == null) fail("notebook note field (hint=" + noteHint + ") not found");
+                if (savePlaque[0] == null) fail("notebook save action (label=" + saveLabel + ") not found");
+                runOnMainSync(() -> noteField[0].setText(marker));
+                runOnMainSync(() -> savePlaque[0].performClick());
+                SystemClock.sleep(600);
+                JSONArray notes = store.getArray("notebook.entries");
+                boolean noteStored = false;
+                for (int i = 0; i < notes.length(); i++)
+                    if (marker.equals(notes.optJSONObject(i).optString("text"))) noteStored = true;
+                logFlip("AUDIT-CHAIN step=note notes=" + notes.length() + " markerStored=" + noteStored);
+                if (!noteStored) fail("note not persisted in notebook.entries: " + notes);
+                shot(a, "audit-chain-1-note");
+
+                // 2. GameLab loop names PRINCIPLE, shows the newest
+                // note, and its action opens the principle editor;
+                // adding there writes a real stored principle.
+                go.accept("gamelab");
+                String steps = loopSteps(a);
+                String gamelabText = scrolledText(a, "gamelab");
+                logFlip("AUDIT-CHAIN step=principle-prompt steps=" + steps
+                        + " newestNoteShown=" + gamelabText.contains(marker));
+                if (!steps.contains("\u25B6 2 Principle"))
+                    fail("loop did not name PRINCIPLE after the note: " + steps);
+                if (!gamelabText.contains(marker))
+                    fail("newest note not wired into the GameLab loop panel");
+                clickTag(a, "gamelab.loop.action");
+                SystemClock.sleep(600);
+                clickButtonText(a, GameLabScreenCopy.copy(false, GameLabScreenCopy.C_ADD_PRINCIPLE));
+                SystemClock.sleep(600);
+                GameLabEngine.Model model = GameLabEngine.Model.parse(
+                        GameModelStore.open(store).gameLabRaw());
+                int[] perPhase = GameLabEngine.principlesPerPhase(model);
+                logFlip("AUDIT-CHAIN step=principle buildUpPrinciples=" + perPhase[0]);
+                if (perPhase[0] < 1) fail("UI principle not persisted in the game model");
+                shot(a, "audit-chain-2-principle");
+
+                // 3. Cover every remaining phase with a phase-fitting
+                // principle (same Model/store the screen writes), so
+                // the model leaves MODEL for STRESS.
+                String[][] cover = {
+                        {"attack", "wideReceiver", "overload"},
+                        {"defend", "backPass", "press"},
+                        {"transAtt", "ballWon", "directCounter"},
+                        {"transDef", "ballLoss", "counterPress"},
+                        {"setPiece", "setPieceAgainst", "zonalMark"}};
+                for (String[] c : cover)
+                    if (model.principles.get(c[0]).isEmpty()) model.add(c[0], c[1], c[2]);
+                GameModelStore.open(store).putGameLabRaw(model.serialize());
+                perPhase = GameLabEngine.principlesPerPhase(GameLabEngine.Model.parse(
+                        GameModelStore.open(store).gameLabRaw()));
+                int covered = 0, principles = 0;
+                for (int n : perPhase) { principles += n; if (n > 0) covered++; }
+                go.accept("home"); // re-enter: fresh GameLabScreen parses the covered model
+                go.accept("gamelab");
+                steps = loopSteps(a);
+                logFlip("AUDIT-CHAIN step=model covered=" + covered + "/"
+                        + GameLabEngine.PHASES.length + " principles=" + principles
+                        + " steps=" + steps);
+                if (covered != GameLabEngine.PHASES.length)
+                    fail("model phases not all covered: " + covered + "/"
+                            + GameLabEngine.PHASES.length);
+                if (!steps.contains("\u25B6 4 Stress-test"))
+                    fail("loop did not leave MODEL for STRESS: " + steps);
+                shot(a, "audit-chain-3-model");
+
+                // 4. Loop action opens the stress-test; running one
+                // stores simulation evidence (status + open points)
+                // and the open flags move the loop to REVISE.
+                clickTag(a, "gamelab.loop.action");
+                SystemClock.sleep(600);
+                clickButtonText(a, GameLabScreenCopy.copy(false, GameLabScreenCopy.C_RUN_ONE));
+                SystemClock.sleep(800);
+                JSONArray evidence = GameLabResults.read(new StoreKeyValue(store));
+                org.json.JSONObject stress = null;
+                for (int i = 0; i < evidence.length(); i++) {
+                    org.json.JSONObject e = evidence.optJSONObject(i);
+                    if (e != null && GameLabResults.KIND_STRESS.equals(e.optString("kind")))
+                        stress = e;
+                }
+                String resultText = scrolledText(a, "gamelab");
+                logFlip("AUDIT-CHAIN step=simulation evidence=" + evidence.length()
+                        + " stressStatus=" + (stress == null ? "none" : stress.optString("status"))
+                        + " open=" + (stress == null ? -1
+                                : stress.optJSONArray("open") == null ? -1
+                                : stress.optJSONArray("open").length())
+                        + " uncertaintyShown=" + (matchedNeedle(resultText,
+                                "uncertainty", "rule of thumb", "rules of thumb") != null));
+                if (stress == null) fail("no stored stress-test evidence: " + evidence);
+                if (stress.optLong("at", 0) <= 0) fail("stress evidence has no timestamp");
+                if (!"exposed".equals(stress.optString("status"))
+                        && !"partial".equals(stress.optString("status"))
+                        && !"covered".equals(stress.optString("status")))
+                    fail("stress evidence status not honest: " + stress.optString("status"));
+                if (stress.optJSONArray("open") == null
+                        || stress.optJSONArray("open").length() == 0)
+                    fail("one-principle model must leave open points, got none: " + stress);
+                shot(a, "audit-chain-4-simulation");
+                go.accept("home");
+                go.accept("gamelab");
+                steps = loopSteps(a);
+                logFlip("AUDIT-CHAIN step=revise-prompt steps=" + steps);
+                if (!steps.contains("\u25B6 5 Revise"))
+                    fail("open flags did not move the loop to REVISE: " + steps);
+
+                // 5. Record the feedback revision through the loop
+                // action: notebook gains the revision, the revision
+                // timestamp postdates the evidence, loop -> retest.
+                long evidenceAt = stress.optLong("at", 0);
+                clickTag(a, "gamelab.loop.action");
+                SystemClock.sleep(800);
+                notes = store.getArray("notebook.entries");
+                boolean revisionStored = false;
+                for (int i = 0; i < notes.length(); i++)
+                    if (notes.optJSONObject(i).optString("text").startsWith("GameLab revision"))
+                        revisionStored = true;
+                long revisionAt = 0;
+                try { revisionAt = Long.parseLong(store.get(GameLabLoop.REVISION_KEY, "0").trim()); }
+                catch (Exception ignored) { revisionAt = 0; }
+                steps = loopSteps(a);
+                logFlip("AUDIT-CHAIN step=revision stored=" + revisionStored
+                        + " revisionAfterEvidence=" + (revisionAt > evidenceAt)
+                        + " steps=" + steps);
+                if (!revisionStored) fail("revision not persisted in notebook.entries: " + notes);
+                if (revisionAt <= evidenceAt)
+                    fail("revision timestamp " + revisionAt + " not after evidence " + evidenceAt);
+                if (!steps.contains("\u25B6 4 Stress-test"))
+                    fail("loop did not return to STRESS (retest) after revision: " + steps);
+                shot(a, "audit-chain-5-revision-retest");
+
+                // 6. Persistence across an activity restart: note,
+                // revision and the retest step all survive.
+                runOnMainSync(() -> main[0].finish());
+                SystemClock.sleep(800);
+                main[0] = startActivitySync(new Intent(target, MainActivity.class)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                Activity b = main[0];
+                SystemClock.sleep(3000);
+                java.util.function.Consumer<String> goB = route -> {
+                    runOnMainSync(() -> {
+                        try { show.invoke(b, route); } catch (Throwable e) { throw new RuntimeException(e); }
+                    });
+                    SystemClock.sleep(700);
+                    int[] c = waitForRoute(b, route);
+                    if (c[0] < 5) fail("restart chain route " + route + " rendered only " + c[0] + " views");
+                };
+                goB.accept("notebook");
+                String notebookAfter = scrolledText(b, "notebook");
+                goB.accept("gamelab");
+                String stepsAfter = loopSteps(b);
+                logFlip("AUDIT-CHAIN step=restart noteShown=" + notebookAfter.contains(marker)
+                        + " revisionShown=" + notebookAfter.contains("GameLab revision")
+                        + " steps=" + stepsAfter);
+                if (!notebookAfter.contains(marker)) fail("note lost across restart");
+                if (!notebookAfter.contains("GameLab revision")) fail("revision lost across restart");
+                if (!stepsAfter.contains("\u25B6 4 Stress-test"))
+                    fail("retest step lost across restart: " + stepsAfter);
+                shot(b, "audit-chain-6-restart");
+
+                // 7. TalkBack traversal on the four chain routes:
+                // real accessibility tree, focusable order + named
+                // unlabelled nodes logged per route.
+                for (String route : new String[]{"notebook", "model", "gamelab", "feedback"}) {
+                    goB.accept(route);
+                    android.view.accessibility.AccessibilityNodeInfo root =
+                            getUiAutomation().getRootInActiveWindow();
+                    if (root == null) infra("no accessibility root on " + route + " (device/process lost)");
+                    int[] trav = new int[2];
+                    StringBuilder order = new StringBuilder();
+                    StringBuilder unlabelled = new StringBuilder();
+                    traversalWalk(root, trav, order, unlabelled);
+                    logFlip("AUDIT-CHAIN-TALKBACK route=" + route
+                            + " focusable=" + trav[0]
+                            + " unlabelledFocusable=" + trav[1]
+                            + " unlabelled=[" + unlabelled + "]"
+                            + " order=" + order);
+                    if (trav[0] == 0) fail("chain route " + route + " has no TalkBack-focusable nodes");
+                    shot(b, "audit-chain-talkback-" + route);
+                }
+
+                // 8. Coach K with no endpoint: honest setup/offline
+                // state, no crash, no fabricated reply.
+                goB.accept("coach");
+                String coachText = scrolledText(b, "coach");
+                String setupNeedle = matchedNeedle(coachText,
+                        "endpoint", "set up coach k", "not configured", "offline");
+                logFlip("AUDIT-CHAIN step=coachk-offline setupNeedle=" + setupNeedle
+                        + " textChars=" + coachText.length());
+                if (setupNeedle == null)
+                    fail("Coach K shows no honest setup/offline state without an endpoint");
+                if (b.isFinishing() || b.isDestroyed())
+                    infra("coach route killed activity (device/process lost)");
+                shot(b, "audit-chain-7-coachk-offline");
+                logFlip("AUDIT-CHAIN done chain=note>principle>model>simulation>revision>retest");
+            } finally {
+                AppLanguage.set(target, AppLanguage.EN);
+                for (String k : chainKeys) {
+                    String v = snapshot.get(k);
+                    if (v == null) store.remove(k); else store.put(k, v);
+                }
             }
         });
         try { if (holder[0] != null) runOnMainSync(() -> holder[0].finish()); } catch (Throwable ignored) { }

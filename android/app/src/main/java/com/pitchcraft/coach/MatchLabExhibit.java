@@ -1385,6 +1385,57 @@ final class MatchLabExhibit {
         return box;
     }
 
+    /** Pure chain-strip words EN+DE (matchlab19): the whole
+     *  Game Lab chain in one plaque line, at most 25 visible
+     *  words, so every MatchLab room shows notes feeding
+     *  principles, model, simulation and feedback without a
+     *  cockpit diagram. Capability is stated the same way:
+     *  shown only where a source states it, withheld where
+     *  none does -- never implied, never invented. */
+    static String chainWord(String key, boolean german) {
+        switch (key) {
+            case "chainLabel": return german
+                    ? "Der Kreislauf" : "The loop";
+            case "chainBody": return german
+                    ? "Notizen \u2192 Prinzipien \u2192 Spielmodell "
+                            + "\u2192 Game-Lab-Simulation \u2192 "
+                            + "R\u00fcckmeldung revidiert beides."
+                    : "Notes \u2192 principles \u2192 game model "
+                            + "\u2192 Game Lab simulation \u2192 "
+                            + "feedback revises both.";
+            case "capabilityLabel": return german
+                    ? "F\u00e4higkeit" : "Capability";
+            case "capabilityBody": return german
+                    ? "Nur gezeigt, wo eine Quelle es sagt; "
+                            + "sonst zur\u00fcckgehalten."
+                    : "Shown only where a source states it; "
+                            + "withheld where none does.";
+            default: return key;
+        }
+    }
+
+    /** Game Lab chain strip: one hairline plaque line EN+DE,
+     *  wraps whole at 320/XL/DE, one TalkBack stop, gold
+     *  nowhere spent. Visible above figures/actions. */
+    static LinearLayout chainStrip(Context c, boolean german) {
+        LinearLayout box = plaqueLine(c,
+                chainWord("chainLabel", german),
+                chainWord("chainBody", german));
+        box.setTag("matchlab-chain-strip");
+        return box;
+    }
+
+    /** Capability as framed plaque line EN+DE beside the
+     *  uncertainty plaque: data as plaque, verdict withheld
+     *  in words where no source carries it. */
+    static LinearLayout capabilityPlaque(Context c, boolean german) {
+        LinearLayout box = plaqueLine(c,
+                chainWord("capabilityLabel", german),
+                chainWord("capabilityBody", german));
+        box.setTag("matchlab-capability-plaque");
+        return box;
+    }
+
     /** Selected-state chrome for a decision/picker row: gold
      *  hairline when selected (the family's one gold), quiet
      *  hairline otherwise. No fill, no box, no radius. */

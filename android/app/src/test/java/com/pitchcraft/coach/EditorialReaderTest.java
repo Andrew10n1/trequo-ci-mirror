@@ -166,6 +166,34 @@ public class EditorialReaderTest {
         assertEquals("0", new PitchCraftStore(a).get("reader.mark.l4-27", "none"));
     }
 
+    @Test public void readerIsFramedExhibitGoldOnceDockUnsliced() {
+        EditorialReaderActivity a = open("l4-27");
+        java.util.List<View> all = new java.util.ArrayList<>(); collect(a.getWindow().getDecorView(), all);
+        View frame = null, dock = null, back = null; TextView meta = null;
+        for (View v : all) {
+            if ("reader-hero-frame".equals(v.getTag())) frame = v;
+            if ("reader-dock".equals(v.getTag())) dock = v;
+            if (EditorialReaderActivity.TAG_BACK_TO_LESSON.equals(v.getTag())) back = v;
+            if ("reader-meta-line".equals(v.getTag())) meta = (TextView) v;
+        }
+        assertNotNull("framed hero artwork", frame);
+        assertNotNull("dock plaque row", dock);
+        assertNotNull("closing way-on kept", back);
+        assertTrue("closing way-on 64dp floor",
+                back.getMinimumHeight() >= PremiumUi.dp(a, 64));
+        assertNotNull("meta line", meta);
+        assertTrue("above-fold meta <= 8 visible words",
+                meta.getText().toString().trim().split("\\s+").length <= 8);
+        assertTrue("note instruction in words for TalkBack",
+                String.valueOf(meta.getContentDescription()).contains("Tap a paragraph"));
+        // DE compound headline wraps whole: long word caps size.
+        assertTrue("long DE word caps hero size",
+                EditorialReaderActivity.heroTitleSpFor(
+                        "Verteidigungsverhalten", 18f, 1f) <= 34f);
+        assertTrue("short title keeps hero size",
+                EditorialReaderActivity.heroTitleSpFor("Pressing", 18f, 1f) > 34f);
+    }
+
     @Test public void missingLessonShowsMessage() {
         EditorialReaderActivity a = open("nope");
         java.util.List<View> all = new java.util.ArrayList<>(); collect(a.getWindow().getDecorView(), all);

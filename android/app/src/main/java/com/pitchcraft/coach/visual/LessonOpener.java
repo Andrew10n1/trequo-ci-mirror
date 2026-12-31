@@ -52,21 +52,23 @@ public final class LessonOpener {
         copy.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
 
         TextView k = TrequoUi.text(c, kicker, TrequoTheme.TEXT_LABEL, TrequoTheme.TEXT_MUTED, true);
-        k.setLetterSpacing(0.14f);
+        k.setLetterSpacing(0f);
         k.setPadding(0, 0, 0, TrequoTheme.space(c, 2));
         copy.addView(k);
 
         float scale = c.getResources().getConfiguration().fontScale;
         TextView t = TrequoUi.text(c, title, scale > 1.15f ? 26f : 32f, TrequoTheme.TEXT, true);
         t.setTypeface(TrequoType.display(c));
-        t.setIncludeFontPadding(false);
+        t.setIncludeFontPadding(true);
+        t.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+        t.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_BALANCED);
         t.setLineSpacing(0f, 1.06f);
         t.setPadding(0, 0, 0, TrequoTheme.space(c, 3));
         copy.addView(t);
 
         // One learning question. The accent rule marks it as the thinking task, not as decoration.
         View rule = new View(c);
-        rule.setBackgroundColor(EditorialUi.GOLD);
+        rule.setBackgroundColor(PremiumUi.CREAM);
         copy.addView(rule, new LinearLayout.LayoutParams(Math.round(28 * c.getResources().getDisplayMetrics().density),
                 Math.max(2, Math.round(2 * c.getResources().getDisplayMetrics().density))));
 
@@ -82,8 +84,16 @@ public final class LessonOpener {
 
         root.setContentDescription(kicker + ". " + title + ". " + question + " " + actionLabel + ".");
         if (!TrequoTheme.reduceMotion(c)) {
+            // Pose moves, not just fades: copy rises into the frame
+            // and the photograph settles from a slight push-in.
             root.setAlpha(0f);
+            copy.setTranslationY(28f);
+            photo.setScaleX(1.04f);
+            photo.setScaleY(1.04f);
             root.animate().alpha(1f).setDuration(TrequoTheme.MOTION_SMALL_MS).start();
+            copy.animate().translationY(0f).setDuration(TrequoTheme.MOTION_SMALL_MS).start();
+            photo.animate().scaleX(1f).scaleY(1f)
+                    .setDuration(TrequoTheme.MOTION_SMALL_MS).start();
         }
         return root;
     }

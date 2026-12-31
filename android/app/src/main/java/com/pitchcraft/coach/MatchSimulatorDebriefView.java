@@ -112,6 +112,8 @@ public final class MatchSimulatorDebriefView extends LinearLayout {
                 honestyLine(german) + " · " + xgLabel(german) + " "
                         + outcome.xgIllustrativeFor + " – "
                         + outcome.xgIllustrativeAgainst));
+        addView(MatchLabExhibit.chainStrip(getContext(), german));
+        addView(MatchLabExhibit.capabilityPlaque(getContext(), german));
         if (!calibrationLine.isEmpty()) {
             addView(sectionLabel(german ? "Vorhergesagt vs. tatsächlich"
                     : "Predicted vs actual"));

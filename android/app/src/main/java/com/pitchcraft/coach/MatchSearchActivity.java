@@ -230,6 +230,8 @@ public class MatchSearchActivity extends Activity {
         read.addView(plaqueBody(
                 MatchLabExhibit.searchWord("readBody", german)));
         col.addView(read);
+        col.addView(MatchLabExhibit.chainStrip(this, german));
+        col.addView(MatchLabExhibit.capabilityPlaque(this, german));
         if (!status.isEmpty()) {
             col.addView(MatchLabExhibit.plaqueLine(this,
                     MatchLabExhibit.searchWord("nextStep", german),
@@ -261,7 +263,7 @@ public class MatchSearchActivity extends Activity {
                 TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false));
         col.addView(TrequoUi.text(this, OpenCatalogues.CAF_EGYPT_GUIDANCE,
                 TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false));
-        addCataloguePill(getString(R.string.ms_recent_archive_pill), () -> {
+        addCatalogueAction(getString(R.string.ms_recent_archive_pill), () -> {
             fixtureSource = "open-catalogues";
             step = 1;
             status = getString(R.string.ms_refreshing_catalogues);
@@ -269,7 +271,7 @@ public class MatchSearchActivity extends Activity {
             loadOpenCatalogues(false, false);
         });
         // LANE2-MATCHES: famous catalogue entry, same pick flow.
-        addCataloguePill(getString(R.string.match_famous_entry), () -> {
+        addCatalogueAction(getString(R.string.match_famous_entry), () -> {
             fixtureSource = "open-catalogues";
             openQuery = "famous";
             step = 1;
@@ -277,7 +279,7 @@ public class MatchSearchActivity extends Activity {
             render();
             loadOpenCatalogues(false, false);
         });
-        addCataloguePill(getString(R.string.ms_zamalek_pill), () -> {
+        addCatalogueAction(getString(R.string.ms_zamalek_pill), () -> {
             fixtureSource = "open-catalogues";
             openQuery = "Zamalek";
             step = 1;
@@ -287,11 +289,11 @@ public class MatchSearchActivity extends Activity {
         });
         col.addView(TrequoUi.text(this, OpenCatalogues.KOORA_NOW_LABEL,
                 TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false));
-        addCataloguePill(getString(R.string.ms_koora_pill), () ->
+        addCatalogueAction(getString(R.string.ms_koora_pill), () ->
                 ArticleWebActivity.open(this, OpenCatalogues.KOORA_NOW_URL,
                         "Koora Now - Zamalek / CAF", "koora.now",
                         OpenCatalogues.KOORA_NOW_LABEL));
-        addCataloguePill(getString(R.string.ms_browse_statsbomb_pill), () -> {
+        addCatalogueAction(getString(R.string.ms_browse_statsbomb_pill), () -> {
             fixtureSource = "statsbomb";
             step = 1;
             status = getString(R.string.ms_loading_competitions);
@@ -299,7 +301,7 @@ public class MatchSearchActivity extends Activity {
             loadCompetitions();
         });
         boolean canAf = keys.hasApiFootballKey() || keys.hasValidProxy();
-        addCataloguePill(canAf ? getString(R.string.ms_api_football_pill)
+        addCatalogueAction(canAf ? getString(R.string.ms_api_football_pill)
                 : getString(R.string.ms_needs_key_suffix,
                         getString(R.string.ms_api_football_pill)), () -> {
             if (!canAf) { status = ApiKeyStore.missingKeyMessage("API-Football"); render(); return; }
@@ -309,7 +311,7 @@ public class MatchSearchActivity extends Activity {
             render();
         });
         boolean canFd = keys.hasFootballDataKey() || keys.hasValidProxy();
-        addCataloguePill(canFd ? getString(R.string.ms_football_data_pill)
+        addCatalogueAction(canFd ? getString(R.string.ms_football_data_pill)
                 : getString(R.string.ms_needs_key_suffix,
                         getString(R.string.ms_football_data_pill)), () -> {
             if (!canFd) { status = ApiKeyStore.missingKeyMessage("football-data.org"); render(); return; }
@@ -374,7 +376,7 @@ public class MatchSearchActivity extends Activity {
             for (String[] entry : FixtureSearch.ApiFootball.CATALOGUE) {
                 final String kind = entry[0];
                 final int id = Integer.parseInt(entry[1]);
-                addCataloguePill(entry[2] + (kind.equals(afKind) && id == afId
+                addCatalogueAction(entry[2] + (kind.equals(afKind) && id == afId
                                 ? " \u00b7 " + MatchLabExhibit.searchWord(
                                         "selected", AppLanguage.german(this))
                                 : ""),
@@ -383,18 +385,18 @@ public class MatchSearchActivity extends Activity {
             for (int season = FixtureSearch.ApiFootball.FREE_PLAN_FIRST_SEASON;
                     season <= FixtureSearch.ApiFootball.FREE_PLAN_LAST_SEASON; season++) {
                 final int s = season;
-                addCataloguePill(getString(s == afSeason ? R.string.ms_season_selected
+                addCatalogueAction(getString(s == afSeason ? R.string.ms_season_selected
                         : R.string.ms_season_unselected, s),
                         () -> { afSeason = s; render(); });
             }
-            addCataloguePill(getString(R.string.ms_load_catalogue_season), this::searchApiFootballCatalogue);
+            addCatalogueAction(getString(R.string.ms_load_catalogue_season), this::searchApiFootballCatalogue);
         }
         final EditText team = input(getString(R.string.ms_team_hint));
         final EditText from = input(getString(R.string.ms_from_hint));
         final EditText to = input(getString(R.string.ms_to_hint));
         inTeam = team; inFrom = from; inTo = to;
         team.setText(draftTeam); from.setText(draftFrom); to.setText(draftTo);
-        addCataloguePill(getString(R.string.ms_search_fixtures), () -> {
+        addCatalogueAction(getString(R.string.ms_search_fixtures), () -> {
             draftTeam = textOf(team); draftFrom = textOf(from); draftTo = textOf(to);
             new MatchSearchFixtures(this).searchFixtures(draftTeam, draftFrom, draftTo);
         });
@@ -418,7 +420,7 @@ public class MatchSearchActivity extends Activity {
                 TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false));
         final EditText q = input(getString(R.string.ms_open_search_hint));
         q.setText(openQuery);
-        addCataloguePill(getString(R.string.ms_search_refreshes), () -> {
+        addCatalogueAction(getString(R.string.ms_search_refreshes), () -> {
             openQuery = textOf(q);
             // LANE2-MATCHES: a year query always loads its archive.
             if (OpenCatalogues.queryYear(openQuery) >= 0
@@ -430,7 +432,7 @@ public class MatchSearchActivity extends Activity {
                 render();
             }
         });
-        addCataloguePill(getString(R.string.ms_refresh_now), () -> {
+        addCatalogueAction(getString(R.string.ms_refresh_now), () -> {
             openQuery = textOf(q);
             status = getString(R.string.ms_refreshing_catalogues);
             render();
@@ -516,7 +518,7 @@ public class MatchSearchActivity extends Activity {
         col.addView(MatchLabExhibit.head(this, pickedCompetition.label()));
         final EditText q = input(getString(R.string.ms_catalogue_search_hint));
         q.setText(catalogueQuery);
-        addCataloguePill(getString(R.string.ms_search), () -> {
+        addCatalogueAction(getString(R.string.ms_search), () -> {
             catalogueQuery = textOf(q);
             render();
         });
@@ -548,7 +550,7 @@ public class MatchSearchActivity extends Activity {
         if (pickedCatalogue != null) {
             col.addView(TrequoUi.text(this, pickedCatalogue.provenanceLabel(),
                     TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false));
-            addCataloguePill(getString(R.string.ms_import_statsbomb_pill), () -> {
+            addCatalogueAction(getString(R.string.ms_import_statsbomb_pill), () -> {
                 status = getString(R.string.ms_downloading_match_data);
                 render();
                 importStatsBomb();
@@ -565,7 +567,7 @@ public class MatchSearchActivity extends Activity {
         }
         // LANE2-MATCHES: every pick can go guided / find clips here,
         // exactly like the Analyse pick screen — no dead end.
-        addCataloguePill(getString(R.string.match_guided_next), () -> {
+        addCatalogueAction(getString(R.string.match_guided_next), () -> {
             String title = pickedFixture != null
                     ? pickedFixture.homeTeam + " v " + pickedFixture.awayTeam
                     : pickedLabel;
@@ -576,7 +578,7 @@ public class MatchSearchActivity extends Activity {
             intent.putExtra("openPage", "guidedmatch");
             TrequoTheme.startScreen(this, intent);
         });
-        addCataloguePill(getString(R.string.match_clip_search_next), () ->
+        addCatalogueAction(getString(R.string.match_clip_search_next), () ->
                 ArticleWebActivity.open(this,
                         ResourceHub.searchUrl("youtube", pickedLabel + " highlights"),
                         getString(R.string.ms_official_clips_title), "YouTube",
@@ -589,7 +591,7 @@ public class MatchSearchActivity extends Activity {
         final ActivityStage.ChoiceField part = ActivityStage.choiceField(this,
                 getString(R.string.ms_footy_part_label), ElevenFooty.KNOWN_PARTS, 0, null);
         col.addView(part);
-        addCataloguePill(getString(R.string.ms_load_footy_part), () -> {
+        addCatalogueAction(getString(R.string.ms_load_footy_part), () -> {
             status = getString(R.string.ms_downloading_footy_part);
             render();
             loadFootyPart((String) part.getSelectedItem());
@@ -602,7 +604,7 @@ public class MatchSearchActivity extends Activity {
             final EditText q = input(getString(R.string.ms_footy_search_hint));
             inFooty = q;
             q.setText(draftFooty);
-            addCataloguePill(getString(R.string.ms_search_part), () -> {
+            addCatalogueAction(getString(R.string.ms_search_part), () -> {
                 draftFooty = textOf(q);
                 // LANE2-MATCHES: filter a copy, keep the full part.
                 footyShown = ElevenFooty.search(footyMatches, footyTeams, draftFooty);
@@ -622,7 +624,7 @@ public class MatchSearchActivity extends Activity {
                 });
             }
         }
-        addCataloguePill(getString(R.string.ms_skip_data_pill), () -> {
+        addCatalogueAction(getString(R.string.ms_skip_data_pill), () -> {
             videoOnly = true;
             step = 3;
             status = "";
@@ -638,7 +640,7 @@ public class MatchSearchActivity extends Activity {
         final EditText link = input(getString(R.string.ms_paste_link_hint));
         inLink = link;
         link.setText(draftLink);
-        addCataloguePill(getString(R.string.ms_check_link), () -> {
+        addCatalogueAction(getString(R.string.ms_check_link), () -> {
             draftLink = textOf(link);
             String id = YouTubeUrl.extract(draftLink);
             if (id == null) { status = getString(R.string.ms_not_youtube_link); render(); return; }
@@ -650,7 +652,7 @@ public class MatchSearchActivity extends Activity {
             final EditText q = input(getString(R.string.ms_youtube_search_hint));
             inYoutube = q;
             q.setText(draftYoutube);
-            addCataloguePill(getString(R.string.ms_search_youtube), () -> {
+            addCatalogueAction(getString(R.string.ms_search_youtube), () -> {
                 draftYoutube = textOf(q);
                 status = getString(R.string.ms_searching_youtube);
                 render();
@@ -668,7 +670,7 @@ public class MatchSearchActivity extends Activity {
                     TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_MUTED, false));
         }
         // LANE2-MATCHES: video step never dead-ends.
-        addCataloguePill(getString(R.string.match_save_without_video), () -> {
+        addCatalogueAction(getString(R.string.match_save_without_video), () -> {
             String title = pickedFixture != null
                     ? pickedFixture.homeTeam + " v " + pickedFixture.awayTeam
                     : pickedLabel;
@@ -679,7 +681,7 @@ public class MatchSearchActivity extends Activity {
             intent.putExtra("openPage", "guidedmatch");
             TrequoTheme.startScreen(this, intent);
         });
-        addCataloguePill(getString(R.string.ms_done_picker), () -> TrequoTheme.finishScreen(this));
+        addCatalogueAction(getString(R.string.ms_done_picker), () -> TrequoTheme.finishScreen(this));
     }
     // ---- step 1: network ------------------------------------------------------
     private void loadCompetitions() {
@@ -949,7 +951,7 @@ public class MatchSearchActivity extends Activity {
         return e.getText() == null ? "" : e.getText().toString().trim();
     }
     private boolean primaryUsed;
-    void addCataloguePill(String label, Runnable onClick) {
+    void addCatalogueAction(String label, Runnable onClick) {
         // Exhibit plaque actions, no pill rail and no gold
         // primary: the first action is larger cream serif over
         // a hairline, the rest quiet plaque words. Same labels,

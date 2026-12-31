@@ -149,6 +149,8 @@ final class MatchSetupScreen {
                                 R.string.matchsim_uncertainty_line)
                         + " " + MatchLabExhibit.entryWord(
                                 "readBody", german)));
+        root.addView(MatchLabExhibit.chainStrip(context, german));
+        root.addView(MatchLabExhibit.capabilityPlaque(context, german));
 
         roomHead("opponentLabel", "Opponent");
         root.addView(MatchLabExhibit.plaqueLine(context,

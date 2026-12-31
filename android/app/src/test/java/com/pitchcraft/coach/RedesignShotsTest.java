@@ -409,7 +409,7 @@ public class RedesignShotsTest {
         org.junit.Assert.assertTrue("state in words",
                 stateLine instanceof android.widget.TextView
                         && ((android.widget.TextView) stateLine)
-                                .getText().length() > 40);
+                                .getText().length() > 30);
         for (int n = 1; n <= 5; n++) {
             View head = findTag(root, "coach-room-head-0" + n);
             org.junit.Assert.assertNotNull("room head 0" + n, head);
@@ -743,8 +743,8 @@ public class RedesignShotsTest {
         // board stops, token stop when present; every room
         // wall and the gallery index can take the focus a
         // jump lands on them.
-        float wallPx = ((android.widget.TextView) stateLine)
-                .getTextSize();
+        float wallPx = ((android.widget.TextView) findTag(root,
+                "coach-room-programme-01")).getTextSize();
         for (String tag : new String[] {
                 "coach-ask-status", "coach-memory-sharing",
                 "coachk-setup-steps", "coach-filed-next",
@@ -810,6 +810,40 @@ public class RedesignShotsTest {
                                 .MarginLayoutParams) hangRule
                                 .getLayoutParams()).topMargin
                                 >= 28 * density - 1);
+        // Coachk19 first wall + state plaque + reveal:
+        // entrance index rows single-line short labels, no
+        // row sliced by the dock (whole above or below),
+        // tutor state hangs as a labelled plaque holding
+        // the status words, every wall rests at alpha 1.
+        for (int n = 1; n <= 5; n++) {
+            View row = findTag(root, "coach-index-0" + n);
+            org.junit.Assert.assertTrue("index one line 0" + n,
+                    row instanceof android.widget.TextView
+                            && ((android.widget.TextView) row)
+                                    .getMaxLines() == 1);
+            int rowTop = absTop(row);
+            int rowBottom = rowTop + row.getHeight();
+            org.junit.Assert.assertTrue("index not dock-sliced 0"
+                    + n, rowBottom <= dockTop
+                    || rowTop >= dockTop);
+            View wall = findTag(root, "coach-room-0" + n);
+            org.junit.Assert.assertTrue("wall reveal rests 0" + n,
+                    wall.getAlpha() > 0.5f);
+        }
+        View tutorPlaque = findTag(root,
+                "coach-tutor-state-plaque");
+        org.junit.Assert.assertNotNull("tutor state plaque",
+                tutorPlaque);
+        org.junit.Assert.assertNotNull("plaque holds status",
+                findTag(tutorPlaque, "coach-ask-status"));
+        View tutorLabel = findTag(root,
+                "coach-tutor-state-plaque-label");
+        org.junit.Assert.assertTrue("tutor plaque labelled",
+                tutorLabel instanceof android.widget.TextView
+                        && ((android.widget.TextView) tutorLabel)
+                                .getText().length() > 3);
+        org.junit.Assert.assertTrue("entrance reveal rests",
+                state.getAlpha() > 0.5f);
         if (askBar != null && h / density >= 800) {
             org.junit.Assert.assertTrue("ask starts above dock top="
                     + absTop(askBar) + " dockTop=" + dockTop,
@@ -1270,6 +1304,49 @@ public class RedesignShotsTest {
                 "coach-room-head-01");
         scrollToRoom(de, head);
         shootSized(de, "edit-coach-rhythm-320de");
+    }
+
+    // Coachk19 frames: first wall + tutor state plaque,
+    // EN+DE, 411/320/XL/320-DE -- entrance <=25 words,
+    // one-word index, offline plaque labelled, no gold.
+    @Test @Config(sdk = 34, qualifiers = "w411dp-h891dp-xxhdpi")
+    public void editorialCoachState() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = coachPage(); assertCoachRoom(a);
+        View wall = findTag(a.getWindow().getDecorView(),
+                "coach-state-plaque");
+        scrollToRoom(a, wall);
+        shoot(a, "edit-coach-state");
+    }
+
+    @Test @Config(sdk = 34, qualifiers = "de-w411dp-h891dp-xxhdpi")
+    public void editorialCoachStateDe() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity de = coachPage(); assertCoachRoom(de);
+        View wall = findTag(de.getWindow().getDecorView(),
+                "coach-state-plaque");
+        scrollToRoom(de, wall);
+        shootSized(de, "edit-coach-state-de411");
+    }
+
+    @Test @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void editorialCoachState320Xl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity xl = coachPage(); assertCoachRoom(xl);
+        View wall = findTag(xl.getWindow().getDecorView(),
+                "coach-state-plaque");
+        scrollToRoom(xl, wall);
+        shootSized(xl, "edit-coach-state-320xl");
+    }
+
+    @Test @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void editorialCoachState320De() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity de = coachPage(); assertCoachRoom(de);
+        View wall = findTag(de.getWindow().getDecorView(),
+                "coach-state-plaque");
+        scrollToRoom(de, wall);
+        shootSized(de, "edit-coach-state-320de");
     }
 
     // Coachk4 (2026-12-30): the viva room had NO frame in any publish

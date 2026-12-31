@@ -410,6 +410,13 @@ final class MatchLabScreen {
         // secondary-nav grammar here (session line stays on the
         // sample/mine stories, where it is the way back).
         journeyStrip(a.body);
+        // Chain strip + capability plaque (matchlab19): the
+        // hero room states the Game Lab loop and the honest
+        // capability rule in words above every destination,
+        // so no note reads as dead text and no figure is
+        // implied where no source states it.
+        a.body.addView(MatchLabExhibit.chainStrip(a, german));
+        a.body.addView(MatchLabExhibit.capabilityPlaque(a, german));
 
         JSONArray events = a.store.getArray("match.events");
         // Whole-screen redesign (refs 4/11): hairline rows on the
@@ -517,6 +524,9 @@ final class MatchLabScreen {
     /** Data depth as its own story, not a block under the hero. */
     private void paintData() {
         header(a, a.body, a.getString(R.string.mlc_data_kicker), a.getString(R.string.mlc_data_depth), () -> { story = STORY_INDEX; render(); });
+        a.body.addView(MatchLabExhibit.chainStrip(a, german));
+        a.body.addView(MatchLabExhibit.uncertaintyPlaque(a, german, null));
+        a.body.addView(MatchLabExhibit.capabilityPlaque(a, german));
         a.body.addView(DataDepthView.create(a, kv), new LinearLayout.LayoutParams(-1, -2));
     }
 
@@ -575,6 +585,8 @@ final class MatchLabScreen {
         }
 
         paintSampleDesk(a.body);
+        a.body.addView(MatchLabExhibit.chainStrip(a, german));
+        a.body.addView(MatchLabExhibit.uncertaintyPlaque(a, german, null));
         figuresTable(a.body);
         paintSampleGoals(a.body);
         paintFreezeFrameMission(a.body);
@@ -1672,7 +1684,7 @@ final class MatchLabScreen {
         mineCaptionParams.topMargin = PremiumUi.dp(a, 8);
         parent.addView(mineCaption, mineCaptionParams);
         if (!report.steady()) {
-            parent.addView(text(a, report.caution(), TrequoTheme.TEXT_CAPTION, ORANGE, false));
+            parent.addView(text(a, report.caution(), TrequoTheme.TEXT_CAPTION, MUTED, false));
         }
 
         List<StudyTimelineView.Tick> ticks = new ArrayList<>();

@@ -141,11 +141,16 @@ final class MatchReviewScreen {
         read.addView(MatchLabExhibit.head(a,
                 MatchLabExhibit.entryWord("evidenceLabel", german)));
         read.addView(MatchLabExhibit.plaqueLine(a, null,
-                "Facts come only from your logged events. "
-                        + "Interpretation and training are yours. "
+                (german ? "Fakten kommen nur aus deinen "
+                                + "protokollierten Ereignissen. "
+                                + "Deutung und Training sind deine. "
+                        : "Facts come only from your logged events. "
+                                + "Interpretation and training are yours. ")
                         + MatchLabExhibit.entryWord("readBody",
                                 german)));
         body.addView(read);
+        body.addView(MatchLabExhibit.chainStrip(a, german));
+        body.addView(MatchLabExhibit.capabilityPlaque(a, german));
         LinearLayout tabs = new LinearLayout(a);
         tabs.setOrientation(LinearLayout.VERTICAL);
         String sel = " \u00b7 " + MatchLabExhibit.entryWord(

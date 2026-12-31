@@ -89,8 +89,8 @@ public class EditorialReaderActivity extends Activity {
     // ACCENT_INK and HIGHLIGHT read the accent at class load; the reader is rebuilt on open, so a
     // palette change reaches it the next time it opens.
     static final int IVORY = TrequoTheme.TEXT, INK = TrequoTheme.TEXT, INK_SOFT = TrequoTheme.TEXT_SECONDARY,
-            RULE = TrequoTheme.BORDER, ACCENT_INK = TrequoTheme.accent(),
-            HIGHLIGHT = PremiumUi.ALPHA_25 | (TrequoTheme.accent() & PremiumUi.RGB_MASK);
+            RULE = TrequoTheme.BORDER, ACCENT_INK = PremiumUi.CREAM,
+            HIGHLIGHT = PremiumUi.ALPHA_25 | (PremiumUi.CREAM & PremiumUi.RGB_MASK);
     /** Page background: the purple base. */
     static final int PAGE = TrequoTheme.BG;
     /** Raised dark surfaces inside the reader (hero scrim, answer card, bookmark pill). Text on them is ivory. */
@@ -190,18 +190,18 @@ public class EditorialReaderActivity extends Activity {
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(PremiumUi.dp(this, 12), PremiumUi.dp(this, 6), PremiumUi.dp(this, 12), PremiumUi.dp(this, 6)); bar.setBackgroundColor(PremiumUi.DEEP);
-        bar.addView(tool("\u2190", getString(R.string.uiux_back_lesson), v -> TrequoTheme.finishScreen(this)), new LinearLayout.LayoutParams(PremiumUi.dp(this, PremiumUi.TOUCH_DP), PremiumUi.dp(this, PremiumUi.TOUCH_DP)));
+        bar.addView(tool("\u2190", getString(R.string.uiux_back_lesson), v -> TrequoTheme.finishScreen(this)), new LinearLayout.LayoutParams(PremiumUi.dp(this, 64), PremiumUi.dp(this, 64)));
         // Quiet label: sentence case, untracked (was tracked caps).
-        TextView where = text(PremiumUi.sentenceCase("LESSON"), 11f, INK_SOFT, Typeface.DEFAULT_BOLD);
+        TextView where = text(AppLanguage.german(this) ? "Lektion" : "Lesson", 11f, INK_SOFT, Typeface.DEFAULT_BOLD);
         where.setLetterSpacing(0f);
         where.setGravity(Gravity.CENTER);
         where.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         bar.addView(where, new LinearLayout.LayoutParams(0, -2, 1f));
-        bar.addView(tool("A\u2212", "Smaller text", v -> setSize(size - 1)), new LinearLayout.LayoutParams(PremiumUi.dp(this, PremiumUi.TOUCH_DP), PremiumUi.dp(this, PremiumUi.TOUCH_DP)));
-        bar.addView(tool("A+", "Larger text", v -> setSize(size + 1)), new LinearLayout.LayoutParams(PremiumUi.dp(this, PremiumUi.TOUCH_DP), PremiumUi.dp(this, PremiumUi.TOUCH_DP)));
+        bar.addView(tool("A\u2212", AppLanguage.german(this) ? "Text kleiner" : "Smaller text", v -> setSize(size - 1)), new LinearLayout.LayoutParams(PremiumUi.dp(this, 64), PremiumUi.dp(this, 64)));
+        bar.addView(tool("A+", AppLanguage.german(this) ? "Text größer" : "Larger text", v -> setSize(size + 1)), new LinearLayout.LayoutParams(PremiumUi.dp(this, 64), PremiumUi.dp(this, 64)));
         column.addView(bar);
         progress = new View(this);
-        progress.setBackgroundColor(ACCENT_INK);
+        progress.setBackgroundColor(PremiumUi.CREAM);
         FrameLayout track = new FrameLayout(this);
         track.setBackgroundColor(RULE);
         track.addView(progress, new FrameLayout.LayoutParams(0, PremiumUi.dp(this, 2)));
@@ -220,18 +220,20 @@ public class EditorialReaderActivity extends Activity {
         pill.setOrientation(LinearLayout.HORIZONTAL);
         pill.setTag(TAG_DARK);
         pill.setPadding(PremiumUi.dp(this, 8), 0, PremiumUi.dp(this, 8), 0);
-        Button mark = tool("Mark place", "Bookmark this place", v -> bookmark());
-        Button go = tool("Go to mark", "Go to your bookmark", v -> goToBookmark());
-        for (Button pb : new Button[]{mark, go}) { pb.setTextColor(IVORY); pb.setTextSize(PremiumUi.CAPTION_SP); pb.setGravity(Gravity.CENTER); pb.setPadding(PremiumUi.dp(this, 14), 0, PremiumUi.dp(this, 14), 0); }
-        pill.addView(mark, new LinearLayout.LayoutParams(0, PremiumUi.dp(this, PremiumUi.TOUCH_DP), 1f));
+        boolean deDock = AppLanguage.german(this);
+        Button mark = tool(deDock ? "Stelle merken" : "Mark place", deDock ? "Diese Stelle merken" : "Bookmark this place", v -> bookmark());
+        Button go = tool(deDock ? "Zur Markierung" : "Go to mark", deDock ? "Zur gemerkten Stelle" : "Go to your bookmark", v -> goToBookmark());
+        for (Button pb : new Button[]{mark, go}) { pb.setTextColor(IVORY); pb.setTextSize(PremiumUi.CAPTION_SP); pb.setGravity(Gravity.CENTER); pb.setSingleLine(false); pb.setMinHeight(PremiumUi.dp(this, 64)); pb.setPadding(PremiumUi.dp(this, 14), PremiumUi.dp(this, 6), PremiumUi.dp(this, 14), PremiumUi.dp(this, 6)); }
+        pill.addView(mark, new LinearLayout.LayoutParams(0, PremiumUi.dp(this, 64), 1f));
         View sep = new View(this);
         sep.setBackgroundColor(TrequoTheme.BORDER);
         pill.addView(sep, new LinearLayout.LayoutParams(PremiumUi.dp(this, 1), PremiumUi.dp(this, 22)));
-        pill.addView(go, new LinearLayout.LayoutParams(0, PremiumUi.dp(this, PremiumUi.TOUCH_DP), 1f));
+        pill.addView(go, new LinearLayout.LayoutParams(0, PremiumUi.dp(this, 64), 1f));
         // Docked under the scroll area, so it never covers article text.
         // (Audit 4 Dec 2026: an earlier rounded fill + elevation were set above and then
         // immediately discarded here — dead code, removed; the bar is flat DARK.)
-        pill.setBackgroundColor(PremiumUi.DEEP);
+        pill.setBackground(hairlineFrame());
+        pill.setTag("reader-dock");
         pill.setElevation(0);
         pill.setGravity(Gravity.CENTER);
         column.addView(pill, new LinearLayout.LayoutParams(-1, PremiumUi.dp(this, 64)));
@@ -247,12 +249,12 @@ public class EditorialReaderActivity extends Activity {
 
     private void bookmark() {
         store.put("reader.mark." + lessonId, String.valueOf(scroll.getScrollY()));
-        PremiumUi.toast(this, "Bookmarked");
+        PremiumUi.toast(this, AppLanguage.german(this) ? "Stelle gemerkt" : "Bookmarked");
     }
 
     private void goToBookmark() {
         String v = store.get("reader.mark." + lessonId, "");
-        if (v.isEmpty()) { PremiumUi.toast(this, "No bookmark yet. Tap Mark to set one."); return; }
+        if (v.isEmpty()) { PremiumUi.toast(this, AppLanguage.german(this) ? "Noch keine Markierung. Stelle merken antippen." : "No bookmark yet. Tap Mark to set one."); return; }
         try { scroll.smoothScrollTo(0, Integer.parseInt(v)); } catch (NumberFormatException ignored) { /* Corrupt bookmark value: stay where the reader is. */ }
     }
 
@@ -482,6 +484,30 @@ public class EditorialReaderActivity extends Activity {
         page.addView(v, lp);
     }
 
+    /** Square hairline exhibit frame (no radius, no gold): the
+     *  framed scene/plaque grammar for hero, dock and closing. */
+    private android.graphics.drawable.GradientDrawable hairlineFrame() {
+        android.graphics.drawable.GradientDrawable d =
+                new android.graphics.drawable.GradientDrawable();
+        d.setColor(PremiumUi.DEEP);
+        d.setStroke(Math.max(1, PremiumUi.dp(this, 1)), PremiumUi.HAIRLINE);
+        return d;
+    }
+
+    /** Hero as framed artwork in the room: hairline frame + mat,
+     *  never full-bleed edge-to-edge, never a void (featurePhotoRes
+     *  falls back to hero_lesson). */
+    private View framedHero(View hero) {
+        LinearLayout frame = new LinearLayout(this);
+        frame.setOrientation(LinearLayout.VERTICAL);
+        frame.setTag("reader-hero-frame");
+        frame.setBackground(hairlineFrame());
+        int mat = PremiumUi.dp(this, 12);
+        frame.setPadding(mat, mat, mat, mat);
+        frame.addView(hero, new LinearLayout.LayoutParams(-1, -2));
+        return frame;
+    }
+
     private void fill() {
         page.removeAllViews();
         paragraphIndex = 0;
@@ -511,7 +537,8 @@ public class EditorialReaderActivity extends Activity {
             if (track != null) trackNum = track.optInt("num");
         }
         LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(-1, -2);
-        page.addView(heroOpener(lesson, trackNum, body), hlp);
+        hlp.setMargins(PremiumUi.dp(this, 20), PremiumUi.dp(this, 20), PremiumUi.dp(this, 20), 0);
+        page.addView(framedHero(heroOpener(lesson, trackNum, body)), hlp);
         // R2: reading metadata becomes a visual scene index, not an explanatory paragraph.
         JSONArray openingScenes = lesson.optJSONArray("scenes");
         if (openingScenes != null && openingScenes.length() > 1) {
@@ -523,22 +550,19 @@ public class EditorialReaderActivity extends Activity {
         // headline and its body, stacked over a separate notes instruction.
         // One quiet line now carries the anchored figures (scenes/minutes)
         // and the note affordance; nothing else is removed.
-        TextView notesHint = text(metaLine(lesson)
-                        + "  \u00B7  Tap a paragraph to add a note. Hold to highlight.",
-                TrequoTheme.TEXT_LABEL, INK_SOFT, Typeface.DEFAULT);
+        boolean deMeta = AppLanguage.german(this);
+        TextView notesHint = text(metaLine(lesson), TrequoTheme.TEXT_LABEL, INK_SOFT, Typeface.DEFAULT);
+        notesHint.setContentDescription(metaLine(lesson) + (deMeta
+                ? ". Absatz antippen für eine Notiz. Halten zum Markieren."
+                : ". Tap a paragraph to add a note. Hold to highlight."));
         notesHint.setLetterSpacing(0f);
         notesHint.setTag("reader-meta-line");
         add(notesHint, 10);
-        String outcome = lesson.optString("outcome", "").trim();
-        if (!outcome.isEmpty()) add(StudyReaderStage.featureHeader(this, "THE OUTCOME", StudyReaderStage.shortCaption(outcome), outcome, 0), 12);
-        JSONObject why = lesson.optJSONObject("whyItMatters");
-        String whyText = why == null ? "" : why.optString("text", "").trim();
-        if (!whyText.isEmpty()) {
-            add(StudyReaderStage.detail(this, "WHY IT MATTERS", whyText, whyText, false), 20);
-        }
+        // Above the fold is the framed scene + index + one meta line
+        // (<=25 visible words with the hero plaque); outcome/why/pull
+        // are the closing plaque after the scenes, not a text wall
+        // the reader must cross to reach the first scene.
         JSONArray points = lesson.optJSONArray("teachingPoints");
-        String pull = points == null ? "" : points.optString(0, "").trim();
-        if (!pull.isEmpty()) add(pullQuote(pull, body), 32);
         JSONArray scenes = lesson.optJSONArray("scenes");
         for (int i = 0; scenes != null && i < scenes.length(); i++) {
             JSONObject s = scenes.optJSONObject(i);
@@ -554,7 +578,7 @@ public class EditorialReaderActivity extends Activity {
                 anchor = StudyReaderStage.sceneStage(this, i + 1, scenes.length(), caption,
                         diagram, 380);
                 LinearLayout.LayoutParams stageParams = new LinearLayout.LayoutParams(-1, -2);
-                stageParams.setMargins(-PremiumUi.dp(this, 20), PremiumUi.dp(this, 36), -PremiumUi.dp(this, 20), 0);
+                stageParams.setMargins(PremiumUi.dp(this, 20), PremiumUi.dp(this, 36), PremiumUi.dp(this, 20), 0);
                 page.addView(anchor, stageParams);
             } else {
                 anchor = StudyReaderStage.featureHeader(this,
@@ -570,6 +594,15 @@ public class EditorialReaderActivity extends Activity {
                 addKnowledgeCheck(paragraphIndex - 1);
             }
         }
+        String outcome = lesson.optString("outcome", "").trim();
+        if (!outcome.isEmpty()) add(StudyReaderStage.featureHeader(this, AppLanguage.german(this) ? "DAS ERGEBNIS" : "THE OUTCOME", StudyReaderStage.shortCaption(outcome), outcome, 0), 32);
+        JSONObject why = lesson.optJSONObject("whyItMatters");
+        String whyText = why == null ? "" : why.optString("text", "").trim();
+        if (!whyText.isEmpty()) {
+            add(StudyReaderStage.detail(this, AppLanguage.german(this) ? "WARUM ES ZÄHLT" : "WHY IT MATTERS", whyText, whyText, false), 20);
+        }
+        String pull = points == null ? "" : points.optString(0, "").trim();
+        if (!pull.isEmpty()) add(pullQuote(pull, body), 32);
         if (points != null && points.length() > 1) {
             TextView cuesKicker = text(PremiumUi.sentenceCase("COACHING CUES"), TrequoTheme.TEXT_LABEL, TrequoTheme.TEXT_MUTED, Typeface.DEFAULT_BOLD);
             cuesKicker.setLetterSpacing(0f);
@@ -620,11 +653,11 @@ public class EditorialReaderActivity extends Activity {
             android.util.Log.w("TrequoReader", "Predict quiz unavailable: " + e.getClass().getSimpleName());
         }
         // The article closes back into the lesson: the one gold primary action on this
-        TextView back = text("\u2190  Back to the lesson", 15f, TrequoTheme.onAccent(), Typeface.DEFAULT_BOLD);
+        TextView back = text(AppLanguage.german(this) ? "\u2190  Zurück zur Lektion" : "\u2190  Back to the lesson", 15f, TrequoTheme.onAccent(), Typeface.DEFAULT_BOLD);
         back.setTag(TAG_BACK_TO_LESSON);
         back.setGravity(Gravity.CENTER);
-        back.setBackground(TrequoUi.withStates(TrequoUi.fill(this, TrequoTheme.accent(), 6, 0, 0)));
-        back.setMinHeight(PremiumUi.dp(this, 52));
+        back.setBackground(TrequoUi.withStates(TrequoUi.fill(this, TrequoTheme.accent(), 0, 0, 0)));
+        back.setMinHeight(PremiumUi.dp(this, 64));
         back.setContentDescription(back.getContext().getString(R.string.uiux_back_lesson));
         back.setClickable(true);
         TrequoA11y.buttonRole(back);
@@ -666,8 +699,8 @@ public class EditorialReaderActivity extends Activity {
             scroll.smoothScrollTo(0, target);
         });
         FrameLayout opener = LessonOpener.create(this, photoRes,
-                lesson.optString("track", "").toUpperCase(Locale.ROOT),
-                lesson.optString("title"), question, "Read the lesson", intoLesson);
+                PremiumUi.sentenceCase(lesson.optString("track", "")),
+                lesson.optString("title"), question, AppLanguage.german(this) ? "Lektion lesen" : "Read the lesson", intoLesson);
         opener.setTag(TAG_DARK);
         return opener;
     }
@@ -699,8 +732,10 @@ public class EditorialReaderActivity extends Activity {
         // padding stays on so descenders are never shaved.
         float fontScale = getResources().getConfiguration().fontScale;
         TextView title = text(lesson.optString("title"),
-                heroTitleSp(body, fontScale), IVORY, TrequoType.display(this));
+                heroTitleSpFor(lesson.optString("title"), body, fontScale), IVORY, TrequoType.display(this));
         title.setLineSpacing(0, 1.02f);
+        title.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+        title.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_BALANCED);
         title.setIncludeFontPadding(true);
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-1, -2);
         tlp.topMargin = PremiumUi.dp(this, 8);
@@ -725,6 +760,18 @@ public class EditorialReaderActivity extends Activity {
         return Math.round(470f + 90f * Math.min(1f, scale - 1f));
     }
 
+    /** DE compound guard: a long unbreakable word caps the hero
+     *  size so it wraps whole at 320dp, never mid-word. Pure. */
+    static float heroTitleSpFor(String title, float body, float fontScale) {
+        float sp = heroTitleSp(body, fontScale);
+        int longest = 0;
+        if (title != null) for (String w : title.trim().split("\\s+"))
+            longest = Math.max(longest, w.length());
+        if (longest > 18) return Math.min(sp, 30f);
+        if (longest > 14) return Math.min(sp, 34f);
+        return sp;
+    }
+
     static int wordCount(String s) {
         String t = s == null ? "" : s.trim();
         return t.isEmpty() ? 0 : t.split("\\s+").length;
@@ -742,7 +789,9 @@ public class EditorialReaderActivity extends Activity {
         JSONObject why = lesson.optJSONObject("whyItMatters");
         if (why != null) words += wordCount(why.optString("text"));
         int minutes = Math.max(1, Math.round(words / 200f));
-        return (n == 1 ? "1 scene" : n + " scenes") + "  \u00b7  " + minutes + " min read";
+        return AppLanguage.german(this)
+                ? (n == 1 ? "1 Szene" : n + " Szenen") + "  \u00b7  " + minutes + " Min. Lesezeit"
+                : (n == 1 ? "1 scene" : n + " scenes") + "  \u00b7  " + minutes + " min read";
     }
 
     /** Fresh R2 pull-quote: display typography as the graphic, no legacy article furniture. */
@@ -750,7 +799,8 @@ public class EditorialReaderActivity extends Activity {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(PremiumUi.dp(this, 20), PremiumUi.dp(this, 24), PremiumUi.dp(this, 20), PremiumUi.dp(this, 24));
-        box.setBackgroundColor(PremiumUi.DEEP);
+        box.setBackground(hairlineFrame());
+        box.setTag("reader-pull-quote-plaque");
         // Quiet sentence-case label, untracked (was a tracked caps kicker);
         // the gold rule below is the one gold mark on this block.
         TextView principleLabel = text(PremiumUi.sentenceCase("CORE PRINCIPLE"),
@@ -766,7 +816,7 @@ public class EditorialReaderActivity extends Activity {
         qp.topMargin = PremiumUi.dp(this, 12);
         box.addView(q, qp);
         View rule = new View(this);
-        rule.setBackgroundColor(PremiumUi.GOLD);
+        rule.setBackgroundColor(PremiumUi.CREAM);
         LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(PremiumUi.dp(this, 72), PremiumUi.dp(this, 3));
         rp.topMargin = PremiumUi.dp(this, 18);
         box.addView(rule, rp);

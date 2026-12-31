@@ -72,10 +72,18 @@ public class PlaybackStepControlsTest {
                 previous.getContentDescription())
                 .endsWith(", first phase"));
 
+        // Board19: a step glides through the pose blend --
+        // destination is the active phase at once, the pose
+        // on screen is between phases until it lands.
         HubSmokeSupport.tap(next);
         assertFalse(b.isPlaying());
+        assertTrue("step glides, no jump cut", b.isGliding());
+        assertEquals(1, b.activePhase());
+        assertTrue(b.playbackPosition() < 1f);
+        b.finishPhaseGlide();
         assertEquals(1f, b.playbackPosition(), 0.0001f);
         HubSmokeSupport.tap(next);
+        b.finishPhaseGlide();
         assertEquals(2f, b.playbackPosition(), 0.0001f);
         assertFalse(next.isEnabled());
         assertTrue(String.valueOf(next.getContentDescription())
@@ -84,8 +92,10 @@ public class PlaybackStepControlsTest {
         assertEquals(2f, b.playbackPosition(), 0.0001f);
 
         HubSmokeSupport.tap(previous);
+        b.finishPhaseGlide();
         assertEquals(1f, b.playbackPosition(), 0.0001f);
         HubSmokeSupport.tap(previous);
+        b.finishPhaseGlide();
         assertEquals(0f, b.playbackPosition(), 0.0001f);
         assertFalse(previous.isEnabled());
         HubSmokeSupport.tap(previous);
@@ -93,8 +103,11 @@ public class PlaybackStepControlsTest {
 
         b.seekPlayback(1.6f);
         HubSmokeSupport.tap(next);
+        assertTrue("glide from fractional blend", b.isGliding());
+        b.finishPhaseGlide();
         assertEquals(2f, b.playbackPosition(), 0.0001f);
         HubSmokeSupport.tap(previous);
+        b.finishPhaseGlide();
         assertEquals(1f, b.playbackPosition(), 0.0001f);
         assertFalse(b.isPlaying());
     }
@@ -115,6 +128,9 @@ public class PlaybackStepControlsTest {
         assertTrue(b.isPlaying());
         HubSmokeSupport.tap(restart);
         assertFalse(b.isPlaying());
+        assertTrue("restart glides home", b.isGliding());
+        assertEquals(0, b.activePhase());
+        b.finishPhaseGlide();
         assertEquals(0f, b.playbackPosition(), 0.0001f);
     }
 

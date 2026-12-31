@@ -177,7 +177,7 @@ public class CoachKExhibitRedesignTest {
         assertTrue(CoachKScreen.stateLine(false, true)
                 .contains("room 01"));
         assertTrue(CoachKScreen.stateLine(false, false)
-                .contains("not set up yet"));
+                .contains("not set up"));
         assertTrue(CoachKScreen.stateLine(false, false)
                 .contains("room 04"));
         assertTrue(CoachKScreen.stateLine(true, true)
@@ -187,7 +187,7 @@ public class CoachKExhibitRedesignTest {
         assertFalse(CoachKScreen.stateLine(true, false)
                 .contains("not set up"));
         assertTrue(CoachKScreen.stateLine(true, true)
-                .contains("nichts"));
+                .contains("Raum 01"));
     }
 
     @Test
@@ -463,6 +463,44 @@ public class CoachKExhibitRedesignTest {
                 .contains("nicht eingerichtet"));
         assertFalse(CoachKScreen.challengeLabel(true, false)
                 .contains("not set up"));
+    }
+
+    @Test
+    public void firstWallStatePlaqueRevealCoachk19() {
+        // Entrance wall <=25 words whole, EN+DE, ready or
+        // not; index one word per room, no EN leak in DE.
+        for (boolean german : new boolean[]{false, true})
+            for (boolean ready : new boolean[]{false, true})
+                assertTrue("entrance words " + german + ready,
+                        CoachKScreen.entranceWords(german, ready)
+                                <= 25);
+        assertEquals("Ask", CoachKScreen.indexLabel(false, 1));
+        assertEquals("Set up", CoachKScreen.indexLabel(false, 4));
+        assertEquals("Fragen", CoachKScreen.indexLabel(true, 1));
+        assertFalse(CoachKScreen.indexLabel(true, 3)
+                .contains("Memory"));
+        // Offline plaque says nothing sent, EN+DE; live is
+        // gated wording, never a fake reply promise.
+        assertTrue(CoachKScreen.tutorStateLabel(false, false)
+                .contains("nothing sent"));
+        assertTrue(CoachKScreen.tutorStateLabel(true, false)
+                .contains("nichts wird gesendet"));
+        assertFalse(CoachKScreen.tutorStateLabel(true, false)
+                .contains("nothing"));
+        assertEquals("Live tutor",
+                CoachKScreen.tutorStateLabel(false, true));
+        // Reveal poses move and rest: legible start, small
+        // rise, reduced motion rests at once.
+        assertTrue(CoachKScreen.REVEAL_FROM_ALPHA > 0f
+                && CoachKScreen.REVEAL_FROM_ALPHA < 1f);
+        assertEquals(8, CoachKScreen.REVEAL_RISE_DP);
+        assertEquals(180L, CoachKScreen.revealSettleMs(false));
+        assertEquals(0L, CoachKScreen.revealSettleMs(true));
+        // Short state lines keep the next room named.
+        assertTrue(CoachKScreen.stateLine(false, false)
+                .contains("room 04"));
+        assertTrue(CoachKScreen.stateLine(true, false)
+                .contains("Raum 04"));
     }
 
     @Test

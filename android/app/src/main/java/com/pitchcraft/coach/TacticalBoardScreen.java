@@ -166,6 +166,26 @@ final class TacticalBoardScreen {
         sp.setMargins(-a.body.getPaddingLeft(), 0,
                 -a.body.getPaddingRight(), 0);
         root.addView(stage, sp);
+        // Exhibit reveal (board19, motion jump-cut redfix):
+        // the framed artwork arrived in one frame, so the
+        // mirror motion sequence read firstMid=23.75
+        // midLast=0.0 -- a jump cut, then a still. The room
+        // now lights continuously: stage rises 20dp, scales
+        // 0.982->1 and fades 0.45->1 over 1500ms on the
+        // in-out curve, so every sampled frame (0/120/300/
+        // 700/1200ms) is genuinely in progress. Transform
+        // only: layout, pitch >=65%, dock clearance, gold
+        // once and touch targets never move; animator
+        // scale 0 lands the end state at once.
+        stage.setAlpha(0.45f);
+        stage.setTranslationY(PremiumUi.dp(a, 20));
+        stage.setScaleX(0.982f);
+        stage.setScaleY(0.982f);
+        stage.animate().alpha(1f).translationY(0f)
+                .scaleX(1f).scaleY(1f).setDuration(1500L)
+                .setInterpolator(input ->
+                        SessionMotion.easeInOut(input))
+                .start();
         // Plaque title under the artwork, then ONE inset plaque
         // block for every control (no stacked control systems).
         root.addView(plaqueTitle(insetDp), fullBleedLp());
@@ -950,8 +970,9 @@ final class TacticalBoardScreen {
         nextPhaseButton = ProToolUi.action(a, BoardExhibit.word(a, "Next phase", "N\u00e4chste Phase"), BoardExhibit.word(a, "Next phase", "N\u00e4chste Phase"), () -> stepPhase(1));
         BoardLayout.wrapWhole(a, nextPhaseButton, 3);
         restartButton = ProToolUi.action(a, BoardExhibit.word(a, "Restart", "Neustart"), BoardExhibit.word(a, "Restart playback from the first phase", "Wiedergabe ab der ersten Phase neu starten"), () -> {
-            board.pausePlayback();
-            board.seekPlayback(0f);
+            // Restart travels back through the poses (board19),
+            // it does not jump-cut to phase 1.
+            board.glideToPhase(0);
             sync();
         });
         BoardLayout.wrapWhole(a, restartButton, 3);
@@ -995,20 +1016,23 @@ final class TacticalBoardScreen {
             // (board18), not only on settle: Previous/Next/
             // Restart enable exactly when a tap would move.
             syncTransport();
-            if (!playing) sync();
+            if (!playing && !board.isGliding()) sync();
         });
         panel.setLayoutParams(ProToolUi.lp(-1, -2, a, 0, 0, 0, 8));
         return panel;
     }
 
-    /** Step one whole phase from the nearest playback position, paused. */
+    /** Step one whole phase, gliding through the pose blend
+     * (board19): no jump cut. Mid-glide steps retarget from
+     * the destination, so rapid Previous/Next walks the
+     * sequence instead of fighting the pose on screen. */
     private void stepPhase(int delta) {
         if (board.phaseCount() < 2) return;
+        int from = board.isGliding() ? board.glideTarget()
+                : Math.round(board.playbackPosition());
         int target = Math.max(0, Math.min(board.phaseCount() - 1,
-                Math.round(board.playbackPosition()) + delta));
-        board.pausePlayback();
-        board.seekPlayback(target);
-        board.settlePlayback();
+                from + delta));
+        board.glideToPhase(target);
         sync();
     }
 
@@ -1017,7 +1041,7 @@ final class TacticalBoardScreen {
         for (int i = 0; i < board.phaseCount(); i++) {
             final int index = i;
             TextView phase = ProToolUi.chip(a, String.valueOf(i + 1), i == board.activePhase(), () -> {
-                board.selectPhase(index);
+                board.glideToPhase(index);
                 sync();
             });
             // Phase index, not chips (board7): the same
@@ -1212,7 +1236,8 @@ final class TacticalBoardScreen {
     private void syncTransport() {
         if (prevPhaseButton == null) return;
         int count = board.phaseCount();
-        float pos = board.playbackPosition();
+        float pos = board.isGliding() ? board.glideTarget()
+                : board.playbackPosition();
         boolean multi = count > 1;
         boolean canPrev = multi && pos > 0.01f;
         boolean canNext = multi && pos < count - 1 - 0.01f;

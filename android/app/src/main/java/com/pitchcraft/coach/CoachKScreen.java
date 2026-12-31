@@ -230,6 +230,17 @@ final class CoachKScreen {
         // entry 16 > row 12 > item 8 > label 4) and two
         // leadings (reading 1.45, wall 1.35) govern every
         // room, exhibit, stage, entry and paragraph.
+        // Coachk19 whole-family (first wall, state plaque,
+        // reveal poses): the entrance was a 27-33 word state
+        // paragraph over five full-title index rows -- over
+        // the 25-word fold budget before room 01 -- offline
+        // and error words stood as loose paragraphs, and no
+        // surface moved. Now the entrance is one exhibit
+        // threshold (short serif state line, one-word index,
+        // <=25 words whole, EN+DE), live/offline/error all
+        // hang as labelled plaques with no gold, and every
+        // wall plus the reply/error plaques settle in with
+        // one reveal pose that always rests at alpha 1.
         paintEntrance(german);
         // Coachk10 whole-family (gallery plan, one wall per
         // room): the open gallery was a long undifferentiated
@@ -311,23 +322,123 @@ final class CoachKScreen {
      *  whole gallery below stands open. Pure copy pin below. */
     static String stateLine(boolean german, boolean ready) {
         if (german) return ready
-                ? "Coach K ist eingerichtet. Frage in Raum 01, "
-                        + "verteidige in der Viva in Raum 02. Alles "
-                        + "darunter steht offen \u2014 scrolle, nichts "
-                        + "ist eingeklappt."
-                : "Coach K ist noch nicht eingerichtet. Die Lesart "
-                        + "darunter wird auf diesem Ger\u00e4t berechnet; "
-                        + "richte deinen Endpunkt in Raum 04 ein. Alles "
-                        + "darunter steht offen \u2014 scrolle, nichts "
-                        + "ist eingeklappt.";
+                ? "Coach K ist eingerichtet. Frage in Raum 01."
+                : "Coach K ist noch nicht eingerichtet. "
+                        + "Einrichtung in Raum 04.";
         return ready
-                ? "Coach K is set up. Ask in room 01, defend in the "
-                        + "viva in room 02. Everything below stands "
-                        + "open \u2014 scroll, nothing is folded away."
-                : "Coach K is not set up yet. The reading below is "
-                        + "computed on this device; set up your "
-                        + "endpoint in room 04. Everything below stands "
-                        + "open \u2014 scroll, nothing is folded away.";
+                ? "Coach K is set up. Ask in room 01."
+                : "Coach K is not set up. Set up in room 04.";
+    }
+
+    /** One-word gallery index (coachk19): the plan reads as
+     *  numerals + one word per room; the full room title
+     *  stays the row's TalkBack name. Pure pin. */
+    static String indexLabel(boolean german, int room) {
+        if (german) switch (room) {
+            case 1: return "Fragen";
+            case 2: return "Viva";
+            case 3: return "Ged\u00e4chtnis";
+            case 4: return "Einrichten";
+            default: return "Heute";
+        }
+        switch (room) {
+            case 1: return "Ask";
+            case 2: return "Viva";
+            case 3: return "Memory";
+            case 4: return "Set up";
+            default: return "Today";
+        }
+    }
+
+    /** Words on the whole entrance wall (coachk19): state
+     *  label + state line + plan label + five index rows.
+     *  Budget <=25 in both languages, ready or not. */
+    static int entranceWords(boolean german, boolean ready) {
+        int words = wordCount(german ? "Stand" : "State")
+                + wordCount(stateLine(german, ready))
+                + wordCount(galleryPlanLabel(german));
+        for (int n = 1; n <= 5; n++)
+            words += wordCount("0" + n + " " + indexLabel(german, n));
+        return words;
+    }
+
+    static int wordCount(String text) {
+        int words = 0;
+        for (String part : text.trim().split("\\s+"))
+            if (!part.isEmpty() && !"\u2192".equals(part)
+                    && !"\u00b7".equals(part)) words++;
+        return words;
+    }
+
+    /** Tutor state plaque label (coachk19): live is gated
+     *  on the owner's own endpoint; offline says nothing
+     *  is sent. No gold on a state plaque, ever. Pure pin. */
+    static String tutorStateLabel(boolean german, boolean ready) {
+        if (german) return ready ? "Live-Tutor"
+                : "Offline \u2014 nichts wird gesendet";
+        return ready ? "Live tutor" : "Offline \u2014 nothing sent";
+    }
+
+    /** Reveal pose (coachk19): every wall settles from a
+     *  legible raised pose to rest; reduced motion rests
+     *  at once, never a dim captured frame. Pure pins. */
+    static final float REVEAL_FROM_ALPHA = 0.55f;
+    static final int REVEAL_RISE_DP = 8;
+    static long revealSettleMs(boolean reducedMotion) {
+        return reducedMotion ? 0L : 180L;
+    }
+
+    /** Settle one newly hung wall/plaque, forced to rest
+     *  by a posted fallback so a cancelled animator can
+     *  never leave it dim or offset (poses move, end rest). */
+    private void revealSettle(View view) {
+        long ms = revealSettleMs(TrequoTheme.reduceMotion(a));
+        view.animate().cancel();
+        if (ms == 0L) {
+            view.setAlpha(1f);
+            view.setTranslationY(0f);
+            return;
+        }
+        view.setAlpha(REVEAL_FROM_ALPHA);
+        view.setTranslationY(PremiumUi.dp(a, REVEAL_RISE_DP));
+        view.animate().alpha(1f).translationY(0f)
+                .setDuration(ms).start();
+        view.postDelayed(() -> {
+            view.animate().cancel();
+            view.setAlpha(1f);
+            view.setTranslationY(0f);
+        }, ms + 40L);
+    }
+
+    /** Hang consequential state words as a labelled plaque
+     *  (coachk19): hairline over quiet label over the words,
+     *  lavender only -- offline/error is a plaque on the
+     *  wall, not a loose paragraph, and never gold. The
+     *  words keep their own tag and live region. */
+    private LinearLayout statePlaque(String label, String tag,
+            View words) {
+        LinearLayout plaque = new LinearLayout(a);
+        plaque.setOrientation(LinearLayout.VERTICAL);
+        plaque.setTag(tag);
+        plaque.setPadding(PremiumUi.dp(a, ROW_INSET_DP),
+                PremiumUi.dp(a, ROW_AIR_DP),
+                PremiumUi.dp(a, ROW_INSET_DP),
+                PremiumUi.dp(a, ROW_AIR_DP));
+        View rule = new View(a);
+        rule.setBackgroundColor(PremiumUi.LABEL_MUTED_LAVENDER);
+        plaque.addView(rule, new LinearLayout.LayoutParams(-1,
+                Math.max(1, PremiumUi.dp(a, 1))));
+        TextView head = TrequoUi.text(a, label,
+                TrequoTheme.TEXT_LABEL, labelInk(), true);
+        head.setTag(tag + "-label");
+        LinearLayout.LayoutParams headParams =
+                new LinearLayout.LayoutParams(-1, -2);
+        headParams.topMargin = PremiumUi.dp(a, ITEM_GAP_DP);
+        headParams.bottomMargin = PremiumUi.dp(a, LABEL_GAP_DP);
+        plaque.addView(head, headParams);
+        plaque.addView(words);
+        revealSettle(plaque);
+        return plaque;
     }
 
     /** The entrance plaque (coachk14): state in words and the
@@ -345,7 +456,9 @@ final class CoachKScreen {
         plaque.addView(stateLabel);
         TextView line = wallText(text(a,
                 stateLine(german, configured()),
-                TrequoTheme.TEXT_BODY, TrequoTheme.TEXT, false));
+                EXHIBIT_HEAD_SP, TrequoTheme.TEXT, true));
+        line.setTypeface(TrequoType.headlineUpright(a));
+        line.setIncludeFontPadding(false);
         line.setTag("coach-state-line");
         plaque.addView(line);
         LinearLayout index = new LinearLayout(a);
@@ -364,13 +477,16 @@ final class CoachKScreen {
         for (int n = 1; n <= 5; n++) {
             final int room = n;
             String title = MockCoach.sectionTitle(room, german);
-            Button row = plaqueButton(button(a, title + " \u2192",
+            Button row = plaqueButton(button(a,
+                    "0" + room + " \u00b7 " + indexLabel(german, room)
+                            + " \u2192",
                     false, () -> {
                         scrollToSection(roomWalls[room]);
                         TrequoA11y.announce(body, german
                                 ? "Raum 0" + room + "."
                                 : "Room 0" + room + ".");
                     }), false);
+            row.setSingleLine(true);
             row.setTag("coach-index-0" + room);
             row.setContentDescription((german ? "Zu " : "Go to ")
                     + title);
@@ -378,6 +494,7 @@ final class CoachKScreen {
         }
         plaque.addView(index);
         body.addView(plaque);
+        revealSettle(plaque);
     }
 
     /** Entrance plan label (coachk14). Pure pin. */
@@ -445,6 +562,7 @@ final class CoachKScreen {
         roomHost = wall;
         try { build.run(); } finally { roomHost = previous; }
         paintRoomFoot(wall, number, german);
+        revealSettle(wall);
         return wall;
     }
 
@@ -1232,17 +1350,21 @@ final class CoachKScreen {
         // different sentences. The tracked CoachAsk below keeps it current.
         final TextView statusView = TrequoA11y.liveRegion(text(a, configured()
                 ? tr("Coach K is ready — ask below.", "Coach K ist bereit — frage unten.")
-                : tr("Coach K is not set up, so nothing is sent and there is no reply. The worked example, your attempt and revision still save on this device.",
-                        "Coach K ist nicht eingerichtet, also wird nichts gesendet und es gibt keine Antwort. Das Beispiel, dein Versuch und deine Revision werden trotzdem auf diesem Gerät gespeichert."),
+                : tr("Not set up: nothing is sent, no reply. Your work below still saves on this device.",
+                        "Nicht eingerichtet: nichts wird gesendet, keine Antwort. Deine Arbeit unten speichert weiter auf diesem Gerät."),
                 TrequoTheme.TEXT_BODY,
                 statusIsWarning(configured())
                         ? TrequoTheme.WARNING : TrequoTheme.TEXT_SECONDARY, false));
         statusView.setTag("coach-ask-status");
+        // Coachk19: live/offline hangs as one labelled
+        // plaque; the set-up row joins it when offline.
+        LinearLayout tutorPlaque = statePlaque(
+                tutorStateLabel(AppLanguage.german(a), configured()),
+                "coach-tutor-state-plaque", statusView);
         LinearLayout.LayoutParams statusParams =
                 new LinearLayout.LayoutParams(-1, -2);
         statusParams.topMargin = PremiumUi.dp(a, ROW_AIR_DP);
-        statusParams.bottomMargin = PremiumUi.dp(a, LABEL_GAP_DP);
-        column.addView(statusView, statusParams);
+        column.addView(tutorPlaque, statusParams);
         if (!configured()) {
             // Coachk5: last secondaryButton in the family -> plaque row.
             android.widget.Button setupCta = plaqueButton(button(a,
@@ -1250,7 +1372,7 @@ final class CoachKScreen {
                     false, this::scrollToAsk), false);
             setupCta.setTag("coachk-setup-cta");
             setupCta.setContentDescription(tr("Set up Coach K", "Coach K einrichten"));
-            column.addView(setupCta);
+            tutorPlaque.addView(setupCta);
         }
         final java.util.function.Consumer<CoachKAvailability.State> setStatus = state -> {
             statusView.setText(a.getString(
@@ -1417,7 +1539,9 @@ final class CoachKScreen {
                                                     + "schreibe Versuch und Revision unten."),
                                             TrequoTheme.TEXT_BODY, TrequoTheme.WARNING, false);
                                     empty.setTag("coach-ask-empty");
-                                    passageHost.addView(empty);
+                                    passageHost.addView(statePlaque(
+                                            tr("No reply", "Keine Antwort"),
+                                            "coach-error-plaque", empty));
                                     TrequoA11y.announce(passageHost, tr(
                                             "Coach K sent an empty reply. Nothing was saved; try again.",
                                             "Coach K sendete eine leere Antwort. Nichts gespeichert; versuche es erneut."));
@@ -1447,7 +1571,10 @@ final class CoachKScreen {
                                                 + "um es erneut zu versuchen; Versuch und Revision unten speichern weiter lokal."),
                                         TrequoTheme.TEXT_BODY, TrequoTheme.WARNING, false));
                                 unavailable.setTag("coach-ask-unavailable");
-                                passageHost.addView(unavailable);
+                                passageHost.addView(statePlaque(
+                                        tr("Offline \u2014 nothing sent",
+                                                "Offline \u2014 nichts wird gesendet"),
+                                        "coach-error-plaque", unavailable));
                             });
                     } catch (RuntimeException e) {
                         // A synchronous failure must not leave the ask gate
@@ -1463,7 +1590,10 @@ final class CoachKScreen {
                                         + "um es erneut zu versuchen; Versuch und Revision unten speichern weiter lokal."),
                                 TrequoTheme.TEXT_BODY, TrequoTheme.WARNING, false));
                         syncUnavailable.setTag("coach-ask-unavailable");
-                        passageHost.addView(syncUnavailable);
+                        passageHost.addView(statePlaque(
+                                tr("Offline \u2014 nothing sent",
+                                        "Offline \u2014 nichts wird gesendet"),
+                                "coach-error-plaque", syncUnavailable));
                     }
                 };
         // Coachk16: the room's commit row is named like
@@ -1542,6 +1672,7 @@ final class CoachKScreen {
         box.addView(aiLabel, aiParams);
         box.setContentDescription(tr("Coach K column, AI-generated and unverified. ",
                 "Coach-K-Kolumne, KI-generiert und ungeprüft. ") + reply);
+        revealSettle(box);
         return box;
     }
 

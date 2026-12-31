@@ -90,6 +90,12 @@ final class PitchBoardView extends View {
     private JSONObject workflow = new JSONObject();
     private boolean playing, loop;
     private float playPos;
+    // Board19 pose glide: stepping used to seek+settle in one
+    // frame (jump cut, mirror motion seq midLast=0.0). A step
+    // now travels through the same phase blend playback uses.
+    private boolean gliding;
+    private float glideFrom, glideTo;
+    private long glideStartNanos, glideDurationMs;
     private float speed = 1f;
     private long lastFrameNanos;
     private long lastNotifyNanos;
@@ -775,6 +781,7 @@ final class PitchBoardView extends View {
         draft = false;
         dragging = false;
         clearSelection();
+        gliding = false;
         playing = true;
         lastFrameNanos = 0;
         frame = buildFrame(playPos);
@@ -787,15 +794,73 @@ final class PitchBoardView extends View {
 
     /** Pauses on the current pose. The stored phase is not changed until settle() or stopPlayback(). */
     void pausePlayback() {
+        if (gliding) { finishPhaseGlide(); return; }
         if (!playing) return;
         playing = false;
         removeCallbacks(ticker);
         notifyPlayback();
     }
 
+    boolean isGliding() { return gliding; }
+
+    int glideTarget() { return Math.round(glideTo); }
+
+    /**
+     * Travel to a phase through the pose blend instead of
+     * jump-cutting (board19). The stored active phase is the
+     * target at once (index, caption and boundary truth read
+     * the destination), while the framed pose glides from the
+     * current position -- fractional mid-playback included --
+     * over ~700ms per phase on the one easing curve, then
+     * settles and unlocks editing. Retargeting mid-glide
+     * starts from the pose on screen, never from a stale end.
+     */
+    void glideToPhase(int target) {
+        if (phases.length() < 2) return;
+        target = Math.max(0, Math.min(phases.length() - 1, target));
+        float from = playbackPosition();
+        playing = false;
+        removeCallbacks(ticker);
+        phaseIndex = target;
+        clearSelection();
+        persist();
+        notifyChanged();
+        if (Math.abs(target - from) < 0.001f) {
+            gliding = false;
+            frame = null;
+            playPos = target;
+            notifyPlayback();
+            invalidate();
+            return;
+        }
+        gliding = true;
+        glideFrom = from;
+        glideTo = target;
+        glideStartNanos = System.nanoTime();
+        glideDurationMs = Math.max(450L, Math.min(1600L,
+                Math.round(700f * Math.abs(target - from))));
+        playPos = from;
+        frame = buildFrame(playPos);
+        notifyPlayback();
+        invalidate();
+        postOnAnimation(ticker);
+    }
+
+    /** Land the glide on its target now (detach, pause, edit). */
+    void finishPhaseGlide() {
+        if (!gliding) return;
+        gliding = false;
+        removeCallbacks(ticker);
+        playPos = glideTo;
+        frame = null;
+        notifyPlayback();
+        invalidate();
+    }
+
     /** Leaves playback and returns to the stored active phase. */
     void stopPlayback() {
         boolean was = playing || frame != null;
+        gliding = false;
         playing = false;
         removeCallbacks(ticker);
         frame = null;
@@ -816,6 +881,7 @@ final class PitchBoardView extends View {
     /** Scrub: position 0..phaseCount-1 (fractional shows the blend). Pauses playback. */
     void seekPlayback(float position) {
         if (phases.length() < 2) return;
+        gliding = false;
         playing = false;
         removeCallbacks(ticker);
         playPos = Float.isNaN(position) ? 0f : Math.max(0f, Math.min(phases.length() - 1, position));
@@ -825,6 +891,21 @@ final class PitchBoardView extends View {
     }
 
     private void tick() {
+        if (gliding) {
+            float u = (System.nanoTime() - glideStartNanos)
+                    / (glideDurationMs * 1_000_000f);
+            if (u >= 1f) { finishPhaseGlide(); return; }
+            playPos = glideFrom + (glideTo - glideFrom)
+                    * SessionMotion.easeInOut(u);
+            frame = buildFrame(playPos);
+            if (System.nanoTime() - lastNotifyNanos >= 100_000_000L) {
+                lastNotifyNanos = System.nanoTime();
+                notifyPlayback();
+            }
+            invalidate();
+            postOnAnimation(ticker);
+            return;
+        }
         if (!playing) return;
         long now = System.nanoTime();
         float dt = lastFrameNanos == 0 ? 0f : (now - lastFrameNanos) / 1e9f;

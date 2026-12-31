@@ -866,6 +866,57 @@ public class BoardExhibitRedesignTest {
                 ((View) restart.getParent()).isClickable());
     }
 
+    @Test public void motionContinuousNoJumpCut() {
+        // Board19: mirror motion seq board-step failed
+        // firstMid=23.75 midLast=0.0 (jump cut, then still).
+        // Entry: the exhibit stage carries the reveal tag
+        // and transform-only motion; stepping glides the
+        // pose continuously to its destination, boundary
+        // truth reads the destination while travelling,
+        // gold stays on the rail tab only.
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("board");
+        PitchBoardView board = null;
+        View stage = null;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            if (v instanceof PitchBoardView) {
+                board = (PitchBoardView) v;
+            }
+            if ("board-exhibit-stage".equals(v.getTag())) {
+                stage = v;
+            }
+        }
+        HubSmokeSupport.nonNull("board", board);
+        HubSmokeSupport.nonNull("exhibit stage", stage);
+        while (board.phaseCount() < 3) {
+            HubSmokeSupport.nonNull("add phase",
+                    findText(a, "+ Phase")).performClick();
+        }
+        board.selectPhase(0);
+        TextView next = HubSmokeSupport.nonNull("next",
+                findText(a, "Next phase"));
+        next.performClick();
+        assertTrue("step glides", board.isGliding());
+        assertEquals("destination active at once",
+                1, board.activePhase());
+        assertTrue("pose between phases",
+                board.playbackPosition() < 1f);
+        // Rapid second step retargets from destination.
+        next.performClick();
+        assertEquals(2, board.glideTarget());
+        TextView nextAfter = HubSmokeSupport.nonNull("next",
+                findText(a, "Next phase"));
+        assertTrue("next dead at destination",
+                !nextAfter.isEnabled());
+        assertTrue(String.valueOf(
+                nextAfter.getContentDescription())
+                .endsWith(", last phase"));
+        board.finishPhaseGlide();
+        assertEquals(2f, board.playbackPosition(), 0.0001f);
+        assertTrue("editing unlocked after glide",
+                !board.isPlaybackPoseShown());
+    }
+
     private static void collect(View v, java.util.List<View> out) {
         out.add(v);
         if (v instanceof android.view.ViewGroup) {

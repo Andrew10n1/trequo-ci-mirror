@@ -1259,4 +1259,74 @@ public class MatchLabSimulatorExhibitTest {
                 room.getMeasuredHeight() > 0);
         assertPlaqueGrammar(room, "film-room-320xl-de");
     }
+
+    @Test public void chainWordsEnDeWholeWithin25Words() {
+        for (boolean german : new boolean[]{false, true}) {
+            String chain = MatchLabExhibit.chainWord("chainLabel", german)
+                    + " " + MatchLabExhibit.chainWord("chainBody", german);
+            String cap = MatchLabExhibit.chainWord(
+                    "capabilityLabel", german) + " "
+                    + MatchLabExhibit.chainWord("capabilityBody", german);
+            assertTrue("chain <=25 words",
+                    chain.trim().split("\\s+").length <= 25);
+            assertTrue("capability <=25 words",
+                    cap.trim().split("\\s+").length <= 25);
+        }
+        assertTrue(MatchLabExhibit.chainWord("chainBody", false)
+                .contains("Game Lab simulation"));
+        assertTrue(MatchLabExhibit.chainWord("chainBody", false)
+                .contains("feedback revises both"));
+        assertTrue(MatchLabExhibit.chainWord("chainBody", true)
+                .contains("Game-Lab-Simulation"));
+        assertTrue(MatchLabExhibit.chainWord("capabilityBody", false)
+                .contains("withheld where none does"));
+        assertTrue(MatchLabExhibit.chainWord("capabilityBody", true)
+                .contains("sonst zur\u00fcckgehalten"));
+    }
+
+    @Test public void chainStripAboveFiguresCapabilityVisible() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout room = MatchLabExhibit.plaque(c);
+        room.addView(MatchLabExhibit.displayHead(c, "Analyse"));
+        room.addView(MatchLabExhibit.chainStrip(c, false));
+        room.addView(MatchLabExhibit.uncertaintyPlaque(c, false, null));
+        room.addView(MatchLabExhibit.capabilityPlaque(c, false));
+        room.addView(MatchLabExhibit.dataRow(c, "Shots", "3"));
+        assertPlaqueGrammar(room, "chain-room");
+        int chainAt = -1, capAt = -1, dataAt = -1, at = 0;
+        for (View v : all(room)) {
+            if ("matchlab-chain-strip".equals(v.getTag())
+                    && chainAt < 0) chainAt = at;
+            if ("matchlab-capability-plaque".equals(v.getTag())
+                    && capAt < 0) capAt = at;
+            if ("matchlab-data-row".equals(v.getTag()) && dataAt < 0) {
+                dataAt = at;
+            }
+            at++;
+        }
+        assertTrue("chain above figures",
+                chainAt >= 0 && chainAt < dataAt);
+        assertTrue("capability above figures",
+                capAt >= 0 && capAt < dataAt);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp", fontScale = 2.0f)
+    public void chainStripSurvives320XlDe() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout room = MatchLabExhibit.plaque(c);
+        room.addView(MatchLabExhibit.displayHead(c, "Analyse"));
+        room.addView(MatchLabExhibit.chainStrip(c, true));
+        room.addView(MatchLabExhibit.uncertaintyPlaque(c, true, null));
+        room.addView(MatchLabExhibit.capabilityPlaque(c, true));
+        room.measure(View.MeasureSpec.makeMeasureSpec(
+                        Math.round(320 * c.getResources()
+                                .getDisplayMetrics().density),
+                        View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0,
+                        View.MeasureSpec.UNSPECIFIED));
+        assertTrue("320XL DE chain room has height",
+                room.getMeasuredHeight() > 0);
+        assertPlaqueGrammar(room, "chain-room-320xl-de");
+    }
 }
