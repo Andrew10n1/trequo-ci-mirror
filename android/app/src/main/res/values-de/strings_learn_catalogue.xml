@@ -164,4 +164,57 @@
     <string name="learn_catalogue_feed_status_saved_checking">Gespeicherte Artikel werden angezeigt%1$s — neue Geschichten werden geprüft…</string>
     <string name="learn_catalogue_feed_status_saved">Gespeicherte Artikel werden angezeigt%1$s.</string>
     <string name="learn_catalogue_feed_status_updated">Aktualisiert: %1$s.</string>
+    <!-- German residual4 (2026-12-31): article mission + reading
+         room chrome that was hardcoded English in LearnHub
+         startMission/renderMissionSections/renderReadingRoom
+         + ArticleMission stage/worked/starters/rubric/prompt;
+         DE in values-de. -->
+    <string name="learn_catalogue_mission_back_feed">← Coaching-Feed</string>
+    <string name="learn_catalogue_mission_title">Artikel-Mission</string>
+    <string name="learn_catalogue_mission_competency">Kompetenz: %1$s</string>
+    <string name="learn_catalogue_mission_worked_title">Extraktionsbeispiel</string>
+    <string name="learn_catalogue_mission_predict_title">Bevor du ihn öffnest — deine Vorhersage</string>
+    <string name="learn_catalogue_mission_predict_body">Welches Prinzip wird er vertreten? Ein Satz, in deinen Worten. Du prüfst ihn am Artikel, dann extrahierst und wendest du an. Anerkennung gibt es für Extraktion und Anwendung — nie für „Artikel gemeistert“.</string>
+    <string name="learn_catalogue_mission_predict_hint">Ich sage voraus, dass dieser Artikel vertritt, dass…</string>
+    <string name="learn_catalogue_mission_open_prediction">Artikel mit dieser Vorhersage öffnen</string>
+    <string name="learn_catalogue_mission_just_read">Nur lesen (keine Mission)</string>
+    <string name="learn_catalogue_mission_stage_guided">Geführte Mission</string>
+    <string name="learn_catalogue_mission_stage_try_own">Versuch es auf deine Art</string>
+    <string name="learn_catalogue_mission_stage_feedback">Feedback + Belege</string>
+    <string name="learn_catalogue_mission_worked_example">Beispiel (nicht aus diesem Artikel):\nVorhersage: „Dieser Artikel wird vertreten, dass Pressing funktioniert, wenn die erste Linie ihren Lauf krümmt.“\nExtraktion, in meinen Worten: „Das Prinzip ist, den Ball in eine Richtung zu zeigen und ihn dann an der Seitenlinie einzusperren — der Flügelspieler ist der zusätzliche Verteidiger.“\nAnwendung: „Im Spiel, das ich studiert habe, lief der Stürmer geradeaus und der Innenverteidiger spielte um ihn herum. Nächstes Mal achte ich auf den gekrümmten Lauf, bevor ich das Pressing beurteile.“</string>
+    <string name="learn_catalogue_mission_starters">Satzanfänge: %1$s</string>
+    <string name="learn_catalogue_mission_starter_principle">Das Prinzip ist…</string>
+    <string name="learn_catalogue_mission_starter_condition">Es funktioniert, wenn… / es bricht, wenn…</string>
+    <string name="learn_catalogue_mission_starter_match">In einem Spielmoment, den ich kenne, würde das bedeuten…</string>
+    <string name="learn_catalogue_mission_finish_title">Beende deine Artikel-Mission</string>
+    <string name="learn_catalogue_mission_your_prediction">Deine Vorhersage: %1$s</string>
+    <string name="learn_catalogue_mission_extraction_hint">Das Prinzip, in meinen eigenen Worten…</string>
+    <string name="learn_catalogue_mission_application_hint">Wende es an: ein Spielmoment oder eine Trainingsentscheidung…</string>
+    <string name="learn_catalogue_mission_file_evidence">Extraktion als Beleg ablegen</string>
+    <string name="learn_catalogue_mission_write_principle">Schreibe zuerst das Prinzip in deinen eigenen Worten.</string>
+    <string name="learn_catalogue_mission_rubric_line">Extraktions-Rubrik %1$d/6 — Prinzip %2$d/2 · Bedingung %3$d/2 · Anwendung %4$d/2</string>
+    <string name="learn_catalogue_mission_note_mechanism">Nenne den Mechanismus: Was erzeugt, erzwingt oder verhindert es — und warum?</string>
+    <string name="learn_catalogue_mission_note_condition">Ergänze die Bedingung: Wann funktioniert es, und wann bricht es?</string>
+    <string name="learn_catalogue_mission_note_application">Wende es auf einen konkreten Spielmoment oder eine Trainingsentscheidung an.</string>
+    <string name="learn_catalogue_mission_filed">\nAbgelegt unter %1$s. Anerkennung: Extraktion + Anwendung — keine Artikel-Meisterschaft.\nEs taucht in 3 Tagen wieder auf: Formuliere das Prinzip aus dem Gedächtnis neu.</string>
+    <string name="learn_catalogue_mission_coachk_title">Coach K Herausforderung (in Coach K kopieren)</string>
+    <string name="learn_catalogue_mission_coachk_prompt">Fordere meine Artikel-Extraktion heraus. Artikel: „%1$s“ (Kompetenz: %2$s). Ich habe dir den Artikeltext nicht gegeben — beurteile nur meine Begründung.\nMeine Vorhersage war: %3$s\nDas Prinzip in meinen Worten: %4$s\nWie ich es anwenden würde: %5$s\nStelle mir eine schwere Frage, die prüft, ob ich das Prinzip wirklich verstehe, und sage mir dann, welcher Beleg in einem Spiel meine Anwendung als falsch erweisen würde.</string>
+    <string name="learn_catalogue_mission_back_feed_button">Zurück zum Feed</string>
+    <string name="learn_catalogue_mission_skip_paywalled">Es war hinter einer Paywall / unlesbar — überspringen, keine Strafe</string>
+    <string name="learn_catalogue_mission_in_progress">MISSION LÄUFT</string>
+    <string name="learn_catalogue_mission_prediction_line">Vorhersage: %1$s</string>
+    <string name="learn_catalogue_mission_open_from_list">Öffne ihn in der Liste unten und kehre dann mit „Done reading“ hierher zurück.</string>
+    <string name="learn_catalogue_mission_resurface_title">Erneut abrufen — aus dem Gedächtnis</string>
+    <string name="learn_catalogue_mission_resurface_question">„%1$s“ (%2$s). Ohne ihn erneut zu öffnen: Was war das Prinzip, in deinen Worten?</string>
+    <string name="learn_catalogue_mission_recall_hint">Aus dem Gedächtnis war das Prinzip…</string>
+    <string name="learn_catalogue_mission_check_recall">Meinen Abruf prüfen</string>
+    <string name="learn_catalogue_mission_original_extraction">Deine ursprüngliche Extraktion: %1$s</string>
+    <string name="learn_catalogue_mission_write_remember">Schreibe zuerst, woran du dich erinnerst — darum geht es.</string>
+    <string name="learn_catalogue_mission_evidence_title" tools:ignore="PluralsCandidate">Belege zur Artikel-Mission (%1$d)</string>
+    <string name="learn_catalogue_mission_evidence_rubric">" (Rubrik %1$d/6)\n"</string>
+    <string name="learn_catalogue_mission_credit_suffix">\nAnerkennung gibt es für Extraktion + Anwendung — keine Artikel-Meisterschaft.</string>
+    <string name="learn_catalogue_mission_reading_room_title" tools:ignore="PluralsCandidate">Leseraum — gespeichert (%1$d)</string>
+    <string name="learn_catalogue_mission_saved_reason">★ gespeichert · %1$s</string>
+    <string name="learn_catalogue_mission_saved_gone">★ gespeichert · nicht mehr im Feed-Cache</string>
+    <string name="learn_catalogue_mission_saved_source">Gespeichert</string>
 </resources>

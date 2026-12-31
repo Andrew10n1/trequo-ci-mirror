@@ -792,7 +792,11 @@ final class CoachKScreen {
     static final int WALL_SIDE_DP = 24;
     static final int ROW_INSET_DP = 14;
     static final int ENTRY_TOP_DP = 16;
-    static final int TOUCH_FLOOR_DP = 56;
+    // Coachk25: one 64dp hand -- every plaque row and
+    // field in the rooms and the viva stands at the
+    // same floor as the hero answer rows.
+    static final int TOUCH_FLOOR_DP =
+            CoachKExhibitGeometry.TOUCH_DP;
 
     /** No small print (coachk17): consequential wall words
      *  stand at the one wall size, never the caption tier.
@@ -2330,9 +2334,9 @@ final class CoachKScreen {
                 kv.get("coach.endpoint", ""), 1));
         endpoint.setTag("coachk-endpoint-field");
         endpoint.setContentDescription(endpoint.getContext().getString(R.string.cd_coach_k_endpoint));
-        // Coachk15: one 56 touch floor for every field/row in
-        // the family -- endpoint/token stood at 48 under
-        // plaque rows at 56.
+        // Coachk15/25: one touch floor for every field/row
+        // in the family -- endpoint/token stood at 48
+        // under plaque rows; both stand at 64 now.
         endpoint.setMinHeight(PremiumUi.dp(a, TOUCH_FLOOR_DP));
         endpoint.setMinimumHeight(PremiumUi.dp(a, TOUCH_FLOOR_DP));
         connect.addView(endpoint);

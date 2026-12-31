@@ -1558,4 +1558,58 @@ public class MatchLabSimulatorExhibitTest {
                 room.getMeasuredHeight() > 0);
         assertPlaqueGrammar(room, "player-overlay-resources-320xl-de");
     }
+
+    @Test public void overlayBelowPitchWordsWhole() {
+        // matchlab24: below-pitch mission/set-piece/compare/
+        // reads chrome DE whole; pick display words translate
+        // while stored grading options stay byte-identical,
+        // and resource source lines are labelled untranslated
+        // in DE and unlabelled (unchanged) in EN.
+        String[] stored = {"near post", "far post", "penalty spot",
+                "edge of the box", "attacking", "defending",
+                "swing attacks that zone", "their routine targets it",
+                "second ball at the edge"};
+        for (String option : stored) {
+            assertTrue("EN pick unchanged",
+                    option.equals(StudyOverlayActivity.pickLabel(option, false)));
+            String de = StudyOverlayActivity.pickLabel(option, true);
+            assertTrue("DE pick whole", de.length() > 3 && !de.equals(option));
+        }
+        assertTrue("unknown pick passes through",
+                "x".equals(StudyOverlayActivity.pickLabel("x", true)));
+        assertTrue("EN source caption empty",
+                StudyResourcesPanel.sourceCaption(false).isEmpty());
+        assertTrue("DE source caption honest",
+                StudyResourcesPanel.sourceCaption(true)
+                        .contains("Originalsprache"));
+        for (boolean german : new boolean[]{false, true}) {
+            Context c = RuntimeEnvironment.getApplication();
+            LinearLayout room = MatchLabExhibit.plaque(c);
+            room.addView(MatchLabExhibit.chainStrip(c, german));
+            room.addView(MatchLabExhibit.uncertaintyPlaque(c, german, null));
+            room.addView(MatchLabExhibit.capabilityPlaque(c, german));
+            room.addView(MatchLabExhibit.dataRow(c,
+                    german ? "Schüsse" : "Shots", "1"));
+            assertPlaqueGrammar(room, "overlay-below-pitch-chain");
+        }
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp", fontScale = 2.0f)
+    public void overlayBelowPitchSurvive320XlDe() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout room = MatchLabExhibit.plaque(c);
+        room.addView(MatchLabExhibit.chainStrip(c, true));
+        room.addView(MatchLabExhibit.uncertaintyPlaque(c, true, null));
+        room.addView(MatchLabExhibit.capabilityPlaque(c, true));
+        room.measure(View.MeasureSpec.makeMeasureSpec(
+                        Math.round(320 * c.getResources()
+                                .getDisplayMetrics().density),
+                        View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0,
+                        View.MeasureSpec.UNSPECIFIED));
+        assertTrue("320XL DE below-pitch room has height",
+                room.getMeasuredHeight() > 0);
+        assertPlaqueGrammar(room, "overlay-below-pitch-320xl-de");
+    }
 }

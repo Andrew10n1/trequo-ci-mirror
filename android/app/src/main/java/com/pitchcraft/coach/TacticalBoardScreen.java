@@ -31,6 +31,13 @@ final class TacticalBoardScreen {
     private TextView prevPhaseButton, nextPhaseButton, restartButton, speedButton;
     private boolean withOpponent;
     private String formation = "";
+    // Board25: phase cells kept for in-place repaint as
+    // the shown pose moves; lastShownPhase guards the
+    // repaint so it runs once per nearest-phase change,
+    // never per playback frame.
+    private final java.util.List<TextView> phaseCells =
+            new java.util.ArrayList<>();
+    private int lastShownPhase = -1;
 
     TacticalBoardScreen(MainActivity activity) {
         this.a = activity;
@@ -1212,11 +1219,58 @@ final class TacticalBoardScreen {
         sync();
     }
 
+    /** Nearest phase to the pose on the wall (board25):
+     *  the one shown-phase truth every plaque surface
+     *  reads -- caption, numeral, kicker and the phase
+     *  strip. playbackPosition reads the active phase
+     *  when no blend shows, so at rest this is active. */
+    private int shownPhase() {
+        if (board.phaseCount() < 1) return 0;
+        return Math.max(0, Math.min(
+                board.phaseCount() - 1,
+                Math.round(board.playbackPosition())));
+    }
+
+    /** Spoken phase name for the strip (board18),
+     *  shared by the rebuild and the in-place repaint
+     *  so the two can never drift. */
+    private String phaseSpoken(int i) {
+        String storedName = board.phaseNameAt(i);
+        boolean defaultName = storedName.equals(
+                "Phase " + (i + 1));
+        return "Phase " + (i + 1)
+                + (AppLanguage.german(a) ? " von " : " of ")
+                + board.phaseCount()
+                + (storedName.isEmpty() || defaultName
+                        ? "" : " \u00b7 " + storedName);
+    }
+
+    /** Repaint strip selection in place (board25): the
+     *  strip used to keep the active phase lit for the
+     *  whole sequence while caption and artwork moved,
+     *  then jump at settle. Same cells, handlers, words
+     *  EN/DE and 64dp targets; no rebuild, so TalkBack
+     *  focus and strip scroll survive the repaint. */
+    private void repaintPhaseCells(int shown) {
+        for (int i = 0; i < phaseCells.size(); i++) {
+            TextView cell = phaseCells.get(i);
+            BoardExhibit.indexCell(cell, i == shown, 19);
+            if (i != shown) {
+                cell.setTextColor(ProToolUi.muted());
+            }
+            BoardActionRail.selectable(a, cell,
+                    phaseSpoken(i), i == shown);
+        }
+    }
+
     private void paintTimeline() {
         timeline.removeAllViews();
+        phaseCells.clear();
+        int shown = shownPhase();
+        lastShownPhase = shown;
         for (int i = 0; i < board.phaseCount(); i++) {
             final int index = i;
-            TextView phase = ProToolUi.chip(a, String.valueOf(i + 1), i == board.activePhase(), () -> {
+            TextView phase = ProToolUi.chip(a, String.valueOf(i + 1), i == shown, () -> {
                 board.glideToPhase(index);
                 sync();
             });
@@ -1225,8 +1279,8 @@ final class TacticalBoardScreen {
             // serif numeral on a hairline, active cream over
             // a violet underline, 19dp cap kept (gold stays
             // the rail tab's alone).
-            BoardExhibit.indexCell(phase, i == board.activePhase(), 19);
-            if (i != board.activePhase()) {
+            BoardExhibit.indexCell(phase, i == shown, 19);
+            if (i != shown) {
                 phase.setTextColor(ProToolUi.muted());
             }
             // Phase index speaks names (board18): a coach-
@@ -1234,17 +1288,9 @@ final class TacticalBoardScreen {
             // the active caption named it -- so TalkBack
             // heard bare numerals for a named sequence.
             // Default "Phase N" names are not repeated.
-            String storedName = board.phaseNameAt(i);
-            boolean defaultName = storedName.equals(
-                    "Phase " + (i + 1));
             BoardActionRail.selectable(a, phase,
-                    "Phase " + (i + 1)
-                            + (AppLanguage.german(a)
-                                    ? " von " : " of ")
-                            + board.phaseCount()
-                            + (storedName.isEmpty() || defaultName
-                                    ? "" : " \u00b7 " + storedName),
-                    i == board.activePhase());
+                    phaseSpoken(i), i == shown);
+            phaseCells.add(phase);
             timeline.addView(phase, ProToolUi.lp(-2, -2, a, 0, 0, 6, 0));
         }
         // Word cell, not a bare + glyph (board14).
@@ -1260,11 +1306,16 @@ final class TacticalBoardScreen {
         // Selected phase stays in frame (board18): adding
         // or stepping to a late phase left the strip at
         // its start, so no selected cell was visible while
-        // the caption claimed a late phase. Instant scroll
-        // (no new motion), only when the active cell is
-        // outside the strip clear of the 64dp cue.
+        // the caption claimed a late phase.
+        ensurePhaseCellVisible(shown);
+    }
+
+    /** Keep the shown phase cell in frame, clear of the
+     *  64dp cue (board18 grammar, board25 shown phase):
+     *  instant scroll, only when the cell is outside. */
+    private void ensurePhaseCellVisible(int shown) {
         if (timelineScroll != null) {
-            final int active = board.activePhase();
+            final int active = shown;
             timelineScroll.post(() -> {
                 if (active < 0
                         || active >= timeline.getChildCount()) {
@@ -1344,8 +1395,11 @@ final class TacticalBoardScreen {
         }
         title.setContentDescription(displayName + ". "
                 + title.getContext().getString(R.string.cd_scenario_name_rename));
+        // Kicker reads the shown pose (board25), not the
+        // active phase: above the fold it froze through
+        // every sequence while the artwork moved.
         kicker.setText(kicker.getContext().getString(R.string.lint_b_board_frame,
-                board.activePhase() + 1, board.phaseCount()));
+                shownPhase() + 1, board.phaseCount()));
         float[] m = board.selectedMetres();
         String toolLine = m == null
                 ? TacticalBoardTools.toolLabel(board.tool(), german)
@@ -1391,9 +1445,7 @@ final class TacticalBoardScreen {
             return;
         }
         boolean german = AppLanguage.german(a);
-        int shown = Math.max(0, Math.min(
-                board.phaseCount() - 1,
-                Math.round(board.playbackPosition())));
+        int shown = shownPhase();
         // Default phase name repeats the count ("Phase 1
         // of 2"): only a name the coach or template gave
         // earns the caption tail (board11).
@@ -1415,6 +1467,29 @@ final class TacticalBoardScreen {
             if (!time.equals(timeText.getText().toString())) {
                 timeText.setText(time);
             }
+        }
+        // Board25: the back-row kicker and the phase
+        // strip join the caption -- they were the last
+        // plaque surfaces still naming the active phase
+        // while a sequence, glide or scrub showed another
+        // pose, then jumping at settle. Same words EN/DE
+        // whole, same cells and targets; strip repaint is
+        // in place and runs once per nearest-phase
+        // change, so focus/scroll survive and TalkBack
+        // hears no per-frame stream (caption live region
+        // already announces the phase once).
+        if (kicker != null) {
+            String kick = kicker.getContext().getString(
+                    R.string.lint_b_board_frame, shown + 1,
+                    board.phaseCount());
+            if (!kick.equals(kicker.getText().toString())) {
+                kicker.setText(kick);
+            }
+        }
+        if (shown != lastShownPhase) {
+            lastShownPhase = shown;
+            repaintPhaseCells(shown);
+            ensurePhaseCellVisible(shown);
         }
     }
 

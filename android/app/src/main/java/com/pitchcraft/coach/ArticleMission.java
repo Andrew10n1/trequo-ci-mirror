@@ -50,29 +50,13 @@ final class ArticleMission {
         return STAGE_FEEDBACK;
     }
 
-    static String stageName(int stage) {
-        switch (stage) {
-            case STAGE_GUIDED: return "Guided mission";
-            case STAGE_TRY_OWN: return "Try it your way";
-            default: return "Feedback + evidence";
-        }
-    }
-
-    /** Worked example shown only in the guided stage. Original text, about a generic
-        pressing idea — it models the move, it does not summarise any real article. */
-    static final String WORKED_EXAMPLE =
-            "Worked example (not from this article):\n"
-            + "Predict: \"This will argue pressing works when the first line curves its run.\"\n"
-            + "Extract, in my words: \"The principle is to show the ball one way, then trap it "
-            + "against the touchline — the winger is the extra defender.\"\n"
-            + "Apply: \"In the match I studied, the striker ran straight and the centre-back "
-            + "played round him. Next time I watch for the curved run before judging the press.\"";
-
-    static final String[] STARTERS = {
-            "The principle is…",
-            "It works when… / it breaks when…",
-            "In a match moment I know, this would mean…",
-    };
+    /* Display text (stage names, worked example, starters, rubric
+       notes, Coach K prompt) lives in strings_learn_catalogue.xml
+       EN+DE since German residual4; this class returns ids/keys and
+       takes the prompt template, so no English is baked in here. */
+    static final String NOTE_MECHANISM = "mechanism";
+    static final String NOTE_CONDITION = "condition";
+    static final String NOTE_APPLICATION = "application";
 
     // ---- pending mission ---------------------------------------------------------------
 
@@ -133,15 +117,11 @@ final class ArticleMission {
 
     static final class Rubric {
         final int principle, condition, application; // 0..2 each
-        final List<String> notes;
-        Rubric(int p, int c, int a, List<String> notes) {
-            principle = p; condition = c; application = a; this.notes = notes;
+        final List<String> noteKeys;
+        Rubric(int p, int c, int a, List<String> noteKeys) {
+            principle = p; condition = c; application = a; this.noteKeys = noteKeys;
         }
         int total() { return principle + condition + application; }
-        String line() {
-            return "Extraction rubric " + total() + "/6 — principle " + principle
-                    + "/2 · condition " + condition + "/2 · application " + application + "/2";
-        }
     }
 
     /**
@@ -153,23 +133,23 @@ final class ArticleMission {
      */
     static Rubric rubric(String extraction, String application) {
         String ex = nz(extraction).trim(), ap = nz(application).trim();
-        List<String> notes = new ArrayList<>();
+        List<String> noteKeys = new ArrayList<>();
         int principle = 0;
         if (ex.length() >= 40) principle++;
         if (containsAny(ex, "because", "so that", "creates", "forces", "allows", "prevents",
                 "principle", "means", "works by")) principle++;
-        if (principle < 2) notes.add("Name the mechanism: what does it create, force, or prevent — and why?");
+        if (principle < 2) noteKeys.add(NOTE_MECHANISM);
         int condition = 0;
         String both = ex + " " + ap;
         if (containsAny(both, "when", "if ", "unless", "only", "against", "depends")) condition++;
         if (containsAny(both, "breaks", "fails", "risk", "trade-off", "tradeoff", "but ", "however")) condition++;
-        if (condition < 2) notes.add("Add the condition: when does it work, and when does it break?");
+        if (condition < 2) noteKeys.add(NOTE_CONDITION);
         int applicationScore = 0;
         if (ap.length() >= 40) applicationScore++;
         if (containsAny(ap, "match", "moment", "scenario", "minute", "opponent", "watch",
                 "session", "training", "next time", "i would", "we would")) applicationScore++;
-        if (applicationScore < 2) notes.add("Apply it to one concrete match moment or session decision.");
-        return new Rubric(principle, condition, applicationScore, notes);
+        if (applicationScore < 2) noteKeys.add(NOTE_APPLICATION);
+        return new Rubric(principle, condition, applicationScore, noteKeys);
     }
 
     private static boolean containsAny(String text, String... needles) {
@@ -180,16 +160,15 @@ final class ArticleMission {
 
     /** Coach K challenge prompt built from the learner's own words + feed metadata only.
         The article body is not included (the app never had it). */
-    static String coachKPrompt(JSONObject mission, String extraction, String application) {
+    /** Template args: %1$s title, %2$s competency, %3$s prediction,
+        %4$s extraction, %5$s application (strings_learn_catalogue.xml). */
+    static String coachKPrompt(String template, JSONObject mission,
+                               String extraction, String application) {
         String title = mission == null ? "" : str(mission, "title");
         String competency = mission == null ? "general" : str(mission, "competency");
-        return "Challenge my article extraction. Article: \"" + title + "\" (competency: "
-                + competency + "). I have not given you the article text — judge only my reasoning.\n"
-                + "My prediction was: " + (mission == null ? "" : str(mission, "prediction")) + "\n"
-                + "The principle in my words: " + nz(extraction).trim() + "\n"
-                + "How I would apply it: " + nz(application).trim() + "\n"
-                + "Ask me one hard question that tests whether I really understand the principle, "
-                + "then tell me what evidence in a match would prove my application wrong.";
+        return String.format(Locale.ROOT, nz(template), title, competency,
+                mission == null ? "" : str(mission, "prediction"),
+                nz(extraction).trim(), nz(application).trim());
     }
 
     // ---- completing + evidence -----------------------------------------------------------

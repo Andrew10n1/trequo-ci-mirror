@@ -947,14 +947,29 @@ public class TrequoVideoInstrumentation extends Instrumentation {
     }
 
     private boolean talkBackBoundInDumpsys() {
+        // Real dumpsys format (train84 mirror, pre-gradle):
+        //   Bound services:{Service[label=TalkBack, ...]}
+        //   Enabled services:{{com.google.android.marvin
+        //     .talkback/...TalkBackService}}
+        // The entry sits ON the Bound line and reads
+        // label=TalkBack, never the package name. The old
+        // parse skipped the Bound line (continue) and then
+        // searched following lines for the package, so it
+        // could never return true -- via=dumpsys was dead
+        // and a pre-bound TalkBack read as not bound. Check
+        // the Bound line itself, match label or package, and
+        // stop at Binding/Crashed/Enabled so the Enabled
+        // line's TalkBackService never counts as bound
+        // (train83 Enabled set with Bound={} was not bound).
         boolean inBound = false;
         for (String line : shell("dumpsys accessibility").split("\n")) {
             String t = line.trim();
-            if (t.startsWith("Bound services:")) { inBound = true; continue; }
-            if (t.startsWith("Binding services:")
+            if (t.startsWith("Bound services:")) inBound = true;
+            else if (t.startsWith("Binding services:")
                     || t.startsWith("Crashed services:")
                     || t.startsWith("Enabled services:")) inBound = false;
-            if (inBound && t.contains("com.google.android.marvin.talkback"))
+            if (inBound && (t.contains("label=TalkBack")
+                    || t.contains("com.google.android.marvin.talkback")))
                 return true;
         }
         return false;
@@ -1056,6 +1071,28 @@ public class TrequoVideoInstrumentation extends Instrumentation {
             logFlip("AUDIT-TALKBACK-ENABLE uiAutomationFlags=" + flags);
         } catch (Throwable t) {
             logFlip("AUDIT-TALKBACK-ENABLE uiAutomationFlags=failed:" + t);
+        }
+        // Preserve a pre-bound service (redfix84): train84
+        // mirror pre-enable DID bind TalkBack before gradle
+        // (Bound services:{Service[label=TalkBack, ...]} in
+        // the job log) yet check16/17 failed service=off.
+        // accessibilityServiceEnabled() read false in-process,
+        // the dead dumpsys parse above could not see the
+        // Bound entry, and this method then retoggled the
+        // settings (writeTalkBackSettings: accessibility
+        // off, delete, re-put), unbinding the pre-bound
+        // service and failing to rebind under UiAutomation
+        // for 30s -- the exact train79-83 pattern. If AMS
+        // already has TalkBack bound, keep it: no settings
+        // write, no retoggle, no restore ownership (the
+        // pre-enable script owns that state; restoreTalkBack
+        // must not delete it). Focus asserts in checks 16/17
+        // still decide the pass; if focus cannot land with a
+        // bound service, the walk still fails naming it.
+        if (talkBackBoundInDumpsys()) {
+            logFlip("AUDIT-TALKBACK-ENABLE bound=true"
+                    + " via=dumpsys-prebound");
+            return true;
         }
         if (!shell("pm list packages com.google.android.marvin.talkback")
                 .contains("com.google.android.marvin.talkback")) {
@@ -1488,7 +1525,13 @@ public class TrequoVideoInstrumentation extends Instrumentation {
         }
         fail("talkback route " + route + " focus never landed"
                 + " attempts=" + attempts + " focusable=" + lastNodes
-                + " service=" + (accessibilityServiceEnabled() ? "on" : "off")
+                // service= is AMS truth, not only the in-process
+                // AccessibilityManager read: a pre-bound TalkBack
+                // can read off in-process (train84) while AMS has
+                // it bound; name both so the next failure is
+                // diagnosable without another guess.
+                + " service=" + (accessibilityServiceEnabled()
+                        || talkBackBoundInDumpsys() ? "on" : "off")
                 + " rootPkg=" + lastPkg
                 + (unlabelled != null ? " unlabelled=" + unlabelled : "")
                 + " labels=[" + lastLabels + "]");

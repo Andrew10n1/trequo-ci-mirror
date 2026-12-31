@@ -186,6 +186,43 @@ public class StudyOverlayActivity extends Activity {
         return AnalysisConfidence.german();
     }
 
+    // matchlab24: below-pitch cards share the exhibit grammar --
+    // DE whole chrome, display labels only; stored codes,
+    // grading values and evidence titles stay byte-identical.
+    private String stageLabel(GuidedMatchMission.Stage stage) {
+        if (!german()) return stage.label;
+        return stage == GuidedMatchMission.Stage.GUIDED
+                ? "Geführt — Beispiel und Hinweise"
+                : "Allein versuchen — keine Hinweise, erst die ganze Lesart";
+    }
+
+    private String callLabel(GuidedMatchMission.DangerCall call) {
+        if (!german()) return call.label;
+        switch (call) {
+            case LEFT: return "Von links";
+            case CENTRE: return "Durch die Mitte";
+            case RIGHT: return "Von rechts";
+            default: return "Keine Chance — es bricht ab";
+        }
+    }
+
+    /** Display word for a set-piece pick; the stored option never changes. */
+    static String pickLabel(String option, boolean german) {
+        if (!german) return option;
+        switch (option) {
+            case "near post": return "kurzer Pfosten";
+            case "far post": return "langer Pfosten";
+            case "penalty spot": return "Elfmeterpunkt";
+            case "edge of the box": return "Strafraumkante";
+            case "attacking": return "angreifend";
+            case "defending": return "verteidigend";
+            case "swing attacks that zone": return "Hereingabe greift diese Zone an";
+            case "their routine targets it": return "ihre Routine zielt darauf";
+            case "second ball at the edge": return "zweiter Ball an der Kante";
+            default: return option;
+        }
+    }
+
     /** Match-clock position to video position, applying the session's kick-off offset. */
     private int videoPosition(int matchMs) {
         return Math.max(0, session.kickoffOffsetMs + matchMs);
@@ -633,18 +670,23 @@ public class StudyOverlayActivity extends Activity {
 
     private void buildSyncCard(LinearLayout root) {
         LinearLayout card = card(this, root, TrequoTheme.accent());
-        card.addView(text(this, "Now playing — video and data together",
-                TrequoTheme.TEXT_LABEL, INK, true));
+        card.addView(TrequoA11y.heading(text(this, german()
+                        ? "Jetzt läuft — Video und Daten zusammen"
+                        : "Now playing — video and data together",
+                TrequoTheme.TEXT_LABEL, INK, true)));
         nowPlaying = text(this, events.isEmpty()
-                        ? "No StatsBomb events for this match yet, so there is nothing to highlight."
-                        : "Press play: the event on screen lights up on the timeline and the pitch.",
+                        ? (german() ? "Noch keine StatsBomb-Ereignisse für dieses Spiel, also nichts hervorzuheben."
+                                : "No StatsBomb events for this match yet, so there is nothing to highlight.")
+                        : (german() ? "Abspielen: Das Ereignis auf dem Bildschirm leuchtet auf Zeitleiste und Feld."
+                                : "Press play: the event on screen lights up on the timeline and the pitch."),
                 TrequoTheme.TEXT_BODY, MUTED, false);
         card.addView(nowPlaying);
-        calibrationLine = text(this, "", TrequoTheme.TEXT_CAPTION, ORANGE, false);
+        calibrationLine = text(this, "", TrequoTheme.TEXT_CAPTION, MUTED, false);
         card.addView(calibrationLine);
         refreshCalibrationLine();
         if (video != null) {
-            card.addView(button(this, "This moment is kick-off — calibrate", false, () -> {
+            card.addView(button(this, german() ? "Dieser Moment ist der Anstoß — kalibrieren"
+                    : "This moment is kick-off — calibrate", false, () -> {
                 if (!ready) return;
                 try {
                     int pos = video.getCurrentPosition();
@@ -664,13 +706,22 @@ public class StudyOverlayActivity extends Activity {
                 }
             }));
         } else if (session.hasYouTube()) {
-            card.addView(text(this, "YouTube plays in its own player, so this screen cannot "
+            card.addView(text(this, german()
+                    ? "YouTube spielt in seinem eigenen Player, diese Ansicht kann seine Uhr "
+                    + "nicht lesen: Die Hervorhebung folgt nicht live. Tippe eine Markierung, "
+                    + "um den Start zu setzen, und nutze die Mission unten auf der Datenzeit. "
+                    + "Hänge einen lokalen Clip für die Live-Hervorhebung an."
+                    : "YouTube plays in its own player, so this screen cannot "
                     + "read its clock: the highlight cannot follow it live. Tap a marker to "
                     + "set where watching starts, and use the mission below on the data clock. "
                     + "Attach a local clip for the live highlight.",
                     TrequoTheme.TEXT_CAPTION, MUTED, false));
         } else {
-            card.addView(text(this, "No video linked to this match yet: the mission below "
+            card.addView(text(this, german()
+                    ? "Noch kein Video mit diesem Spiel verknüpft: Die Mission unten läuft "
+                    + "auf der Datenzeit, die Hervorhebung folgt deinen Tipps. Hänge einen "
+                    + "lokalen Clip an und kalibriere den Anstoß für die Live-Anzeige."
+                    : "No video linked to this match yet: the mission below "
                     + "runs on the data clock, and the highlight follows your taps. Attach a "
                     + "local clip and calibrate kick-off for the live now-playing highlight.",
                     TrequoTheme.TEXT_CAPTION, MUTED, false));
@@ -699,7 +750,8 @@ public class StudyOverlayActivity extends Activity {
 
     private void showNowPlaying(int index, int matchMs) {
         if (nowPlaying == null) return;
-        String prefix = calibrated ? "NOW " : "NOW (uncalibrated guess) ";
+        String prefix = german() ? (calibrated ? "JETZT " : "JETZT (unkalibrierte Schätzung) ")
+                : (calibrated ? "NOW " : "NOW (uncalibrated guess) ");
         if (index < 0 || index >= events.size()) {
             nowPlaying.setText(getResources().getQuantityString(R.plurals.lint_b_now_no_event,
                     EventVideoSync.DEFAULT_TOLERANCE_SECONDS, prefix,
@@ -710,13 +762,15 @@ public class StudyOverlayActivity extends Activity {
         StatsBombStore.Event e = events.get(index);
         StringBuilder sb = new StringBuilder(prefix)
                 .append(GuidedMatchMission.clock(EventVideoSync.matchMs(e)))
-                .append(" · ").append(e.type == null || e.type.isEmpty() ? "Event" : e.type);
+                .append(" · ").append(e.type == null || e.type.isEmpty()
+                        ? (german() ? "Ereignis" : "Event") : e.type);
         if (e.player != null && !e.player.isEmpty()) sb.append(" — ").append(e.player);
         if (e.team != null && !e.team.isEmpty()) sb.append(" (").append(e.team).append(")");
-        if (StatsBombStore.isGoal(e)) sb.append(" · GOAL");
+        if (StatsBombStore.isGoal(e)) sb.append(german() ? " · TOR" : " · GOAL");
         else if (e.outcome != null && !e.outcome.isEmpty()) sb.append(" · ").append(e.outcome);
         if (e.xg != null) {
-            sb.append(String.format(java.util.Locale.ROOT, " · provider xG %.2f", e.xg));
+            sb.append(String.format(java.util.Locale.ROOT,
+                    german() ? " · Anbieter-xG %.2f" : " · provider xG %.2f", e.xg));
         }
         nowPlaying.setText(sb.toString());
     }
@@ -737,8 +791,10 @@ public class StudyOverlayActivity extends Activity {
     private void paintMissionIntro() {
         missionCard.removeAllViews();
         MatchLibrary.Entry entry = MatchLibrary.byMatchId(session.statsBombMatchId);
-        missionCard.addView(text(this, "Guided mission — predict, reveal, explain",
-                TrequoTheme.TEXT_LABEL, INK, true));
+        missionCard.addView(TrequoA11y.heading(text(this, german()
+                        ? "Geführte Mission — vorhersagen, aufdecken, erklären"
+                        : "Guided mission — predict, reveal, explain",
+                TrequoTheme.TEXT_LABEL, INK, true)));
         // Scaffolding fades with evidence: count this task type's recorded
         // calls in the portfolio and suggest the stage; both stay choosable.
         int priorAnswered = 0;
@@ -750,7 +806,14 @@ public class StudyOverlayActivity extends Activity {
         }
         GuidedMatchMission.Stage suggested =
                 GuidedMatchMission.stageForEvidence(priorAnswered);
-        missionCard.addView(text(this, "Stage 1 Guided: worked example and hints. "
+        missionCard.addView(text(this, german()
+                ? "Stufe 1 Geführt: Beispiel und Hinweise. Stufe 2 Allein versuchen: "
+                + "gleiche Stopps, kein Gerüst, erst deine ganze Lesart. Stufe 3 "
+                + "Rückmeldung: Die Daten antworten, Coach K fordert heraus, Belege "
+                + "werden gespeichert. Du hast bisher " + priorAnswered
+                + (priorAnswered == 1 ? " Stopp" : " Stopps")
+                + " beantwortet — empfohlen: " + stageLabel(suggested) + "."
+                : "Stage 1 Guided: worked example and hints. "
                 + "Stage 2 Try on my own: same freezes, no scaffolding, your full read "
                 + "first. Stage 3 Feedback: the data answers, Coach K challenges, evidence "
                 + "is recorded. You have answered " + priorAnswered + " freeze"
@@ -764,7 +827,12 @@ public class StudyOverlayActivity extends Activity {
             missionCard.addView(text(this, entry.workedExample,
                     TrequoTheme.TEXT_CAPTION, MUTED, false));
         } else {
-            missionCard.addView(text(this, "Freeze before a chance, call where the danger "
+            missionCard.addView(text(this, german()
+                    ? "Stopp vor einer Chance, sage, wo die Gefahr ist, dann antworten "
+                    + "die Daten. Die Stopps kommen aus dem Ereignisprotokoll: Du sagst "
+                    + "die Form der Chance voraus, nicht ob eine kommt — Stützräder, "
+                    + "als solche benannt."
+                    : "Freeze before a chance, call where the danger "
                     + "is, then let the data answer. The freeze points come from the event "
                     + "record, so you are predicting the shape of the chance, not whether "
                     + "one is coming — training wheels, labelled as such.",
@@ -772,15 +840,20 @@ public class StudyOverlayActivity extends Activity {
         }
         freezes = GuidedMatchMission.freezes(events);
         if (freezes.isEmpty()) {
-            missionCard.addView(text(this, "No located chances in this match's data yet — "
+            missionCard.addView(text(this, german()
+                    ? "Noch keine verorteten Chancen in den Daten dieses Spiels — "
+                    + "hole oder importiere die StatsBomb-Daten, dann erscheint die Mission."
+                    : "No located chances in this match's data yet — "
                     + "fetch or import the StatsBomb data and the mission appears.",
-                    TrequoTheme.TEXT_CAPTION, ORANGE, false));
+                    TrequoTheme.TEXT_CAPTION, MUTED, false));
             return;
         }
         for (GuidedMatchMission.Stage stage : GuidedMatchMission.Stage.values()) {
             missionCard.addView(button(this,
-                    (stage == suggested ? "Start — " : "Start instead — ") + stage.label
-                            + " (" + freezes.size() + " freezes)",
+                    (german() ? (stage == suggested ? "Start — " : "Stattdessen starten — ")
+                            : (stage == suggested ? "Start — " : "Start instead — "))
+                            + stageLabel(stage)
+                            + " (" + freezes.size() + (german() ? " Stopps)" : " freezes)"),
                     stage == suggested, () -> {
                 missionStage = stage;
                 freezeAt = 0;
@@ -809,37 +882,46 @@ public class StudyOverlayActivity extends Activity {
             }
         }
         missionCard.removeAllViews();
-        missionCard.addView(text(this, "Mission " + (freezeAt + 1) + " of " + freezes.size(),
+        missionCard.addView(text(this, (german() ? "Mission " : "Mission ")
+                + (freezeAt + 1) + (german() ? " von " : " of ") + freezes.size(),
                 TrequoTheme.TEXT_CAPTION, MUTED, true));
         missionCard.addView(text(this, freeze.question(), TrequoTheme.TEXT_BODY, INK, true));
         if (missionStage == GuidedMatchMission.Stage.GUIDED) {
             missionCard.addView(text(this, freeze.hint(),
                     TrequoTheme.TEXT_CAPTION, MUTED, false));
             for (GuidedMatchMission.DangerCall call : GuidedMatchMission.DangerCall.values()) {
-                missionCard.addView(button(this, call.label, false,
+                missionCard.addView(button(this, callLabel(call), false,
                         () -> paintReveal(freeze, call)));
             }
         } else {
             // Try on my own: no hint, no worked example — a full read first.
             soloCall = null;
-            missionCard.addView(text(this, "No hints. Watch the freeze, commit your full "
+            missionCard.addView(text(this, german()
+                    ? "Keine Hinweise. Sieh den Stopp, lege deine ganze Lesart fest — "
+                    + "wo die Gefahr ist und warum — dann decke auf."
+                    : "No hints. Watch the freeze, commit your full "
                     + "read — where the danger is and why — then reveal.",
                     TrequoTheme.TEXT_CAPTION, MUTED, false));
             for (GuidedMatchMission.DangerCall call : GuidedMatchMission.DangerCall.values()) {
-                missionCard.addView(button(this, call.label, false, () -> {
+                missionCard.addView(button(this, callLabel(call), false, () -> {
                     soloCall = call;
-                    ActivityStage.banner(this, "Danger call: " + call.label);
+                    ActivityStage.banner(this, (german() ? "Gefahrenansage: " : "Danger call: ")
+                            + callLabel(call));
                 }));
             }
             soloRead = new android.widget.EditText(this);
-            soloRead.setHint("Your full read: what happens next, and why?");
+            soloRead.setHint(german() ? "Deine ganze Lesart: Was geschieht als Nächstes, und warum?"
+                    : "Your full read: what happens next, and why?");
             // Deep plate + gold hairline, never the stock underline.
             ActivityStage.styleInput(soloRead);
             soloRead.setMinHeight(Math.round(48 * getResources().getDisplayMetrics().density));
             missionCard.addView(soloRead);
-            missionCard.addView(button(this, "Commit read — reveal", true, () -> {
+            missionCard.addView(button(this, german() ? "Lesart festlegen — aufdecken"
+                    : "Commit read — reveal", true, () -> {
                 if (soloCall == null) {
-                    ActivityStage.banner(this, "Pick where the danger is first — commit, then reveal.");
+                    ActivityStage.banner(this, german()
+                            ? "Wähle zuerst, wo die Gefahr ist — festlegen, dann aufdecken."
+                            : "Pick where the danger is first — commit, then reveal.");
                     return;
                 }
                 paintReveal(freeze, soloCall);
@@ -865,7 +947,9 @@ public class StudyOverlayActivity extends Activity {
         missionCard.addView(text(this, reveal.coachKChallenge,
                 TrequoTheme.TEXT_CAPTION, MUTED, false));
         boolean last = freezeAt + 1 >= freezes.size();
-        missionCard.addView(button(this, last ? "Finish mission" : "Next freeze", true, () -> {
+        missionCard.addView(button(this, german()
+                ? (last ? "Mission beenden" : "Nächster Stopp")
+                : (last ? "Finish mission" : "Next freeze"), true, () -> {
             freezeAt++;
             if (freezeAt >= freezes.size()) paintMissionDone();
             else paintFreeze();
@@ -874,15 +958,21 @@ public class StudyOverlayActivity extends Activity {
 
     private void paintMissionDone() {
         missionCard.removeAllViews();
-        missionCard.addView(text(this, "Mission complete", TrequoTheme.TEXT_LABEL, INK, true));
+        missionCard.addView(TrequoA11y.heading(text(this, german() ? "Mission abgeschlossen"
+                : "Mission complete", TrequoTheme.TEXT_LABEL, INK, true)));
         missionCard.addView(text(this,
                 GuidedMatchMission.scoreLine(missionCorrect, missionAnswered),
                 TrequoTheme.TEXT_BODY, MUTED, false));
-        missionCard.addView(text(this, "Each call was recorded in your portfolio as "
+        missionCard.addView(text(this, german()
+                ? "Jede Ansage wurde in deinem Portfolio als Übungsbeleg gespeichert. "
+                + "Nächster Schritt: Datentiefe und heutige Einheit greifen das auf — "
+                + "hier Gefahr lesen, dort gegen die Zahlen prüfen."
+                : "Each call was recorded in your portfolio as "
                 + "practice evidence. Next step: the data-depth ladder and today's session "
                 + "pick this up — reading danger here, checking it against the numbers there.",
                 TrequoTheme.TEXT_CAPTION, MUTED, false));
-        missionCard.addView(button(this, "Run it again", false, () -> paintMissionIntro()));
+        missionCard.addView(button(this, german() ? "Noch einmal laufen" : "Run it again",
+                false, () -> paintMissionIntro()));
     }
 
     /** Evidence, only when the coach actually committed to a call. */
@@ -935,73 +1025,93 @@ public class StudyOverlayActivity extends Activity {
      */
     private void buildSetPieces(LinearLayout root) {
         LinearLayout card = card(this, root, TrequoTheme.accent());
-        card.addView(text(this, "Set pieces — predict, then reveal",
-                TrequoTheme.TEXT_LABEL, INK, true));
+        card.addView(TrequoA11y.heading(text(this, german()
+                        ? "Standardsituationen — vorhersagen, dann aufdecken"
+                        : "Set pieces — predict, then reveal",
+                TrequoTheme.TEXT_LABEL, INK, true)));
         if (setPieceReport == null) {
-            card.addView(text(this, "Set-piece data could not be built from this file.",
+            card.addView(text(this, german()
+                    ? "Standarddaten konnten aus dieser Datei nicht gebaut werden."
+                    : "Set-piece data could not be built from this file.",
                     TrequoTheme.TEXT_BODY, MUTED, false));
             return;
         }
         setPieceFaded = priorSetPiecePasses() >= SetPieceAnalysis.FADE_AFTER_PASSES;
         String example = SetPieceAnalysis.workedExample(setPieceReport, AnalysisConfidence.german());
         if (setPieceFaded) {
-            card.addView(text(this, "Stage 2 — try on your own. Your portfolio already "
+            card.addView(text(this, german()
+                    ? "Stufe 2 — allein versuchen. Dein Portfolio hält schon bestandene "
+                    + "Standardmissionen, Beispiel und Hinweise blenden aus. Lege die "
+                    + "ganze Lesart ohne Hilfe fest; Rückmeldung antwortet weiter."
+                    : "Stage 2 — try on your own. Your portfolio already "
                     + "holds passed set-piece missions, so the worked example and hints "
                     + "fade out. Commit the full read unaided; feedback still answers.",
                     TrequoTheme.TEXT_BODY, MUTED, false));
         } else if (!example.isEmpty()) {
-            card.addView(text(this, "Stage 1 — guided. " + example,
+            card.addView(text(this, (german() ? "Stufe 1 — geführt. " : "Stage 1 — guided. ") + example,
                     TrequoTheme.TEXT_BODY, MUTED, false));
         }
         if (setPieceMission == null) {
             card.addView(text(this, setPieceReport.reading(AnalysisConfidence.german())
-                    + " No mission here: this file does not hold two deliveries with a "
+                    + (german()
+                    ? " Keine Mission hier: Diese Datei hält keine zwei Hereingaben mit "
+                    + "bekanntem ersten Kontakt, also nichts Ehrliches vorherzusagen. "
+                    + "Importiere ein ganzes Spiel, dann erscheint die Mission."
+                    : " No mission here: this file does not hold two deliveries with a "
                     + "known first contact, so there is nothing honest to predict. "
-                    + "Import a full match and the mission appears.",
+                    + "Import a full match and the mission appears."),
                     TrequoTheme.TEXT_BODY, MUTED, false));
             return;
         }
         card.addView(text(this, setPieceFaded ? setPieceMission.unaidedPrompt(AnalysisConfidence.german())
                 : setPieceMission.prompt(AnalysisConfidence.german()),
                 TrequoTheme.TEXT_BODY, INK, false));
-        card.addView(text(this, "Zone it will be attacked in",
+        card.addView(text(this, german() ? "Zone, die angegriffen wird" : "Zone it will be attacked in",
                 TrequoTheme.TEXT_CAPTION, MUTED, true));
         card.addView(pickRow(SetPieceAnalysis.MISSION_ZONES, 0));
-        card.addView(text(this, "First contact", TrequoTheme.TEXT_CAPTION, MUTED, true));
+        card.addView(text(this, german() ? "Erster Kontakt" : "First contact", TrequoTheme.TEXT_CAPTION, MUTED, true));
         card.addView(pickRow(new String[]{"attacking", "defending"}, 1));
-        card.addView(text(this, "Team read — zone they attack most in this file",
+        card.addView(text(this, german() ? "Teamlesart — Zone, die sie in dieser Datei am meisten angreifen"
+                : "Team read — zone they attack most in this file",
                 TrequoTheme.TEXT_CAPTION, MUTED, true));
         card.addView(pickRow(SetPieceAnalysis.MISSION_ZONES, 2));
-        card.addView(text(this, "Why — your reason, recorded not graded",
+        card.addView(text(this, german() ? "Warum — dein Grund, gespeichert, nicht benotet"
+                : "Why — your reason, recorded not graded",
                 TrequoTheme.TEXT_CAPTION, MUTED, true));
         card.addView(pickRow(new String[]{
                 "swing attacks that zone", "their routine targets it",
                 "second ball at the edge"}, 3));
         setPieceResult = text(this, "", TrequoTheme.TEXT_BODY, INK, false);
         setPieceResult.setVisibility(View.GONE);
-        card.addView(button(this, "Reveal and grade me", true, () -> revealSetPieces()));
+        card.addView(button(this, german() ? "Aufdecken und mich bewerten" : "Reveal and grade me",
+                true, () -> revealSetPieces()));
         card.addView(setPieceResult);
         if (setPieceMission2 != null && !setPieceFaded) {
             setPieceStage2 = new LinearLayout(this);
             setPieceStage2.setOrientation(LinearLayout.VERTICAL);
             setPieceStage2.setVisibility(View.GONE);
-            setPieceStage2.addView(text(this, "Stage 2 — try on your own",
-                    TrequoTheme.TEXT_LABEL, INK, true));
+            setPieceStage2.addView(TrequoA11y.heading(text(this, german()
+                    ? "Stufe 2 — allein versuchen" : "Stage 2 — try on your own",
+                    TrequoTheme.TEXT_LABEL, INK, true)));
             setPieceStage2.addView(text(this, setPieceMission2.unaidedPrompt(AnalysisConfidence.german()),
                     TrequoTheme.TEXT_BODY, INK, false));
             setPieceStage2.addView(pickRow(SetPieceAnalysis.MISSION_ZONES, 4));
             setPieceStage2.addView(pickRow(new String[]{"attacking", "defending"}, 5));
-            setPieceStage2.addView(text(this, "Their routine zone",
+            setPieceStage2.addView(text(this, german() ? "Ihre Routinezone" : "Their routine zone",
                     TrequoTheme.TEXT_CAPTION, MUTED, true));
             setPieceStage2.addView(pickRow(SetPieceAnalysis.MISSION_ZONES, 6));
             setPieceResult2 = text(this, "", TrequoTheme.TEXT_BODY, INK, false);
             setPieceResult2.setVisibility(View.GONE);
-            setPieceStage2.addView(button(this, "Reveal stage 2", true,
+            setPieceStage2.addView(button(this, german() ? "Stufe 2 aufdecken" : "Reveal stage 2", true,
                     () -> revealSetPieces2()));
             setPieceStage2.addView(setPieceResult2);
             card.addView(setPieceStage2);
         } else if (!setPieceFaded) {
-            card.addView(text(this, "Stage 2 (try on your own, unaided) needs one more "
+            card.addView(text(this, german()
+                    ? "Stufe 2 (allein, ohne Hilfe) braucht eine Hereingabe mit "
+                    + "bekanntem ersten Kontakt mehr, als diese Datei hält — "
+                    + "importiere ein vollständigeres Spiel, dann erscheint sie hier."
+                    : "Stage 2 (try on your own, unaided) needs one more "
                     + "delivery with a known first contact than this file holds — "
                     + "import a fuller match and it appears here.",
                     TrequoTheme.TEXT_CAPTION, MUTED, false));
@@ -1031,7 +1141,7 @@ public class StudyOverlayActivity extends Activity {
         final TextView[] chips = new TextView[options.length];
         for (int i = 0; i < options.length; i++) {
             final String option = options[i];
-            TextView chip = action(option, v -> {
+            TextView chip = action(pickLabel(option, german()), v -> {
                 if (slot < 4 ? setPieceRevealed : setPiece2Revealed) return;
                 if (slot == 0) pickZone = option;
                 else if (slot == 1) pickContact = option;
@@ -1059,7 +1169,9 @@ public class StudyOverlayActivity extends Activity {
     private void revealSetPieces() {
         if (setPieceMission == null || setPieceRevealed) return;
         if (pickZone.isEmpty() || pickContact.isEmpty() || pickModal.isEmpty()) {
-            ActivityStage.banner(this, "Commit to a zone, a first-contact team and the team read first.");
+            ActivityStage.banner(this, german()
+                    ? "Lege zuerst Zone, Erster-Kontakt-Team und Teamlesart fest."
+                    : "Commit to a zone, a first-contact team and the team read first.");
             return;
         }
         setPieceRevealed = true;
@@ -1081,7 +1193,9 @@ public class StudyOverlayActivity extends Activity {
             PracticalPortfolioStore store = new PracticalPortfolioStore(kv);
             PracticalPortfolio portfolio = store.load();
             portfolio.labEntries.add(entry);
-            ActivityStage.banner(this, store.save(portfolio) ? "Recorded in your portfolio" : "Not saved on this device");
+            ActivityStage.banner(this, store.save(portfolio)
+                    ? (german() ? "In deinem Portfolio gespeichert" : "Recorded in your portfolio")
+                    : (german() ? "Auf diesem Gerät nicht gespeichert" : "Not saved on this device"));
         }
     }
 
@@ -1089,7 +1203,9 @@ public class StudyOverlayActivity extends Activity {
     private void revealSetPieces2() {
         if (setPieceMission2 == null || setPiece2Revealed) return;
         if (pick2Zone.isEmpty() || pick2Contact.isEmpty() || pick2Modal.isEmpty()) {
-            ActivityStage.banner(this, "Commit the full read first — zone, first contact, routine zone.");
+            ActivityStage.banner(this, german()
+                    ? "Lege zuerst die ganze Lesart fest — Zone, erster Kontakt, Routinezone."
+                    : "Commit the full read first — zone, first contact, routine zone.");
             return;
         }
         setPiece2Revealed = true;
@@ -1109,7 +1225,9 @@ public class StudyOverlayActivity extends Activity {
             PracticalPortfolioStore store = new PracticalPortfolioStore(kv);
             PracticalPortfolio portfolio = store.load();
             portfolio.labEntries.add(entry);
-            ActivityStage.banner(this, store.save(portfolio) ? "Recorded in your portfolio" : "Not saved on this device");
+            ActivityStage.banner(this, store.save(portfolio)
+                    ? (german() ? "In deinem Portfolio gespeichert" : "Recorded in your portfolio")
+                    : (german() ? "Auf diesem Gerät nicht gespeichert" : "Not saved on this device"));
         }
     }
 
@@ -1132,7 +1250,9 @@ public class StudyOverlayActivity extends Activity {
      * first, one portfolio lab entry on reveal, Coach K challenge at the end. */
     private void buildMissions(LinearLayout root) {
         if (sequencesReport == null || events.isEmpty()) return;
-        root.addView(TrequoUi.text(this, "MISSIONS — PREDICT, THEN CHECK THE MAP",
+        root.addView(TrequoUi.text(this, german()
+                        ? "MISSIONEN — VORHERSAGEN, DANN KARTE PRÜFEN"
+                        : "MISSIONS — PREDICT, THEN CHECK THE MAP",
                 TrequoTheme.TEXT_CAPTION, EditorialUi.CREAM, true));
         boolean faded = MatchLabSequences.scaffoldingFaded(priorMissionEvidence());
         buildMissionCard(root, MatchLabSequences.tiltMission(sequencesReport), StudyPitchView.MODE_TILT, faded);
@@ -1165,7 +1285,10 @@ public class StudyOverlayActivity extends Activity {
         if (mission.stage == MatchLabSequences.Mission.STAGE_GUIDED && !scaffoldingFaded) {
             card.addView(text(this, mission.workedExample, TrequoTheme.TEXT_CAPTION, MUTED, false));
         } else if (mission.stage == MatchLabSequences.Mission.STAGE_GUIDED) {
-            card.addView(text(this, "Scaffolding faded — your recorded missions show this "
+            card.addView(text(this, german()
+                    ? "Gerüst ausgeblendet — deine gespeicherten Missionen zeigen, "
+                    + "diese Aufgabenart ist vertraut. Eine neue Art startet wieder geführt."
+                    : "Scaffolding faded — your recorded missions show this "
                     + "task type is familiar. A new task type starts guided again.",
                     TrequoTheme.TEXT_CAPTION, MUTED, false));
         }
@@ -1210,8 +1333,12 @@ public class StudyOverlayActivity extends Activity {
 
     private void buildCompare(LinearLayout root) {
         LinearLayout card = card(this, root, TrequoTheme.accent());
-        card.addView(text(this, "Your eye vs the data", TrequoTheme.TEXT_LABEL, INK, true));
-        card.addView(text(this, "Your logged moments are the coloured markers on the pitch above. "
+        card.addView(TrequoA11y.heading(text(this, german() ? "Dein Auge gegen die Daten"
+                : "Your eye vs the data", TrequoTheme.TEXT_LABEL, INK, true)));
+        card.addView(text(this, german()
+                ? "Deine protokollierten Momente sind die farbigen Markierungen auf dem "
+                + "Feld oben. Tippe eine, um sie gegen die Daten jener Minute zu sehen."
+                : "Your logged moments are the coloured markers on the pitch above. "
                 + "Tap one to see it against the data at that minute.",
                 TrequoTheme.TEXT_CAPTION, MUTED, false));
         String focus = session.focusTeam;
@@ -1219,20 +1346,27 @@ public class StudyOverlayActivity extends Activity {
                 + StatsBombReportAdapter.countType(events, focus, "goal", "us");
         int goals = StatsBombReportAdapter.countType(events, focus, "goal", "us");
         int passes = StatsBombReportAdapter.countType(events, focus, "pass", "us");
-        String focusName = focus.isEmpty() ? "Focus team" : focus;
-        card.addView(text(this, "StatsBomb · " + focusName + ": " + shots + " shots · " + goals + " goals · "
-                + passes + " passes", TrequoTheme.TEXT_BODY, INK, false));
+        String focusName = focus.isEmpty() ? (german() ? "Fokusmannschaft" : "Focus team") : focus;
+        card.addView(text(this, "StatsBomb · " + focusName + ": " + shots
+                + (german() ? " Schüsse · " : " shots · ") + goals
+                + (german() ? " Tore · " : " goals · ") + passes
+                + (german() ? " Pässe" : " passes"), TrequoTheme.TEXT_BODY, INK, false));
         if (logEntries.isEmpty()) {
-            card.addView(text(this, "You have not logged a moment in this match yet. Log from the Study log screen.",
+            card.addView(text(this, german()
+                    ? "Du hast in diesem Spiel noch keinen Moment protokolliert. Protokolliere aus der Studienprotokoll-Ansicht."
+                    : "You have not logged a moment in this match yet. Log from the Study log screen.",
                     TrequoTheme.TEXT_BODY, MUTED, false));
         } else {
             java.util.Map<String, Integer> byType = new java.util.LinkedHashMap<>();
             for (StudyLogStore.Entry e : logEntries) {
-                String name = e.typeName == null || e.typeName.isEmpty() ? "Logged moment" : e.typeName;
+                String name = e.typeName == null || e.typeName.isEmpty()
+                        ? (german() ? "Protokollierter Moment" : "Logged moment") : e.typeName;
                 byType.put(name, byType.containsKey(name) ? byType.get(name) + 1 : 1);
             }
-            StringBuilder sb = new StringBuilder("You logged " + logEntries.size()
-                    + (logEntries.size() == 1 ? " moment: " : " moments: "));
+            StringBuilder sb = new StringBuilder((german() ? "Du hast " : "You logged ")
+                    + logEntries.size()
+                    + (german() ? (logEntries.size() == 1 ? " Moment protokolliert: " : " Momente protokolliert: ")
+                            : (logEntries.size() == 1 ? " moment: " : " moments: ")));
             boolean first = true;
             for (java.util.Map.Entry<String, Integer> t : byType.entrySet()) {
                 if (!first) sb.append(" · ");
@@ -1246,19 +1380,27 @@ public class StudyOverlayActivity extends Activity {
     private void buildReads(LinearLayout root) {
         MatchDataReport report = StatsBombReportAdapter.reportFor(events, session.focusTeam);
         LinearLayout card = card(this, root, TrequoTheme.accent());
-        card.addView(text(this, "What the numbers ask", TrequoTheme.TEXT_LABEL, INK, true));
+        card.addView(TrequoA11y.heading(text(this, german() ? "Was die Zahlen fragen"
+                : "What the numbers ask", TrequoTheme.TEXT_LABEL, INK, true)));
         if (events.isEmpty()) {
-            card.addView(text(this, "No StatsBomb data for this match yet — import it with "
+            card.addView(text(this, german()
+                    ? "Noch keine StatsBomb-Daten für dieses Spiel — importiere sie mit "
+                    + "tools/statsbomb-import.js (siehe docs/video-data-study/statsbomb-format.md). "
+                    + "Das Video spielt weiter."
+                    : "No StatsBomb data for this match yet — import it with "
                     + "tools/statsbomb-import.js (see docs/video-data-study/statsbomb-format.md). "
                     + "The video still plays.", TrequoTheme.TEXT_BODY, MUTED, false));
             return;
         }
-        card.addView(text(this, report.n + " events · " + report.usTotal + " "
-                + (session.focusTeam.isEmpty() ? "focus team" : session.focusTeam)
-                + " · " + report.themTotal + " opposition. Fifteen-minute bands, from the StatsBomb record.",
+        card.addView(text(this, report.n + (german() ? " Ereignisse · " : " events · ")
+                + report.usTotal + " "
+                + (session.focusTeam.isEmpty() ? (german() ? "Fokusmannschaft" : "focus team") : session.focusTeam)
+                + " · " + report.themTotal + (german()
+                        ? " Gegner. Fünfzehn-Minuten-Bänder, aus dem StatsBomb-Protokoll."
+                        : " opposition. Fifteen-minute bands, from the StatsBomb record."),
                 TrequoTheme.TEXT_CAPTION, MUTED, false));
         if (!report.caution().isEmpty()) {
-            card.addView(text(this, report.caution(), TrequoTheme.TEXT_CAPTION, ORANGE, false));
+            card.addView(text(this, report.caution(), TrequoTheme.TEXT_CAPTION, MUTED, false));
         }
         int shown = 0;
         for (String read : report.reads()) {
@@ -1267,7 +1409,9 @@ public class StudyOverlayActivity extends Activity {
             card.addView(text(this, read, TrequoTheme.TEXT_BODY, MUTED, false));
             shown++;
         }
-        card.addView(text(this, "These are questions the data raises, not findings. The app does not infer causes.",
+        card.addView(text(this, german()
+                ? "Das sind Fragen, die die Daten aufwerfen, keine Befunde. Die App leitet keine Ursachen ab."
+                : "These are questions the data raises, not findings. The app does not infer causes.",
                 TrequoTheme.TEXT_CAPTION, MUTED, false));
     }
 

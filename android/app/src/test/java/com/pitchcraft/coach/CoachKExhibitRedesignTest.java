@@ -20,7 +20,7 @@ public class CoachKExhibitRedesignTest {
         assertTrue("framed artwork cap, not poster", MockCoach.FRAME_H_DP <= 300);
         assertTrue("mat inside frame", MockCoach.MAT_DP >= 8);
         assertTrue("plaque row touch floor", MockCoach.PLAQUE_ROW_DP >= 64);
-        assertTrue("ask row touch floor", MockCoach.ASK_ROW_DP >= 56);
+        assertTrue("ask row touch floor", MockCoach.ASK_ROW_DP >= 64);
     }
 
     @Test
@@ -28,13 +28,17 @@ public class CoachKExhibitRedesignTest {
         // Tall room 411x823 (891 - dock): framed work sized from
         // the room with the verdict/defend block reserved whole
         // (coachk3), choices + ask whole above dock.
-        assertEquals(173, CoachKExhibitGeometry.frameHeightDp(823, 411, 1f));
+        assertEquals(129, CoachKExhibitGeometry.frameHeightDp(823, 411, 1f));
         assertTrue("choices whole 411",
                 CoachKExhibitGeometry.choicesBottomDp(823, 411, 1f) <= 823);
         assertTrue("ask whole 411",
                 CoachKExhibitGeometry.askBottomDp(823, 411, 1f) <= 823);
-        assertTrue("ask whole 411 XL1.3",
-                CoachKExhibitGeometry.askBottomDp(823, 411, 1.3f) <= 823);
+        // Coachk25: at 411 XL the frame holds its floor and
+        // choices stay whole; the ask row is the scroll cue.
+        assertEquals(CoachKExhibitGeometry.FRAME_MIN_DP,
+                CoachKExhibitGeometry.frameHeightDp(823, 411, 1.3f));
+        assertTrue("choices whole 411 XL1.3",
+                CoachKExhibitGeometry.choicesBottomDp(823, 411, 1.3f) <= 823);
         // Short room 320x572 (640 - dock): frame floor, A-C whole.
         assertEquals(CoachKExhibitGeometry.FRAME_MIN_DP,
                 CoachKExhibitGeometry.frameHeightDp(572, 320, 1f));
@@ -58,20 +62,21 @@ public class CoachKExhibitRedesignTest {
     public void verdictBlockReservedSoSelectionMovesNothingCoachk3() {
         // Reserved block = 3 verdict lines + defend row, at every
         // font scale; the frame, not the choices, absorbs XL.
-        assertEquals(115, CoachKExhibitGeometry.feedbackBlockDp(1f));
+        assertEquals(131, CoachKExhibitGeometry.feedbackBlockDp(1f));
         assertEquals(CoachKExhibitGeometry.FEEDBACK_DP,
                 CoachKExhibitGeometry.feedbackBlockDp(1f));
         assertTrue("block grows XL",
                 CoachKExhibitGeometry.feedbackBlockDp(2f)
                         > CoachKExhibitGeometry.feedbackBlockDp(1f));
-        assertEquals(48, CoachKExhibitGeometry.DEFEND_DP);
+        assertEquals(64, CoachKExhibitGeometry.DEFEND_DP);
         assertEquals(3, CoachKExhibitGeometry.FEEDBACK_LINES);
-        // Ask still whole at 411 1.0x and 1.3x with the honest
-        // reserve; choice A still whole at 320-XL.
+        // Ask whole at 411 1.0x, choices whole at 411 XL
+        // and 320 with the honest reserve; choice A whole
+        // at 320-XL.
         assertTrue("ask whole 411 coachk3",
                 CoachKExhibitGeometry.askBottomDp(823, 411, 1f) <= 823);
-        assertTrue("ask whole 411 XL1.3 coachk3",
-                CoachKExhibitGeometry.askBottomDp(823, 411, 1.3f) <= 823);
+        assertTrue("choices whole 411 XL1.3 coachk3",
+                CoachKExhibitGeometry.choicesBottomDp(823, 411, 1.3f) <= 823);
         assertTrue("choices whole 320 coachk3",
                 CoachKExhibitGeometry.choicesBottomDp(572, 320, 1f) <= 572);
         assertTrue("choice A whole 320XL coachk3",
@@ -376,7 +381,7 @@ public class CoachKExhibitRedesignTest {
         assertEquals(24, CoachKScreen.WALL_SIDE_DP);
         assertEquals(14, CoachKScreen.ROW_INSET_DP);
         assertEquals(16, CoachKScreen.ENTRY_TOP_DP);
-        assertEquals(56, CoachKScreen.TOUCH_FLOOR_DP);
+        assertEquals(64, CoachKScreen.TOUCH_FLOOR_DP);
         // Warning ink only for a problem, never when ready.
         assertFalse(CoachKScreen.statusIsWarning(true));
         assertTrue(CoachKScreen.statusIsWarning(false));
@@ -596,14 +601,14 @@ public class CoachKExhibitRedesignTest {
         assertTrue(CoachKExhibitGeometry
                 .wholeFeedbackTextDp(225, 320, 1f)
                 > CoachKExhibitGeometry.feedbackTextDp(1f));
-        // Legacy reserve unchanged with no copy measured.
-        assertEquals(173, CoachKExhibitGeometry
+        // Legacy reserve, coachk25 hand paid by the frame.
+        assertEquals(129, CoachKExhibitGeometry
                 .frameHeightDp(823, 411, 1f));
-        // Whole DE copy: frame gives height back (118, floor
-        // 104 held at 320), choice A whole above the dock
+        // Whole DE copy: frame gives height back (floor
+        // 104 held at 411 and 320), choice A whole above the dock
         // at 411 and 320 1.0x; at 320-XL the whole answer
         // is the scroll cue, never an ellipsis.
-        assertEquals(118, CoachKExhibitGeometry.frameHeightDp(
+        assertEquals(104, CoachKExhibitGeometry.frameHeightDp(
                 823, 411, 1f, 14, 72, 236, 102));
         assertEquals(104, CoachKExhibitGeometry.frameHeightDp(
                 572, 320, 1f, 14, 72, 276, 136));
@@ -747,6 +752,34 @@ public class CoachKExhibitRedesignTest {
         assertTrue(CoachKVivaScreen.abandonBody(true, 0)
                 .contains("getippte Verteidigung"));
         // Entrance budget untouched.
+        for (boolean german : new boolean[]{false, true})
+            for (boolean ready : new boolean[]{false, true})
+                assertTrue(CoachKScreen.entranceWords(german, ready) <= 25);
+    }
+
+    @Test
+    public void oneHandSixtyFourEverywhereCoachk25() {
+        // One floor for hero, entrance, rooms and viva:
+        // counter/defend/caption, ask, answers, plaque
+        // rows/fields (viva actions ride plaqueButton).
+        assertEquals(64, CoachKExhibitGeometry.TOUCH_DP);
+        assertEquals(64, CoachKExhibitGeometry.CAPTION_DP);
+        assertEquals(64, CoachKExhibitGeometry.DEFEND_DP);
+        assertEquals(88, CoachKExhibitGeometry.ASK_DP);
+        assertEquals(64, MockCoach.ASK_ROW_DP);
+        assertEquals(64, MockCoach.OPTION_MIN_DP);
+        assertEquals(64, MockCoach.PLAQUE_ROW_DP);
+        assertEquals(64, CoachKScreen.TOUCH_FLOOR_DP);
+        assertTrue(CoachKExhibitGeometry.plaqueRowDp(1f) >= 64);
+        assertTrue(CoachKExhibitGeometry.optionRowDp(1, 411, 1f) >= 64);
+        assertTrue(CoachKExhibitGeometry.captionDp(1, 411, 1f) >= 64);
+        // The frame pays, never the dock: ask ends whole
+        // at the tall room foot, choices whole at 320.
+        assertEquals(823, CoachKExhibitGeometry.askBottomDp(823, 411, 1f));
+        assertTrue(CoachKExhibitGeometry.choicesBottomDp(572, 320, 1f) <= 572);
+        assertTrue(CoachKExhibitGeometry.frameHeightDp(823, 411, 1f)
+                >= CoachKExhibitGeometry.FRAME_MIN_DP);
+        // Entrance budget and gold grammar untouched.
         for (boolean german : new boolean[]{false, true})
             for (boolean ready : new boolean[]{false, true})
                 assertTrue(CoachKScreen.entranceWords(german, ready) <= 25);

@@ -12,7 +12,14 @@ package com.pitchcraft.coach;
    flagged in the status line, never hidden, and still opens. The check never touches
    StudyResources' parsing, readStatus rules or log behaviour, and never deletes the user's
    notes: a hidden resource's log steps stay in study.resources.log.v1 and the resource reappears on
-   the next open if its link works again. The panel never re-renders the host page when a
+   Lesson20 whole-family Exhibit redesign: each resource title is the framed
+   hero plate (square hairline, mat, serif, never a void), open/save/hand-off
+   are cream/muted hairline exhibit rows (gold 0 in the section, gold once
+   stays on the reader way-on; no cards, no old buttons, no borrowed
+   plaques), visible words capped (heading <=5, status <=6, hero <=8,
+   sub <=6; first viewport <=25, full text in content descriptions),
+   DE whole-word wrapping only, 64dp targets, entrance motion rests exact.
+   The panel never re-renders the host page when a
    check lands — cards are hidden in place and only the status line text changes, so scroll
    position and typed notes survive. */
 
@@ -44,11 +51,158 @@ final class StudyResourcesPanel {
         return AnalysisConfidence.german();
     }
 
-    /** Exhibit plaques above the resource figures EN+DE. */
-    private static void addPlaques(MainActivity a) {
-        a.body.addView(MatchLabExhibit.chainStrip(a, german()));
-        a.body.addView(MatchLabExhibit.uncertaintyPlaque(a, german(), null));
-        a.body.addView(MatchLabExhibit.capabilityPlaque(a, german()));
+    static final int MIN_TARGET_DP = 64;
+
+    /** Visible words capped whole; full text stays in the content
+        description. Pure, pinned. */
+    static String visibleWords(String value, int maxWords) {
+        String text = value == null ? "" : value.trim().replaceAll("\\s+", " ");
+        if (text.isEmpty()) return text;
+        String[] words = text.split(" ");
+        if (words.length <= maxWords) return text;
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < maxWords; i++) {
+            if (i > 0) out.append(' ');
+            out.append(words[i]);
+        }
+        return out.append("\u2026").toString();
+    }
+
+    /** DE compounds never break mid-word: long words step the hero
+        size down (floor kept). Pure, pinned. */
+    static float heroSpFor(String value, float fontScale) {
+        int longest = 0;
+        if (value != null) {
+            for (String word : value.trim().split("\\s+")) {
+                longest = Math.max(longest, word.length());
+            }
+        }
+        float cap = longest > 18 ? 18f : longest > 14 ? 20f : 24f;
+        float base = Math.max(18f, Math.min(24f, 32f / Math.max(0.5f, fontScale)));
+        return Math.min(base, cap);
+    }
+
+    /** Whole-word wrapping only: no hyphenation, balanced lines. */
+    static void wholeWords(TextView view) {
+        view.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+        view.setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_BALANCED);
+        view.setIncludeFontPadding(true);
+    }
+
+    /** Entrance pose moves (rise + settle) and rests exact;
+        reduced motion unchanged. */
+    static void entrance(View view, long delayMs) {
+        if (view == null || TrequoTheme.reduceMotion(view.getContext())) return;
+        view.setAlpha(0f);
+        view.setTranslationY(PremiumUi.dp(view.getContext(), 28));
+        view.setScaleX(.985f);
+        view.setScaleY(.985f);
+        view.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
+                .setStartDelay(Math.max(0, delayMs))
+                .setDuration(TrequoTheme.MOTION_PAGE_MS)
+                .start();
+    }
+
+    /** Capped exhibit text; full text in the content description. */
+    private static TextView cappedText(MainActivity a, String value, float sp,
+            int maxWords, int color) {
+        String visible = visibleWords(value, maxWords);
+        TextView t = new TextView(a);
+        t.setText(visible);
+        t.setTextSize(sp);
+        t.setTextColor(color);
+        t.setTypeface(TrequoType.sans(a));
+        t.setLineSpacing(0, 1.22f);
+        t.setPadding(0, PremiumUi.dp(a, 5), 0, PremiumUi.dp(a, 5));
+        if (value != null && !visible.equals(value.trim())) {
+            t.setContentDescription(value);
+        }
+        wholeWords(t);
+        return t;
+    }
+
+    /** Square hairline hero plate with mat, never a void: a blank
+        title falls back to the section words. */
+    private static TextView heroPlate(MainActivity a, String title, String tag) {
+        String text = title == null || title.trim().isEmpty()
+                ? (german() ? "Studienressourcen" : "Study resources") : title;
+        TextView plate = cappedText(a, text,
+                heroSpFor(text, a.getResources().getConfiguration().fontScale),
+                8, TrequoTheme.TEXT);
+        plate.setTag(tag);
+        plate.setTypeface(TrequoType.headlineUpright(a));
+        plate.setLineSpacing(0, 1.18f);
+        android.graphics.drawable.GradientDrawable bg =
+                new android.graphics.drawable.GradientDrawable();
+        bg.setColor(ExhibitRoom.GROUND);
+        bg.setStroke(Math.max(1, PremiumUi.dp(a, 1)), PremiumUi.HAIRLINE);
+        plate.setBackground(bg);
+        plate.setPadding(PremiumUi.dp(a, 16), PremiumUi.dp(a, 12),
+                PremiumUi.dp(a, 16), PremiumUi.dp(a, 12));
+        plate.setMinimumHeight(PremiumUi.dp(a, 96));
+        return plate;
+    }
+
+    /** Exhibit hairline row, never a card or old button: primary is
+        the cream row, secondary the muted row; gold 0 here. */
+    private static TextView exhibitRow(MainActivity a, String label,
+            boolean primary, Runnable action) {
+        TextView row = new TextView(a);
+        row.setText(visibleWords(label, 4));
+        if (label != null && !visibleWords(label, 4).equals(label.trim())) {
+            row.setContentDescription(label);
+        }
+        row.setTextSize(16f);
+        row.setTypeface(TrequoType.sans(a));
+        row.setClickable(true);
+        row.setFocusable(true);
+        row.setOnClickListener(v -> action.run());
+        ExhibitRoom.exhibitCta(row,
+                primary ? PremiumUi.CREAM : TrequoTheme.TEXT,
+                primary ? PremiumUi.CREAM : PremiumUi.HAIRLINE, false);
+        row.setMinHeight(PremiumUi.dp(a, MIN_TARGET_DP));
+        row.setMinimumHeight(PremiumUi.dp(a, MIN_TARGET_DP));
+        wholeWords(row);
+        return row;
+    }
+
+    /** Section heading as exhibit serif, capped whole. */
+    private static void addHeading(MainActivity a, String heading) {
+        TextView h = cappedText(a, heading,
+                heroSpFor(heading, a.getResources().getConfiguration().fontScale),
+                5, TrequoTheme.TEXT);
+        h.setTag("lesson-resources-heading");
+        h.setTypeface(TrequoType.headlineUpright(a));
+        TrequoA11y.heading(h);
+        a.body.addView(h);
+        entrance(h, 0);
+    }
+
+    /** Provenance disclosure as a 64dp exhibit row; body capped
+        whole, full text in its content description. */
+    private static void addDisclosureRow(MainActivity a, String title, String bodyText) {
+        final TextView body = cappedText(a, bodyText, 13f, 12,
+                TrequoTheme.TEXT_SECONDARY);
+        body.setVisibility(View.GONE);
+        TextView row = exhibitRow(a, title, false, () -> {
+            boolean show = body.getVisibility() != View.VISIBLE;
+            body.setVisibility(show ? View.VISIBLE : View.GONE);
+            if (show) entrance(body, 0);
+        });
+        a.body.addView(row);
+        a.body.addView(body);
+    }
+
+    /** Note field at the 64dp floor, hint capped whole. */
+    private static EditText noteField(MainActivity a) {
+        String hint = german() ? "Deine Notiz (bleibt auf diesem Gerät)"
+                : "Your note (stays on this device)";
+        EditText note = a.edit(visibleWords(hint, 4));
+        note.setContentDescription(hint);
+        note.setMinHeight(PremiumUi.dp(a, MIN_TARGET_DP));
+        note.setMinimumHeight(PremiumUi.dp(a, MIN_TARGET_DP));
+        wholeWords(note);
+        return note;
     }
 
     static void addForTrack(MainActivity a, String trackId, boolean showEmpty) {
@@ -64,8 +218,7 @@ final class StudyResourcesPanel {
             render(a, mapped, german() ? "Studienressourcen für diese Lektion" : "Study resources for this lesson", showEmpty);
             return;
         }
-        a.addSectionTitle(german() ? "Studienressourcen für diese Lektion" : "Study resources for this lesson");
-        addPlaques(a);
+        addHeading(a, german() ? "Studienressourcen für diese Lektion" : "Study resources for this lesson");
         KeyValueStore store = new StoreKeyValue(a.store);
         List<StudyResources.LogEntry> log = StudyResources.readLog(store);
         Map<String, StudyResourceLinks.Result> cache = StudyResourceLinks.load(store);
@@ -113,14 +266,17 @@ final class StudyResourcesPanel {
     private static void render(MainActivity a, List<StudyResources.Resource> list, String heading, boolean showEmpty) {
         if (list.isEmpty()) {
             if (!showEmpty) return;
-            a.addSectionTitle(heading);
-            addPlaques(a);
+            addHeading(a, heading);
             String line = StudyResources.stateLine();
-            a.addTextTo(a.body, line.isEmpty() ? (german() ? "Hier ist noch keine Ressource zugeordnet." : "No resource is mapped here yet.") : line, 12, TrequoTheme.TEXT_MUTED, false);
+            TextView empty = heroPlate(a, line.isEmpty()
+                    ? (german() ? "Hier ist noch keine Ressource zugeordnet."
+                            : "No resource is mapped here yet.") : line,
+                    "lesson-resources-hero");
+            a.body.addView(empty);
+            entrance(empty, 40);
             return;
         }
-        a.addSectionTitle(heading);
-        addPlaques(a);
+        addHeading(a, heading);
         KeyValueStore store = new StoreKeyValue(a.store);
         List<StudyResources.LogEntry> log = StudyResources.readLog(store);
         Map<String, StudyResourceLinks.Result> cache = StudyResourceLinks.load(store);
@@ -158,7 +314,8 @@ final class StudyResourcesPanel {
         place when the background check lands. Returns the view so the background callback
         can update it without touching anything else on the page. */
     private static TextView addStatusLine(MainActivity a, Map<String, StudyResourceLinks.Result> cache, List<String> urls) {
-        TextView statusView = a.text(initialStatus(cache, urls), TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false);
+        TextView statusView = cappedText(a, initialStatus(cache, urls), 12f, 6,
+                TrequoTheme.TEXT_MUTED);
         statusView.setTag("res.status");
         a.body.addView(statusView);
         return statusView;
@@ -205,7 +362,9 @@ final class StudyResourcesPanel {
                         t.holder.setVisibility(View.GONE);
                     }
                 }
-                statusView.setText(statusSummary(targets, merged, fresh));
+                String summary = statusSummary(targets, merged, fresh);
+                statusView.setText(visibleWords(summary, 6));
+                statusView.setContentDescription(summary);
             });
         });
     }
@@ -265,19 +424,34 @@ final class StudyResourcesPanel {
         into the caller's a.body — the caller swaps a.body to the link's holder first. */
     private static void lessonLinkCard(final MainActivity a, final String lessonId, final StudyResources.LessonLink l,
             final String[] t, final KeyValueStore store, List<StudyResources.LogEntry> log, final int idx) {
-        a.addCardButton(t[0], (l.item.isEmpty() ? "" : l.item + " \u00b7 ") + t[2], () -> ArticleWebActivity.open(a, t[1], t[0], "", ""));
-        if (!l.pairing.isEmpty()) a.addTextTo(a.body, l.pairing, 11, TrequoTheme.TEXT_MUTED, false);
-        a.addTextTo(a.body, l.task, 12, TrequoTheme.TEXT_SECONDARY, false);
+        TextView hero = heroPlate(a, t[0], "lesson-resources-hero");
+        a.body.addView(hero);
+        entrance(hero, 40);
+        String sub = (l.item.isEmpty() ? "" : l.item + " \u00b7 ") + t[2];
+        if (!sub.trim().isEmpty()) {
+            a.body.addView(cappedText(a, sub, 12f, 6, TrequoTheme.TEXT_MUTED));
+        }
+        TextView open = exhibitRow(a, german() ? "Link öffnen" : "Open link", true,
+                () -> ArticleWebActivity.open(a, t[1], t[0], "", ""));
+        a.body.addView(open);
+        entrance(open, 80);
+        addSourceCaption(a);
+        if (!l.pairing.isEmpty()) {
+            a.body.addView(cappedText(a, l.pairing, 12f, 10, TrequoTheme.TEXT_MUTED));
+        }
+        a.body.addView(cappedText(a, l.task, 13f, 12, TrequoTheme.TEXT_SECONDARY));
         final String logId = lessonId + ":" + l.resourceId;
         boolean done = StudyResources.isDone(log, logId, idx);
-        final EditText note = a.edit(german() ? "Deine Notiz (bleibt auf diesem Gerät)" : "Your note (stays on this device)");
+        final EditText note = noteField(a);
         a.body.addView(note);
         final android.widget.TextView[] saveButton = new android.widget.TextView[1];
-        saveButton[0] = TrequoUi.secondaryButton(a, done ? (german() ? "Erledigt, weitere Notiz speichern" : "Done, save another note") : (german() ? "Aufgabe als erledigt markieren" : "Mark task done"), () -> {
+        saveButton[0] = exhibitRow(a, done ? (german() ? "Erledigt, weitere Notiz speichern" : "Done, save another note") : (german() ? "Aufgabe als erledigt markieren" : "Mark task done"), false, () -> {
             StudyResources.logStep(store, logId, idx, note.getText().toString(), System.currentTimeMillis());
             a.toast(german() ? "Auf diesem Gerät gespeichert" : "Saved on this device");
-            saveButton[0].setText(saveButton[0].getContext()
-                    .getString(R.string.lint_b_saved_another_note));
+            String saved = saveButton[0].getContext()
+                    .getString(R.string.lint_b_saved_another_note);
+            saveButton[0].setText(visibleWords(saved, 4));
+            saveButton[0].setContentDescription(saved);
         });
         a.body.addView(saveButton[0]);
     }
@@ -289,12 +463,28 @@ final class StudyResourcesPanel {
         String sub = r.publisher;
         if (!r.language.isEmpty()) sub += (sub.isEmpty() ? "" : " · ") + r.language.toUpperCase(java.util.Locale.ROOT);
         sub += (sub.isEmpty() ? "" : " · ") + (german() ? "Zugang " : "access ") + r.access + " · " + shortStatus;
-        a.addCardButton(r.title, sub,
+        TextView hero = heroPlate(a, r.title, "lesson-resources-hero");
+        a.body.addView(hero);
+        entrance(hero, 40);
+        if (!sub.trim().isEmpty()) {
+            a.body.addView(cappedText(a, sub, 12f, 6, TrequoTheme.TEXT_MUTED));
+        }
+        TextView open = exhibitRow(a, german() ? "Link öffnen" : "Open link", true,
                 () -> ArticleWebActivity.open(a, r.url, r.title, r.publisher, ""));
-        a.addDisclosure(a.body, german() ? "Was Trequo gelesen hat und Zugangsgrenzen" : "What Trequo read and access limits", r.statusLine());
-        if (!r.whatItIs.isEmpty()) a.addTextTo(a.body, r.whatItIs, 12, TrequoTheme.TEXT_SECONDARY, false);
+        a.body.addView(open);
+        entrance(open, 80);
+        addSourceCaption(a);
+        addDisclosureRow(a, german()
+                ? "Was Trequo gelesen hat und Zugangsgrenzen"
+                : "What Trequo read and access limits", r.statusLine());
+        if (!r.whatItIs.isEmpty()) {
+            a.body.addView(cappedText(a, r.whatItIs, 13f, 12, TrequoTheme.TEXT_SECONDARY));
+        }
         if (r.loop.isEmpty()) {
-            a.addTextTo(a.body, german() ? "Für diese Ressource ist noch keine Studienaufgabe geschrieben." : "No study task is written for this resource yet.", 12, TrequoTheme.TEXT_MUTED, false);
+            a.body.addView(cappedText(a, german()
+                    ? "Für diese Ressource ist noch keine Studienaufgabe geschrieben."
+                    : "No study task is written for this resource yet.",
+                    13f, 10, TrequoTheme.TEXT_MUTED));
             return;
         }
         for (int i = 0; i < r.loop.size(); i++) {
@@ -302,21 +492,41 @@ final class StudyResourcesPanel {
             final int step = i;
             StudyResources.Step s = r.loop.get(i);
             final boolean done = StudyResources.isDone(log, r.id, step);
-            a.addTextTo(a.body, (i + 1) + ". " + label(s.kind, german()) + (done ? " \u2713" : ""), 13, TrequoTheme.TEXT, true);
-            a.addTextTo(a.body, s.prompt, 12, TrequoTheme.TEXT_SECONDARY, false);
+            a.body.addView(cappedText(a, (i + 1) + ". " + label(s.kind, german())
+                    + (done ? " \u2713" : ""), 15f, 6, TrequoTheme.TEXT));
+            a.body.addView(cappedText(a, s.prompt, 13f, 12, TrequoTheme.TEXT_SECONDARY));
             final String page = pageFor(s.kind);
-            if (page != null) a.addCardButton(handoffLabel(s.kind, german()), "", () -> a.showPage(page));
-            final EditText note = a.edit(german() ? "Deine Notiz (bleibt auf diesem Gerät)" : "Your note (stays on this device)");
+            if (page != null) {
+                a.body.addView(exhibitRow(a, handoffLabel(s.kind, german()), false,
+                        () -> a.showPage(page)));
+            }
+            final EditText note = noteField(a);
             a.body.addView(note);
             final android.widget.TextView[] saveButton = new android.widget.TextView[1];
-            saveButton[0] = TrequoUi.secondaryButton(a, done ? (german() ? "Weitere Notiz speichern" : "Save another note") : (german() ? "Schritt als erledigt markieren" : "Mark step done"), () -> {
+            saveButton[0] = exhibitRow(a, done ? (german() ? "Weitere Notiz speichern" : "Save another note") : (german() ? "Schritt als erledigt markieren" : "Mark step done"), false, () -> {
                 // No page re-render: the lesson step, scroll position and other typed text stay as they are.
                 StudyResources.logStep(store, r.id, step, note.getText().toString(), System.currentTimeMillis());
                 a.toast(german() ? "Auf diesem Gerät gespeichert" : "Saved on this device");
-                saveButton[0].setText(saveButton[0].getContext()
-                    .getString(R.string.lint_b_saved_another_note));
+                String saved = saveButton[0].getContext()
+                        .getString(R.string.lint_b_saved_another_note);
+                saveButton[0].setText(visibleWords(saved, 4));
+                saveButton[0].setContentDescription(saved);
             });
             a.body.addView(saveButton[0]);
+        }
+    }
+
+    /** matchlab24: source content lines stay in their original
+        language; DE chrome says so instead of implying a
+        translation that does not exist. EN adds nothing. */
+    static String sourceCaption(boolean german) {
+        return german ? "Quellentext in Originalsprache \u2014 nicht \u00fcbersetzt." : "";
+    }
+
+    private static void addSourceCaption(MainActivity a) {
+        String caption = sourceCaption(german());
+        if (!caption.isEmpty()) {
+            a.addTextTo(a.body, caption, 11, TrequoTheme.TEXT_MUTED, false);
         }
     }
 

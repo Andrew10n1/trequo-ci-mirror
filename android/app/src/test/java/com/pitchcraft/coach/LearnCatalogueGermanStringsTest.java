@@ -110,6 +110,41 @@ public class LearnCatalogueGermanStringsTest {
             R.string.learn_catalogue_feed_hub_uefa_sub,
             R.string.learn_catalogue_feed_hub_fa_sub,
             R.string.learn_catalogue_feed_hub_official,
+            R.string.learn_catalogue_mission_back_feed,
+            R.string.learn_catalogue_mission_title,
+            R.string.learn_catalogue_mission_worked_title,
+            R.string.learn_catalogue_mission_predict_title,
+            R.string.learn_catalogue_mission_predict_body,
+            R.string.learn_catalogue_mission_predict_hint,
+            R.string.learn_catalogue_mission_open_prediction,
+            R.string.learn_catalogue_mission_just_read,
+            R.string.learn_catalogue_mission_stage_guided,
+            R.string.learn_catalogue_mission_stage_try_own,
+            R.string.learn_catalogue_mission_stage_feedback,
+            R.string.learn_catalogue_mission_worked_example,
+            R.string.learn_catalogue_mission_starter_principle,
+            R.string.learn_catalogue_mission_starter_condition,
+            R.string.learn_catalogue_mission_starter_match,
+            R.string.learn_catalogue_mission_finish_title,
+            R.string.learn_catalogue_mission_extraction_hint,
+            R.string.learn_catalogue_mission_application_hint,
+            R.string.learn_catalogue_mission_file_evidence,
+            R.string.learn_catalogue_mission_write_principle,
+            R.string.learn_catalogue_mission_note_mechanism,
+            R.string.learn_catalogue_mission_note_condition,
+            R.string.learn_catalogue_mission_note_application,
+            R.string.learn_catalogue_mission_coachk_title,
+            R.string.learn_catalogue_mission_back_feed_button,
+            R.string.learn_catalogue_mission_skip_paywalled,
+            R.string.learn_catalogue_mission_in_progress,
+            R.string.learn_catalogue_mission_open_from_list,
+            R.string.learn_catalogue_mission_resurface_title,
+            R.string.learn_catalogue_mission_recall_hint,
+            R.string.learn_catalogue_mission_check_recall,
+            R.string.learn_catalogue_mission_write_remember,
+            R.string.learn_catalogue_mission_credit_suffix,
+            R.string.learn_catalogue_mission_saved_gone,
+            R.string.learn_catalogue_mission_saved_source,
     };
 
     @Test public void catalogueStringsResolveInBothLanguages() {
@@ -252,5 +287,44 @@ public class LearnCatalogueGermanStringsTest {
                 en.getString(R.string.learn_catalogue_feed_status_last_updated, "09:41"));
         assertEquals("Zuletzt aktualisiert: 09:41.",
                 de.getString(R.string.learn_catalogue_feed_status_last_updated, "09:41"));
+        // German residual4 article mission + reading room, EN shape
+        // pinned byte-identical to the old hardcoded literals.
+        assertEquals("Article mission",
+                en.getString(R.string.learn_catalogue_mission_title));
+        assertEquals("Artikel-Mission",
+                de.getString(R.string.learn_catalogue_mission_title));
+        assertEquals("Guided mission",
+                en.getString(R.string.learn_catalogue_mission_stage_guided));
+        assertEquals("Gef\u00fchrte Mission",
+                de.getString(R.string.learn_catalogue_mission_stage_guided));
+        assertEquals("Competency: Pressing",
+                en.getString(R.string.learn_catalogue_mission_competency, "Pressing"));
+        assertEquals("Kompetenz: Pressing",
+                de.getString(R.string.learn_catalogue_mission_competency, "Pressing"));
+        assertEquals("Extraction rubric 5/6 \u2014 principle 2/2 \u00b7 condition 1/2 "
+                        + "\u00b7 application 2/2",
+                en.getString(R.string.learn_catalogue_mission_rubric_line, 5, 2, 1, 2));
+        assertTrue(de.getString(R.string.learn_catalogue_mission_rubric_line, 5, 2, 1, 2)
+                .startsWith("Extraktions-Rubrik 5/6"));
+        assertEquals("\nFiled under Pressing. Credit: extraction + application "
+                        + "\u2014 not article mastery.\nIt resurfaces in 3 days: "
+                        + "re-state the principle from memory.",
+                en.getString(R.string.learn_catalogue_mission_filed, "Pressing"));
+        assertTrue(de.getString(R.string.learn_catalogue_mission_filed, "Pressing")
+                .startsWith("\nAbgelegt unter Pressing."));
+        assertTrue(en.getString(R.string.learn_catalogue_mission_coachk_prompt,
+                        "T", "Pressing", "p", "e", "a")
+                .contains("judge only my reasoning"));
+        assertTrue(de.getString(R.string.learn_catalogue_mission_coachk_prompt,
+                        "T", "Pressing", "p", "e", "a")
+                .contains("beurteile nur meine Begr\u00fcndung"));
+        assertEquals("Reading room \u2014 saved (3)",
+                en.getString(R.string.learn_catalogue_mission_reading_room_title, 3));
+        assertEquals("Leseraum \u2014 gespeichert (3)",
+                de.getString(R.string.learn_catalogue_mission_reading_room_title, 3));
+        assertTrue(en.getString(R.string.learn_catalogue_mission_worked_example)
+                .startsWith("Worked example (not from this article):"));
+        assertTrue(de.getString(R.string.learn_catalogue_mission_worked_example)
+                .startsWith("Beispiel (nicht aus diesem Artikel):"));
     }
 }

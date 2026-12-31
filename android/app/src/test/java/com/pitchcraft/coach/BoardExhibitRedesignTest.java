@@ -1384,6 +1384,84 @@ public class BoardExhibitRedesignTest {
         board.stopPlayback();
     }
 
+    @Test public void kickerAndStripFollowShownPose()
+            throws Exception {
+        // Board25: caption/numeral followed the pose
+        // (board24) but the back-row kicker and the
+        // phase strip still named/lit the active phase
+        // for the whole sequence, then jumped at settle.
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("board");
+        PitchBoardView board = null;
+        TextView kicker = null;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            if (v instanceof PitchBoardView) {
+                board = (PitchBoardView) v;
+            }
+            if ("board-kicker".equals(v.getTag())
+                    && v instanceof TextView) {
+                kicker = (TextView) v;
+            }
+        }
+        HubSmokeSupport.nonNull("board", board);
+        HubSmokeSupport.nonNull("kicker", kicker);
+        board.applyTemplate(BoardFormations
+                .templatePhases("4-4-2", true, "4-4-2"), true);
+        board.finishPoseMorph();
+        board.addPhase();
+        board.selectPhase(0);
+        // Strip cells re-collected after each seek:
+        // settle sync rebuilds the strip, playback
+        // repaints it in place; either way the lit
+        // cell must name the shown pose.
+        board.seekPlayback(0.25f);
+        java.util.List<TextView> cells = phaseCells(a);
+        assertEquals("two phase cells", 2, cells.size());
+        assertEquals("kicker phase 1 early",
+                a.getString(R.string.lint_b_board_frame,
+                        1, 2),
+                kicker.getText().toString());
+        assertTrue("strip lights phase 1 early",
+                cells.get(0).isSelected()
+                        && !cells.get(1).isSelected());
+        board.seekPlayback(0.75f);
+        cells = phaseCells(a);
+        assertEquals("kicker follows pose, phase 2",
+                a.getString(R.string.lint_b_board_frame,
+                        2, 2),
+                kicker.getText().toString());
+        assertTrue("strip lights phase 2 late",
+                !cells.get(0).isSelected()
+                        && cells.get(1).isSelected());
+        assertTrue("strip speaks selected state",
+                cells.get(1).getContentDescription()
+                        .toString().contains("selected")
+                        || cells.get(1)
+                                .getContentDescription()
+                                .toString()
+                                .contains("ausgew"));
+        board.stopPlayback();
+    }
+
+    private static java.util.List<TextView> phaseCells(
+            MainActivity a) {
+        java.util.List<TextView> cells =
+                new java.util.ArrayList<>();
+        for (View v : HubSmokeSupport.all(a.body)) {
+            if (v instanceof TextView
+                    && v.getContentDescription() != null
+                    && v.getContentDescription().toString()
+                            .startsWith("Phase ")
+                    && ("1".equals(String.valueOf(
+                            ((TextView) v).getText()))
+                        || "2".equals(String.valueOf(
+                            ((TextView) v).getText())))) {
+                cells.add((TextView) v);
+            }
+        }
+        return cells;
+    }
+
     private static double minAlpha(
             org.json.JSONArray items) {
         double min = 1.0;

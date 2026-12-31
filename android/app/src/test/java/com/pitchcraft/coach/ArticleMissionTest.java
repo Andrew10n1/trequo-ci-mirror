@@ -96,7 +96,7 @@ public class ArticleMissionTest {
     @Test public void rubricScoresShapeNotUnderstanding() {
         ArticleMission.Rubric weak = ArticleMission.rubric("Pressing good.", "Use it.");
         assertTrue(weak.total() < 3);
-        assertFalse(weak.notes.isEmpty());
+        assertFalse(weak.noteKeys.isEmpty());
         ArticleMission.Rubric strong = ArticleMission.rubric(
                 "The principle creates a trap because the first run forces play wide, "
                         + "and it works when the winger is set but breaks on a switch.",
@@ -108,8 +108,12 @@ public class ArticleMissionTest {
     @Test public void coachKPromptCarriesOnlyLearnerWords() {
         MapStore store = new MapStore();
         ArticleMission.start(store, pressingItem(), "my prediction", NOW);
-        String prompt = ArticleMission.coachKPrompt(ArticleMission.pending(store),
-                "my extraction", "my application");
+        String prompt = ArticleMission.coachKPrompt(
+                "Challenge my article extraction. Article: \"%1$s\" (competency: %2$s). "
+                        + "I have not given you the article text — judge only my reasoning.\n"
+                        + "My prediction was: %3$s\nThe principle in my words: %4$s\n"
+                        + "How I would apply it: %5$s",
+                ArticleMission.pending(store), "my extraction", "my application");
         assertTrue(prompt.contains("my extraction"));
         assertTrue(prompt.contains("judge only my reasoning"));
         assertFalse(prompt.contains("Feed summary only."));

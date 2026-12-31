@@ -22,8 +22,18 @@ final class CoachKExhibitGeometry {
 
     /** Room head row + frame top margin. Pure. */
     static final int HEAD_DP = 62;
-    /** One-line caption plaque (theme + counter), touch floor. Pure. */
-    static final int CAPTION_DP = 48;
+    /** One hand for the whole family (coachk25): every
+     *  Coach K touch target -- counter, answer, defend,
+     *  ask, plaque row/field, suggestion, viva action --
+     *  stands at least this tall (and the counter this
+     *  wide). Before, the family asked one hand to hit
+     *  48 (counter/defend), 56 (plaque rows/fields/ask)
+     *  and 60/64 (answers) in the same room. Pure. */
+    static final int TOUCH_DP = 64;
+    /** Caption plaque (theme + counter action), reserved
+     *  at the touch floor so the counter never borrows
+     *  height from the frame or the question. Pure. */
+    static final int CAPTION_DP = TOUCH_DP;
     /** Feedback block under the plaque rows at 1.0x: three
      *  reserved lines plus the defend row (coachk3). The old
      *  62dp reserve was fiction -- the verdict text was
@@ -31,15 +41,22 @@ final class CoachKExhibitGeometry {
      *  selecting an answer shoved the ask row down and the
      *  room jumped. Both are now reserved before the frame
      *  is sized, so selection never moves the room. Pure. */
-    static final int FEEDBACK_DP = 115;
-    /** Defend-in-writing plaque row, reserved INVISIBLE
-     *  until an answer is picked. Pure. */
-    static final int DEFEND_DP = 48;
+    static final int FEEDBACK_DP = 131;
+    /** Defend-in-writing plaque row at the touch floor,
+     *  reserved INVISIBLE until an answer is picked, so
+     *  choosing an answer still moves nothing. Pure. */
+    static final int DEFEND_DP = TOUCH_DP;
     /** Verdict lines shown; the full why/cost stays in the
      *  live region / content description. Pure. */
     static final int FEEDBACK_LINES = 3;
-    /** Ask plaque row + its top margin. Pure. */
-    static final int ASK_DP = 76;
+    /** Ask plaque row at the touch floor + its top
+     *  margin (24). The frame, never the dock, pays for
+     *  the taller hand: at 411x823 1.0x the work hangs
+     *  129dp and the ask row still ends whole at the
+     *  room foot; at 411 XL the frame holds its 104dp
+     *  floor, choices stay whole, and the ask row is
+     *  the scroll cue, as on a short room. Pure. */
+    static final int ASK_DP = TOUCH_DP + 24;
     /** Framed-work floor on short/XL rooms: still a work. Pure. */
     static final int FRAME_MIN_DP = 104;
     /** Framed-work cap on tall rooms: work, not poster. Pure. */
@@ -215,7 +232,7 @@ final class CoachKExhibitGeometry {
     }
 
     /** Framed-work height from the room (viewport minus dock).
-     *  411x823: 173dp work, ask whole above dock, and the
+     *  411x823: 129dp work, ask whole above dock, and the
      *  verdict/defend block already inside the room so a tap
      *  moves nothing. 320x572:
      *  104dp floor, choices A-C whole, ask is scroll cue.

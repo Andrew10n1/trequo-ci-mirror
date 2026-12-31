@@ -1739,31 +1739,55 @@ final class LearnHub {
     /* Lane 7 mission entry: predict BEFORE opening. The prediction is the learner's;
        opening without one is allowed (blank prediction) — the mission never blocks
        reading. Stage scaffolding fades with completed-mission evidence. */
+    /* German residual4: mission stage/rubric-note display text lives in
+       strings_learn_catalogue.xml (EN+DE); ArticleMission stays pure
+       logic and returns stage ids / note keys only. */
+    private String missionStageName(int stage) {
+        switch (stage) {
+            case ArticleMission.STAGE_GUIDED:
+                return a.getString(R.string.learn_catalogue_mission_stage_guided);
+            case ArticleMission.STAGE_TRY_OWN:
+                return a.getString(R.string.learn_catalogue_mission_stage_try_own);
+            default:
+                return a.getString(R.string.learn_catalogue_mission_stage_feedback);
+        }
+    }
+
+    private String missionRubricNote(String noteKey) {
+        if (ArticleMission.NOTE_MECHANISM.equals(noteKey)) {
+            return a.getString(R.string.learn_catalogue_mission_note_mechanism);
+        }
+        if (ArticleMission.NOTE_CONDITION.equals(noteKey)) {
+            return a.getString(R.string.learn_catalogue_mission_note_condition);
+        }
+        return a.getString(R.string.learn_catalogue_mission_note_application);
+    }
+
     private void startMission(final FeedCuration.Item item) {
         KeyValueStore kv = new StoreKeyValue(a.store);
         int stage = ArticleMission.stageFor(ArticleMission.completedCount(kv));
         a.body.removeAllViews();
-        a.addButtonExplicit("← Coaching Feed", false, () -> renderFeed(false));
-        a.addTitle("Article mission");
-        a.addCallout(ArticleMission.stageName(stage).toUpperCase(java.util.Locale.ROOT),
+        a.addButtonExplicit(a.getString(R.string.learn_catalogue_mission_back_feed), false, () -> renderFeed(false));
+        a.addTitle(a.getString(R.string.learn_catalogue_mission_title));
+        a.addCallout(missionStageName(stage).toUpperCase(java.util.Locale.ROOT),
                 item.title + "\n" + item.reason
-                        + (item.tags.isEmpty() ? "" : "\nCompetency: " + item.tags.get(0)));
+                        + (item.tags.isEmpty() ? "" : "\n" + a.getString(
+                                R.string.learn_catalogue_mission_competency, item.tags.get(0))));
         if (!item.summary.isEmpty()) a.addText(a.profile.clip(item.summary, 300));
         if (stage == ArticleMission.STAGE_GUIDED) {
-            a.addDisclosure(a.body, "Worked extraction example", ArticleMission.WORKED_EXAMPLE);
+            a.addDisclosure(a.body, a.getString(R.string.learn_catalogue_mission_worked_title),
+                    a.getString(R.string.learn_catalogue_mission_worked_example));
         }
-        a.addSectionTitle("Before you open it — predict");
-        a.addText("What principle will this argue? One sentence, in your words. "
-                + "You will check it against the article, then extract and apply. "
-                + "Credit is for the extraction and application — never \"article mastered\".");
-        final EditText prediction = a.edit("I predict this argues that…");
+        a.addSectionTitle(a.getString(R.string.learn_catalogue_mission_predict_title));
+        a.addText(a.getString(R.string.learn_catalogue_mission_predict_body));
+        final EditText prediction = a.edit(a.getString(R.string.learn_catalogue_mission_predict_hint));
         prediction.setMinLines(2);
         a.body.addView(prediction);
-        a.addButtonExplicit("Open article with this prediction", false, () -> {
+        a.addButtonExplicit(a.getString(R.string.learn_catalogue_mission_open_prediction), false, () -> {
             ArticleMission.start(kv, item, prediction.getText().toString(), System.currentTimeMillis());
             ArticleWebActivity.open(a, item.link, item.title, item.source, item.summary, true);
         });
-        a.addButtonExplicit("Just read it (no mission)", false, () -> {
+        a.addButtonExplicit(a.getString(R.string.learn_catalogue_mission_just_read), false, () -> {
             ArticleMission.setState(kv, item.link, "read", true);
             ArticleWebActivity.open(a, item.link, item.title, item.source, item.summary, false);
         });
@@ -1775,67 +1799,81 @@ final class LearnHub {
         final JSONObject pending = ArticleMission.pending(kv);
         int stage = ArticleMission.stageFor(ArticleMission.completedCount(kv));
         if (pending != null && pending.optBoolean("awaitingExtraction", false)) {
-            a.addSectionTitle("Finish your article mission");
-            a.addCallout(ArticleMission.stageName(stage).toUpperCase(java.util.Locale.ROOT),
+            a.addSectionTitle(a.getString(R.string.learn_catalogue_mission_finish_title));
+            a.addCallout(missionStageName(stage).toUpperCase(java.util.Locale.ROOT),
                     ArticleMission.str(pending, "title")
-                            + "\nYour prediction: " + ArticleMission.str(pending, "prediction")
-                            + "\nCompetency: " + ArticleMission.str(pending, "competency"));
+                            + "\n" + a.getString(R.string.learn_catalogue_mission_your_prediction,
+                                    ArticleMission.str(pending, "prediction"))
+                            + "\n" + a.getString(R.string.learn_catalogue_mission_competency,
+                                    ArticleMission.str(pending, "competency")));
             if (stage == ArticleMission.STAGE_GUIDED) {
-                a.addDisclosure(a.body, "Worked extraction example", ArticleMission.WORKED_EXAMPLE);
-                a.addText("Starters: " + LearnHubLessonText.joinTags(java.util.Arrays.asList(ArticleMission.STARTERS)));
+                a.addDisclosure(a.body, a.getString(R.string.learn_catalogue_mission_worked_title),
+                        a.getString(R.string.learn_catalogue_mission_worked_example));
+                a.addText(a.getString(R.string.learn_catalogue_mission_starters,
+                        LearnHubLessonText.joinTags(java.util.Arrays.asList(
+                                a.getString(R.string.learn_catalogue_mission_starter_principle),
+                                a.getString(R.string.learn_catalogue_mission_starter_condition),
+                                a.getString(R.string.learn_catalogue_mission_starter_match)))));
             }
-            final EditText extraction = a.edit("The principle, in my own words…");
+            final EditText extraction = a.edit(a.getString(R.string.learn_catalogue_mission_extraction_hint));
             extraction.setMinLines(3);
             a.body.addView(extraction);
-            final EditText application = a.edit("Apply it: one match moment or session decision…");
+            final EditText application = a.edit(a.getString(R.string.learn_catalogue_mission_application_hint));
             application.setMinLines(3);
             a.body.addView(application);
             final TextView feedback = a.text("", TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_MUTED, false);
             a.body.addView(feedback);
-            a.addButtonExplicit("File extraction as evidence", false, () -> {
+            a.addButtonExplicit(a.getString(R.string.learn_catalogue_mission_file_evidence), false, () -> {
                 String ex = extraction.getText().toString();
                 String ap = application.getText().toString();
                 ArticleMission.Rubric rubric = ArticleMission.rubric(ex, ap);
                 JSONObject filed = ArticleMission.complete(kv, ex, ap, System.currentTimeMillis());
                 if (filed == null) {
-                    a.toast("Write the principle in your own words first.");
+                    a.toast(a.getString(R.string.learn_catalogue_mission_write_principle));
                     return;
                 }
-                StringBuilder msg = new StringBuilder(rubric.line());
-                for (String note : rubric.notes) msg.append("\n• ").append(note);
-                msg.append("\nFiled under ").append(ArticleMission.str(filed, "competency"))
-                   .append(". Credit: extraction + application — not article mastery.")
-                   .append("\nIt resurfaces in 3 days: re-state the principle from memory.");
+                StringBuilder msg = new StringBuilder(a.getString(
+                        R.string.learn_catalogue_mission_rubric_line, rubric.total(),
+                        rubric.principle, rubric.condition, rubric.application));
+                for (String noteKey : rubric.noteKeys) {
+                    msg.append("\n• ").append(missionRubricNote(noteKey));
+                }
+                msg.append(a.getString(R.string.learn_catalogue_mission_filed,
+                        ArticleMission.str(filed, "competency")));
                 feedback.setText(msg.toString());
-                a.addDisclosure(a.body, "Coach K challenge (copy into Coach K)",
-                        ArticleMission.coachKPrompt(pending, ex, ap));
-                a.addButtonExplicit("Back to the feed", false, () -> renderFeed(false));
+                a.addDisclosure(a.body, a.getString(R.string.learn_catalogue_mission_coachk_title),
+                        ArticleMission.coachKPrompt(
+                                a.getString(R.string.learn_catalogue_mission_coachk_prompt),
+                                pending, ex, ap));
+                a.addButtonExplicit(a.getString(R.string.learn_catalogue_mission_back_feed_button), false, () -> renderFeed(false));
             });
-            a.addButtonExplicit("It was paywalled / unreadable — skip, no penalty", false, () -> {
+            a.addButtonExplicit(a.getString(R.string.learn_catalogue_mission_skip_paywalled), false, () -> {
                 ArticleMission.skip(kv, ArticleMission.str(pending, "link"));
                 renderFeed(false);
             });
         } else if (pending != null) {
-            a.addCallout("MISSION IN PROGRESS",
+            a.addCallout(a.getString(R.string.learn_catalogue_mission_in_progress),
                     ArticleMission.str(pending, "title")
-                            + "\nPrediction: " + ArticleMission.str(pending, "prediction")
-                            + "\nOpen it from the list below, then use \"Done reading\" to return here.");
+                            + "\n" + a.getString(R.string.learn_catalogue_mission_prediction_line,
+                                    ArticleMission.str(pending, "prediction"))
+                            + "\n" + a.getString(R.string.learn_catalogue_mission_open_from_list));
         }
         for (final JSONObject due : ArticleMission.dueResurfaces(kv, System.currentTimeMillis())) {
-            a.addSectionTitle("Resurface — from memory");
-            a.addText("\"" + ArticleMission.str(due, "title") + "\" ("
-                    + ArticleMission.str(due, "competency")
-                    + "). Without reopening it: what was the principle, in your words?");
-            final EditText recall = a.edit("From memory, the principle was…");
+            a.addSectionTitle(a.getString(R.string.learn_catalogue_mission_resurface_title));
+            a.addText(a.getString(R.string.learn_catalogue_mission_resurface_question,
+                    ArticleMission.str(due, "title"),
+                    ArticleMission.str(due, "competency")));
+            final EditText recall = a.edit(a.getString(R.string.learn_catalogue_mission_recall_hint));
             recall.setMinLines(2);
             a.body.addView(recall);
-            a.addButtonExplicit("Check my recall", false, () -> {
+            a.addButtonExplicit(a.getString(R.string.learn_catalogue_mission_check_recall), false, () -> {
                 if (ArticleMission.answerResurface(kv, ArticleMission.str(due, "link"),
                         recall.getText().toString(), System.currentTimeMillis())) {
-                    a.toast("Your original extraction: " + ArticleMission.str(due, "extraction"));
+                    a.toast(a.getString(R.string.learn_catalogue_mission_original_extraction,
+                            ArticleMission.str(due, "extraction")));
                     renderFeed(false);
                 } else {
-                    a.toast("Write what you remember first — that's the point.");
+                    a.toast(a.getString(R.string.learn_catalogue_mission_write_remember));
                 }
             });
         }
@@ -1847,11 +1885,13 @@ final class LearnHub {
                 if (e == null) continue;
                 sb.append("• ").append(ArticleMission.str(e, "competency"))
                   .append(" — ").append(ArticleMission.str(e, "extraction"))
-                  .append(" (rubric ").append(e.optInt("rubricTotal", 0)).append("/6)\n");
+                  .append(a.getString(R.string.learn_catalogue_mission_evidence_rubric,
+                          e.optInt("rubricTotal", 0)));
             }
-            a.addDisclosure(a.body, "Article mission evidence (" + evidence.length() + ")",
+            a.addDisclosure(a.body, a.getString(
+                            R.string.learn_catalogue_mission_evidence_title, evidence.length()),
                     sb.toString().trim()
-                            + "\nCredit is extraction + application — not article mastery.");
+                            + a.getString(R.string.learn_catalogue_mission_credit_suffix));
         }
     }
 
@@ -1860,18 +1900,22 @@ final class LearnHub {
     private void renderReadingRoom(final KeyValueStore kv, java.util.List<FeedCuration.Item> ranked) {
         java.util.List<String> saved = ArticleMission.savedLinks(kv);
         if (saved.isEmpty()) return;
-        a.addSectionTitle("Reading room — saved (" + saved.size() + ")");
+        a.addSectionTitle(a.getString(R.string.learn_catalogue_mission_reading_room_title,
+                saved.size()));
         java.util.Set<String> inFeed = new java.util.HashSet<>();
         for (final FeedCuration.Item item : ranked) {
             if (!ArticleMission.hasState(kv, item.link, "saved")) continue;
             inFeed.add(FeedCuration.canonicalLink(item.link));
-            a.addCardButton(item.title, "★ saved · " + item.reason, () -> startMission(item));
+            a.addCardButton(item.title, a.getString(
+                        R.string.learn_catalogue_mission_saved_reason, item.reason),
+                        () -> startMission(item));
         }
         for (String link : saved) {
             if (inFeed.contains(FeedCuration.canonicalLink(link))) continue;
             final String savedLink = link;
-            a.addCardButton(savedLink, "★ saved · no longer in the feed cache",
-                    () -> ArticleWebActivity.open(a, savedLink, savedLink, "Saved", ""));
+            a.addCardButton(savedLink, a.getString(R.string.learn_catalogue_mission_saved_gone),
+                    () -> ArticleWebActivity.open(a, savedLink, savedLink,
+                            a.getString(R.string.learn_catalogue_mission_saved_source), ""));
         }
     }
 

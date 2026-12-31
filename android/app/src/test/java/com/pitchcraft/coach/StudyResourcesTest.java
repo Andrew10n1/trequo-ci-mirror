@@ -45,6 +45,22 @@ public class StudyResourcesTest {
     }
 
     @Test
+    public void resourcesWordsCappedDeWholeHeroSp() {
+        // Lesson20: visible caps whole, DE compound hero step-down,
+        // 64dp floor.
+        assertEquals("one two three\u2026",
+                StudyResourcesPanel.visibleWords("one two three four", 3));
+        assertEquals("short", StudyResourcesPanel.visibleWords(" short ", 8));
+        assertEquals(24f, StudyResourcesPanel.heroSpFor("Kurzer Begriff", 1f), 0.01f);
+        assertEquals(20f, StudyResourcesPanel.heroSpFor(
+                "Pressingausloeser erkennen", 1f), 0.01f);
+        assertEquals(18f, StudyResourcesPanel.heroSpFor(
+                "Verteidigungsverbundverschiebung erkennen", 1f), 0.01f);
+        assertTrue(StudyResourcesPanel.heroSpFor("Begriff", 1.85f) < 24f);
+        assertEquals(64, StudyResourcesPanel.MIN_TARGET_DP);
+    }
+
+    @Test
     public void logStepClipsLongNotes() {
         MapStore kv = new MapStore();
         StringBuilder longNote = new StringBuilder();

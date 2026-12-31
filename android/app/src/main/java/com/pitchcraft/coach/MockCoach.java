@@ -50,14 +50,14 @@ final class MockCoach {
     // Density redesign (owner 2026-12-27): one huge quiet question,
     // three airy answer rows, nothing else competing in the hero.
     static final int QUESTION_SP = 34;
-    static final int OPTION_MIN_DP = 60;
+    static final int OPTION_MIN_DP = CoachKExhibitGeometry.TOUCH_DP; // coachk25
     static final int OPTION_LABEL_SP = 16;
     // Exhibit room geometry (pure, pinned by CoachKExhibitRedesignTest):
     static final int FRAME_H_DP = CoachKExhibitGeometry.FRAME_MAX_DP; // cap; room-sized
     static final int MAT_DP = 10;           // mat inside the hairline frame
     static final int SHELL_RESERVE_DP = 96; // head-row reserve for shell search/TQ
-    static final int PLAQUE_ROW_DP = 64;    // answer plaque floor (>=48dp target)
-    static final int ASK_ROW_DP = 56;       // hairline ask row floor
+    static final int PLAQUE_ROW_DP = CoachKExhibitGeometry.TOUCH_DP; // answer plaque floor
+    static final int ASK_ROW_DP = CoachKExhibitGeometry.TOUCH_DP; // hairline ask row floor
     static final float PHOTO_DESAT = CoachKExhibitGeometry.ART_DESAT; // duotone, coachk2
     static final float[] SCRIM_POS = {0f, 0.18f, 0.34f, 0.58f, 0.82f, 1f};
     static final float[] SCRIM_ALPHA = {0.66f, 0.34f, 0.12f, 0.42f, 0.86f, 0.97f};
@@ -282,7 +282,8 @@ final class MockCoach {
             cardHost.removeAllViews();
             JSONObject s = qs.isEmpty() ? null : qs.get(idx[0]);
             // Frame caption plaque: theme left, counter right. The
-            // counter is a quiet text row (>=48dp), never a chip
+            // counter is a quiet text row at the 64dp touch
+            // floor (coachk25), never a chip
             // under the shell chrome.
             LinearLayout caption = MockUi.row(a);
             caption.setGravity(Gravity.CENTER_VERTICAL);
@@ -308,10 +309,14 @@ final class MockCoach {
             counter.setSingleLine(true);
             counter.setPadding(PremiumUi.dp(a, 16), 0, 0, 0);
             counter.setText(heroCounter(idx[0], qs.size()));
-            counter.setMinHeight(PremiumUi.dp(a, 48));
-            counter.setMinimumHeight(PremiumUi.dp(a, 48));
-            counter.setMinWidth(PremiumUi.dp(a, 48));
-            counter.setMinimumWidth(PremiumUi.dp(a, 48));
+            counter.setMinHeight(PremiumUi.dp(a,
+                    CoachKExhibitGeometry.TOUCH_DP));
+            counter.setMinimumHeight(PremiumUi.dp(a,
+                    CoachKExhibitGeometry.TOUCH_DP));
+            counter.setMinWidth(PremiumUi.dp(a,
+                    CoachKExhibitGeometry.TOUCH_DP));
+            counter.setMinimumWidth(PremiumUi.dp(a,
+                    CoachKExhibitGeometry.TOUCH_DP));
             // Coachk23: one or no situation, the counter is
             // a caption, never a button to nowhere -- no
             // button role, no keyboard stop, no next promised.
@@ -598,7 +603,11 @@ final class MockCoach {
         panel.addView(fb, withTop(a, 14));
         if (onDecide != null) {
             defend.setPadding(0, PremiumUi.dp(a, 12), 0, PremiumUi.dp(a, 4));
-            defend.setMinHeight(PremiumUi.dp(a, 48));
+            defend.setGravity(Gravity.CENTER_VERTICAL);
+            defend.setMinHeight(PremiumUi.dp(a,
+                    CoachKExhibitGeometry.TOUCH_DP));
+            defend.setMinimumHeight(PremiumUi.dp(a,
+                    CoachKExhibitGeometry.TOUCH_DP));
             // Coachk24: reserved space, never a reserved
             // action -- inert until an answer is chosen.
             defend.setEnabled(defendActs(false, true));
@@ -635,7 +644,10 @@ final class MockCoach {
                         a.getResources().getConfiguration().fontScale),
                 W.fg, true);
         arrow.setGravity(Gravity.CENTER);
-        bar.addView(arrow, MockUi.fl(PremiumUi.dp(a, 44), PremiumUi.dp(a, 44), Gravity.CENTER_VERTICAL | Gravity.END));
+        bar.addView(arrow, MockUi.fl(
+                PremiumUi.dp(a, CoachKExhibitGeometry.TOUCH_DP),
+                PremiumUi.dp(a, CoachKExhibitGeometry.TOUCH_DP),
+                Gravity.CENTER_VERTICAL | Gravity.END));
         // Coachk24: no handler, no button -- a caption
         // row, never a live-looking dead tap.
         boolean acts = askBarActs(onAsk != null);

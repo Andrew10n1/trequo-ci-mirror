@@ -30,7 +30,8 @@ class TalkBackWalkP1ProofTest(unittest.TestCase):
                   "writeTalkBackSettings(tbFull)",
                   "enabledComponents","disabledComponents",
                   "AUDIT-TALKBACK-AMSLOG","uiAutomationFlags",
-                  "samplePixelsScaled","AUDIT-TALKBACK-PREENABLE"):
+                  "samplePixelsScaled","AUDIT-TALKBACK-PREENABLE",
+                  "via=dumpsys-prebound","label=TalkBack"):
             self.assertIn(m, src)
         sh = read("scripts/talkback-emulator.sh")
         for m in ("enabled_accessibility_services","com.google.android.marvin.talkback",
@@ -41,8 +42,24 @@ class TalkBackWalkP1ProofTest(unittest.TestCase):
                   "enabledComponents","disabledComponents"):
             self.assertIn(m, sh)
         shard = read("scripts/run-connected-shard.sh")
-        for m in ("AUDIT-TALKBACK-PREENABLE","preenable_talkback",
-                  "Bound services","enabled_accessibility_services",
-                  "device_provisioned","user_setup_complete"):
+        # Single invocation (redfix84): train84 mirror inlined
+        # pre-enable as emulator-runner script lines, each in
+        # its own sh -c, so bound was lost (bound= empty). The
+        # shard runner must invoke the checked-in script once
+        # per attempt and never inline the steps again.
+        for m in ("preenable_talkback","talkback-preenable.sh",
+                  'SHARD="$shard"'):
             self.assertIn(m, shard)
+        self.assertEqual(shard.count("talkback-preenable.sh"), 3,
+                         "comment x2 + single invocation only")
+        pre = read("scripts/talkback-preenable.sh")
+        for m in ("AUDIT-TALKBACK-PREENABLE bound=${bound}",
+                  "bound=false","Bound services","label=TalkBack",
+                  "enabled_accessibility_services","device_provisioned",
+                  "user_setup_complete","pm enable --user 0",
+                  "accessibility_enabled 1"):
+            self.assertIn(m, pre)
+        # Bound parse must not count the Enabled line: the
+        # terminator rule clears b before the match rule.
+        self.assertIn("Enabled services:", pre)
 if __name__ == "__main__": unittest.main()

@@ -168,4 +168,57 @@
     <string name="learn_catalogue_feed_status_saved_checking">Showing saved articles%1$s — checking for new stories…</string>
     <string name="learn_catalogue_feed_status_saved">Showing saved articles%1$s.</string>
     <string name="learn_catalogue_feed_status_updated">Updated %1$s.</string>
+    <!-- German residual4 (2026-12-31): article mission + reading
+         room chrome that was hardcoded English in LearnHub
+         startMission/renderMissionSections/renderReadingRoom
+         + ArticleMission stage/worked/starters/rubric/prompt;
+         DE in values-de. -->
+    <string name="learn_catalogue_mission_back_feed">← Coaching Feed</string>
+    <string name="learn_catalogue_mission_title">Article mission</string>
+    <string name="learn_catalogue_mission_competency">Competency: %1$s</string>
+    <string name="learn_catalogue_mission_worked_title">Worked extraction example</string>
+    <string name="learn_catalogue_mission_predict_title">Before you open it — predict</string>
+    <string name="learn_catalogue_mission_predict_body">What principle will this argue? One sentence, in your words. You will check it against the article, then extract and apply. Credit is for the extraction and application — never \"article mastered\".</string>
+    <string name="learn_catalogue_mission_predict_hint">I predict this argues that…</string>
+    <string name="learn_catalogue_mission_open_prediction">Open article with this prediction</string>
+    <string name="learn_catalogue_mission_just_read">Just read it (no mission)</string>
+    <string name="learn_catalogue_mission_stage_guided">Guided mission</string>
+    <string name="learn_catalogue_mission_stage_try_own">Try it your way</string>
+    <string name="learn_catalogue_mission_stage_feedback">Feedback + evidence</string>
+    <string name="learn_catalogue_mission_worked_example">Worked example (not from this article):\nPredict: \"This will argue pressing works when the first line curves its run.\"\nExtract, in my words: \"The principle is to show the ball one way, then trap it against the touchline — the winger is the extra defender.\"\nApply: \"In the match I studied, the striker ran straight and the centre-back played round him. Next time I watch for the curved run before judging the press.\"</string>
+    <string name="learn_catalogue_mission_starters">Starters: %1$s</string>
+    <string name="learn_catalogue_mission_starter_principle">The principle is…</string>
+    <string name="learn_catalogue_mission_starter_condition">It works when… / it breaks when…</string>
+    <string name="learn_catalogue_mission_starter_match">In a match moment I know, this would mean…</string>
+    <string name="learn_catalogue_mission_finish_title">Finish your article mission</string>
+    <string name="learn_catalogue_mission_your_prediction">Your prediction: %1$s</string>
+    <string name="learn_catalogue_mission_extraction_hint">The principle, in my own words…</string>
+    <string name="learn_catalogue_mission_application_hint">Apply it: one match moment or session decision…</string>
+    <string name="learn_catalogue_mission_file_evidence">File extraction as evidence</string>
+    <string name="learn_catalogue_mission_write_principle">Write the principle in your own words first.</string>
+    <string name="learn_catalogue_mission_rubric_line">Extraction rubric %1$d/6 — principle %2$d/2 · condition %3$d/2 · application %4$d/2</string>
+    <string name="learn_catalogue_mission_note_mechanism">Name the mechanism: what does it create, force, or prevent — and why?</string>
+    <string name="learn_catalogue_mission_note_condition">Add the condition: when does it work, and when does it break?</string>
+    <string name="learn_catalogue_mission_note_application">Apply it to one concrete match moment or session decision.</string>
+    <string name="learn_catalogue_mission_filed">\nFiled under %1$s. Credit: extraction + application — not article mastery.\nIt resurfaces in 3 days: re-state the principle from memory.</string>
+    <string name="learn_catalogue_mission_coachk_title">Coach K challenge (copy into Coach K)</string>
+    <string name="learn_catalogue_mission_coachk_prompt">Challenge my article extraction. Article: \"%1$s\" (competency: %2$s). I have not given you the article text — judge only my reasoning.\nMy prediction was: %3$s\nThe principle in my words: %4$s\nHow I would apply it: %5$s\nAsk me one hard question that tests whether I really understand the principle, then tell me what evidence in a match would prove my application wrong.</string>
+    <string name="learn_catalogue_mission_back_feed_button">Back to the feed</string>
+    <string name="learn_catalogue_mission_skip_paywalled">It was paywalled / unreadable — skip, no penalty</string>
+    <string name="learn_catalogue_mission_in_progress">MISSION IN PROGRESS</string>
+    <string name="learn_catalogue_mission_prediction_line">Prediction: %1$s</string>
+    <string name="learn_catalogue_mission_open_from_list">Open it from the list below, then use \"Done reading\" to return here.</string>
+    <string name="learn_catalogue_mission_resurface_title">Resurface — from memory</string>
+    <string name="learn_catalogue_mission_resurface_question">\"%1$s\" (%2$s). Without reopening it: what was the principle, in your words?</string>
+    <string name="learn_catalogue_mission_recall_hint">From memory, the principle was…</string>
+    <string name="learn_catalogue_mission_check_recall">Check my recall</string>
+    <string name="learn_catalogue_mission_original_extraction">Your original extraction: %1$s</string>
+    <string name="learn_catalogue_mission_write_remember">Write what you remember first — that\'s the point.</string>
+    <string name="learn_catalogue_mission_evidence_title" tools:ignore="PluralsCandidate">Article mission evidence (%1$d)</string>
+    <string name="learn_catalogue_mission_evidence_rubric">" (rubric %1$d/6)\n"</string>
+    <string name="learn_catalogue_mission_credit_suffix">\nCredit is extraction + application — not article mastery.</string>
+    <string name="learn_catalogue_mission_reading_room_title" tools:ignore="PluralsCandidate">Reading room — saved (%1$d)</string>
+    <string name="learn_catalogue_mission_saved_reason">★ saved · %1$s</string>
+    <string name="learn_catalogue_mission_saved_gone">★ saved · no longer in the feed cache</string>
+    <string name="learn_catalogue_mission_saved_source">Saved</string>
 </resources>
