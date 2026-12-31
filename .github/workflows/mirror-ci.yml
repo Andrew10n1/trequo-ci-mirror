@@ -35,11 +35,13 @@ jobs:
       - name: Compile
         id: compile
         working-directory: android
+        shell: bash
         run: ./gradlew assembleDebug 2>&1 | tee ../compile.log; test ${PIPESTATUS[0]} -eq 0
       - name: Unit/Robolectric
         id: unit
         if: always()
         working-directory: android
+        shell: bash
         run: ./gradlew testDebugUnitTest -PtrequoTestForks=4 2>&1 | tee ../unit.log; test ${PIPESTATUS[0]} -eq 0
       - name: Lint + ratchet
         if: always()
@@ -119,7 +121,7 @@ jobs:
           disable-animations: true
           script: |
             SERIAL=emulator-5554 SHARD=${{ matrix.shard }} bash scripts/talkback-preenable.sh
-            cd android && ./gradlew connectedDebugAndroidTest -PtrequoEmulatorAbi -Pandroid.testInstrumentationRunnerArguments.trequoShard=${{ matrix.shard }} 2>&1 | tee ../emulator-shard${{ matrix.shard }}.log; test ${PIPESTATUS[0]} -eq 0
+            cd android && bash -c './gradlew connectedDebugAndroidTest -PtrequoEmulatorAbi -Pandroid.testInstrumentationRunnerArguments.trequoShard=${{ matrix.shard }} 2>&1 | tee ../emulator-shard${{ matrix.shard }}.log; test ${PIPESTATUS[0]} -eq 0'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
