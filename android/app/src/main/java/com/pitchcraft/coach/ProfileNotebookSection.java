@@ -30,6 +30,15 @@ import java.util.Locale;
  * 2x2 boxed buttons. Routes, storage keys, drafts, search,
  * pagination and every handler are unchanged; copy resolves
  * EN/DE via ProfileDeepExhibit, gold stays out of this room.
+ *
+ * Profile23 whole-family redesign (2026-12-31): this room was
+ * held out of Profile22, so it kept the old fixed-size grammar
+ * the rest of the family shed -- plate ignoring font scale,
+ * 24/20/15sp serif titles fixed, new-note fold snapping open.
+ * Plate and every door/record title now step at XL under the
+ * plate (doorTitleSp), and the fold rises 16dp/260ms like
+ * every family door. 1.0x sizes, routes, storage, drafts,
+ * search, pagination, spoken labels and gold-zero unchanged.
  */
 final class ProfileNotebookSection {
     private final MainActivity a;
@@ -47,6 +56,16 @@ final class ProfileNotebookSection {
     }
 
     private int plate = ProfileDeepExhibit.FIRST_PLATE;
+
+    private int widthDp() {
+        return Math.round(a.getResources().getDisplayMetrics()
+                .widthPixels
+                / a.getResources().getDisplayMetrics().density);
+    }
+
+    private float fontScale() {
+        return a.getResources().getConfiguration().fontScale;
+    }
 
     /** Exhibit plate head: hairline, muted numeral, headline
      *  title -- same grammar as the Profile deep rooms. */
@@ -67,10 +86,8 @@ final class ProfileNotebookSection {
         row.addView(numeral, new LinearLayout.LayoutParams(
                 PremiumUi.dp(a,
                         ProfileDeepExhibit.NUMERAL_WIDTH_DP), -2));
-        int widthDp = Math.round(
-                a.getResources().getDisplayMetrics().widthPixels
-                        / a.getResources().getDisplayMetrics().density);
-        int titleSp = ProfileDeepExhibit.plateTitleSp(widthDp, true);
+        int titleSp = ProfileDeepExhibit.plateTitleSp(
+                widthDp(), true, fontScale());
         TextView title = TrequoUi.text(a,
                 ProfileDeepExhibit.plateLabel(key, german()),
                 titleSp, TrequoTheme.TEXT, true);
@@ -98,7 +115,9 @@ final class ProfileNotebookSection {
                         a.getResources().getConfiguration()
                                 .fontScale)));
         LinearLayout words = a.column(a);
-        TextView t = TrequoUi.text(a, title, 20,
+        TextView t = TrequoUi.text(a, title,
+                ProfileDeepExhibit.doorTitleSp(20, widthDp(),
+                        fontScale()),
                 TrequoTheme.TEXT, true);
         t.setTypeface(TrequoType.headline(a));
         t.setImportantForAccessibility(
@@ -133,7 +152,9 @@ final class ProfileNotebookSection {
     /** One note action as a plaque cell (two per row, hairline
      *  above): readable at 320/XL/DE, no boxed button. */
     private View plaqueCell(String title, Runnable action) {
-        TextView cell = TrequoUi.text(a, title, 15,
+        TextView cell = TrequoUi.text(a, title,
+                ProfileDeepExhibit.doorTitleSp(15, widthDp(),
+                        fontScale()),
                 TrequoTheme.TEXT, true);
         cell.setTypeface(TrequoType.headline(a));
         cell.setTag("profile-notebook-action");
@@ -163,9 +184,11 @@ final class ProfileNotebookSection {
         room.setTag("profile-notebook-plaque-empty");
         room.setPadding(0, PremiumUi.dp(a, 8), 0,
                 PremiumUi.dp(a, 12));
+        int emptySp = ProfileDeepExhibit.doorTitleSp(24,
+                widthDp(), fontScale());
         TextView title = TrequoUi.text(a, a.getString(titleRes),
-                24, TrequoTheme.TEXT, true);
-        ExhibitRoom.exhibitHeadline(title, 24);
+                emptySp, TrequoTheme.TEXT, true);
+        ExhibitRoom.exhibitHeadline(title, emptySp);
         TrequoA11y.heading(title);
         room.addView(title);
         TextView body = EditorialUi.italic(a,
@@ -213,10 +236,12 @@ final class ProfileNotebookSection {
                         a.getResources().getConfiguration()
                                 .fontScale)));
         LinearLayout doorWords = a.column(a);
+        int doorSp = ProfileDeepExhibit.doorTitleSp(24,
+                widthDp(), fontScale());
         TextView doorTitle = TrequoUi.text(a,
-                a.getString(R.string.coaching_notebook_new), 24,
+                a.getString(R.string.coaching_notebook_new), doorSp,
                 TrequoTheme.TEXT, true);
-        ExhibitRoom.exhibitHeadline(doorTitle, 24);
+        ExhibitRoom.exhibitHeadline(doorTitle, doorSp);
         doorTitle.setImportantForAccessibility(
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         doorWords.addView(doorTitle);
@@ -255,8 +280,27 @@ final class ProfileNotebookSection {
         noteDoor.setOnClickListener(v -> {
             boolean show = noteContent.getVisibility()
                     != View.VISIBLE;
+            noteContent.animate().cancel();
             noteContent.setVisibility(show ? View.VISIBLE
                     : View.GONE);
+            if (show) {
+                // Profile23: the last family fold rises like
+                // every other door -- 16dp/260ms decelerate,
+                // end state exact so stills judge unmoved.
+                noteContent.setAlpha(0f);
+                noteContent.setTranslationY(PremiumUi.dp(a,
+                        ProfileExhibitGeometry.DRAWER_RISE_DP));
+                noteContent.animate().alpha(1f).translationY(0f)
+                        .setDuration(ProfileExhibitGeometry
+                                .DRAWER_SETTLE_MS)
+                        .setInterpolator(
+                                new android.view.animation
+                                        .DecelerateInterpolator())
+                        .start();
+            } else {
+                noteContent.setAlpha(1f);
+                noteContent.setTranslationY(0f);
+            }
             doorState.setText(ProfileDeepExhibit.foldStateWord(
                     show, german));
             doorGlyph.setText(ProfileDeepExhibit.foldGlyph(show));

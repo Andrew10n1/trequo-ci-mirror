@@ -217,6 +217,12 @@ final class ProfileDeepExhibit {
      *  door title is a sub-plate and takes its cap; a
      *  20sp row title takes the shared step-down. 1.0x
      *  sizes unchanged at every width. Pure. */
+    /** Profile23: Notebook + saved-findings rooms join the
+     *  same step (they were held out of Profile22): notebook
+     *  plate passes fontScale, its 24/20/15sp titles and the
+     *  saved-finding 20sp record/door titles take this cap,
+     *  and the notebook fold rises with DRAWER tokens. No
+     *  fixed serif title remains in the Profile family. */
     static int doorTitleSp(int baseSp, int widthDp,
             float fontScale) {
         if (baseSp >= SUB_PLATE_TITLE_SP) {

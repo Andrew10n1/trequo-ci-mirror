@@ -602,6 +602,12 @@ final class MockHome {
                                 plaqueLines, fontScale)));
         TextView plateCaption = HomeExhibit.plateCaption(a,
                 caption, widthDp, fontScale);
+        // Redesign23: a silent caption (real title past
+        // both budgets) takes no space under the
+        // headline -- no empty gap in the room.
+        if (caption.isEmpty()) {
+            plateCaption.setVisibility(View.GONE);
+        }
         LinearLayout.LayoutParams capLp = MockUi.lp(-1, -2);
         capLp.topMargin = PremiumUi.dp(a,
                 HomeExhibit.COPY_GAP_DP);
@@ -648,10 +654,11 @@ final class MockHome {
         String pose = HomeExhibit.heroPose(
                 plan != null && !plan.isEmpty(), swap);
         block.setTag(pose);
-        // Redesign21 motion movement: swap/empty headline
-        // block rises into its settled place (translation
-        // only, alpha never blanks a capture frame, plaque
-        // and dock pixel-fixed); settled holds still.
+        // Redesign21/23 motion movement: every pose's
+        // headline block settles down into place from
+        // above (translation only, alpha never blanks a
+        // capture frame, plaque and dock pixel-fixed,
+        // gap to the plaque only closes to settled).
         int motionDp = HomeExhibit.heroMotionDp(pose);
         if (motionDp > 0 && !TrequoTheme.reduceMotion(a)) {
             block.setTranslationY(-PremiumUi.dp(a, motionDp));

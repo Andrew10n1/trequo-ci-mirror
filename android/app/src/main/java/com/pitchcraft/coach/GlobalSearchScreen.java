@@ -1,7 +1,11 @@
 package com.pitchcraft.coach;
 
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.RippleDrawable;
+import android.graphics.drawable.StateListDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
@@ -672,6 +676,35 @@ final class GlobalSearchScreen {
         return PLATE_SHADOW;
     }
 
+    /** The exhibit answers the hand (search21): plates hang lit
+        (search19/20), but every tappable surface in the family
+        -- Back, the writing line, Clear, concept rows, entry
+        labels, every exit, prove options -- was transparent
+        with no pressed or focus state at all, so a touch gave
+        no answer until the room changed and keyboard focus was
+        invisible on the wall. One touch grammar every room:
+        a violet wash (the locked #B896FF at low alpha, never
+        gold, never a Material grey) ripples out from the touch
+        point -- motion that moves with the hand -- and a
+        stronger violet wash with a hairline frame holds while
+        a surface keeps keyboard focus; disabled surfaces (the
+        answered prove options) stay clear. Square corners
+        follow the plate frame. No height, word, handler, name,
+        padding or gold count changes -- background paint only
+        -- so the dock, the <=25-word cover, DE whole-word fit
+        at 411/320/XL/320-DE and TalkBack are untouched.
+        Pure, pinned. */
+    static final int TOUCH_WASH = 0x2EB896FF;
+    static final int TOUCH_FOCUS_WASH = 0x40B896FF;
+
+    static int touchWashColor() {
+        return TOUCH_WASH;
+    }
+
+    static int touchFocusColor() {
+        return TOUCH_FOCUS_WASH;
+    }
+
     /** Route as one line (search13): the three steps at full
         measure, joined by a dash, wrapping whole in DE at
         320dp/XL instead of three squeezed third-width columns.
@@ -1237,6 +1270,31 @@ final class GlobalSearchScreen {
         }
     }
 
+    /** One touch wash for every tappable surface (search21):
+        violet ripple from the touch point over a focus wash
+        framed by one hairline; disabled and resting states
+        stay transparent so plates and wall keep their light. */
+    private void touchable(View surface) {
+        GradientDrawable focus = new GradientDrawable();
+        focus.setShape(GradientDrawable.RECTANGLE);
+        focus.setCornerRadius(0f);
+        focus.setColor(touchFocusColor());
+        focus.setStroke(Math.max(1,
+                PremiumUi.dp(a, PLATE_STROKE_DP)), labelInk());
+        StateListDrawable states = new StateListDrawable();
+        states.addState(new int[] {-android.R.attr.state_enabled},
+                new ColorDrawable(PremiumUi.TRANSPARENT));
+        states.addState(new int[] {android.R.attr.state_focused},
+                focus);
+        states.addState(new int[] {android.R.attr.state_pressed},
+                new ColorDrawable(touchWashColor()));
+        states.addState(new int[] {},
+                new ColorDrawable(PremiumUi.TRANSPARENT));
+        surface.setBackground(new RippleDrawable(
+                ColorStateList.valueOf(touchWashColor()),
+                states, null));
+    }
+
     /** Light the current route step in the one route line and
         state it in words for TalkBack; the other steps stay
         muted. Gold stays the one rule under the headline. */
@@ -1317,6 +1375,7 @@ final class GlobalSearchScreen {
         back.setGravity(Gravity.CENTER_VERTICAL);
         back.setPadding(0, 0, PremiumUi.dp(a, 16), 0);
         back.setClickable(true);
+        touchable(back);
         back.setFocusable(true);
         TrequoA11y.buttonRole(back);
         back.setContentDescription(ui("Back", "Zur\u00fcck"));
@@ -1399,7 +1458,7 @@ final class GlobalSearchScreen {
         field.setTag("search-field");
         field.setTypeface(TrequoType.headlineUpright(a));
         field.setTextSize(capped(19f, 20f));
-        field.setBackgroundColor(PremiumUi.TRANSPARENT);
+        touchable(field);
         field.setPadding(PremiumUi.dp(a, 2),
                 PremiumUi.dp(a, compact() ? 10 : 14),
                 PremiumUi.dp(a, 2),
@@ -1426,6 +1485,7 @@ final class GlobalSearchScreen {
         clear.setMaxLines(LABEL_MAX_LINES);
         clear.setEllipsize(android.text.TextUtils.TruncateAt.END);
         clear.setClickable(true);
+        touchable(clear);
         clear.setFocusable(true);
         TrequoA11y.buttonRole(clear);
         clear.setContentDescription(clearLabel(german));
@@ -1920,6 +1980,7 @@ final class GlobalSearchScreen {
         titleCol.addView(destination);
         row.addView(titleCol, new LinearLayout.LayoutParams(-1, -2));
         row.setClickable(true);
+        touchable(row);
         TrequoA11y.buttonRole(row);
         row.setFocusable(true);
         row.setContentDescription(index < 0
@@ -2072,6 +2133,7 @@ final class GlobalSearchScreen {
                 0, PremiumUi.dp(a, featuredEntry(number) ? 0 : 12), 0);
         content.setMinimumHeight(PremiumUi.dp(a, TOUCH_MIN_DP));
         content.setClickable(true);
+        touchable(content);
         content.setFocusable(true);
         TrequoA11y.buttonRole(content);
         String talkKicker = kickerLine(entry.subtitle,
@@ -2226,6 +2288,7 @@ final class GlobalSearchScreen {
         t.setMinHeight(PremiumUi.dp(a, TOUCH_MIN_DP));
         t.setGravity(Gravity.CENTER_VERTICAL);
         t.setClickable(true);
+        touchable(t);
         t.setFocusable(true);
         TrequoA11y.buttonRole(t);
         t.setOnClickListener(v -> action.run());
@@ -2420,6 +2483,7 @@ final class GlobalSearchScreen {
             option.setLineSpacing(0f, 1.15f);
             optionRow.addView(option, new LinearLayout.LayoutParams(-1, -2));
             optionRow.setClickable(true);
+            touchable(optionRow);
             optionRow.setFocusable(true);
             TrequoA11y.buttonRole(optionRow);
             optionRow.setContentDescription(

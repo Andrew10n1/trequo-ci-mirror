@@ -875,4 +875,70 @@ public class CreateExhibitRedesignTest {
         assertEquals(PremiumUi.dp(a, 56),
                 work.getLayoutParams().height);
     }
+
+    @Test
+    public void journeyAndLadderRoomsHangTheirWorks() {
+        // Iteration 22: journey stops + ladder stages each
+        // hang their own work; progress/rubric paintings draw
+        // the real stored states and 0/1/2 scores.
+        assertEquals("journeylesson",
+                CreateBentoView.journeyStopKind(0));
+        assertEquals("journeymatch",
+                CreateBentoView.journeyStopKind(1));
+        assertEquals("journeydecision",
+                CreateBentoView.journeyStopKind(2));
+        assertEquals("journeydebrief",
+                CreateBentoView.journeyStopKind(3));
+        float[] states = CreateBentoView.journeyStates(
+                new boolean[]{true, false, false, false}, 1);
+        assertEquals(1f, states[0], 0.001f);
+        assertEquals(0.5f, states[1], 0.001f);
+        assertEquals(0f, states[3], 0.001f);
+        assertEquals(0f, CreateBentoView.journeyStates(
+                null, -1)[0], 0.001f);
+        assertEquals("guided",
+                CreateBentoView.ladderStageKind(0));
+        assertEquals("constrained",
+                CreateBentoView.ladderStageKind(1));
+        assertEquals("free",
+                CreateBentoView.ladderStageKind(2));
+        float[] bars = CreateBentoView.rubricBars(
+                new int[]{0, 1, 2, 9});
+        assertEquals(0f, bars[0], 0.001f);
+        assertEquals(0.5f, bars[1], 0.001f);
+        assertEquals(1f, bars[2], 0.001f);
+        assertEquals(1f, bars[3], 0.001f);
+        assertEquals(0, CreateBentoView.rubricBars(null).length);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("session");
+        for (String tag : new String[]{"create-journey-work",
+                "create-journey-work-0", "create-journey-work-1",
+                "create-journey-work-2", "create-journey-work-3",
+                "create-ladder-work-stage"}) {
+            View painting = a.body.findViewWithTag(tag);
+            assertTrue(tag + " present", painting != null);
+            assertTrue(tag + " decorative",
+                    painting.getImportantForAccessibility()
+                            == View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                            || painting.getImportantForAccessibility()
+                            == View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            assertTrue(tag + " not a target",
+                    !painting.isClickable()
+                            && !painting.isFocusable());
+            assertEquals(tag + " width", PremiumUi.dp(a, 84),
+                    painting.getLayoutParams().width);
+            assertEquals(tag + " height", PremiumUi.dp(a, 56),
+                    painting.getLayoutParams().height);
+        }
+        View progress = a.body.findViewWithTag(
+                "create-journey-progress");
+        assertTrue("journey progress spoken",
+                String.valueOf(progress.getContentDescription())
+                        .contains("."));
+        View stage = a.body.findViewWithTag(
+                "create-ladder-stage");
+        assertTrue("ladder stage spoken",
+                String.valueOf(stage.getContentDescription())
+                        .contains("."));
+    }
 }

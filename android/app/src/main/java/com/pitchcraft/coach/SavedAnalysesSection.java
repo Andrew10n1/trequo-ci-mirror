@@ -127,7 +127,10 @@ final class SavedAnalysesSection {
                 -2));
         LinearLayout words = new LinearLayout(a);
         words.setOrientation(LinearLayout.VERTICAL);
-        TextView title = TrequoUi.text(a, s.matchTitle, 20,
+        // Profile23: record title steps at XL like every
+        // family door (held out of Profile22); 1.0x unchanged.
+        TextView title = TrequoUi.text(a, s.matchTitle,
+                ProfileDeepExhibit.doorTitleSp(20, 0, scale),
                 TrequoTheme.TEXT, true);
         title.setTypeface(TrequoType.headline(a));
         title.setImportantForAccessibility(
@@ -224,7 +227,8 @@ final class SavedAnalysesSection {
                 Math.max(TOUCH_MIN_DP,
                         ProfileDeepExhibit.plaqueRowDp(scale))));
         row.setPadding(0, PremiumUi.dp(a, 12), 0, PremiumUi.dp(a, 12));
-        TextView title = TrequoUi.text(a, label, 20,
+        TextView title = TrequoUi.text(a, label,
+                ProfileDeepExhibit.doorTitleSp(20, 0, scale),
                 TrequoTheme.TEXT, true);
         title.setTypeface(TrequoType.headline(a));
         title.setImportantForAccessibility(

@@ -11,7 +11,9 @@ class TalkBackWalkP1ProofTest(unittest.TestCase):
         src = read("android/app/src/androidTest/java/com/pitchcraft/coach/TrequoVideoInstrumentation.java")
         for m in ("talkBackWalkAllRoutes","dialogFocusTrap","AUDIT-TALKBACK-WALK done",
                   "AUDIT-TALKBACK-DIALOG done","union=59/59","trequoTalkBack",
-                  "ACTION_ACCESSIBILITY_FOCUS","final int total = 17"):
+                  "ACTION_ACCESSIBILITY_FOCUS","final int total = 17",
+                  "FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES",
+                  "AUDIT-MOTION-WARM","target: google_apis"):
             self.assertIn(m, src)
         sh = read("scripts/talkback-emulator.sh")
         for m in ("enabled_accessibility_services","com.google.android.marvin.talkback",

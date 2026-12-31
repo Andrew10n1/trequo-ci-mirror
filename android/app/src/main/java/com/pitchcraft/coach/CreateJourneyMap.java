@@ -47,7 +47,17 @@ final class CreateJourneyMap {
         for (boolean d : done) if (d) doneCount++;
         LinearLayout progressPlaque = CreateStudiosUi.plate(a, false);
         progressPlaque.setTag("create-journey-progress");
-        progressPlaque.addView(CreateStudiosUi.label(a,
+        // Iteration 22: the day path hangs as a work -- four
+        // stops in their real stored states beside the wall
+        // label; the journey room was the session page's last
+        // text-only index.
+        LinearLayout progressHead = CreateStudiosUi.row(a);
+        progressHead.setGravity(android.view.Gravity.TOP);
+        progressHead.addView(CreateBentoView.cataloguePainting(a,
+                "create-journey-work", "journey",
+                CreateBentoView.journeyStates(done, next)));
+        LinearLayout progressCopy = a.column(a);
+        progressCopy.addView(CreateStudiosUi.label(a,
                 a.getResources().getQuantityString(
                         R.plurals.create_journey_progress, 4, doneCount, 4),
                 TrequoTheme.TEXT_MUTED));
@@ -58,7 +68,12 @@ final class CreateJourneyMap {
         nextLine.setTypeface(EditorialUi.display(a));
         nextLine.setSingleLine(false);
         nextLine.setEllipsize(null);
-        progressPlaque.addView(nextLine);
+        nextLine.setHyphenationFrequency(
+                android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+        progressCopy.addView(nextLine);
+        progressHead.addView(progressCopy,
+                new LinearLayout.LayoutParams(0, -2, 1));
+        progressPlaque.addView(progressHead);
         progressPlaque.setFocusable(true);
         StringBuilder spoken = new StringBuilder();
         for (int i = 0; i < 4; i++) {
@@ -128,6 +143,8 @@ final class CreateJourneyMap {
         head.setTypeface(EditorialUi.display(a));
         head.setSingleLine(false);
         head.setEllipsize(null);
+        head.setHyphenationFrequency(
+                android.text.Layout.HYPHENATION_FREQUENCY_NONE);
         copy.addView(head);
         copy.addView(CreateStudiosUi.label(a,
                 a.getString(done ? R.string.create_state_done
@@ -135,7 +152,16 @@ final class CreateJourneyMap {
                         : R.string.create_state_upcoming),
                 TrequoTheme.TEXT_MUTED));
         if (status != null) copy.addView(CreateStudiosUi.caption(a, status));
-        plate.addView(copy);
+        // Iteration 22: each stop hangs its own work beside
+        // its wall label; field/action stay full-width below.
+        LinearLayout headRow = CreateStudiosUi.row(a);
+        headRow.setGravity(android.view.Gravity.TOP);
+        headRow.addView(CreateBentoView.cataloguePainting(a,
+                "create-journey-work-" + index,
+                CreateBentoView.journeyStopKind(index), null));
+        headRow.addView(copy,
+                new LinearLayout.LayoutParams(0, -2, 1));
+        plate.addView(headRow);
         if (body instanceof EditText) {
             EditText field = (EditText) body;
             if (field.getId() == View.NO_ID) {

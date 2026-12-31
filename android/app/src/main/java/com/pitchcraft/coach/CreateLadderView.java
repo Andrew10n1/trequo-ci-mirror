@@ -72,7 +72,17 @@ final class CreateLadderView {
         String[] stageNames = {a.getString(R.string.create_ladder_guided), a.getString(R.string.create_ladder_constrained), a.getString(R.string.create_ladder_free)};
         LinearLayout route = CreateStudiosUi.plate(a, false);
         route.setTag("create-ladder-stage");
-        route.addView(CreateStudiosUi.label(a,
+        // Iteration 22: the stage hangs its work -- guided
+        // trace, constrained band, free pitch -- beside its
+        // wall label; the ladder was text-only plaques under
+        // a gallery session page.
+        LinearLayout routeHead = CreateStudiosUi.row(a);
+        routeHead.setGravity(android.view.Gravity.TOP);
+        routeHead.addView(CreateBentoView.cataloguePainting(a,
+                "create-ladder-work-stage",
+                CreateBentoView.ladderStageKind(stage), null));
+        LinearLayout routeCopy = a.column(a);
+        routeCopy.addView(CreateStudiosUi.label(a,
                 a.getString(R.string.create_ladder_stage_of, stage + 1, 3)
                         + " \u00b7 " + a.getString(R.string.create_state_current),
                 TrequoTheme.TEXT_MUTED));
@@ -81,7 +91,9 @@ final class CreateLadderView {
         stageHead.setTypeface(EditorialUi.display(a));
         stageHead.setSingleLine(false);
         stageHead.setEllipsize(null);
-        route.addView(stageHead);
+        stageHead.setHyphenationFrequency(
+                android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+        routeCopy.addView(stageHead);
         String stagePath = stage == 0
                 ? a.getString(R.string.create_ladder_next_stage, stageNames[1])
                 : stage == 1
@@ -89,10 +101,13 @@ final class CreateLadderView {
                         stageNames[0], stageNames[2])
                 : a.getString(R.string.create_ladder_done_final_stage,
                         stageNames[0] + ", " + stageNames[1]);
-        route.addView(CreateStudiosUi.caption(a, stagePath));
+        routeCopy.addView(CreateStudiosUi.caption(a, stagePath));
         String committedLine = a.getString(
                 R.string.create_ladder_committed, typeName, committed);
-        route.addView(CreateStudiosUi.caption(a, committedLine));
+        routeCopy.addView(CreateStudiosUi.caption(a, committedLine));
+        routeHead.addView(routeCopy,
+                new LinearLayout.LayoutParams(0, -2, 1));
+        route.addView(routeHead);
         for (int i = 0; i < route.getChildCount(); i++) {
             route.getChildAt(i).setImportantForAccessibility(
                     View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
@@ -138,8 +153,25 @@ final class CreateLadderView {
             a.body.addView(CreateStudiosUi.chipRail(a, predictChoices));
             if (predicted >= 0) {
                 LinearLayout reveal = CreateStudiosUi.plate(a, false);
-                reveal.addView(CreateStudiosUi.label(a, a.getString(R.string.create_ladder_reveal), TrequoTheme.TEXT_MUTED));
-                reveal.addView(CreateStudiosUi.caption(a, CreateLadder.predictReveal(type, predicted, de)));
+                LinearLayout revealHead = CreateStudiosUi.row(a);
+                revealHead.setGravity(android.view.Gravity.TOP);
+                revealHead.addView(CreateBentoView.cataloguePainting(a,
+                        "create-ladder-work-reveal", "reveal", null));
+                LinearLayout revealCopy = a.column(a);
+                revealCopy.addView(CreateStudiosUi.label(a, a.getString(R.string.create_ladder_reveal), TrequoTheme.TEXT_MUTED));
+                revealCopy.addView(CreateStudiosUi.caption(a, CreateLadder.predictReveal(type, predicted, de)));
+                revealHead.addView(revealCopy,
+                        new LinearLayout.LayoutParams(0, -2, 1));
+                reveal.addView(revealHead);
+                reveal.setFocusable(true);
+                reveal.setContentDescription(
+                        a.getString(R.string.create_ladder_reveal)
+                                + ". " + CreateLadder.predictReveal(
+                                        type, predicted, de));
+                for (int i = 0; i < reveal.getChildCount(); i++) {
+                    reveal.getChildAt(i).setImportantForAccessibility(
+                            View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+                }
                 a.body.addView(reveal);
             }
         }
@@ -234,13 +266,42 @@ final class CreateLadderView {
         if (!lastFeedback.isEmpty()) {
             a.body.addView(PremiumUi.sectionHead(a, "03", a.getString(R.string.create_hub_feedback)));
             if (lastLines != null && !lastLines.isEmpty()) {
-                // Plaque data line, not an all-caps score bug.
-                a.body.addView(CreateStudiosUi.label(a,
+                LinearLayout rubric = CreateStudiosUi.plate(a, false);
+                // Iteration 22: the rubric hangs its real
+                // score bars beside the next step; criterion
+                // rows below keep their spoken stops whole.
+                int[] scores = new int[lastLines.size()];
+                for (int i = 0; i < lastLines.size(); i++) {
+                    scores[i] = lastLines.get(i).score;
+                }
+                LinearLayout rubricHead = CreateStudiosUi.row(a);
+                rubricHead.setGravity(android.view.Gravity.TOP);
+                rubricHead.addView(CreateBentoView.cataloguePainting(a,
+                        "create-ladder-work-rubric", "rubric",
+                        CreateBentoView.rubricBars(scores)));
+                LinearLayout rubricCopy = a.column(a);
+                rubricCopy.addView(CreateStudiosUi.label(a,
                         a.getString(R.string.create_hub_rubric_line,
                                 CreateLadder.rubricTotal(lastLines),
                                 CreateLadder.rubricMax(lastLines)),
                         TrequoTheme.TEXT_MUTED));
-                LinearLayout rubric = CreateStudiosUi.plate(a, false);
+                rubricCopy.addView(CreateStudiosUi.caption(a,
+                        a.getString(R.string.create_ladder_next_step, CreateLadder.weakestNextStep(lastLines))));
+                rubricHead.addView(rubricCopy,
+                        new LinearLayout.LayoutParams(0, -2, 1));
+                rubricHead.setFocusable(true);
+                rubricHead.setContentDescription(
+                        a.getString(R.string.create_hub_rubric_line,
+                                CreateLadder.rubricTotal(lastLines),
+                                CreateLadder.rubricMax(lastLines))
+                                + ". " + a.getString(
+                                        R.string.create_ladder_next_step,
+                                        CreateLadder.weakestNextStep(lastLines)));
+                for (int i = 0; i < rubricHead.getChildCount(); i++) {
+                    rubricHead.getChildAt(i).setImportantForAccessibility(
+                            View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+                }
+                rubric.addView(rubricHead);
                 for (CreateLadder.RubricLine l : lastLines) {
                     // Criterion over its citation, whole
                     // (iteration 8): the citation -- the actual
@@ -261,6 +322,8 @@ final class CreateLadderView {
                             PremiumUi.BODY_SP, TrequoTheme.TEXT, true);
                     criterion.setSingleLine(false);
                     criterion.setEllipsize(null);
+                    criterion.setHyphenationFrequency(
+                            android.text.Layout.HYPHENATION_FREQUENCY_NONE);
                     row.addView(criterion);
                     row.addView(CreateStudiosUi.caption(a, l.citation));
                     row.setContentDescription(l.score + "/2 " + l.criterion + " — " + l.citation);
@@ -272,8 +335,6 @@ final class CreateLadderView {
                     }
                     rubric.addView(row);
                 }
-                rubric.addView(CreateStudiosUi.caption(a,
-                        a.getString(R.string.create_ladder_next_step, CreateLadder.weakestNextStep(lastLines))));
                 rubric.addView(CreateStudiosUi.caption(a,
                         a.getString(R.string.create_ladder_saved)));
                 a.body.addView(rubric);
@@ -303,8 +364,24 @@ final class CreateLadderView {
         }
         if (!coachReply.isEmpty()) {
             LinearLayout reply = CreateStudiosUi.plate(a, false); // reply in words; gold once
-            reply.addView(CreateStudiosUi.label(a, a.getString(R.string.create_ladder_coach_label), TrequoTheme.TEXT_MUTED));
-            reply.addView(CreateStudiosUi.caption(a, coachReply));
+            LinearLayout replyHead = CreateStudiosUi.row(a);
+            replyHead.setGravity(android.view.Gravity.TOP);
+            replyHead.addView(CreateBentoView.cataloguePainting(a,
+                    "create-ladder-work-coach", "coach", null));
+            LinearLayout replyCopy = a.column(a);
+            replyCopy.addView(CreateStudiosUi.label(a, a.getString(R.string.create_ladder_coach_label), TrequoTheme.TEXT_MUTED));
+            replyCopy.addView(CreateStudiosUi.caption(a, coachReply));
+            replyHead.addView(replyCopy,
+                    new LinearLayout.LayoutParams(0, -2, 1));
+            reply.addView(replyHead);
+            reply.setFocusable(true);
+            reply.setContentDescription(
+                    a.getString(R.string.create_ladder_coach_label)
+                            + ". " + coachReply);
+            for (int i = 0; i < reply.getChildCount(); i++) {
+                reply.getChildAt(i).setImportantForAccessibility(
+                        View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            }
             a.body.addView(reply);
         }
         TextView escape = CreateStudiosUi.caption(a,

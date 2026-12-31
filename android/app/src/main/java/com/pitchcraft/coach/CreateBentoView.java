@@ -682,6 +682,67 @@ final class CreateBentoView {
         return "session";
     }
 
+    /** Pure: journey stop work from its place in the day
+     *  (iteration 22) -- lesson page, match centre, decision
+     *  fork, debrief loop; never one generic disc per stop. */
+    static String journeyStopKind(int index) {
+        switch (index) {
+            case 0: return "journeylesson";
+            case 1: return "journeymatch";
+            case 2: return "journeydecision";
+            case 3: return "journeydebrief";
+            default: return "journey";
+        }
+    }
+
+    /** Pure: journey progress values for the path work --
+     *  1 done (filled), 0.5 next (ringed large), 0 upcoming.
+     *  Real stored state only; null/short reads upcoming. */
+    static float[] journeyStates(boolean[] done, int next) {
+        float[] out = new float[4];
+        for (int i = 0; i < 4; i++) {
+            out[i] = done != null && i < done.length && done[i]
+                    ? 1f : i == next ? 0.5f : 0f;
+        }
+        return out;
+    }
+
+    /** Pure: ladder stage work (iteration 22) -- guided
+     *  traces a route between guide discs, constrained runs
+     *  inside its band, free crosses the open pitch. */
+    static String ladderStageKind(int stage) {
+        return stage <= 0 ? "guided"
+                : stage == 1 ? "constrained" : "free";
+    }
+
+    /** Pure: rubric bars from the real 0/1/2 scores
+     *  (iteration 22), clamped, never invented. */
+    static float[] rubricBars(int[] scores) {
+        if (scores == null) return new float[0];
+        float[] out = new float[scores.length];
+        for (int i = 0; i < scores.length; i++) {
+            out[i] = Math.max(0, Math.min(2, scores[i])) / 2f;
+        }
+        return out;
+    }
+
+    /** One catalogue work at the family size, tagged and
+     *  decorative -- the single factory every Create room
+     *  hangs from, so no room invents its own size/genre. */
+    static CataloguePainting cataloguePainting(
+            android.content.Context c, String tag, String kind,
+            float[] values) {
+        CataloguePainting painting =
+                new CataloguePainting(c, kind, values);
+        painting.setTag(tag);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                PremiumUi.dp(c, CATALOGUE_W_DP),
+                PremiumUi.dp(c, CATALOGUE_H_DP));
+        lp.setMarginEnd(PremiumUi.dp(c, 16));
+        painting.setLayoutParams(lp);
+        return painting;
+    }
+
     /**
      * One catalogue work (iteration 18): a small framed native
      * painting per tool/reference door, drawn from the tool's
@@ -1144,6 +1205,129 @@ final class CreateBentoView {
                     disc(c, w * 0.52f, h * 0.70f, 4f * u, false, u);
                     arrow(c, w * 0.26f, h * 0.52f, w * 0.78f,
                             h * 0.52f, u);
+                    break;
+                }
+                case "journey": { // day path, real stop states
+                    float[] states = values == null
+                            || values.length < 4
+                            ? new float[]{0f, 0f, 0f, 0f} : values;
+                    float[] xs = {0.16f, 0.38f, 0.62f, 0.84f};
+                    float[] ys = {0.68f, 0.38f, 0.62f, 0.34f};
+                    for (int i = 0; i < 3; i++) {
+                        c.drawLine(w * xs[i], h * ys[i],
+                                w * xs[i + 1], h * ys[i + 1], p);
+                    }
+                    for (int i = 0; i < 4; i++) {
+                        float rad = states[i] == 0.5f
+                                ? 7f * u : 4.5f * u;
+                        disc(c, w * xs[i], h * ys[i], rad,
+                                states[i] >= 1f, u);
+                    }
+                    break;
+                }
+                case "journeylesson": { // page, marked line
+                    c.drawRect(w * 0.30f, t, w * 0.70f, b, p);
+                    c.drawLine(w * 0.40f, h * 0.38f,
+                            w * 0.60f, h * 0.38f, p);
+                    c.drawLine(w * 0.40f, h * 0.56f,
+                            w * 0.60f, h * 0.56f, p);
+                    disc(c, w * 0.50f, h * 0.74f, 3.5f * u,
+                            true, u);
+                    break;
+                }
+                case "journeymatch": { // centre, kick-off
+                    c.drawRect(l, t, r, b, p);
+                    c.drawLine(w / 2f, t, w / 2f, b, p);
+                    c.drawCircle(w / 2f, h / 2f,
+                            Math.min(w, h) * 0.16f, p);
+                    disc(c, w / 2f, h / 2f, 3.5f * u, true, u);
+                    break;
+                }
+                case "journeydecision": { // fork, one way taken
+                    disc(c, w * 0.20f, h * 0.50f, 4f * u,
+                            true, u);
+                    arrow(c, w * 0.26f, h * 0.46f,
+                            w * 0.80f, h * 0.26f, u);
+                    c.drawLine(w * 0.26f, h * 0.54f,
+                            w * 0.78f, h * 0.74f, p);
+                    disc(c, w * 0.84f, h * 0.24f, 4f * u,
+                            false, u);
+                    disc(c, w * 0.84f, h * 0.76f, 4f * u,
+                            false, u);
+                    break;
+                }
+                case "journeydebrief": { // loop back, noted
+                    arcRect.set(w * 0.24f, h * 0.16f,
+                            w * 0.76f, h * 0.84f);
+                    c.drawArc(arcRect, 40f, 300f, false, p);
+                    c.drawLine(w * 0.42f, h * 0.44f,
+                            w * 0.58f, h * 0.44f, p);
+                    c.drawLine(w * 0.42f, h * 0.60f,
+                            w * 0.58f, h * 0.60f, p);
+                    disc(c, w / 2f, h * 0.52f, 3f * u,
+                            true, u);
+                    break;
+                }
+                case "guided": { // traced route, guide discs
+                    float[] xs = {0.18f, 0.40f, 0.62f, 0.84f};
+                    for (int i = 0; i < xs.length; i++) {
+                        float y = i % 2 == 0 ? 0.68f : 0.34f;
+                        disc(c, w * xs[i], h * y, 4f * u,
+                                i == 0, u);
+                        if (i > 0) {
+                            float py = (i - 1) % 2 == 0
+                                    ? 0.68f : 0.34f;
+                            c.drawLine(w * xs[i - 1], h * py,
+                                    w * xs[i], h * y, p);
+                        }
+                    }
+                    break;
+                }
+                case "constrained": { // run inside the band
+                    c.drawRect(l, t, r, b, p);
+                    c.drawLine(l, h * 0.36f, r, h * 0.36f, p);
+                    c.drawLine(l, h * 0.64f, r, h * 0.64f, p);
+                    arrow(c, w * 0.20f, h * 0.50f,
+                            w * 0.80f, h * 0.50f, u);
+                    disc(c, w * 0.50f, h * 0.50f, 4f * u,
+                            true, u);
+                    break;
+                }
+                case "free": { // open pitch, own route
+                    c.drawRect(l, t, r, b, p);
+                    arcRect.set(w * 0.14f, h * 0.18f,
+                            w * 0.86f, h * 1.02f);
+                    c.drawArc(arcRect, 200f, 140f, false, p);
+                    disc(c, w * 0.24f, h * 0.74f, 4f * u,
+                            true, u);
+                    disc(c, w * 0.76f, h * 0.38f, 4f * u,
+                            false, u);
+                    break;
+                }
+                case "reveal": { // frame opening on the point
+                    c.drawLine(l, t, w * 0.40f, t, p);
+                    c.drawLine(w * 0.60f, t, r, t, p);
+                    c.drawLine(l, b, w * 0.40f, b, p);
+                    c.drawLine(w * 0.60f, b, r, b, p);
+                    c.drawLine(l, t, l, b, p);
+                    c.drawLine(r, t, r, b, p);
+                    disc(c, w / 2f, h / 2f, 5f * u, true, u);
+                    break;
+                }
+                case "rubric": { // real score bars, full line
+                    float[] bars = values == null
+                            || values.length == 0
+                            ? new float[]{0.5f} : values;
+                    c.drawLine(l, t, r, t, p);
+                    c.drawLine(l, b, r, b, p);
+                    float slot = (r - l) / bars.length;
+                    for (int i = 0; i < bars.length; i++) {
+                        float bh = (b - t) * Math.max(0.06f,
+                                Math.min(1f, bars[i]));
+                        c.drawRect(l + slot * i + slot * 0.22f,
+                                b - bh, l + slot * (i + 1)
+                                        - slot * 0.22f, b, p);
+                    }
                     break;
                 }
                 default: { // constraint: pitch box, narrowed band

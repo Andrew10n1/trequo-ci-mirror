@@ -566,4 +566,24 @@ public class ProfileDeepExhibitTest {
                 null, " ", "", ""));
         assertEquals(0, ProfileDeepExhibit.GOLD_BELOW_FIRST_ROOM);
     }
+
+    @Test public void profile23LastRoomsStepWithPlate() {
+        // Notebook plate now passes fontScale: sub-plate cap
+        // steps at XL instead of reading 24sp x 1.3 effective.
+        assertEquals(24, ProfileDeepExhibit.plateTitleSp(411, true, 1f));
+        assertEquals(20, ProfileDeepExhibit.plateTitleSp(411, true, 1.3f));
+        assertEquals(18, ProfileDeepExhibit.plateTitleSp(320, true, 1.3f));
+        // Notebook plaque/empty/door + saved-finding titles:
+        // 1.0x unchanged, XL stepped, effective still grows.
+        assertEquals(15, ProfileDeepExhibit.doorTitleSp(15, 320, 1f));
+        assertEquals(12, ProfileDeepExhibit.doorTitleSp(15, 320, 1.3f));
+        assertEquals(12, ProfileDeepExhibit.doorTitleSp(15, 411, 2f));
+        assertEquals(20, ProfileDeepExhibit.doorTitleSp(20, 0, 1f));
+        assertEquals(16, ProfileDeepExhibit.doorTitleSp(20, 0, 1.3f));
+        assertTrue(ProfileDeepExhibit.doorTitleSp(15, 320, 1.3f) * 1.3f
+                > 15f);
+        assertTrue(ProfileDeepExhibit.doorTitleSp(24, 320, 1.3f)
+                <= ProfileDeepExhibit.plateTitleSp(320, true, 1.3f));
+        assertEquals(0, ProfileDeepExhibit.GOLD_BELOW_FIRST_ROOM);
+    }
 }

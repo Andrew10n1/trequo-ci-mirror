@@ -2717,4 +2717,104 @@ public class SearchCatalogueRedesignTest {
         assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
         AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
     }
+
+    @Test public void touchWashRules() {
+        assertEquals(0x2EB896FF, GlobalSearchScreen.TOUCH_WASH);
+        assertEquals(0x2EB896FF, GlobalSearchScreen.touchWashColor());
+        assertEquals(0x40B896FF, GlobalSearchScreen.TOUCH_FOCUS_WASH);
+        assertEquals(0x40B896FF, GlobalSearchScreen.touchFocusColor());
+        assertTrue("wash is violet, never gold",
+                GlobalSearchScreen.touchWashColor() != PremiumUi.GOLD
+                        && GlobalSearchScreen.touchFocusColor()
+                                != PremiumUi.GOLD);
+        assertTrue("focus wash stronger than touch wash",
+                (GlobalSearchScreen.touchFocusColor() >>> 24)
+                        > (GlobalSearchScreen.touchWashColor() >>> 24));
+        assertEquals(56, GlobalSearchScreen.GOLD_RULE_DP);
+        assertEquals(180L, GlobalSearchScreen.roomSettleMs(false, false));
+    }
+
+    private static boolean answersHand(View view) {
+        return view != null && view.getBackground()
+                instanceof android.graphics.drawable.RippleDrawable;
+    }
+
+    /** Render assertions (411): Back, writing line and lead
+        concept answer the hand on the cover; entry label,
+        exits and prove options answer it in results/prove;
+        gold once. */
+    @Test public void touchWashRenders411() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        assertTrue("back answers hand",
+                answersHand(a.body.findViewWithTag("search-back")));
+        assertTrue("writing line answers hand",
+                answersHand(a.body.findViewWithTag("search-field")));
+        assertTrue("concept answers hand",
+                answersHand(a.body.findViewWithTag("search-concept-row")));
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        field.setText("pressing");
+        ShadowLooper.idleMainLooper();
+        assertTrue("entry answers hand",
+                answersHand(a.body.findViewWithTag("search-action-open")));
+        assertTrue("exit answers hand", answersHand(
+                a.body.findViewWithTag("search-entry-destination")));
+        for (View prove : tagged(a, "search-action-prove")) {
+            assertTrue("prove exit answers hand", answersHand(prove));
+            prove.performClick();
+            ShadowLooper.idleMainLooper();
+            if (a.body.findViewWithTag("search-prove-frame") != null) break;
+        }
+        List<View> options = tagged(a, "search-prove-option");
+        assertFalse("prove options render", options.isEmpty());
+        assertTrue("option answers hand", answersHand(options.get(0)));
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (320dp/XL): Back and concept wash
+        narrow, concept index starts whole, gold once. */
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void touchWashRenders320Xl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        assertTrue("back answers hand narrow",
+                answersHand(a.body.findViewWithTag("search-back")));
+        assertTrue("concept answers hand narrow",
+                answersHand(a.body.findViewWithTag("search-concept-row")));
+        assertTrue(tagged(a, "search-concept-row").size() >= 3);
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (DE 320dp): German headline whole,
+        concept wash, gold once, never silent English. */
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void touchWashRendersDe320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        for (int i = 0; i < 100
+                && tagged(a, "search-concept-row").size() < 3; i++) {
+            ShadowLooper.idleMainLooper();
+            Thread.sleep(100);
+        }
+        assertTrue("DE 320 concept index settled",
+                tagged(a, "search-concept-row").size() >= 3);
+        assertTrue("DE concept answers hand",
+                answersHand(a.body.findViewWithTag("search-concept-row")));
+        TextView headline = (TextView) a.body
+                .findViewWithTag("search-headline");
+        assertEquals("Finde es. Beweise es.",
+                headline.getText().toString());
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+    }
 }

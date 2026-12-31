@@ -880,11 +880,21 @@ final class CreateStudiosUi {
             View v = views.get(i);
             v.setAlpha(0f);
             v.setTranslationY(PremiumUi.dp(c, 14));
+            long restMs = TrequoTheme.MOTION_PAGE_MS
+                    + TrequoTheme.MOTION_STAGGER_MS * i + 40L;
             v.animate().alpha(1f).translationY(0f)
                     .setDuration(TrequoTheme.MOTION_PAGE_MS)
                     .setStartDelay(TrequoTheme.MOTION_STAGGER_MS * i)
                     .setInterpolator(new android.view.animation.DecelerateInterpolator(1.4f))
                     .start();
+            // Forced rest (iteration 22, settleDetail grammar):
+            // a cancelled animator can never leave a chapter
+            // dim or offset in a captured frame.
+            v.postDelayed(() -> {
+                v.animate().cancel();
+                v.setAlpha(1f);
+                v.setTranslationY(0f);
+            }, restMs);
         }
     }
 }

@@ -402,7 +402,10 @@ final class HomeExhibit {
                 }
             }
         }
-        return absenceCaptionWithin(budget, german);
+        // Redesign23: a real title that fits neither
+        // budget is silent, never captioned as absent --
+        // the plaque speaks it whole, room 01 shows it.
+        return "";
     }
 
     /** Plaque spoken words: label plus the full real
@@ -509,7 +512,7 @@ final class HomeExhibit {
                 }
             }
         }
-        return absenceCaptionWithin(budget, german);
+        return "";
     }
 
     /** Plaque lines the reserve must hold: the width rule
@@ -558,12 +561,21 @@ final class HomeExhibit {
         return Math.max(24f, Math.min(baseSp, fit));
     }
 
-    /** Hero motion movement by pose: swap rises furthest,
-     *  empty settles in, settled holds still (no replay on
-     *  re-entry). Translation only, never alpha. Pure. */
+    /** Hero motion movement by pose (redesign23: every
+     *  pose moves -- settled held still, so the exhibit
+     *  reveal jump-cut on the settled frame): swap
+     *  furthest, empty next, settled a short settle.
+     *  Translation only, never alpha. Pure. */
     static int heroMotionDp(String pose) {
         return "home-pose-swap".equals(pose) ? 18
-                : "home-pose-empty".equals(pose) ? 10 : 0;
+                : "home-pose-empty".equals(pose) ? 10 : 6;
+    }
+
+    /** Fallback pitch orientation: portrait plates hang
+     *  the pitch upright (boxes top/bottom), landscape
+     *  plates sideways (boxes left/right). Pure. */
+    static boolean fallbackPortrait(int w, int h) {
+        return h > w;
     }
 
     // Redesign22 (whole family, never a void): a missing
@@ -582,6 +594,21 @@ final class HomeExhibit {
     // and the closing-index caption wraps whole instead
     // of clipping on one line.
 
+    // Redesign23 (whole family, no false caption, no
+    // still pose, no last void): redesign22 hung the
+    // fallback plate on hero/poster, but degraded room
+    // 01's absence plate stayed plain ground, the
+    // settled pose never moved (exhibit reveal jump-cut
+    // on the settled frame), a real title too long for
+    // either caption budget was captioned as if no
+    // session existed, its silent caption still held a
+    // gap under the headline, and the portrait hero's
+    // fallback pitch hung sideways. Now every plate
+    // carries linework in its own orientation, every
+    // pose moves, an unfit real title is silent (plaque
+    // + room 01 carry it whole), and a silent caption
+    // takes no space. Gold stays frame hairline only.
+
     /** Fallback needed when the photo resource is
      *  missing or its bitmap failed to decode. Pure. */
     static boolean heroFallbackNeeded(int photoRes,
@@ -597,6 +624,10 @@ final class HomeExhibit {
      *  circle, both boxes) in lavender hairlines on
      *  the exhibit ground. Square, wordless. */
     static View heroFallbackPlate(Context c) {
+        return heroFallbackPlate(c, "home-hero-fallback");
+    }
+
+    static View heroFallbackPlate(Context c, String tag) {
         View plate = new View(c) {
             private final Paint line = new Paint(
                     Paint.ANTI_ALIAS_FLAG);
@@ -612,19 +643,33 @@ final class HomeExhibit {
                         PremiumUi.dp(getContext(), 1)));
                 line.setColor(FALLBACK_INK);
                 cv.drawRect(m, m, m + pw, m + ph, line);
-                cv.drawLine(m + pw / 2f, m,
-                        m + pw / 2f, m + ph, line);
                 float r = Math.min(pw, ph) * 0.16f;
                 cv.drawCircle(m + pw / 2f, m + ph / 2f,
                         r, line);
-                float bw = pw * 0.16f, bh = ph * 0.52f;
-                float by = m + (ph - bh) / 2f;
-                cv.drawRect(m, by, m + bw, by + bh, line);
-                cv.drawRect(m + pw - bw, by,
-                        m + pw, by + bh, line);
+                if (fallbackPortrait(w, h)) {
+                    // Redesign23: upright pitch in the
+                    // portrait hero -- halfway across,
+                    // boxes top and bottom, never a
+                    // sideways pitch in a tall frame.
+                    cv.drawLine(m, m + ph / 2f,
+                            m + pw, m + ph / 2f, line);
+                    float bw = pw * 0.52f, bh = ph * 0.16f;
+                    float bx = m + (pw - bw) / 2f;
+                    cv.drawRect(bx, m, bx + bw, m + bh, line);
+                    cv.drawRect(bx, m + ph - bh,
+                            bx + bw, m + ph, line);
+                } else {
+                    cv.drawLine(m + pw / 2f, m,
+                            m + pw / 2f, m + ph, line);
+                    float bw = pw * 0.16f, bh = ph * 0.52f;
+                    float by = m + (ph - bh) / 2f;
+                    cv.drawRect(m, by, m + bw, by + bh, line);
+                    cv.drawRect(m + pw - bw, by,
+                            m + pw, by + bh, line);
+                }
             }
         };
-        plate.setTag("home-hero-fallback");
+        plate.setTag(tag);
         plate.setImportantForAccessibility(
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         return plate;
@@ -738,11 +783,11 @@ final class HomeExhibit {
         plate.setBackgroundColor(ExhibitRoom.MAT);
         int mat = PremiumUi.dp(c, CLOSING_MAT_DP);
         plate.setPadding(mat, mat, mat, mat);
-        View empty = new View(c);
-        empty.setTag("home-absence-empty");
-        empty.setBackgroundColor(ExhibitRoom.GROUND);
-        empty.setImportantForAccessibility(
-                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        // Redesign23: the degraded plate hangs the same
+        // pitch linework as the hero fallback -- an empty
+        // frame named honestly, never a plain void.
+        View empty = heroFallbackPlate(c,
+                "home-absence-empty");
         plate.addView(empty, new LinearLayout.LayoutParams(
                 -1, PremiumUi.dp(c,
                         closingPlateHeightDp(widthDp))));

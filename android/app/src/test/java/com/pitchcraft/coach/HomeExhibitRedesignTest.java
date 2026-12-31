@@ -705,12 +705,13 @@ public class HomeExhibitRedesignTest {
         assertTrue(0.5f * 15 * sp * 1.3f <= 320 - 40 + 1f);
         assertEquals(52f, HomeExhibit.headlineFitSp(
                 "See the game.", 411, 1f, 52f), 0.01f);
-        // Motion movement by pose, settled holds.
+        // Motion movement by pose (redesign23: settled
+        // moves too, short settle).
         assertEquals(18, HomeExhibit.heroMotionDp(
                 "home-pose-swap"));
         assertEquals(10, HomeExhibit.heroMotionDp(
                 "home-pose-empty"));
-        assertEquals(0, HomeExhibit.heroMotionDp(
+        assertEquals(6, HomeExhibit.heroMotionDp(
                 "home-pose-settled"));
         assertEquals(15, HomeExhibit.ROOM_COUNT);
         assertEquals(0, HomeExhibit.PLAQUE_RADIUS_DP);
@@ -756,6 +757,52 @@ public class HomeExhibitRedesignTest {
         assertEquals("Gegenpressingausl\u00F6ser",
                 MockHome.orbitShortLabel(
                         "Gegenpressingausl\u00F6ser kompakt halten"));
+        assertEquals(15, HomeExhibit.ROOM_COUNT);
+        assertEquals(0, HomeExhibit.PLAQUE_RADIUS_DP);
+    }
+
+    @Test public void redesign23NoFalseCaptionPins() {
+        // Every pose moves; settled shortest.
+        assertTrue(HomeExhibit.heroMotionDp(
+                "home-pose-settled") > 0);
+        assertTrue(HomeExhibit.heroMotionDp(
+                "home-pose-swap")
+                > HomeExhibit.heroMotionDp(
+                        "home-pose-empty"));
+        assertTrue(HomeExhibit.heroMotionDp(
+                "home-pose-empty")
+                > HomeExhibit.heroMotionDp(
+                        "home-pose-settled"));
+        // Fallback pitch orientation by plate shape.
+        assertTrue(HomeExhibit.fallbackPortrait(411, 700));
+        assertTrue(!HomeExhibit.fallbackPortrait(700, 411));
+        assertTrue(!HomeExhibit.fallbackPortrait(400, 400));
+        // A real title past both budgets is silent,
+        // never captioned as no session (EN+DE, both
+        // overloads); absence words only for no title.
+        String longEn = "one two three four five six"
+                + " seven eight nine ten eleven twelve"\n                + " thirteen fourteen fifteen sixteen";
+        assertEquals("", HomeExhibit.heroCaption(longEn,
+                "See the game.", "Start \u00B7 20 min",
+                false));
+        assertEquals("", HomeExhibit.heroCaption(longEn,
+                "See the game.", "Start \u00B7 20 min",
+                false, 320, 1.3f));
+        String longDe = "Gemeinsames Gegenpressing"
+                + " Mannschaft geschlossen vorschieben"
+                + " Rueckraum sichern Restverteidigung"
+                + " Staffelung Kompaktheit Tiefe Breite";
+        assertEquals("", HomeExhibit.heroCaption(longDe,
+                "Sieh das Spiel.", "Starten \u00B7 20 Min.",
+                true, 320, 1.3f));
+        assertEquals(HomeExhibit.heroAbsenceCaption(false),
+                HomeExhibit.heroCaption("",
+                        "See the game.",
+                        "Start \u00B7 20 min", false));
+        // Silent caption keeps the ceiling absolute.
+        assertTrue(HomeExhibit.aboveFoldWords(
+                "See the game.", "",
+                "Start \u00B7 20 min") <= 25);
         assertEquals(15, HomeExhibit.ROOM_COUNT);
         assertEquals(0, HomeExhibit.PLAQUE_RADIUS_DP);
     }
