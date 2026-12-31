@@ -95,7 +95,11 @@ for attempt in 1 2 3 4 5; do
     if app_foreground; then FG_OK=1; break; fi
     # Dismiss whatever permission dialog is actually shown,
     # by its own bounds; then re-dump before deciding.
-    tap_text "Allow" || tap_text "Don.t allow" || tap_text "OK" || break
+    # "Wait" first: a Pixel Launcher ANR dialog ("isn't
+    # responding", Close app/Wait) sat over the app on
+    # mirror run 53025680448 shard1 and blocked foreground
+    # proof for all 5 attempts. Never tap "Close app".
+    tap_text "Wait" || tap_text "Allow" || tap_text "Don.t allow" || tap_text "OK" || break
     sleep 2
   done
   if [ "$FG_OK" != 1 ] && app_foreground; then FG_OK=1; fi
