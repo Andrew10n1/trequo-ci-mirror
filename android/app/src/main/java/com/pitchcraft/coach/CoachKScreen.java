@@ -266,6 +266,17 @@ final class CoachKScreen {
         // only, and sharing had no checked state. Now
         // chosen/asking/sharing/endpoint states speak in
         // words and semantics, gold once unchanged.
+        // Coachk24 whole-family (every landing lands, no
+        // word is lost): the plan jump measured from the
+        // wrong wall and landed short of the gallery plan,
+        // the hero counter swap dropped TalkBack focus,
+        // the invisible defend row still acted, and every
+        // typed word that was not yet saved -- question,
+        // attempt, revision, memory edit, viva defence --
+        // died on the next repaint. Now jumps measure the
+        // whole wall, swaps land focus and speak, unseen
+        // rows are inert, drafts hang on the wall until
+        // saved or filed, and abandoning a viva asks first.
         // Coachk22 whole-family (every word whole, state
         // honest): DE answers (99 chars) ellipsised at two
         // lines, verdicts (185+) at three, theme and index
@@ -407,6 +418,53 @@ final class CoachKScreen {
         return words;
     }
 
+    /** Where a jump lands (coachk24): the sum of every
+     *  wall offset between the target and the scroll
+     *  room -- the plan index hangs inside the entrance
+     *  plaque, and measuring from the plaque alone
+     *  landed the eye a hero short of the plan. Pure. */
+    static int landingOffset(int... tops) {
+        int y = 0;
+        if (tops != null) for (int top : tops) y += top;
+        return y;
+    }
+    /** Draft key per field and room (coachk24): typed
+     *  words hang locally under their own name, never
+     *  sent, never shared, cleared when saved or filed.
+     *  The token and endpoint are never drafts. Pure. */
+    static String draftKey(String kind, String scope) {
+        return "coach.draft." + kind + "."
+                + (scope == null ? "" : scope);
+    }
+    /** Which words a field opens with (coachk24): an
+     *  unsaved draft stands over the saved words, so a
+     *  repaint never silently reverts typing. Pure. */
+    static String restoredDraft(String draft, String saved) {
+        if (draft != null && !draft.isEmpty()) return draft;
+        return saved == null ? "" : saved;
+    }
+    /** Keep typed words on the wall (coachk24), the
+     *  guided reflection's grammar for every field. */
+    private void watchDraft(EditText field, String key) {
+        field.addTextChangedListener(
+                new android.text.TextWatcher() {
+                    @Override public void beforeTextChanged(
+                            CharSequence s, int st, int c, int af) { }
+                    @Override public void onTextChanged(
+                            CharSequence s, int st, int b, int c) { }
+                    @Override public void afterTextChanged(
+                            android.text.Editable e) {
+                        if (kv != null) kv.put(key, e.toString());
+                    }
+                });
+    }
+    private void clearDraft(String key) {
+        if (kv != null) kv.put(key, "");
+    }
+    private String draftOf(String kind, String scope) {
+        return kv == null ? "" : kv.get(draftKey(kind, scope), "");
+    }
+
     /** Tutor state plaque label (coachk19): live is gated
      *  on the owner's own endpoint; offline says nothing
      *  is sent. No gold on a state plaque, ever. Pure pin. */
@@ -509,6 +567,9 @@ final class CoachKScreen {
         index.setOrientation(LinearLayout.VERTICAL);
         index.setTag("coach-gallery-index");
         index.setFocusable(true);
+        // Coachk24: the landing wall is named, so focus
+        // arriving here hears where it stands.
+        index.setContentDescription(galleryPlanLabel(german));
         galleryIndex = index;
         TextView planLabel = TrequoUi.text(a,
                 galleryPlanLabel(german),
@@ -567,6 +628,10 @@ final class CoachKScreen {
         wall.setOrientation(LinearLayout.VERTICAL);
         wall.setTag("coach-room-0" + number);
         wall.setFocusable(true);
+        // Coachk24: the wall itself carries its title --
+        // a jump lands focus here, not on the head alone.
+        wall.setContentDescription(
+                MockCoach.sectionTitle(number, german));
         LinearLayout head = plaqueRoom();
         head.setTag("coach-room-head-0" + number);
         String title = MockCoach.sectionTitle(number, german);
@@ -957,10 +1022,31 @@ final class CoachKScreen {
         if (target == null) return;
         android.view.ViewParent par = body.getParent();
         while (par != null && !(par instanceof android.widget.ScrollView)) par = par.getParent();
-        if (par instanceof android.widget.ScrollView) {
+        if (!(par instanceof android.widget.ScrollView)) {
+            // Coachk24: no scroll room still lands focus.
+            target.requestFocus();
+            return;
+        }
+        {
             final android.widget.ScrollView sv = (android.widget.ScrollView) par;
             sv.post(() -> {
-                int y = target.getTop() + body.getTop();
+                // Coachk24: measure the whole wall -- every
+                // offset between target and scroll room,
+                // not target-plus-body alone (the plan
+                // index hangs inside the entrance plaque).
+                java.util.List<Integer> tops =
+                        new java.util.ArrayList<>();
+                View step = target;
+                while (step != null
+                        && !(step instanceof android.widget.ScrollView)) {
+                    tops.add(step.getTop());
+                    android.view.ViewParent up = step.getParent();
+                    step = up instanceof View ? (View) up : null;
+                }
+                int[] offsets = new int[tops.size()];
+                for (int i = 0; i < tops.size(); i++)
+                    offsets[i] = tops.get(i);
+                int y = landingOffset(offsets);
                 // Coachk17: long jump cuts, short hop glides;
                 // focus lands on the wall the eye lands on,
                 // for keyboard and TalkBack alike.
@@ -1476,8 +1562,11 @@ final class CoachKScreen {
 
         final EditText question = plaqueField(edit(a,
                 tr("Ask Coach K about this moment…", "Frage Coach K zu diesem Moment…"),
-                "", 2));
+                restoredDraft(draftOf("question", contextKey), ""), 2));
         question.setTag("coach-ask-field");
+        // Coachk24: typed question survives every repaint
+        // (remember, settings save) until it is replaced.
+        watchDraft(question, draftKey("question", contextKey));
         question.setContentDescription(tr("Ask Coach K about this moment",
                 "Frage Coach K zu diesem Moment"));
         column.addView(question);
@@ -1828,8 +1917,10 @@ final class CoachKScreen {
         final EditText attempt = plaqueField(edit(a, tr(
                 "Your attempt: cue → claim → rival → what would change it…",
                 "Dein Versuch: Hinweis → Behauptung → Gegenlesart → was sie ändern würde…"),
-                thread.attempt, 3));
+                restoredDraft(draftOf("attempt", contextKey),
+                        thread.attempt), 3));
         attempt.setTag("coach-attempt-field");
+        watchDraft(attempt, draftKey("attempt", contextKey));
         attempt.setContentDescription(attempt.getContext().getString(R.string.cd_your_attempt));
         card.addView(attempt);
         Button saveAttempt = plaqueButton(button(a,
@@ -1843,6 +1934,7 @@ final class CoachKScreen {
                 return;
             }
             thread.attempt = written;
+            clearDraft(draftKey("attempt", contextKey));
             thread.attemptAtMillis = System.currentTimeMillis();
             threadStore.save(thread);
             threadStore.append(thread, "user", "attempt", thread.attempt, thread.attemptAtMillis);
@@ -1923,8 +2015,11 @@ final class CoachKScreen {
                 "coach-stage-03");
         final EditText revision = plaqueField(edit(a, tr(
                 "Your revision after Coach K's challenge…",
-                "Deine Revision nach Coach Ks Herausforderung…"), thread.revision, 3));
+                "Deine Revision nach Coach Ks Herausforderung…"),
+                restoredDraft(draftOf("revision", contextKey),
+                        thread.revision), 3));
         revision.setTag("coach-revision-field");
+        watchDraft(revision, draftKey("revision", contextKey));
         revision.setContentDescription(revision.getContext().getString(R.string.cd_your_revision));
         card.addView(revision);
         final int[] rating = {thread.selfRating};
@@ -1969,6 +2064,7 @@ final class CoachKScreen {
                 return;
             }
             thread.revisionAtMillis = System.currentTimeMillis();
+            clearDraft(draftKey("revision", contextKey));
             thread.selfRating = rating[0];
             threadStore.save(thread);
             threadStore.append(thread, "user", "revision", thread.revision, thread.revisionAtMillis);
@@ -2090,9 +2186,12 @@ final class CoachKScreen {
                     TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_SECONDARY, false);
             source.setTag("coach-memory-source");
             card.addView(source);
+            final String entryId = entry.id;
             final EditText editBox = plaqueField(edit(a,
                     tr("Edit this memory…", "Diese Erinnerung bearbeiten…"),
-                    entry.text, 2));
+                    restoredDraft(draftOf("memory", entryId),
+                            entry.text), 2));
+            watchDraft(editBox, draftKey("memory", entryId));
             // Several memories mean several identical "Save edit" / "Delete"
             // stops; name the entry in each label so TalkBack can tell them apart.
             final String snippet = entry.text.length() > 40
@@ -2100,10 +2199,11 @@ final class CoachKScreen {
             editBox.setTag("coach-memory-edit");
             editBox.setContentDescription(tr("Edit memory: ", "Erinnerung bearbeiten: ") + snippet);
             card.addView(editBox);
-            final String id = entry.id;
+            final String id = entryId;
             Button saveEdit = plaqueButton(button(a,
                     tr("Save edit", "Änderung speichern"), false, () -> {
                 if (threadStore.editMemory(id, editBox.getText().toString())) {
+                    clearDraft(draftKey("memory", id));
                     ActivityStage.banner(a, tr("Memory updated.", "Erinnerung aktualisiert."));
                     reopenSection = "What Coach K remembers";
                     paint();
@@ -2130,6 +2230,7 @@ final class CoachKScreen {
                                 + "diesem Gerät merkt. Das kann nicht rückgängig gemacht werden."),
                         tr("Delete", "Löschen"), tr("Keep memory", "Erinnerung behalten"), () -> {
                             threadStore.deleteMemory(id);
+                            clearDraft(draftKey("memory", id));
                             ActivityStage.banner(a, tr("Memory deleted.", "Erinnerung gelöscht."));
                             reopenSection = "What Coach K remembers";
                             paint();

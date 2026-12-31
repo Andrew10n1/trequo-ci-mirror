@@ -46,7 +46,7 @@ import java.util.Locale;
  * is the single gate any completion/mastery accrual must consult — this UI
  * writes no completion state itself. Flags are never cleared here.
  *
- * <p>Accessibility: every interactive target is at least 48dp tall, text is
+ * <p>Accessibility: every interactive target is at least 64dp tall, text is
  * sp and wraps (200% text reflows; self-assessment stacks vertically),
  * TalkBack order is pinned prompt → field → commit → reveal heading →
  * markers → answer → quote → sources → edit → self-assessment via explicit
@@ -56,6 +56,18 @@ import java.util.Locale;
  * reveal, and outcome moments punctuate (haptic + announcement, settle only
  * when motion is allowed).
  *
+ * <p>Lesson19 whole-family Exhibit redesign: the prompt is the
+ * framed hero plate (square hairline, mat, serif, never an empty
+ * void -- a blank prompt falls back to the heading), the committed
+ * answer and the model answer sit in the same framed plate
+ * verbatim, gold 0 in the section (commit/reveal are cream
+ * hairline exhibit rows, never a gold slab; gold once stays on
+ * the reader way-on), visible words capped (heading <=3, language
+ * <=3, hero prompt <=10, commit label <=4, hint <=4; first
+ * viewport <=24, full text in content descriptions; learner and
+ * model text verbatim), DE whole-word wrapping only, 64dp
+ * targets, entrance/reveal motion that rests exact.
+ *
  * <p>Draft text is persisted on every change under the additive key
  * {@code quiz_predict_<itemId>.draft} so rotation/process death mid-typing
  * loses nothing; landing should fold draft access into QuizPredictStore.
@@ -64,7 +76,7 @@ final class QuizPredictUi {
     private QuizPredictUi() {
     }
 
-    static final int MIN_TARGET_DP = 48;
+    static final int MIN_TARGET_DP = 64;
 
     enum Phase { PROMPT, COMMITTED, REVEALED }
 
@@ -121,6 +133,56 @@ final class QuizPredictUi {
     }
 
 
+    /** Visible words capped whole; full text stays in the content
+     *  description. Pure, pinned. */
+    static String visibleWords(String value, int maxWords) {
+        String text = value == null ? "" : value.trim().replaceAll("\\s+", " ");
+        if (text.isEmpty()) return text;
+        String[] words = text.split(" ");
+        if (words.length <= maxWords) return text;
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < maxWords; i++) {
+            if (i > 0) out.append(' ');
+            out.append(words[i]);
+        }
+        return out.append("\u2026").toString();
+    }
+
+    /** DE compounds never break mid-word: long words step the hero
+     *  size down (floor kept). Pure, pinned. */
+    static float heroSpFor(String value, float fontScale) {
+        int longest = 0;
+        if (value != null) {
+            for (String word : value.trim().split("\\s+")) {
+                longest = Math.max(longest, word.length());
+            }
+        }
+        float cap = longest > 18 ? 18f : longest > 14 ? 20f : 24f;
+        float base = Math.max(18f, Math.min(24f, 32f / Math.max(0.5f, fontScale)));
+        return Math.min(base, cap);
+    }
+
+    /** Whole-word wrapping only: no hyphenation, balanced lines. */
+    static void wholeWords(TextView view) {
+        view.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+        view.setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_BALANCED);
+        view.setIncludeFontPadding(true);
+    }
+
+    /** Entrance/reveal pose moves (rise + settle) and rests exact;
+     *  reduced motion unchanged. */
+    static void entrance(View view, long delayMs) {
+        if (view == null || TrequoTheme.reduceMotion(view.getContext())) return;
+        view.setAlpha(0f);
+        view.setTranslationY(PremiumUi.dp(view.getContext(), 28));
+        view.setScaleX(.985f);
+        view.setScaleY(.985f);
+        view.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
+                .setStartDelay(Math.max(0, delayMs))
+                .setDuration(TrequoTheme.MOTION_PAGE_MS)
+                .start();
+    }
+
     private static final class Section {
         final Activity activity;
         final KeyValueStore kv;
@@ -138,9 +200,10 @@ final class QuizPredictUi {
             root.setOrientation(LinearLayout.VERTICAL);
             root.setPadding(PremiumUi.dp(activity, 20), PremiumUi.dp(activity, 20), PremiumUi.dp(activity, 20), PremiumUi.dp(activity, 20));
             // Exhibit plaque: square corners, violet hairline on the
-            // room ground. Gold is spent once on the commit/reveal
-            // way-on, never on the frame around the whole section.
-            root.setBackground(TrequoUi.fill(activity, TrequoTheme.SURFACE_DEEP, 0,
+            // room ground. Gold 0 in the section: commit/reveal are
+            // cream hairline rows, gold once stays on the reader
+            // way-on, never on this frame.
+            root.setBackground(TrequoUi.fill(activity, ExhibitRoom.GROUND, 0,
                     PremiumUi.HAIRLINE, 1));
             render(false);
         }
@@ -154,23 +217,38 @@ final class QuizPredictUi {
             List<View> order = new ArrayList<>();
             Phase phase = phase(QuizPredictStore.hasCommitted(kv, item.id), revealed);
 
-            TextView heading = text(s(QuizPredictStrings.HEADING), 27f);
-            heading.setTypeface(TrequoType.headline(activity));
+            String headingText = s(QuizPredictStrings.HEADING);
+            TextView heading = cappedText(headingText,
+                    heroSpFor(headingText,
+                            activity.getResources().getConfiguration().fontScale), 3);
+            heading.setTypeface(TrequoType.headlineUpright(activity));
             heading.setTextColor(TrequoTheme.TEXT);
             TrequoA11y.heading(heading);
             add(order, heading);
+            entrance(heading, 0);
             // Content is German-primary as authored; label it in the chrome language.
-            TextView lang = text(s(QuizPredictStrings.CONTENT_LANGUAGE), 11f);
+            TextView lang = cappedText(s(QuizPredictStrings.CONTENT_LANGUAGE), 11f, 3);
             lang.setTypeface(TrequoType.monoMedium(activity));
             // Quiet label: untracked, muted. Gold belongs to the one
             // CTA, not the language eyebrow.
             lang.setLetterSpacing(0f);
             lang.setTextColor(TrequoTheme.TEXT_MUTED);
             add(order, lang);
-            TextView prompt = text(item.prompt, 19f);
-            prompt.setTypeface(TrequoType.headline(activity));
+            // Framed hero plate first, never a void: the prompt is
+            // the exhibit; a blank prompt falls back to the heading
+            // words rather than leaving an empty frame.
+            String promptText = item.prompt == null || item.prompt.trim().isEmpty()
+                    ? headingText : item.prompt;
+            TextView prompt = cappedText(promptText,
+                    heroSpFor(promptText,
+                            activity.getResources().getConfiguration().fontScale), 10);
+            prompt.setTag("lesson-predict-hero");
+            prompt.setTypeface(TrequoType.headlineUpright(activity));
+            prompt.setTextColor(TrequoTheme.TEXT);
             prompt.setLineSpacing(0, 1.18f);
+            framePlate(prompt);
             add(order, prompt);
+            entrance(prompt, 40);
 
             View focusTarget;
             if (phase == Phase.PROMPT) {
@@ -183,13 +261,15 @@ final class QuizPredictUi {
         }
 
         View renderPrompt(List<View> order) {
-            TextView label = text(s(QuizPredictStrings.COMMIT_LABEL), 16f);
+            TextView label = cappedText(s(QuizPredictStrings.COMMIT_LABEL), 16f, 4);
             add(order, label);
             final EditText field = new EditText(activity);
             ActivityStage.styleInput(field);
             field.setId(View.generateViewId());
             label.setLabelFor(field.getId());
-            field.setHint(s(QuizPredictStrings.COMMIT_HINT));
+            field.setHint(visibleWords(s(QuizPredictStrings.COMMIT_HINT), 4));
+            field.setContentDescription(s(QuizPredictStrings.COMMIT_LABEL));
+            wholeWords(field);
             field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
                     | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
             field.setMinLines(3);
@@ -225,15 +305,23 @@ final class QuizPredictUi {
         }
 
         View renderCommitted(List<View> order, Phase phase) {
-            TextView committedHeading = text(s(QuizPredictStrings.COMMITTED_HEADING), 16f);
+            TextView committedHeading = cappedText(
+                    s(QuizPredictStrings.COMMITTED_HEADING), 16f, 4);
             TrequoA11y.heading(committedHeading);
             add(order, committedHeading);
-            add(order, text(QuizPredictStore.committedText(kv, item.id), 16f));
-            add(order, text(s(QuizPredictStrings.COMMITTED_NOTE), 14f));
+            // The learner's own words, verbatim, in the framed plate.
+            TextView committed = text(QuizPredictStore.committedText(kv, item.id), 16f);
+            committed.setTag("lesson-predict-committed");
+            framePlate(committed);
+            add(order, committed);
+            entrance(committed, 40);
+            add(order, cappedText(s(QuizPredictStrings.COMMITTED_NOTE), 14f, 12));
             String edit = QuizPredictStore.editedText(kv, item.id);
             if (!edit.trim().isEmpty()) {
-                add(order, text(s(QuizPredictStrings.EDIT_LABEL), 14f));
-                add(order, text(edit, 16f));
+                add(order, cappedText(s(QuizPredictStrings.EDIT_LABEL), 14f, 8));
+                TextView edited = text(edit, 16f);
+                framePlate(edited);
+                add(order, edited);
             }
             if (phase == Phase.COMMITTED) {
                 Button reveal = button(s(QuizPredictStrings.REVEAL_BUTTON), true);
@@ -252,25 +340,33 @@ final class QuizPredictUi {
         View renderRevealed(List<View> order) {
             // The gate: rubric is fetched only now, after commit + explicit reveal.
             QuizPredictStore.Rubric rubric = QuizPredictStore.reveal(kv, item.id);
-            TextView revealHeading = text(s(QuizPredictStrings.REVEAL_HEADING), 24f);
-            revealHeading.setTypeface(TrequoType.headline(activity));
+            String revealText = s(QuizPredictStrings.REVEAL_HEADING);
+            TextView revealHeading = cappedText(revealText,
+                    heroSpFor(revealText,
+                            activity.getResources().getConfiguration().fontScale), 3);
+            revealHeading.setTypeface(TrequoType.headlineUpright(activity));
             revealHeading.setTextColor(TrequoTheme.TEXT);
             TrequoA11y.heading(revealHeading);
             add(order, revealHeading);
             if (rubric == null) {
-                add(order, text(s(QuizPredictStrings.UNAVAILABLE), 16f));
+                add(order, cappedText(s(QuizPredictStrings.UNAVAILABLE), 16f, 10));
                 return revealHeading;
             }
-            if (item.checkNeeded) add(order, text(s(QuizPredictStrings.CHECK_NEEDED), 14f));
-            if (item.accrualExcluded) add(order, text(s(QuizPredictStrings.BLOCKER), 14f));
+            if (item.checkNeeded) add(order, cappedText(s(QuizPredictStrings.CHECK_NEEDED), 14f, 12));
+            if (item.accrualExcluded) add(order, cappedText(s(QuizPredictStrings.BLOCKER), 14f, 12));
             if (rubric.synthesisLabelled) {
                 // Verbatim label; modelAnswer below is shown unmodified and
                 // carries the same label inline where authored.
-                add(order, text(s(QuizPredictStrings.SYNTHESIS_LABEL), 14f));
+                add(order, cappedText(s(QuizPredictStrings.SYNTHESIS_LABEL), 14f, 6));
             }
-            add(order, text(rubric.modelAnswer, 16f));
+            // Model answer verbatim in the framed hero plate.
+            TextView model = text(rubric.modelAnswer, 16f);
+            model.setTag("lesson-predict-model");
+            framePlate(model);
+            add(order, model);
+            entrance(model, 40);
             if (!rubric.exactQuote.trim().isEmpty()) {
-                add(order, text(s(QuizPredictStrings.QUOTE_LABEL), 14f));
+                add(order, cappedText(s(QuizPredictStrings.QUOTE_LABEL), 14f, 3));
                 add(order, text("“" + rubric.exactQuote.trim() + "”", 16f));
             }
             for (final String link : rubric.sourceLinks) { // HTTPS-filtered by the store
@@ -286,13 +382,14 @@ final class QuizPredictUi {
         }
 
         void renderEdit(List<View> order) {
-            TextView label = text(s(QuizPredictStrings.EDIT_LABEL), 14f);
+            TextView label = cappedText(s(QuizPredictStrings.EDIT_LABEL), 14f, 8);
             add(order, label);
             final EditText field = new EditText(activity);
             ActivityStage.styleInput(field);
             field.setId(View.generateViewId());
             label.setLabelFor(field.getId());
             field.setContentDescription(s(QuizPredictStrings.EDIT_LABEL));
+            wholeWords(field);
             field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
                     | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
             field.setMinLines(2);
@@ -314,10 +411,10 @@ final class QuizPredictUi {
         }
 
         void renderSelfAssessment(List<View> order) {
-            TextView heading = text(s(QuizPredictStrings.SELF_HEADING), 16f);
+            TextView heading = cappedText(s(QuizPredictStrings.SELF_HEADING), 16f, 5);
             TrequoA11y.heading(heading);
             add(order, heading);
-            add(order, text(s(QuizPredictStrings.SELF_NOTE), 14f));
+            add(order, cappedText(s(QuizPredictStrings.SELF_NOTE), 14f, 10));
             String current = QuizPredictStore.selfAssessment(kv, item.id);
             String[] optionValues = {
                     QuizPredictStore.SELF_MATCHED,
@@ -360,7 +457,9 @@ final class QuizPredictUi {
             // Guided next step: always present after the reveal, updates
             // with the self-report, and consults the accrual gate so a
             // blocker-pending item never reads as counting.
-            add(order, text(s(nextStepKey(item, current)), 15f));
+            TextView nextStep = cappedText(s(nextStepKey(item, current)), 15f, 10);
+            add(order, nextStep);
+            entrance(nextStep, 80);
         }
 
         TextView text(String value, float sp) {
@@ -372,18 +471,54 @@ final class QuizPredictUi {
             t.setTypeface(sp >= 16f ? TrequoType.sansMedium(activity) : TrequoType.sans(activity));
             t.setLineSpacing(0, 1.22f);
             t.setPadding(0, PremiumUi.dp(activity, 5), 0, PremiumUi.dp(activity, 5));
+            wholeWords(t);
             return t;
+        }
+
+        /** Visible words capped whole; full text in the content
+         *  description when capped. */
+        TextView cappedText(String value, float sp, int maxWords) {
+            String visible = visibleWords(value, maxWords);
+            TextView t = text(visible, sp);
+            if (value != null && !visible.equals(value.trim())) {
+                t.setContentDescription(value);
+            }
+            return t;
+        }
+
+        /** Square hairline hero plate with mat, never a void. */
+        void framePlate(TextView plate) {
+            android.graphics.drawable.GradientDrawable bg =
+                    new android.graphics.drawable.GradientDrawable();
+            bg.setColor(ExhibitRoom.GROUND);
+            bg.setStroke(Math.max(1, PremiumUi.dp(activity, 1)),
+                    PremiumUi.HAIRLINE);
+            plate.setBackground(bg);
+            plate.setPadding(PremiumUi.dp(activity, 16), PremiumUi.dp(activity, 12),
+                    PremiumUi.dp(activity, 16), PremiumUi.dp(activity, 12));
+            plate.setMinimumHeight(PremiumUi.dp(activity, 96));
         }
 
         Button button(String label) { return button(label, false); }
 
         Button button(String label, boolean primary) {
-            // Premium plate (TrequoUi.actionButton), not the stock Material
-            // button; commit/reveal are the screen's one gold action.
-            Button b = TrequoUi.actionButton(new Button(activity), label, primary,
+            // Exhibit hairline row, never a gold slab and never the
+            // stock Material button: primary (commit/reveal) is the
+            // cream row, secondary the muted row; gold 0 here, gold
+            // once stays on the reader way-on.
+            Button b = TrequoUi.actionButton(new Button(activity),
+                    visibleWords(label, 4), false,
                     TrequoTheme.TEXT, () -> { });
+            ExhibitRoom.exhibitCta(b,
+                    primary ? PremiumUi.CREAM : TrequoTheme.TEXT,
+                    primary ? PremiumUi.CREAM : PremiumUi.HAIRLINE, false);
+            if (label != null && !visibleWords(label, 4).equals(label.trim())) {
+                b.setContentDescription(label);
+            }
+            wholeWords(b);
             b.setMinHeight(PremiumUi.dp(activity, MIN_TARGET_DP));
             b.setMinimumHeight(PremiumUi.dp(activity, MIN_TARGET_DP));
+            if (primary) entrance(b, 80);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             lp.topMargin = PremiumUi.dp(activity, 8);

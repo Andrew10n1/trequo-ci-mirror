@@ -119,6 +119,29 @@ final class MockCoach {
         return german ? "Frage " + (index + 1) + " von " + total + "."
                 : "Question " + (index + 1) + " of " + total + ".";
     }
+    /** The defend row acts only once an answer is chosen
+     *  (coachk24): reserved INVISIBLE, it was still a live
+     *  48dp tap target -- an unseen row navigated away
+     *  before any answer stood. Pure pin. */
+    static boolean defendActs(boolean chosen, boolean hasDecide) {
+        return chosen && hasDecide;
+    }
+    /** The ask bar is an action only with somewhere to go
+     *  (coachk24): with no handler it wore a button role
+     *  over a dead tap, the counter lie of coachk23 one
+     *  row down. Pure pin. */
+    static boolean askBarActs(boolean hasHandler) {
+        return hasHandler;
+    }
+    /** What a counter swap says (coachk24): the swap
+     *  removed the focused counter and said nothing, so
+     *  TalkBack lost its place in the room. Pure pin. */
+    static String situationAnnouncement(boolean german,
+            int index, int total, String question) {
+        String head = counterDescription(german, index, total);
+        return question == null || question.isEmpty()
+                ? head : head + " " + question;
+    }
     static String heroChrome(boolean german) {
         return "Coach K " + (german ? "Coach K fragen" : "Ask Coach K");
     }
@@ -305,6 +328,22 @@ final class MockCoach {
             counter.setOnClickListener(counterAction ? v -> {
                 idx[0] = (idx[0] + 1) % qs.size();
                 show[0].run();
+                // Coachk24: the swap rebuilt the plaque under
+                // the focused counter -- land focus on the
+                // new counter and say the new situation, so
+                // the room never drops its visitor at the
+                // door. Motion unchanged (reveal settle).
+                View landed = cardHost.findViewWithTag(
+                        "coach-counter");
+                View asked = cardHost.findViewWithTag(
+                        "coach-question");
+                if (landed != null) landed.requestFocus();
+                TrequoA11y.announce(cardHost,
+                        situationAnnouncement(german, idx[0],
+                                qs.size(), asked instanceof TextView
+                                        ? ((TextView) asked)
+                                                .getText().toString()
+                                        : ""));
             } : null);
             counter.setClickable(counterAction);
             caption.addView(counter);
@@ -543,6 +582,10 @@ final class MockCoach {
                 String cost = german ? germanText(id, "cost:" + optId, o.optString("cost"))
                         : o.optString("cost");
                 fb.setTextColor(W.fg);
+                // Coachk24: chosen -- now the row may act.
+                defend.setEnabled(defendActs(true, onDecide != null));
+                defend.setClickable(defendActs(true, onDecide != null));
+                defend.setFocusable(defendActs(true, onDecide != null));
                 defend.setVisibility(onDecide == null ? View.GONE : View.VISIBLE);
                 if (onDecide != null) CoachKScreen.revealSettle(a, defend);
                 String verdictText = a.getString(R.string.lint_a_mock_why_cost, label2, why, cost.isEmpty() ? "" : a.getString(R.string.lint_a_mock_cost, cost));
@@ -556,7 +599,11 @@ final class MockCoach {
         if (onDecide != null) {
             defend.setPadding(0, PremiumUi.dp(a, 12), 0, PremiumUi.dp(a, 4));
             defend.setMinHeight(PremiumUi.dp(a, 48));
-            defend.setClickable(true);
+            // Coachk24: reserved space, never a reserved
+            // action -- inert until an answer is chosen.
+            defend.setEnabled(defendActs(false, true));
+            defend.setClickable(defendActs(false, true));
+            defend.setFocusable(defendActs(false, true));
             TrequoA11y.buttonRole(defend);
             defend.setOnClickListener(v -> onDecide.run());
             panel.addView(defend, withTop(a, 4));
@@ -589,11 +636,14 @@ final class MockCoach {
                 W.fg, true);
         arrow.setGravity(Gravity.CENTER);
         bar.addView(arrow, MockUi.fl(PremiumUi.dp(a, 44), PremiumUi.dp(a, 44), Gravity.CENTER_VERTICAL | Gravity.END));
-        bar.setClickable(true);
-        TrequoA11y.buttonRole(bar);
-        bar.setFocusable(true);
+        // Coachk24: no handler, no button -- a caption
+        // row, never a live-looking dead tap.
+        boolean acts = askBarActs(onAsk != null);
+        bar.setClickable(acts);
+        if (acts) TrequoA11y.buttonRole(bar);
+        bar.setFocusable(acts);
         bar.setContentDescription(askBarLabel(german, ready));
-        if (onAsk != null) bar.setOnClickListener(v -> onAsk.run());
+        if (acts) bar.setOnClickListener(v -> onAsk.run());
         return bar;
     }
 

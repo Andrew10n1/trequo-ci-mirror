@@ -182,6 +182,10 @@ public class StudyOverlayActivity extends Activity {
         return (int) EventVideoSync.matchMsAtVideoMs(videoPosMs, session.kickoffOffsetMs);
     }
 
+    private boolean german() {
+        return AnalysisConfidence.german();
+    }
+
     /** Match-clock position to video position, applying the session's kick-off offset. */
     private int videoPosition(int matchMs) {
         return Math.max(0, session.kickoffOffsetMs + matchMs);
@@ -206,30 +210,42 @@ public class StudyOverlayActivity extends Activity {
         root.setBackgroundColor(TrequoTheme.BG);
         int pad = TrequoTheme.space(this, 4);
         root.setPadding(pad, pad, pad, pad);
-        root.addView(TrequoUi.text(this, "ANALYSE · STUDY MATCH", TrequoTheme.TEXT_CAPTION, EditorialUi.CREAM, true));
+        root.addView(TrequoUi.text(this, german() ? "ANALYSE · STUDIENSPIEL" : "ANALYSE · STUDY MATCH", TrequoTheme.TEXT_CAPTION, EditorialUi.CREAM, true));
         if (session == null) {
-            root.addView(TrequoUi.text(this, "No study match chosen", TrequoTheme.TEXT_TITLE, TrequoTheme.TEXT, true));
-            root.addView(TrequoUi.text(this, "Pick a study match from the list to load its video and data together.",
+            root.addView(TrequoA11y.heading(TrequoUi.text(this, german() ? "Kein Studienspiel gewählt" : "No study match chosen", TrequoTheme.TEXT_TITLE, TrequoTheme.TEXT, true)));
+            // Exhibit order (matchlab23): chain, uncertainty and
+            // capability as framed plaques above the figures,
+            // EN+DE, data only as plaque, gold nowhere added.
+            root.addView(MatchLabExhibit.chainStrip(this, german()));
+            root.addView(MatchLabExhibit.uncertaintyPlaque(this, german(), null));
+            root.addView(MatchLabExhibit.capabilityPlaque(this, german()));
+            root.addView(TrequoUi.text(this, german() ? "Wähle ein Studienspiel aus der Liste, um Video und Daten zusammen zu laden." : "Pick a study match from the list to load its video and data together.",
                     TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_SECONDARY, false));
-            root.addView(button(this, "Back", true, this::finish));
+            root.addView(button(this, german() ? "Zurück" : "Back", true, this::finish));
             ScrollView scroll = new ScrollView(this);
             scroll.addView(root);
             setContentView(scroll);
             ActivityShell.apply(this, scroll);
             return;
         }
-        TextView title = TrequoUi.text(this, session.title(), TrequoTheme.TEXT_TITLE, TrequoTheme.TEXT, true);
+        TextView title = TrequoA11y.heading(TrequoUi.text(this, session.title(), TrequoTheme.TEXT_TITLE, TrequoTheme.TEXT, true));
         title.setTypeface(TrequoType.display(this));
         root.addView(title);
-        String focus = session.focusTeam.isEmpty() ? "the home team" : session.focusTeam;
-        root.addView(TrequoUi.text(this, "StatsBomb open data · " + events.size() + " events"
-                + " · studying " + focus,
+        String focus = session.focusTeam.isEmpty() ? (german() ? "das Heimteam" : "the home team") : session.focusTeam;
+        root.addView(TrequoUi.text(this, (german() ? "StatsBomb offene Daten · " : "StatsBomb open data · ") + events.size() + (german() ? " Ereignisse" : " events")
+                + (german() ? " · im Fokus " : " · studying ") + focus,
                 TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false));
         if (dataMatch != null) {
             root.addView(TrequoUi.text(this, StatsBombStore.attribution(dataMatch),
                     TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false));
         }
 
+        // Exhibit order (matchlab23): chain, uncertainty and
+        // capability as framed plaques above the figures,
+        // EN+DE, data only as plaque, gold nowhere added.
+        root.addView(MatchLabExhibit.chainStrip(this, german()));
+        root.addView(MatchLabExhibit.uncertaintyPlaque(this, german(), null));
+        root.addView(MatchLabExhibit.capabilityPlaque(this, german()));
         applyCalibration();
         buildSequencesReport();
         buildVideoStage(root);
@@ -253,11 +269,7 @@ public class StudyOverlayActivity extends Activity {
 
     private void buildVideoStage(LinearLayout root) {
         FrameLayout stage = new FrameLayout(this);
-        GradientDrawable stageBg = new GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM, new int[] {PremiumUi.STUDY_PITCH_TOP, PremiumUi.STUDY_PITCH_BOTTOM});
-        stageBg.setCornerRadius(TrequoTheme.radius(this, 3));
-        stageBg.setStroke(Math.round(getResources().getDisplayMetrics().density), TrequoTheme.CALLOUT_BORDER);
-        stage.setBackground(stageBg);
+        stage.setBackgroundColor(TrequoTheme.BG);
         stage.setClipToOutline(true);
         if (session.hasVideo()) {
             video = new VideoView(this);
@@ -268,22 +280,23 @@ public class StudyOverlayActivity extends Activity {
             col.setGravity(Gravity.CENTER);
             col.setPadding(TrequoTheme.space(this, 4), TrequoTheme.space(this, 4),
                     TrequoTheme.space(this, 4), TrequoTheme.space(this, 4));
-            col.addView(TrequoUi.text(this, "YouTube video — streamed from YouTube, never downloaded. "
+            col.addView(TrequoUi.text(this, german() ? "YouTube-Video — von YouTube gestreamt, nie heruntergeladen. "
+                    + "Zeitleiste und Feld unten arbeiten schon mit den StatsBomb-Daten. "
+                    + "Tippe auf eine Markierung, um den Start zu setzen."
+                    : "YouTube video — streamed from YouTube, never downloaded. "
                     + "The timeline and pitch below already work from the StatsBomb data. "
                     + "Tap a marker to set where watching starts.",
                     TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_SECONDARY, false));
-            watchButton = action("Watch on YouTube", v -> {
+            watchButton = action(german() ? "Auf YouTube ansehen" : "Watch on YouTube", v -> {
                 if (session.hasYouTube()) StudyVideoActivity.open(this, session.videoId, pendingWatchMs);
             });
-            watchButton.setTextColor(TrequoTheme.onAccent());
             watchButton.setGravity(Gravity.CENTER);
-            watchButton.setBackground(TrequoUi.fill(this, EditorialUi.CREAM, 6, 0, 0));
             LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(-1, -2);
             wp.topMargin = TrequoTheme.space(this, 3);
             col.addView(watchButton, wp);
             stage.addView(col, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
         } else {
-            TextView note = TrequoUi.text(this, "No video linked yet. Attach a clip or a YouTube video to watch with the data.",
+            TextView note = TrequoUi.text(this, german() ? "Noch kein Video verknüpft. Hänge einen Clip oder ein YouTube-Video an, um mit den Daten zu schauen." : "No video linked yet. Attach a clip or a YouTube video to watch with the data.",
                     TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_SECONDARY, false);
             note.setGravity(Gravity.CENTER);
             note.setPadding(TrequoTheme.space(this, 4), TrequoTheme.space(this, 4),
@@ -319,7 +332,8 @@ public class StudyOverlayActivity extends Activity {
     }
 
     private TextView action(String label, View.OnClickListener l) {
-        TextView t = TrequoUi.text(this, label, TrequoTheme.TEXT_BODY, EditorialUi.GOLD, true);
+        TextView t = TrequoUi.text(this, label, TrequoTheme.TEXT_BODY, EditorialUi.CREAM, true);
+        t.setBackground(MatchLabExhibit.hairlineTop(this));
         t.setMinHeight(Math.round(48 * getResources().getDisplayMetrics().density));
         t.setMinWidth(Math.round(48 * getResources().getDisplayMetrics().density));
         t.setGravity(Gravity.CENTER_VERTICAL);
@@ -334,10 +348,8 @@ public class StudyOverlayActivity extends Activity {
     private void buildTransport(LinearLayout root) {
         LinearLayout bar = new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        play = action("Play", v -> togglePlay());
-        play.setTextColor(TrequoTheme.onAccent());
+        play = action(german() ? "Abspielen" : "Play", v -> togglePlay());
         play.setGravity(Gravity.CENTER);
-        play.setBackground(TrequoUi.fill(this, EditorialUi.CREAM, 6, 0, 0));
         play.setMinWidth(Math.round(84 * getResources().getDisplayMetrics().density));
         LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(-2, -2);
         pl.setMargins(0, TrequoTheme.space(this, 2), TrequoTheme.space(this, 2), TrequoTheme.space(this, 2));
@@ -359,7 +371,7 @@ public class StudyOverlayActivity extends Activity {
     }
 
     private void buildTimeline(LinearLayout root) {
-        root.addView(TrequoUi.text(this, "TIMELINE — TAP A MARKER TO GO THERE",
+        root.addView(TrequoUi.text(this, german() ? "ZEITLEISTE — MARKIERUNG ANTIPPEN" : "TIMELINE — TAP A MARKER TO GO THERE",
                 TrequoTheme.TEXT_CAPTION, EditorialUi.CREAM, true));
         timeline = new StudyDataTimelineView(this);
         timeline.setEvents(events);
@@ -369,7 +381,7 @@ public class StudyOverlayActivity extends Activity {
     }
 
     private void buildPitch(LinearLayout root) {
-        root.addView(TrequoUi.text(this, "PITCH — TAP A MARKER TO SEE THE MOMENT",
+        root.addView(TrequoUi.text(this, german() ? "FELD — MARKIERUNG ANTIPPEN" : "PITCH — TAP A MARKER TO SEE THE MOMENT",
                 TrequoTheme.TEXT_CAPTION, EditorialUi.CREAM, true));
         pitch = new StudyPitchView(this);
         String home = dataMatch == null ? session.homeTeam : dataMatch.homeTeam;
@@ -415,7 +427,7 @@ public class StudyOverlayActivity extends Activity {
         frameBg.setColor(TrequoTheme.DIAGRAM_SURFACE_RAISED);
         frameBg.setStroke(Math.max(1, Math.round(getResources().getDisplayMetrics().density)),
                 TrequoTheme.DIAGRAM_BORDER);
-        frameBg.setCornerRadius(TrequoTheme.radius(this, 1));
+        frameBg.setCornerRadius(0);
         frame.setBackground(frameBg);
         int mount = Math.round(TrequoTheme.DIAGRAM_FRAME_MOUNT_DP
                 * getResources().getDisplayMetrics().density);
@@ -434,7 +446,8 @@ public class StudyOverlayActivity extends Activity {
         legendParams.topMargin = TrequoTheme.space(this, 1);
         root.addView(legend, legendParams);
 
-        String[] names = {"Passes", "Shots", "Heat", "Network", "Pressing", "xG Shots", "xT",
+        String[] names = german() ? new String[]{"Pässe", "Schüsse", "Hitze", "Netzwerk", "Pressing", "xG-Schüsse", "xT",
+                "Neigung", "Sequenzen", "Standards"} : new String[]{"Passes", "Shots", "Heat", "Network", "Pressing", "xG Shots", "xT",
                 "Tilt", "Sequences", "Set pieces"};
         int[] ids = modeIds();
         // Two rows (5 + 5) so ten modes stay tappable at 48dp.
@@ -448,7 +461,7 @@ public class StudyOverlayActivity extends Activity {
                     // set-piece mission prediction is committed and revealed (Lane M3).
                     if (mode == StudyPitchView.MODE_SET_PIECES && setPieceMission != null
                             && !setPieceRevealed) {
-                        ActivityStage.banner(this, "Predict first — the set-piece mission below hides the answer " + "until you commit.");
+                        ActivityStage.banner(this, german() ? "Erst vorhersagen — die Standard-Mission unten verbirgt die Antwort, bis du dich festlegst." : "Predict first — the set-piece mission below hides the answer " + "until you commit.");
                         return;
                     }
                     pitch.setMode(mode);

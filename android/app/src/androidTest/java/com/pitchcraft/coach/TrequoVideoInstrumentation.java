@@ -886,7 +886,10 @@ public class TrequoVideoInstrumentation extends Instrumentation {
                     || t.contains("Bound services")
                     || t.contains("Binding services")
                     || t.contains("Crashed services")
-                    || t.contains("accessibility_enabled")) {
+                    || t.contains("accessibility_enabled")
+                    || t.contains("Accessibility enabled")
+                    || t.contains("enabledComponents")
+                    || t.contains("disabledComponents")) {
                 if (keep.length() > 0) keep.append(" | ");
                 keep.append(t);
                 if (keep.length() > 1200) break;
@@ -899,7 +902,10 @@ public class TrequoVideoInstrumentation extends Instrumentation {
         for (String line : pkg.split("\n")) {
             String t = line.trim();
             if (t.startsWith("User 0:") || t.contains("stopped=")
-                    || t.contains("suspended=") || t.contains("enabled=")) {
+                    || t.contains("suspended=") || t.contains("enabled=")
+                    || t.contains("enabledComponents")
+                    || t.contains("disabledComponents")
+                    || t.contains("TalkBackService")) {
                 if (state.length() > 0) state.append(" | ");
                 state.append(t);
                 if (state.length() > 600) break;
@@ -923,6 +929,66 @@ public class TrequoVideoInstrumentation extends Instrumentation {
                 return true;
         }
         return false;
+    }
+
+    // Component-enable lever (redfix82): train82 mirror
+    // 52927385033 shard1 -- motion PASS, ANR gone
+    // (AUDIT-ANR-CLEAR dismissed=0 stableMs=2000 rootPkg=
+    // com.pitchcraft.coach), provisioning readback 1/1/1,
+    // settings readback correct, dumpsys Enabled services=
+    // {{TalkBackService}} yet Bound={} Binding={} Crashed={}
+    // for the full 30s in BOTH checks, and
+    // pmEnableComponent= EMPTY again (full class form this
+    // time; short form was empty in train81 too) while
+    // pmEnablePkg printed normally. AMS lists the service
+    // enabled and never attempts a bind, and the one step
+    // that can silently no-op is the component enable: if
+    // TalkBackService ships component-disabled on the
+    // google_apis image, AMS skips a disabled component
+    // without a Binding/Crashed entry, and `pm enable`
+    // from the shell uid cannot change component state
+    // (its error never reaches executeShellCommand stdout).
+    // Log the component state before/after and enable it
+    // through PackageManager under the adopted shell
+    // permission identity (CHANGE_COMPONENT_ENABLED_STATE),
+    // which is the identity Settings itself uses. State
+    // values: 0=default 1=enabled 2=disabled 3=disabled-user
+    // 4=disabled-until-used. If the component already reads
+    // enabled/default and AMS still refuses, the dumpsys
+    // enabledComponents/disabledComponents + AMS logcat
+    // lines logged on failure name the remaining gate.
+    private void enableTalkBackComponent(String tbFull) {
+        android.content.ComponentName cn =
+                android.content.ComponentName.unflattenFromString(tbFull);
+        if (cn == null) {
+            logFlip("AUDIT-TALKBACK-ENABLE componentState"
+                    + " unflattenFailed=" + tbFull);
+            return;
+        }
+        int before = target.getPackageManager()
+                .getComponentEnabledSetting(cn);
+        String pmOut = shell("pm enable --user 0 " + tbFull).trim();
+        String api = "skipped";
+        try {
+            getUiAutomation().adoptShellPermissionIdentity(
+                    "android.permission.CHANGE_COMPONENT_ENABLED_STATE");
+            try {
+                target.getPackageManager().setComponentEnabledSetting(cn,
+                        android.content.pm.PackageManager
+                                .COMPONENT_ENABLED_STATE_ENABLED,
+                        android.content.pm.PackageManager.DONT_KILL_APP);
+                api = "ok";
+            } finally {
+                getUiAutomation().dropShellPermissionIdentity();
+            }
+        } catch (Throwable t) {
+            api = "failed:" + t;
+        }
+        int after = target.getPackageManager()
+                .getComponentEnabledSetting(cn);
+        logFlip("AUDIT-TALKBACK-ENABLE componentState before=" + before
+                + " after=" + after + " pmEnableComponent=" + pmOut
+                + " apiEnable=" + api + " component=" + tbFull);
     }
 
     private boolean ensureTalkBack() {
@@ -975,19 +1041,21 @@ public class TrequoVideoInstrumentation extends Instrumentation {
         }
         clearSystemDialogs("pre-enable");
         String tb = discoverTalkBackComponent();
-        // pm enable needs the full class name: the discovered id
-        // is short form (pkg/.TalkBackService) and train81
-        // pmEnableComponent= came back empty. Expand for pm;
-        // the settings write keeps the discovered id verbatim.
+        // Full flattened form everywhere (redfix82): the
+        // discovered id is short form (pkg/.TalkBackService).
+        // Dumpsys expanded it in Enabled services, so AMS
+        // parsed it, but the settings write, pm enable and
+        // component-state calls now all use the one full
+        // form scripts/talkback-emulator.sh already used --
+        // no short/full mismatch left between the enabled
+        // set AMS reads and the component it must bind.
         String tbFull = tb;
         int slash = tb.indexOf('/');
         if (slash > 0 && tb.substring(slash + 1).startsWith("."))
             tbFull = tb.substring(0, slash + 1) + tb.substring(0, slash)
                     + tb.substring(slash + 1);
-        logFlip("AUDIT-TALKBACK-ENABLE pmEnableComponent="
-                + shell("pm enable --user 0 " + tbFull).trim()
-                + " component=" + tb);
-        writeTalkBackSettings(tb);
+        enableTalkBackComponent(tbFull);
+        writeTalkBackSettings(tbFull);
         logFlip("AUDIT-TALKBACK-ENABLE settings services="
                 + shell("settings get secure enabled_accessibility_services").trim()
                 + " enabled="
@@ -1023,12 +1091,31 @@ public class TrequoVideoInstrumentation extends Instrumentation {
                 // a fresh off->on write re-triggers evaluation.
                 logFlip("AUDIT-TALKBACK-ENABLE retoggle atMs="
                         + (SystemClock.uptimeMillis() - start));
-                writeTalkBackSettings(tb);
+                writeTalkBackSettings(tbFull);
                 nextRetoggle += 8000;
             }
             SystemClock.sleep(500);
         }
         logFlip("AUDIT-TALKBACK-ENABLE bound=false afterMs=30000");
+        // Name the refusal (redfix82): AMS logs why it will
+        // not bind (disabled component, suppression, user
+        // state) under AccessibilityManagerService; capture
+        // its recent lines instead of guessing next train.
+        String amsLog = shell("logcat -d -t 300"
+                + " AccessibilityManagerService:I *:S");
+        StringBuilder amsKeep = new StringBuilder();
+        for (String line : amsLog.split("\n")) {
+            String t = line.trim();
+            if (t.toLowerCase(java.util.Locale.ROOT).contains("talkback")
+                    || t.contains("bind") || t.contains("suppress")
+                    || t.contains("UiAutomation")) {
+                if (amsKeep.length() > 0) amsKeep.append(" | ");
+                amsKeep.append(t);
+                if (amsKeep.length() > 1000) break;
+            }
+        }
+        logFlip("AUDIT-TALKBACK-AMSLOG "
+                + (amsKeep.length() == 0 ? "none" : amsKeep.toString()));
         logTalkBackDumpsys();
         talkBackEnabledByUs = true; // restore what we changed
         restoreTalkBack();

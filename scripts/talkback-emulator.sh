@@ -49,14 +49,32 @@ done
 adb shell pm enable --user 0 com.google.android.marvin.talkback || true
 adb shell cmd package install-existing --user 0 com.google.android.marvin.talkback || true
 adb shell pm enable --user 0 "$TB" || true
+# Component state (redfix82): pmEnableComponent came back
+# empty in mirror trains 81+82 while the package enable
+# printed -- if TalkBackService ships component-disabled
+# on google_apis, AMS never binds it. Name the state;
+# the in-instrumentation ensureTalkBack enables the
+# component via PackageManager under shell identity.
+adb shell dumpsys package com.google.android.marvin.talkback \
+  | grep -E "enabledComponents|disabledComponents" || true
 adb shell settings put secure enabled_accessibility_services "$TB"
 adb shell settings put secure accessibility_enabled 1
 # Give the service time to bind before the walk asserts it.
+# Bound-section check only (redfix82): a bare TalkBackService
+# grep matches the Enabled services line instantly, so the
+# old wait never actually waited for a bind.
+talkback_bound() {
+  adb shell dumpsys accessibility | awk '
+    /Bound services:/ {inbound=1; next}
+    /Binding services:|Crashed services:|Enabled services:/ {inbound=0}
+    inbound && /TalkBackService/ {found=1}
+    END {exit !found}'
+}
 for i in $(seq 1 30); do
-  if adb shell dumpsys accessibility | grep -q "TalkBackService"; then break; fi
+  if talkback_bound; then break; fi
   sleep 1
 done
-adb shell dumpsys accessibility | grep -q "TalkBackService" || {
+talkback_bound || {
   echo "FAIL: TalkBack service did not bind within 30s" >&2; adb shell dumpsys accessibility | grep -iE "talkback|ui automation|enabled services|bound services|binding services|crashed" || true; exit 2; }
 
 for shard in 0 1; do

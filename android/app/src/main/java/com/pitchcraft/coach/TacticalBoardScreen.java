@@ -1186,6 +1186,11 @@ final class TacticalBoardScreen {
             // Boundary state follows the pose while playing
             // (board18), not only on settle: Previous/Next/
             // Restart enable exactly when a tap would move.
+            // Board24: the plaque caption and numeral follow
+            // the pose too -- they used to freeze on the
+            // active phase for the whole sequence, then jump
+            // at settle, while the artwork had already moved.
+            paintPoseCaption();
             syncTransport();
             if (!playing && !board.isGliding()) sync();
         });
@@ -1348,22 +1353,7 @@ final class TacticalBoardScreen {
                                 : "  \u00b7  tap a marker")
                 : String.format(Locale.ROOT, "Position  x %.1f m  \u00b7  y %.1f m", m[0], m[1]);
         if (!toolLine.equals(readout.getText().toString())) readout.setText(toolLine);
-        if (phaseCaption != null) {
-            // Default phase name repeats the count ("Phase 1
-            // of 2 \u00b7 Phase 1"): only a name the coach or
-            // template gave earns the caption tail (board11).
-            String phaseName = board.phaseName();
-            boolean defaultName = phaseName.equals(
-                    "Phase " + (board.activePhase() + 1));
-            String pose = "Phase "
-                    + (board.activePhase() + 1)
-                    + (german ? " von " : " of ") + board.phaseCount()
-                    + (phaseName.isEmpty() || defaultName ? ""
-                            : " \u00b7 " + phaseName);
-            if (!pose.equals(phaseCaption.getText().toString())) {
-                phaseCaption.setText(pose);
-            }
-        }
+        paintPoseCaption();
         paintTimeline();
         BoardExhibit.stateEnabled(undoButton, board.canUndo());
         BoardExhibit.stateEnabled(redoButton, board.canRedo());
@@ -1378,15 +1368,53 @@ final class TacticalBoardScreen {
                         : "Play the phases in order",
                 board.isPlaying() ? "Wiedergabe anhalten"
                         : "Die Phasen der Reihe nach abspielen"));
-        // Audit F-14: real playback position, not an invented 2s-per-phase clock.
-        if (timeText != null) timeText.setText(timeText.getContext().getString(R.string.lint_b_phase_of,
-                Math.round(board.playbackPosition()) + 1, board.phaseCount()));
         BoardExhibit.stateEnabled(playButton, board.phaseCount() > 1);
         if (prevPhaseButton != null) {
             syncTransport();
             float sp = board.playbackSpeed();
             speedButton.setText(speedButton.getContext().getString(R.string.lint_b_speed_labelled,
                     sp == Math.round(sp) ? String.valueOf(Math.round(sp)) : String.valueOf(sp)));
+        }
+    }
+
+    /** Plaque caption + numeral for the pose on screen
+     *  (board24): nearest phase to the playback position
+     *  while a sequence, glide or scrub shows a blend,
+     *  the active phase otherwise (playbackPosition reads
+     *  the active phase when no frame shows). Same words
+     *  EN/DE whole, same live region: text only changes
+     *  when the nearest phase changes, so TalkBack hears
+     *  each phase once, never a per-frame stream. Audit
+     *  F-14 kept: real position, no invented clock. */
+    private void paintPoseCaption() {
+        if (phaseCaption == null || board.phaseCount() < 1) {
+            return;
+        }
+        boolean german = AppLanguage.german(a);
+        int shown = Math.max(0, Math.min(
+                board.phaseCount() - 1,
+                Math.round(board.playbackPosition())));
+        // Default phase name repeats the count ("Phase 1
+        // of 2"): only a name the coach or template gave
+        // earns the caption tail (board11).
+        String phaseName = board.phaseNameAt(shown);
+        boolean defaultName = phaseName.equals(
+                "Phase " + (shown + 1));
+        String pose = "Phase " + (shown + 1)
+                + (german ? " von " : " of ")
+                + board.phaseCount()
+                + (phaseName.isEmpty() || defaultName ? ""
+                        : " \u00b7 " + phaseName);
+        if (!pose.equals(phaseCaption.getText().toString())) {
+            phaseCaption.setText(pose);
+        }
+        if (timeText != null) {
+            String time = timeText.getContext().getString(
+                    R.string.lint_b_phase_of, shown + 1,
+                    board.phaseCount());
+            if (!time.equals(timeText.getText().toString())) {
+                timeText.setText(time);
+            }
         }
     }
 

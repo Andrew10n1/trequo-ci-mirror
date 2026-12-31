@@ -167,6 +167,21 @@ public class VideoPlayerActivity extends Activity {
         }
     };
 
+    private boolean german() {
+        return "de".equals(java.util.Locale.getDefault().getLanguage());
+    }
+
+    /** Display label for a coded draw kind EN+DE; stored code unchanged. */
+    private String kindLabel(String code) {
+        if (!german()) return code.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + code.substring(1);
+        switch (code) {
+            case VideoAnalysisModel.KIND_ARROW: return "Pfeil";
+            case VideoAnalysisModel.KIND_CIRCLE: return "Kreis";
+            case VideoAnalysisModel.KIND_NOTE: return "Notiz";
+            default: return "Linie";
+        }
+    }
+
     static String clipIdFor(Uri uri) {
         return Integer.toHexString(String.valueOf(uri).hashCode());
     }
@@ -198,9 +213,9 @@ public class VideoPlayerActivity extends Activity {
         if (sessionDate != null && !sessionDate.isEmpty()) {
             LinearLayout back = new LinearLayout(this);
             back.setGravity(Gravity.CENTER_VERTICAL);
-            SessionIcons.IconView backIcon = new SessionIcons.IconView(this, SessionIcons.Kind.BACK, "Back to today's session");
+            SessionIcons.IconView backIcon = new SessionIcons.IconView(this, SessionIcons.Kind.BACK, german() ? "Zurück zur heutigen Einheit" : "Back to today's session");
             back.addView(backIcon, new LinearLayout.LayoutParams(PremiumUi.dp(this, 48), PremiumUi.dp(this, 48)));
-            TextView backLabel = TrequoUi.text(this, "Today's session", TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_SECONDARY, false);
+            TextView backLabel = TrequoUi.text(this, german() ? "Heutige Einheit" : "Today's session", TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_SECONDARY, false);
             back.addView(backLabel);
             back.setContentDescription(back.getContext().getString(R.string.cd_back_today_session));
             back.setClickable(true);
@@ -209,12 +224,18 @@ public class VideoPlayerActivity extends Activity {
             back.setOnClickListener(v -> finish());
             root.addView(back);
         }
-        TextView kicker = TrequoUi.text(this, "TREQUO \u00b7 THE ANALYSIS DESK", TrequoTheme.TEXT_CAPTION, EditorialUi.CREAM, true);
+        TextView kicker = TrequoUi.text(this, german() ? "TREQUO \u00b7 DER ANALYSETISCH" : "TREQUO \u00b7 THE ANALYSIS DESK", TrequoTheme.TEXT_CAPTION, EditorialUi.CREAM, true);
         kicker.setLetterSpacing(0.12f);
         root.addView(kicker);
-        TextView title = TrequoA11y.heading(TrequoUi.text(this, "The clip, on the desk", TrequoTheme.TEXT_TITLE, TrequoTheme.TEXT, true));
+        TextView title = TrequoA11y.heading(TrequoUi.text(this, german() ? "Der Clip, auf dem Tisch" : "The clip, on the desk", TrequoTheme.TEXT_TITLE, TrequoTheme.TEXT, true));
         title.setTypeface(TrequoType.display(this));
         root.addView(title);
+        // Exhibit order (matchlab23): chain, uncertainty and
+        // capability as framed plaques above the figures,
+        // EN+DE, data only as plaque, gold nowhere added.
+        root.addView(MatchLabExhibit.chainStrip(this, german()));
+        root.addView(MatchLabExhibit.uncertaintyPlaque(this, german(), null));
+        root.addView(MatchLabExhibit.capabilityPlaque(this, german()));
         if (uri == null) {
             // Empty desk: the aerial night pitch already in the APK. The
             // celebration photo planned here (photo_match_celebration, Pexels)
@@ -230,13 +251,11 @@ public class VideoPlayerActivity extends Activity {
             LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(-1, Math.round(180 * getResources().getDisplayMetrics().density));
             ap.setMargins(0, TrequoTheme.space(this, 3), 0, TrequoTheme.space(this, 3));
             root.addView(art, ap);
-            root.addView(TrequoUi.text(this, "Open one of your own clips to pause, draw on a frame and bookmark moments. The clip stays on this device.",
+            root.addView(TrequoUi.text(this, german() ? "Öffne einen eigenen Clip, um zu pausieren, auf ein Bild zu zeichnen und Momente zu markieren. Der Clip bleibt auf diesem Gerät." : "Open one of your own clips to pause, draw on a frame and bookmark moments. The clip stays on this device.",
                     TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_SECONDARY, false));
-            TextView choose = action("Choose a video", v -> startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
+            TextView choose = action(german() ? "Video wählen" : "Choose a video", v -> startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
                     .addCategory(Intent.CATEGORY_OPENABLE).setType("video/*"), 7));
-            choose.setTextColor(TrequoTheme.onAccent());
             choose.setGravity(Gravity.CENTER);
-            choose.setBackground(TrequoUi.fill(this, EditorialUi.CREAM, 6, 0, 0));
             LinearLayout.LayoutParams chp = new LinearLayout.LayoutParams(-1, -2);
             chp.topMargin = TrequoTheme.space(this, 3);
             root.addView(choose, chp);
@@ -263,7 +282,7 @@ public class VideoPlayerActivity extends Activity {
         stage.addView(canvas, new FrameLayout.LayoutParams(-1, -1));
         modeChip = TrequoUi.text(this, "", TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT, true);
         modeChip.setPadding(TrequoTheme.space(this, 2), TrequoTheme.space(this, 1), TrequoTheme.space(this, 2), TrequoTheme.space(this, 1));
-        modeChip.setBackground(TrequoUi.fill(this, PremiumUi.BLACK_80, 6, 0, 0));
+        modeChip.setBackground(TrequoUi.fill(this, TrequoTheme.BG, 0, 0, 0));
         FrameLayout.LayoutParams cp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START);
         int m = TrequoTheme.space(this, 2);
         cp.setMargins(m, m, m, m);
@@ -281,7 +300,7 @@ public class VideoPlayerActivity extends Activity {
         // QUIET CONTROLS: one play icon, one thin timeline, one clock.
         LinearLayout bar = new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        play = icon(SessionIcons.Kind.PLAY, "Play");
+        play = icon(SessionIcons.Kind.PLAY, german() ? "Abspielen" : "Play");
         play.setTag(TAG_PLAY);
         LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(PremiumUi.dp(this, 56), PremiumUi.dp(this, 56));
         pl.setMargins(0, TrequoTheme.space(this, 2), TrequoTheme.space(this, 2), TrequoTheme.space(this, 2));
@@ -316,18 +335,18 @@ public class VideoPlayerActivity extends Activity {
             final float value = s;
             String label = s == 1f ? "1×" : (s == 0.5f ? "0.5×" : "0.25×");
             TextView b = action(label, v -> setSpeed(value));
-            b.setContentDescription("Playback speed " + label);
+            b.setContentDescription((german() ? "Wiedergabegeschwindigkeit " : "Playback speed ") + label);
             b.setTag(TAG_SPEED);
             b.setGravity(Gravity.CENTER);
             speedButtons.add(b);
             analyst.addView(b, cell());
         }
-        TextView stepBack = action("−1 frame", v -> stepFrame(-FRAME_STEP_MS));
+        TextView stepBack = action(german() ? "−1 Bild" : "−1 frame", v -> stepFrame(-FRAME_STEP_MS));
         stepBack.setContentDescription(stepBack.getContext().getString(R.string.cd_step_back_frame));
         stepBack.setTag(TAG_STEP_BACK);
         stepBack.setGravity(Gravity.CENTER);
         analyst.addView(stepBack, cell());
-        TextView stepFwd = action("+1 frame", v -> stepFrame(FRAME_STEP_MS));
+        TextView stepFwd = action(german() ? "+1 Bild" : "+1 frame", v -> stepFrame(FRAME_STEP_MS));
         stepFwd.setContentDescription(stepFwd.getContext().getString(R.string.cd_step_forward_frame));
         stepFwd.setTag(TAG_STEP_FWD);
         stepFwd.setGravity(Gravity.CENTER);
@@ -338,11 +357,11 @@ public class VideoPlayerActivity extends Activity {
         // Clip window (P2, 6 Dec 2026): set a span, then play only that span.
         LinearLayout clipRow = new LinearLayout(this);
         clipRow.setGravity(Gravity.CENTER_VERTICAL);
-        TextView setIn = action("In", v -> setIn());
+        TextView setIn = action(german() ? "Start" : "In", v -> setIn());
         setIn.setContentDescription(setIn.getContext().getString(R.string.cd_set_clip_in_point));
-        TextView setOut = action("Out", v -> setOut());
+        TextView setOut = action(german() ? "Ende" : "Out", v -> setOut());
         setOut.setContentDescription(setOut.getContext().getString(R.string.cd_set_clip_out_point));
-        TextView playClip = action("Play clip", v -> playClip());
+        TextView playClip = action(german() ? "Clip spielen" : "Play clip", v -> playClip());
         playClip.setContentDescription(playClip.getContext().getString(R.string.cd_play_clip_in_point));
         for (TextView b : new TextView[]{setIn, setOut, playClip}) {
             b.setGravity(Gravity.CENTER);
@@ -357,25 +376,25 @@ public class VideoPlayerActivity extends Activity {
         analysis = new LinearLayout(this);
         analysis.setTag(TAG_ANALYSIS);
         analysis.setOrientation(LinearLayout.VERTICAL);
-        SessionIcons.IconView prev = icon(SessionIcons.Kind.PREV, "Previous logged moment");
+        SessionIcons.IconView prev = icon(SessionIcons.Kind.PREV, german() ? "Voriger protokollierter Moment" : "Previous logged moment");
         prev.setTag(TAG_PREV);
         prev.setOnClickListener(v -> jump(false));
-        SessionIcons.IconView mark = icon(SessionIcons.Kind.LOG, "Log this moment");
+        SessionIcons.IconView mark = icon(SessionIcons.Kind.LOG, german() ? "Diesen Moment protokollieren" : "Log this moment");
         mark.setTag(TAG_MARK);
         mark.setOnClickListener(v -> addMark());
-        SessionIcons.IconView next = icon(SessionIcons.Kind.NEXT, "Next logged moment");
+        SessionIcons.IconView next = icon(SessionIcons.Kind.NEXT, german() ? "Nächster protokollierter Moment" : "Next logged moment");
         next.setTag(TAG_NEXT);
         next.setOnClickListener(v -> jump(true));
-        SessionIcons.IconView undo = icon(SessionIcons.Kind.UNDO, "Undo line");
+        SessionIcons.IconView undo = icon(SessionIcons.Kind.UNDO, german() ? "Linie rückgängig" : "Undo line");
         undo.setTag(TAG_UNDO);
         undo.setOnClickListener(v -> undo());
-        final SessionIcons.IconView board = icon(SessionIcons.Kind.BOARD, "Show the chalk pitch");
+        final SessionIcons.IconView board = icon(SessionIcons.Kind.BOARD, german() ? "Kreidefeld zeigen" : "Show the chalk pitch");
         board.setTag(TAG_BOARD);
         board.setOnClickListener(v -> {
             boolean show = boardOverlay.getVisibility() != View.VISIBLE;
             boardOverlay.setVisibility(show ? View.VISIBLE : View.GONE);
             board.setContentDescription(show ? board.getContext().getString(R.string.cd_hide_chalk_pitch) : board.getContext().getString(R.string.cd_show_chalk_pitch));
-            board.setColour(show ? EditorialUi.GOLD : ChalkInstrumentKit.CHALK);
+            board.setColour(show ? EditorialUi.CREAM : ChalkInstrumentKit.CHALK);
             board.setSelected(show);
             if (show && !TrequoTheme.reduceMotion(this)) {
                 boardOverlay.setAlpha(0f);
@@ -394,16 +413,16 @@ public class VideoPlayerActivity extends Activity {
         LinearLayout rowT = new LinearLayout(this);
         SessionIcons.Kind[] kinds = {SessionIcons.Kind.DOT, SessionIcons.Kind.ATTACK, SessionIcons.Kind.FINISH, SessionIcons.Kind.NOTE};
         String[] kindIds = {VideoAnalysisModel.KIND_LINE, VideoAnalysisModel.KIND_ARROW, VideoAnalysisModel.KIND_CIRCLE, VideoAnalysisModel.KIND_NOTE};
-        String[] kindNames = {"Line", "Arrow", "Circle", "Note"};
+        String[] kindNames = german() ? new String[]{"Linie", "Pfeil", "Kreis", "Notiz"} : new String[]{"Line", "Arrow", "Circle", "Note"};
         for (int i = 0; i < kinds.length; i++) {
             final String k = kindIds[i];
-            SessionIcons.IconView kb = icon(kinds[i], "Draw: " + kindNames[i]);
+            SessionIcons.IconView kb = icon(kinds[i], (german() ? "Zeichnen: " : "Draw: ") + kindNames[i]);
             kb.setTag("video.kind." + k);
             kb.setOnClickListener(v -> { kind = k; refreshKinds(); });
             kindButtons.add(kb);
             rowT.addView(kb, cell());
         }
-        final SessionIcons.IconView colour = icon(SessionIcons.Kind.DOT, "Change ink colour");
+        final SessionIcons.IconView colour = icon(SessionIcons.Kind.DOT, german() ? "Tintenfarbe wechseln" : "Change ink colour");
         colour.setTag("video.colour");
         colour.setColour(ink());
         colour.setOnClickListener(v -> { colourIndex = (colourIndex + 1) % 3; colour.setColour(ink()); });
@@ -413,7 +432,7 @@ public class VideoPlayerActivity extends Activity {
         analysis.addView(rowA);
         analysis.addView(rowB);
         root.addView(analysis);
-        root.addView(TrequoUi.text(this, "Pause, then draw on the frame with your finger. The board icon lays the chalk pitch over the frozen frame.",
+        root.addView(TrequoUi.text(this, german() ? "Pausiere, dann zeichne mit dem Finger auf das Bild. Das Feld-Symbol legt das Kreidefeld über das Standbild." : "Pause, then draw on the frame with your finger. The board icon lays the chalk pitch over the frozen frame.",
                 TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false));
         marksCount = TrequoUi.text(this, "", TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_MUTED, false);
         marksCount.setTag("video.marks.count");
@@ -423,11 +442,11 @@ public class VideoPlayerActivity extends Activity {
             LinearLayout nextRow = new LinearLayout(this);
             nextRow.setGravity(Gravity.CENTER_VERTICAL);
             nextRow.setPadding(0, TrequoTheme.space(this, 3), 0, 0);
-            SessionIcons.IconView nextIcon = new SessionIcons.IconView(this, SessionIcons.Kind.DECISION, "Onward to the decision");
+            SessionIcons.IconView nextIcon = new SessionIcons.IconView(this, SessionIcons.Kind.DECISION, german() ? "Weiter zur Entscheidung" : "Onward to the decision");
             nextRow.addView(nextIcon, new LinearLayout.LayoutParams(PremiumUi.dp(this, 48), PremiumUi.dp(this, 48)));
-            TextView nextLabel = TrequoUi.text(this, "Onward: the decision", TrequoTheme.TEXT_BODY, TrequoTheme.TEXT, true);
+            TextView nextLabel = TrequoUi.text(this, german() ? "Weiter: die Entscheidung" : "Onward: the decision", TrequoTheme.TEXT_BODY, TrequoTheme.TEXT, true);
             nextRow.addView(nextLabel, new LinearLayout.LayoutParams(0, -2, 1));
-            SessionIcons.IconView go = new SessionIcons.IconView(this, SessionIcons.Kind.NEXT, "Go to the decision");
+            SessionIcons.IconView go = new SessionIcons.IconView(this, SessionIcons.Kind.NEXT, german() ? "Zur Entscheidung" : "Go to the decision");
             nextRow.addView(go, new LinearLayout.LayoutParams(PremiumUi.dp(this, 48), PremiumUi.dp(this, 48)));
             nextRow.setContentDescription(nextRow.getContext().getString(R.string.cd_onward_lesson_decision));
             nextRow.setClickable(true);
@@ -453,8 +472,8 @@ public class VideoPlayerActivity extends Activity {
         applyMode();
 
         video.setOnErrorListener((mp, what, extra) -> {
-            TrequoA11y.announce(video, "This clip could not be played. It may have moved or use an unsupported format.");
-            ActivityStage.banner(this, "This clip could not be played.");
+            TrequoA11y.announce(video, german() ? "Dieser Clip konnte nicht abgespielt werden. Er wurde vielleicht verschoben oder nutzt ein nicht unterstütztes Format." : "This clip could not be played. It may have moved or use an unsupported format.");
+            ActivityStage.banner(this, german() ? "Dieser Clip konnte nicht abgespielt werden." : "This clip could not be played.");
             return true;
         });
         video.setVideoURI(uri);
@@ -565,7 +584,8 @@ public class VideoPlayerActivity extends Activity {
     }
 
     private TextView action(String label, View.OnClickListener l) {
-        TextView t = TrequoUi.text(this, label, TrequoTheme.TEXT_BODY, EditorialUi.GOLD, true);
+        TextView t = TrequoUi.text(this, label, TrequoTheme.TEXT_BODY, EditorialUi.CREAM, true);
+        t.setBackground(MatchLabExhibit.hairlineTop(this));
         t.setMinHeight(Math.round(48 * getResources().getDisplayMetrics().density));
         t.setMinWidth(Math.round(48 * getResources().getDisplayMetrics().density));
         t.setGravity(Gravity.CENTER_VERTICAL);
@@ -580,7 +600,7 @@ public class VideoPlayerActivity extends Activity {
 
     private SessionIcons.IconView icon(SessionIcons.Kind kind, String description) {
         SessionIcons.IconView v = new SessionIcons.IconView(this, kind, description);
-        v.setBackground(TrequoUi.fill(this, TrequoTheme.SURFACE, 6, TrequoTheme.BORDER, 1));
+        v.setBackground(MatchLabExhibit.hairlineTop(this));
         return v;
     }
 
@@ -595,10 +615,10 @@ public class VideoPlayerActivity extends Activity {
         final android.widget.EditText in = new android.widget.EditText(this);
         in.setTag("video.note.input");
         in.setSingleLine(true);
-        in.setHint("Label for this frame");
+        in.setHint(german() ? "Beschriftung für dieses Bild" : "Label for this frame");
         in.setFilters(new android.text.InputFilter[] {new android.text.InputFilter.LengthFilter(VideoAnalysisModel.MAX_NOTE_CHARS)});
-        ActivityStage.formSheet(this, "Add a label", in, "Add",
-                () -> addNoteAt(x, y, in.getText().toString()), "Cancel");
+        ActivityStage.formSheet(this, german() ? "Beschriftung hinzufügen" : "Add a label", in, german() ? "Hinzufügen" : "Add",
+                () -> addNoteAt(x, y, in.getText().toString()), german() ? "Abbrechen" : "Cancel");
     }
 
     void addNoteAt(float x, float y, String text) {
@@ -617,8 +637,7 @@ public class VideoPlayerActivity extends Activity {
                     : TrequoUi.fill(this, TrequoTheme.SURFACE_RAISED, 6, TrequoTheme.BORDER, 1));
             b.setSelected(on);
         }
-        if (modeChip != null) modeChip.setText(getString(R.string.lint_b_draw_mode,
-                    kind.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + kind.substring(1)));
+        if (modeChip != null) modeChip.setText(getString(R.string.lint_b_draw_mode, kindLabel(kind)));
     }
 
     private boolean paused() {
@@ -687,7 +706,7 @@ public class VideoPlayerActivity extends Activity {
         long id = getIntent() == null ? 0 : getIntent().getLongExtra(EXTRA_MATCH_ID, 0);
         java.util.List<ClipPlaylist.Clip> clips = clipsForMatch(id);
         if (clips.isEmpty()) return;
-        TextView heading = TrequoUi.text(this, "Clips from this match", TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false);
+        TextView heading = TrequoUi.text(this, german() ? "Clips aus diesem Spiel" : "Clips from this match", TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false);
         heading.setPadding(0, TrequoTheme.space(this, 2), 0, TrequoTheme.space(this, 1));
         root.addView(heading);
         for (ClipPlaylist.Clip c : clips) {

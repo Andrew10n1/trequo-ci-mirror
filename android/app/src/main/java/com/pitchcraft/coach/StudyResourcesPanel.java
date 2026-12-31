@@ -40,9 +40,20 @@ final class StudyResourcesPanel {
         }
     }
 
+    private static boolean german() {
+        return AnalysisConfidence.german();
+    }
+
+    /** Exhibit plaques above the resource figures EN+DE. */
+    private static void addPlaques(MainActivity a) {
+        a.body.addView(MatchLabExhibit.chainStrip(a, german()));
+        a.body.addView(MatchLabExhibit.uncertaintyPlaque(a, german(), null));
+        a.body.addView(MatchLabExhibit.capabilityPlaque(a, german()));
+    }
+
     static void addForTrack(MainActivity a, String trackId, boolean showEmpty) {
         StudyResources.ensureLoaded(a);
-        render(a, StudyResources.forTrack(trackId), "Study resources for this track", showEmpty);
+        render(a, StudyResources.forTrack(trackId), german() ? "Studienressourcen für diesen Pfad" : "Study resources for this track", showEmpty);
     }
 
     static void addForLesson(MainActivity a, String lessonId, boolean showEmpty) {
@@ -50,10 +61,11 @@ final class StudyResourcesPanel {
         List<StudyResources.LessonLink> links = StudyResources.linksForLesson(lessonId);
         List<StudyResources.Resource> mapped = StudyResources.forLesson(lessonId);
         if (links.isEmpty()) {
-            render(a, mapped, "Study resources for this lesson", showEmpty);
+            render(a, mapped, german() ? "Studienressourcen für diese Lektion" : "Study resources for this lesson", showEmpty);
             return;
         }
-        a.addSectionTitle("Study resources for this lesson");
+        a.addSectionTitle(german() ? "Studienressourcen für diese Lektion" : "Study resources for this lesson");
+        addPlaques(a);
         KeyValueStore store = new StoreKeyValue(a.store);
         List<StudyResources.LogEntry> log = StudyResources.readLog(store);
         Map<String, StudyResourceLinks.Result> cache = StudyResourceLinks.load(store);
@@ -95,18 +107,20 @@ final class StudyResourcesPanel {
 
     static void addAll(MainActivity a) {
         StudyResources.ensureLoaded(a);
-        render(a, StudyResources.all(), "Study resources", true);
+        render(a, StudyResources.all(), german() ? "Studienressourcen" : "Study resources", true);
     }
 
     private static void render(MainActivity a, List<StudyResources.Resource> list, String heading, boolean showEmpty) {
         if (list.isEmpty()) {
             if (!showEmpty) return;
             a.addSectionTitle(heading);
+            addPlaques(a);
             String line = StudyResources.stateLine();
-            a.addTextTo(a.body, line.isEmpty() ? "No resource is mapped here yet." : line, 12, TrequoTheme.TEXT_MUTED, false);
+            a.addTextTo(a.body, line.isEmpty() ? (german() ? "Hier ist noch keine Ressource zugeordnet." : "No resource is mapped here yet.") : line, 12, TrequoTheme.TEXT_MUTED, false);
             return;
         }
         a.addSectionTitle(heading);
+        addPlaques(a);
         KeyValueStore store = new StoreKeyValue(a.store);
         List<StudyResources.LogEntry> log = StudyResources.readLog(store);
         Map<String, StudyResourceLinks.Result> cache = StudyResourceLinks.load(store);
@@ -154,12 +168,14 @@ final class StudyResourcesPanel {
         checked, otherwise the last check date plus how many links are currently hidden. */
     private static String initialStatus(Map<String, StudyResourceLinks.Result> cache, List<String> urls) {
         long lastChecked = StudyResourceLinks.lastCheckedMs(cache);
-        if (lastChecked <= 0) return "Checking resource links\u2026";
+        if (lastChecked <= 0) return german() ? "Ressourcen-Links werden geprüft\u2026" : "Checking resource links\u2026";
         int hidden = 0;
         for (String url : urls) {
             StudyResourceLinks.Result r = cache.get(url);
             if (r != null && r.status == StudyResourceLinks.Status.DEAD) hidden++;
         }
+        if (german()) return "Links zuletzt geprüft " + StudyResourceLinks.formatCheckedDate(lastChecked) + "."
+                + (hidden == 0 ? "" : " " + hidden + " " + (hidden == 1 ? "Link" : "Links") + " nicht mehr verfügbar \u2014 verborgen.");
         return "Links last checked " + StudyResourceLinks.formatCheckedDate(lastChecked) + "."
                 + (hidden == 0 ? "" : " " + hidden + " " + plural(hidden, "link") + " no longer available \u2014 hidden.");
     }
@@ -223,6 +239,14 @@ final class StudyResourcesPanel {
             if (r != null && r.status == StudyResourceLinks.Status.UNKNOWN) unknown++;
         }
         String date = StudyResourceLinks.formatCheckedDate(StudyResourceLinks.lastCheckedMs(merged));
+        if (german()) {
+            String geprueft = date.isEmpty() ? "Links geprüft." : "Links geprüft " + date + ".";
+            String weg = hidden + " " + (hidden == 1 ? "Link" : "Links") + " nicht mehr verfügbar \u2014 verborgen.";
+            if (hidden > 0 && unknown > 0) return weg + " " + unknown + " konnten nicht geprüft werden \u2014 gespeicherte Liste wird gezeigt. " + geprueft;
+            if (hidden > 0) return weg + " " + geprueft;
+            if (unknown > 0) return "Links erneut geprüft " + date + " \u2014 " + unknown + " konnten nicht geprüft werden, gespeicherte Liste wird gezeigt.";
+            return "Alle Links geprüft " + date + " \u2014 verfügbar.";
+        }
         String checked = date.isEmpty() ? "Links checked." : "Links checked " + date + ".";
         if (hidden > 0 && unknown > 0) {
             return hidden + " " + plural(hidden, "link") + " no longer available \u2014 hidden. "
@@ -246,12 +270,12 @@ final class StudyResourcesPanel {
         a.addTextTo(a.body, l.task, 12, TrequoTheme.TEXT_SECONDARY, false);
         final String logId = lessonId + ":" + l.resourceId;
         boolean done = StudyResources.isDone(log, logId, idx);
-        final EditText note = a.edit("Your note (stays on this device)");
+        final EditText note = a.edit(german() ? "Deine Notiz (bleibt auf diesem Gerät)" : "Your note (stays on this device)");
         a.body.addView(note);
         final android.widget.TextView[] saveButton = new android.widget.TextView[1];
-        saveButton[0] = TrequoUi.secondaryButton(a, done ? "Done, save another note" : "Mark task done", () -> {
+        saveButton[0] = TrequoUi.secondaryButton(a, done ? (german() ? "Erledigt, weitere Notiz speichern" : "Done, save another note") : (german() ? "Aufgabe als erledigt markieren" : "Mark task done"), () -> {
             StudyResources.logStep(store, logId, idx, note.getText().toString(), System.currentTimeMillis());
-            a.toast("Saved on this device");
+            a.toast(german() ? "Auf diesem Gerät gespeichert" : "Saved on this device");
             saveButton[0].setText(saveButton[0].getContext()
                     .getString(R.string.lint_b_saved_another_note));
         });
@@ -260,16 +284,17 @@ final class StudyResourcesPanel {
 
     private static void card(final MainActivity a, final StudyResources.Resource r, final KeyValueStore store, List<StudyResources.LogEntry> log) {
         // Short, scannable header; the full reading provenance and access limits sit in a disclosure right below.
-        String shortStatus = r.pageRead ? "Read by Trequo" + (r.readOn.isEmpty() ? "" : " " + r.readOn) : StudyResources.NOT_REVIEWED_LABEL;
+        String shortStatus = r.pageRead ? (german() ? "Von Trequo gelesen" : "Read by Trequo") + (r.readOn.isEmpty() ? "" : " " + r.readOn)
+                : (german() ? "Nur Link, nicht von Trequo geprüft" : StudyResources.NOT_REVIEWED_LABEL);
         String sub = r.publisher;
         if (!r.language.isEmpty()) sub += (sub.isEmpty() ? "" : " · ") + r.language.toUpperCase(java.util.Locale.ROOT);
-        sub += (sub.isEmpty() ? "" : " · ") + "access " + r.access + " · " + shortStatus;
+        sub += (sub.isEmpty() ? "" : " · ") + (german() ? "Zugang " : "access ") + r.access + " · " + shortStatus;
         a.addCardButton(r.title, sub,
                 () -> ArticleWebActivity.open(a, r.url, r.title, r.publisher, ""));
-        a.addDisclosure(a.body, "What Trequo read and access limits", r.statusLine());
+        a.addDisclosure(a.body, german() ? "Was Trequo gelesen hat und Zugangsgrenzen" : "What Trequo read and access limits", r.statusLine());
         if (!r.whatItIs.isEmpty()) a.addTextTo(a.body, r.whatItIs, 12, TrequoTheme.TEXT_SECONDARY, false);
         if (r.loop.isEmpty()) {
-            a.addTextTo(a.body, "No study task is written for this resource yet.", 12, TrequoTheme.TEXT_MUTED, false);
+            a.addTextTo(a.body, german() ? "Für diese Ressource ist noch keine Studienaufgabe geschrieben." : "No study task is written for this resource yet.", 12, TrequoTheme.TEXT_MUTED, false);
             return;
         }
         for (int i = 0; i < r.loop.size(); i++) {
@@ -277,21 +302,32 @@ final class StudyResourcesPanel {
             final int step = i;
             StudyResources.Step s = r.loop.get(i);
             final boolean done = StudyResources.isDone(log, r.id, step);
-            a.addTextTo(a.body, (i + 1) + ". " + label(s.kind) + (done ? " \u2713" : ""), 13, TrequoTheme.TEXT, true);
+            a.addTextTo(a.body, (i + 1) + ". " + label(s.kind, german()) + (done ? " \u2713" : ""), 13, TrequoTheme.TEXT, true);
             a.addTextTo(a.body, s.prompt, 12, TrequoTheme.TEXT_SECONDARY, false);
             final String page = pageFor(s.kind);
-            if (page != null) a.addCardButton(handoffLabel(s.kind), "", () -> a.showPage(page));
-            final EditText note = a.edit("Your note (stays on this device)");
+            if (page != null) a.addCardButton(handoffLabel(s.kind, german()), "", () -> a.showPage(page));
+            final EditText note = a.edit(german() ? "Deine Notiz (bleibt auf diesem Gerät)" : "Your note (stays on this device)");
             a.body.addView(note);
             final android.widget.TextView[] saveButton = new android.widget.TextView[1];
-            saveButton[0] = TrequoUi.secondaryButton(a, done ? "Save another note" : "Mark step done", () -> {
+            saveButton[0] = TrequoUi.secondaryButton(a, done ? (german() ? "Weitere Notiz speichern" : "Save another note") : (german() ? "Schritt als erledigt markieren" : "Mark step done"), () -> {
                 // No page re-render: the lesson step, scroll position and other typed text stay as they are.
                 StudyResources.logStep(store, r.id, step, note.getText().toString(), System.currentTimeMillis());
-                a.toast("Saved on this device");
+                a.toast(german() ? "Auf diesem Gerät gespeichert" : "Saved on this device");
                 saveButton[0].setText(saveButton[0].getContext()
                     .getString(R.string.lint_b_saved_another_note));
             });
             a.body.addView(saveButton[0]);
+        }
+    }
+
+    static String label(String kind, boolean german) {
+        if (!german) return label(kind);
+        switch (kind) {
+            case "study": return "Studieren";
+            case "explain": return "Erkläre es in eigenen Worten";
+            case "session": return "Entwirf eine Einheit";
+            case "coach": return "Coache es";
+            default: return "Überprüfen";
         }
     }
 
@@ -310,6 +346,11 @@ final class StudyResourcesPanel {
         if ("session".equals(kind)) return "session";
         if ("review".equals(kind)) return "review";
         return null;
+    }
+
+    static String handoffLabel(String kind, boolean german) {
+        if (!german) return handoffLabel(kind);
+        return "session".equals(kind) ? "Einheiten-Builder öffnen" : "Spielüberprüfung öffnen";
     }
 
     static String handoffLabel(String kind) {

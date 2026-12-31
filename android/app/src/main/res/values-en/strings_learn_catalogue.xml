@@ -100,4 +100,35 @@
     <string name="learn_chapter_heading">First chapters</string>
     <string name="learn_chapter_folio">Track %1$s · chapter %2$s</string>
     <string name="learn_chapter_cd">Chapter %1$d: %2$s. Tap to open it.</string>
+    <!-- German residual2 (2026-12-31): catalogue/track/revision chrome
+         that was hardcoded English in LearnHub; DE in values-de. -->
+    <string name="learn_catalogue_coachk_evidence">Coach K\'s evidence</string>
+    <string name="learn_catalogue_coachk_evidence_sub">What your saved work says about the next step</string>
+    <string name="learn_catalogue_unlock_toast">Finish %1$s to unlock %2$s.</string>
+    <string name="learn_catalogue_track_photo_cd">Track %1$d, %2$s</string>
+    <string name="learn_catalogue_idea_label">THE IDEA</string>
+    <string name="learn_catalogue_sources_label">SOURCES</string>
+    <string name="learn_catalogue_sources_detail">%1$s Each lesson lists its own citations.</string>
+    <string name="learn_catalogue_format_label">FORMAT</string>
+    <string name="learn_catalogue_practice_task">Practice task for this track</string>
+    <string name="learn_catalogue_chapter_label">CHAPTER %1$d</string>
+    <plurals name="learn_catalogue_chapter_cd_expand">
+        <item quantity="one">Chapter %1$d, %2$s, %3$d lesson. Tap to expand.</item>
+        <item quantity="other">Chapter %1$d, %2$s, %3$d lessons. Tap to expand.</item>
+    </plurals>
+    <plurals name="learn_catalogue_chapter_cd_collapse">
+        <item quantity="one">Chapter %1$d, %2$s, %3$d lesson. Tap to collapse.</item>
+        <item quantity="other">Chapter %1$d, %2$s, %3$d lessons. Tap to collapse.</item>
+    </plurals>
+    <string name="learn_catalogue_locked_hint_numbered">finish %1$s %2$s first</string>
+    <string name="learn_catalogue_locked_hint">finish %1$s first</string>
+    <string name="learn_catalogue_unlock_lesson_toast">Finish %1$s to unlock this lesson.</string>
+    <plurals name="learn_catalogue_revision_due_cd">
+        <item quantity="one">Revision due, %1$d lesson, oldest first</item>
+        <item quantity="other">Revision due, %1$d lessons, oldest first</item>
+    </plurals>
+    <string name="learn_catalogue_review_cd">Review %1$s</string>
+    <string name="learn_catalogue_review_from_cd">Review %1$s from %2$s</string>
+    <!-- PluralsCandidate: "more" does not agree with the quantity in EN or DE. -->
+    <string name="learn_catalogue_revision_more_cd" tools:ignore="PluralsCandidate">and %1$d more, oldest first</string>
 </resources>

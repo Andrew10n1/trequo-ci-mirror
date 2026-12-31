@@ -1491,4 +1491,71 @@ public class MatchLabSimulatorExhibitTest {
                 room.getMeasuredHeight() > 0);
         assertPlaqueGrammar(room, "gamelab-live-320xl-de");
     }
+
+    @Test public void playerOverlayResourcesChainAboveFigures() {
+        // matchlab23: clip desk, study overlay and resources
+        // panel share the desk order -- chain, uncertainty,
+        // capability above stage/pitch/resource figures, EN
+        // and DE, each plaque at most 25 visible words.
+        for (boolean german : new boolean[]{false, true}) {
+            Context c = RuntimeEnvironment.getApplication();
+            LinearLayout room = MatchLabExhibit.plaque(c);
+            room.addView(MatchLabExhibit.chainStrip(c, german));
+            room.addView(MatchLabExhibit.uncertaintyPlaque(c, german, null));
+            room.addView(MatchLabExhibit.capabilityPlaque(c, german));
+            room.addView(MatchLabExhibit.dataRow(c,
+                    german ? "Momente" : "Moments", "1"));
+            assertPlaqueGrammar(room, "player-overlay-resources-chain");
+            int chainAt = -1, capAt = -1, uncAt = -1, dataAt = -1, at = 0;
+            for (View v : all(room)) {
+                if ("matchlab-chain-strip".equals(v.getTag()) && chainAt < 0) chainAt = at;
+                if ("matchlab-capability-plaque".equals(v.getTag()) && capAt < 0) capAt = at;
+                if ("matchlab-uncertainty-plaque".equals(v.getTag()) && uncAt < 0) uncAt = at;
+                if ("matchlab-data-row".equals(v.getTag()) && dataAt < 0) dataAt = at;
+                at++;
+            }
+            assertTrue("chain above figures", chainAt >= 0 && chainAt < dataAt);
+            assertTrue("uncertainty above figures", uncAt >= 0 && uncAt < dataAt);
+            assertTrue("capability above figures", capAt >= 0 && capAt < dataAt);
+            String chain = MatchLabExhibit.chainWord("chainLabel", german)
+                    + " " + MatchLabExhibit.chainWord("chainBody", german);
+            assertTrue("chain <=25 words", chain.trim().split("\\s+").length <= 25);
+            // Resource step words whole in both languages; the
+            // EN forms stay byte-identical for stored kinds.
+            assertTrue("step label present",
+                    StudyResourcesPanel.label("explain", german).length() > 3);
+            assertTrue("handoff present",
+                    StudyResourcesPanel.handoffLabel("session", german).length() > 3);
+            if (german) {
+                assertTrue("DE step label", StudyResourcesPanel
+                        .label("session", true).contains("Einheit"));
+                assertTrue("DE handoff", StudyResourcesPanel
+                        .handoffLabel("review", true).contains("Spiel"));
+            } else {
+                assertTrue("EN step label unchanged", "Design a session"
+                        .equals(StudyResourcesPanel.label("session", false)));
+                assertTrue("EN handoff unchanged", "Open Session Builder"
+                        .equals(StudyResourcesPanel.handoffLabel("session", false)));
+            }
+        }
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp", fontScale = 2.0f)
+    public void playerOverlayResourcesSurvive320XlDe() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout room = MatchLabExhibit.plaque(c);
+        room.addView(MatchLabExhibit.chainStrip(c, true));
+        room.addView(MatchLabExhibit.uncertaintyPlaque(c, true, null));
+        room.addView(MatchLabExhibit.capabilityPlaque(c, true));
+        room.measure(View.MeasureSpec.makeMeasureSpec(
+                        Math.round(320 * c.getResources()
+                                .getDisplayMetrics().density),
+                        View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0,
+                        View.MeasureSpec.UNSPECIFIED));
+        assertTrue("320XL DE player/overlay/resources room has height",
+                room.getMeasuredHeight() > 0);
+        assertPlaqueGrammar(room, "player-overlay-resources-320xl-de");
+    }
 }

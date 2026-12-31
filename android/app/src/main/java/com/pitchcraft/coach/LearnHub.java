@@ -251,8 +251,10 @@ final class LearnHub {
         CoachIntelligenceView intelligence = new CoachIntelligenceView(a, evidence, CoachIntelligenceEvidence.ENV_LEARN);
         intelligence.setTag("learn.coach-intelligence");
         // The evidence panel is the old violet card style: fold it under one quiet Learn-world row.
-        MockUi.section(a, intelligenceBand, TrequoWorld.LEARN, "Coach K's evidence",
-                "What your saved work says about the next step", false, () -> intelligenceBand.addView(intelligence));
+        MockUi.section(a, intelligenceBand, TrequoWorld.LEARN,
+                a.getString(R.string.learn_catalogue_coachk_evidence),
+                a.getString(R.string.learn_catalogue_coachk_evidence_sub),
+                false, () -> intelligenceBand.addView(intelligence));
         EditorialUi.addSpaced(a, a.body, intelligenceBand, 12, 0);
         addPersonalRoute();
         // Lane 7: guided worked-example library (L1-L5, phase/focus/subject filters).
@@ -675,8 +677,9 @@ final class LearnHub {
                     @Override public void onExpandTrack(LearnCoverBinding.Entry entry) {
                         a.expandedTrackId = entry.trackId;
                         if (entry.blockerId != null) {
-                            a.toast("Finish " + LessonGate.nameOf(a, null, entry.blockerId)
-                                    + " to unlock " + entry.nextLessonTitle + ".");
+                            a.toast(a.getString(R.string.learn_catalogue_unlock_toast,
+                                    LessonGate.nameOf(a, null, entry.blockerId),
+                                    entry.nextLessonTitle));
                         }
                         // Re-render: library opens with this track expanded and
                         // the strip restored to the same cover/scroll.
@@ -730,7 +733,8 @@ final class LearnHub {
         if (sectionHeroRes != 0) {
             FrameLayout photo = PhotoPanel.create(a, sectionHeroRes, .05f, .85f, true);
             photo.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            photo.setContentDescription("Track " + track.optInt("num") + ", " + track.optString("name"));
+            photo.setContentDescription(a.getString(R.string.learn_catalogue_track_photo_cd,
+                    track.optInt("num"), track.optString("name")));
             section.addView(photo, new LinearLayout.LayoutParams(-1, PremiumUi.dp(a, 180)));
         }
         LinearLayout head = a.row(a);
@@ -962,7 +966,8 @@ final class LearnHub {
         // presentation carried into main's lazy builder by the Job 4 merge.)
         // R2 text budget: purpose becomes a short editorial drawer headline; the complete
         // authored text remains one tap away, never deleted or paraphrased.
-        details.addView(StudyReaderStage.detail(a, "THE IDEA", track.optString("purpose"),
+        details.addView(StudyReaderStage.detail(a,
+                a.getString(R.string.learn_catalogue_idea_label), track.optString("purpose"),
                 track.optString("purpose"), false));
         LearnTrackPanel.addStructure(a, details, track, tracks);
         // StudyResourcesPanel appends to a.body; point it at this track's details for the call. Shows nothing when unmapped.
@@ -989,10 +994,12 @@ final class LearnHub {
                 if (full != null) trackLessons.add(full);
             }
             String sourceLine = LessonSources.line(trackLessons, 3);
-            if (!sourceLine.isEmpty()) details.addView(StudyReaderStage.detail(a, "SOURCES",
-                    sourceLine, sourceLine + " Each lesson lists its own citations.", false));
+            if (!sourceLine.isEmpty()) details.addView(StudyReaderStage.detail(a,
+                    a.getString(R.string.learn_catalogue_sources_label), sourceLine,
+                    a.getString(R.string.learn_catalogue_sources_detail, sourceLine), false));
             String formatLine = LessonFormats.describe(trackLessons);
-            if (!formatLine.isEmpty()) details.addView(StudyReaderStage.detail(a, "FORMAT",
+            if (!formatLine.isEmpty()) details.addView(StudyReaderStage.detail(a,
+                    a.getString(R.string.learn_catalogue_format_label),
                     formatLine, formatLine, false));
             addTrackLessons(details, track, items);
             // Lane 6 deepening 5: track-level feedback — the components already
@@ -1007,7 +1014,7 @@ final class LearnHub {
                     track, new StoreKeyValue(a.store));
             details.addView(TrackFeedbackView.view(a, trackModel,
                     lessonId -> openLesson(lessonId)));
-            a.addButtonTo(details, "Practice task for this track", () -> {
+            a.addButtonTo(details, a.getString(R.string.learn_catalogue_practice_task), () -> {
                 PracticeTask trackTask = PracticeTask.fromTrack(trackId,
                         trackModel.weakest == null ? "" : trackModel.weakest.key,
                         WeakestAxisTracker.readForTrack(
@@ -1075,7 +1082,8 @@ final class LearnHub {
             LinearLayout copy = a.column(a);
             copy.setPadding(0, 0, PremiumUi.dp(a, 12), 0);
             // Chapter label in words, so a chapter is never mistaken for a numbered lesson row below it.
-            TextView chapterLabel = a.text("CHAPTER " + (c + 1), TrequoTheme.TEXT_LABEL, TrequoTheme.TEXT_MUTED, true);
+            TextView chapterLabel = a.text(a.getString(R.string.learn_catalogue_chapter_label, c + 1),
+                    TrequoTheme.TEXT_LABEL, TrequoTheme.TEXT_MUTED, true);
             chapterLabel.setLetterSpacing(.08f);
             copy.addView(chapterLabel);
             a.addTextTo(copy, chapter.optString("name"), 15, TrequoTheme.TEXT, true);
@@ -1087,8 +1095,10 @@ final class LearnHub {
             chevron.setRotation(open ? 90f : 0f);
             head.addView(chevron, new LinearLayout.LayoutParams(PremiumUi.dp(a, 20), -2));
             chevron.setGravity(Gravity.CENTER);
-            head.setContentDescription("Chapter " + (c + 1) + ", " + chapter.optString("name") + ", " + rows.size() + " lessons. Tap to "
-                    + (open ? "collapse" : "expand") + ".");
+            head.setContentDescription(a.getResources().getQuantityString(
+                    open ? R.plurals.learn_catalogue_chapter_cd_collapse
+                            : R.plurals.learn_catalogue_chapter_cd_expand,
+                    rows.size(), c + 1, chapter.optString("name"), rows.size()));
             head.setOnClickListener(v -> {
                 boolean show = group.getVisibility() != View.VISIBLE;
                 group.setVisibility(show ? View.VISIBLE : View.GONE);
@@ -1141,8 +1151,9 @@ final class LearnHub {
                 unlocked && LessonReview.isDue(LessonReview.due(new StoreKeyValue(a.store), id), System.currentTimeMillis()),
                 unlocked && level < 2 && j == openIndex);
         String hint = unlocked ? "" : (blockIndex >= 0
-                ? "finish " + String.format(Locale.ROOT, "%02d", blockIndex + 1) + " " + prevName + " first"
-                : "finish " + prevName + " first");
+                ? a.getString(R.string.learn_catalogue_locked_hint_numbered,
+                        String.format(Locale.ROOT, "%02d", blockIndex + 1), prevName)
+                : a.getString(R.string.learn_catalogue_locked_hint, prevName));
         KeyValueStore kv = new StoreKeyValue(a.store);
         boolean reviewDue = unlocked && LessonReview.isDue(LessonReview.due(kv, id), System.currentTimeMillis());
         // Merged from main (eb314394): a JSON-null stub name falls back to the id, never "null".
@@ -1165,7 +1176,7 @@ final class LearnHub {
             if (opener != null) opener.run();
             View target = tr.rows.get(finalBlockIndex);
             if (target != null) scrollTo(target);
-            a.toast("Finish " + prevName + " to unlock this lesson.");
+            a.toast(a.getString(R.string.learn_catalogue_unlock_lesson_toast, prevName));
         });
         tr.rows.put(j, row);
     }
@@ -1200,7 +1211,8 @@ final class LearnHub {
         TextView header = a.text("\u21BB  " + due.size(), TrequoTheme.TEXT_LABEL, TrequoTheme.TEXT_MUTED, true);
         card.addView(header);
         LearnMotion.countUp(header, due.size(), "\u21BB  ");
-        card.setContentDescription("Revision due, " + due.size() + " lessons, oldest first");
+        card.setContentDescription(a.getResources().getQuantityString(
+                R.plurals.learn_catalogue_revision_due_cd, due.size(), due.size()));
         int shown = Math.min(3, due.size());
         for (int i = 0; i < shown; i++) {
             final String id = due.get(i);
@@ -1215,7 +1227,9 @@ final class LearnHub {
             String trackName = track == null ? "" : track.optString("name");
             TextView go = TrequoUi.secondaryButton(a, "\u21BB  " + title,
                     () -> openLesson(id));
-            go.setContentDescription("Review " + title + (trackName.isEmpty() ? "" : " from " + trackName));
+            go.setContentDescription(trackName.isEmpty()
+                    ? a.getString(R.string.learn_catalogue_review_cd, title)
+                    : a.getString(R.string.learn_catalogue_review_from_cd, title, trackName));
             go.setPadding(PremiumUi.dp(a, 12), PremiumUi.dp(a, 8), PremiumUi.dp(a, 12), PremiumUi.dp(a, 8));
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
             params.setMargins(0, PremiumUi.dp(a, 8), 0, 0);
@@ -1224,7 +1238,8 @@ final class LearnHub {
         if (due.size() > shown) {
             TextView more = a.text("+" + (due.size() - shown), TrequoTheme.TEXT_CAPTION,
                     TrequoTheme.TEXT_MUTED, false);
-            more.setContentDescription("and " + (due.size() - shown) + " more, oldest first");
+            more.setContentDescription(a.getString(
+                    R.string.learn_catalogue_revision_more_cd, due.size() - shown));
             more.setLetterSpacing(.08f);
             more.setPadding(0, PremiumUi.dp(a, 8), 0, 0);
             card.addView(more);

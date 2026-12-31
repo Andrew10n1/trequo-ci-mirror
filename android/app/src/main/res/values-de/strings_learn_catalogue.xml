@@ -97,4 +97,34 @@
     <string name="learn_chapter_heading">Erste Kapitel</string>
     <string name="learn_chapter_folio">Lernpfad %1$s · Kapitel %2$s</string>
     <string name="learn_chapter_cd">Kapitel %1$d: %2$s. Tippe, um es zu öffnen.</string>
+    <!-- German residual2 (2026-12-31): Katalog-/Lernpfad-/
+         Wiederholungs-Chrome, vorher fest auf Englisch in LearnHub. -->
+    <string name="learn_catalogue_coachk_evidence">Coach Ks Belege</string>
+    <string name="learn_catalogue_coachk_evidence_sub">Was deine gespeicherte Arbeit über den nächsten Schritt sagt</string>
+    <string name="learn_catalogue_unlock_toast">Schließe %1$s ab, um %2$s freizuschalten.</string>
+    <string name="learn_catalogue_track_photo_cd">Lernpfad %1$d, %2$s</string>
+    <string name="learn_catalogue_idea_label">DIE IDEE</string>
+    <string name="learn_catalogue_sources_label">QUELLEN</string>
+    <string name="learn_catalogue_sources_detail">%1$s Jede Lektion nennt ihre eigenen Belege.</string>
+    <string name="learn_catalogue_format_label">FORMAT</string>
+    <string name="learn_catalogue_practice_task">Praxisaufgabe für diesen Lernpfad</string>
+    <string name="learn_catalogue_chapter_label">KAPITEL %1$d</string>
+    <plurals name="learn_catalogue_chapter_cd_expand">
+        <item quantity="one">Kapitel %1$d, %2$s, %3$d Lektion. Tippe, um aufzuklappen.</item>
+        <item quantity="other">Kapitel %1$d, %2$s, %3$d Lektionen. Tippe, um aufzuklappen.</item>
+    </plurals>
+    <plurals name="learn_catalogue_chapter_cd_collapse">
+        <item quantity="one">Kapitel %1$d, %2$s, %3$d Lektion. Tippe, um zuzuklappen.</item>
+        <item quantity="other">Kapitel %1$d, %2$s, %3$d Lektionen. Tippe, um zuzuklappen.</item>
+    </plurals>
+    <string name="learn_catalogue_locked_hint_numbered">schließe zuerst %1$s %2$s ab</string>
+    <string name="learn_catalogue_locked_hint">schließe zuerst %1$s ab</string>
+    <string name="learn_catalogue_unlock_lesson_toast">Schließe %1$s ab, um diese Lektion freizuschalten.</string>
+    <plurals name="learn_catalogue_revision_due_cd">
+        <item quantity="one">Wiederholung fällig, %1$d Lektion, älteste zuerst</item>
+        <item quantity="other">Wiederholung fällig, %1$d Lektionen, älteste zuerst</item>
+    </plurals>
+    <string name="learn_catalogue_review_cd">%1$s wiederholen</string>
+    <string name="learn_catalogue_review_from_cd">%1$s aus %2$s wiederholen</string>
+    <string name="learn_catalogue_revision_more_cd">und %1$d weitere, älteste zuerst</string>
 </resources>

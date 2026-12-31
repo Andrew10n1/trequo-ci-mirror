@@ -237,6 +237,26 @@ public class QuizPredictUiTest {
         }
     }
 
+    @Test public void predictWordsCappedDeWholeHeroSp() throws Exception {
+        // Lesson19: visible caps whole, DE compound hero step-down,
+        // framed hero present, 64dp floor.
+        assertEquals("one two three\u2026",
+                QuizPredictUi.visibleWords("one two three four", 3));
+        assertEquals("short", QuizPredictUi.visibleWords(" short ", 8));
+        assertEquals(24f, QuizPredictUi.heroSpFor("Kurzer Begriff", 1f), 0.01f);
+        assertEquals(20f, QuizPredictUi.heroSpFor(
+                "Pressingausloeser erkennen", 1f), 0.01f);
+        assertEquals(18f, QuizPredictUi.heroSpFor(
+                "Verteidigungsverbundverschiebung erkennen", 1f), 0.01f);
+        assertTrue(QuizPredictUi.heroSpFor("Begriff", 1.85f) < 24f);
+        assertEquals(64, QuizPredictUi.MIN_TARGET_DP);
+        QuizPredictStore.resetForTests();
+        QuizPredictStore.load(asset());
+        View root = QuizPredictUi.build(activity(), new MapKv(),
+                QuizPredictStore.byId("f-01-predict-1"));
+        assertNotNull(root.findViewWithTag("lesson-predict-hero"));
+    }
+
     @Test public void unavailableStoreHidesFeatureAndStringsParity() throws Exception {
         QuizPredictStore.resetForTests();
         assertNull(QuizPredictUi.build(activity(), new MapKv(), null));

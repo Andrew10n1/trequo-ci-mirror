@@ -72,6 +72,15 @@ public class LearnCatalogueGermanStringsTest {
             R.string.learn_journey_tap_unlock,
             R.string.learn_journey_session_today,
             R.string.learn_chapter_heading,
+            // German residual2: catalogue/track/revision chrome that
+            // was hardcoded English in LearnHub. No-arg entries only;
+            // learn_catalogue_format_label is FORMAT in both
+            // languages, so it cannot join the not-equals list.
+            R.string.learn_catalogue_coachk_evidence,
+            R.string.learn_catalogue_coachk_evidence_sub,
+            R.string.learn_catalogue_idea_label,
+            R.string.learn_catalogue_sources_label,
+            R.string.learn_catalogue_practice_task,
     };
 
     @Test public void catalogueStringsResolveInBothLanguages() {
@@ -158,5 +167,37 @@ public class LearnCatalogueGermanStringsTest {
         assertEquals("Competencies you build. Tap to expand.",
                 en.getString(R.string.learn_panel_expand_cd,
                         en.getString(R.string.learn_panel_competencies)));
+        // German residual2 formatted chrome, EN shape pinned and DE
+        // resolved (not silent English).
+        assertEquals("Finish Scanning to unlock Pressing.",
+                en.getString(R.string.learn_catalogue_unlock_toast,
+                        "Scanning", "Pressing"));
+        assertEquals("Schlie\u00dfe Scanning ab, um Pressing freizuschalten.",
+                de.getString(R.string.learn_catalogue_unlock_toast,
+                        "Scanning", "Pressing"));
+        assertEquals("CHAPTER 2",
+                en.getString(R.string.learn_catalogue_chapter_label, 2));
+        assertEquals("KAPITEL 2",
+                de.getString(R.string.learn_catalogue_chapter_label, 2));
+        assertEquals("Chapter 2, Scanning, 1 lesson. Tap to expand.",
+                en.getResources().getQuantityString(
+                        R.plurals.learn_catalogue_chapter_cd_expand,
+                        1, 2, "Scanning", 1));
+        assertEquals("Kapitel 2, Scanning, 3 Lektionen. Tippe, um zuzuklappen.",
+                de.getResources().getQuantityString(
+                        R.plurals.learn_catalogue_chapter_cd_collapse,
+                        3, 2, "Scanning", 3));
+        assertEquals("Revision due, 2 lessons, oldest first",
+                en.getResources().getQuantityString(
+                        R.plurals.learn_catalogue_revision_due_cd, 2, 2));
+        assertEquals("Wiederholung f\u00e4llig, 2 Lektionen, \u00e4lteste zuerst",
+                de.getResources().getQuantityString(
+                        R.plurals.learn_catalogue_revision_due_cd, 2, 2));
+        assertEquals("finish 03 Scanning first",
+                en.getString(R.string.learn_catalogue_locked_hint_numbered,
+                        "03", "Scanning"));
+        assertEquals("schlie\u00dfe zuerst 03 Scanning ab",
+                de.getString(R.string.learn_catalogue_locked_hint_numbered,
+                        "03", "Scanning"));
     }
 }

@@ -1051,9 +1051,11 @@ public class BoardExhibitRedesignTest {
                 new org.json.JSONArray().put(
                         new org.json.JSONObject());
         assertEquals(1, PitchFrameBlender
-                .blendDoodles(strokes, null).length());
-        assertEquals(0, PitchFrameBlender
-                .blendDoodles(null, strokes).length());
+                .crossfadeDoodles(strokes, null, 0.5f)
+                .length());
+        assertEquals(1, PitchFrameBlender
+                .crossfadeDoodles(null, strokes, 0.5f)
+                .length());
         // TalkBack scroll glides like the step buttons,
         // destination active and spoken at once.
         board.addPhase();
@@ -1298,6 +1300,98 @@ public class BoardExhibitRedesignTest {
         assertTrue("place fades in, not pops",
                 board.isMorphing());
         board.finishPoseMorph();
+    }
+
+    @Test public void sequenceCrossfadesAndCaptionFollowsPose()
+            throws Exception {
+        // Board24: phase playback still midpoint-swapped
+        // unmatched items (board23 residual) and the
+        // plaque caption froze on the active phase for
+        // the whole sequence, then jumped at settle.
+        // The sequence now crossfades a -> b whole and
+        // caption/numeral follow the nearest pose.
+        MainActivity a = HubSmokeSupport.boot();
+        android.provider.Settings.Global.putFloat(
+                a.getContentResolver(),
+                android.provider.Settings.Global
+                        .ANIMATOR_DURATION_SCALE, 1f);
+        android.provider.Settings.Global.putFloat(
+                a.getContentResolver(),
+                android.provider.Settings.Global
+                        .TRANSITION_ANIMATION_SCALE, 1f);
+        a.showPage("board");
+        PitchBoardView board = null;
+        TextView caption = null;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            if (v instanceof PitchBoardView) {
+                board = (PitchBoardView) v;
+            }
+            if ("board-phase-caption".equals(v.getTag())
+                    && v instanceof TextView) {
+                caption = (TextView) v;
+            }
+        }
+        HubSmokeSupport.nonNull("board", board);
+        HubSmokeSupport.nonNull("phase caption", caption);
+        board.applyTemplate(BoardFormations
+                .templatePhases("4-4-2", true, "4-4-2"), true);
+        board.finishPoseMorph();
+        int objects = board.snapshot()
+                .optJSONArray("phases").optJSONObject(0)
+                .optJSONArray("objects").length();
+        // Phase 2 loses one marker: it exists only in
+        // phase 1, the old midpoint-pop case.
+        board.addPhase();
+        assertTrue(board.selectNextObject(true));
+        assertTrue(board.deleteSelected());
+        board.finishPoseMorph();
+        board.selectPhase(0);
+        // Early in the segment the leaving marker is
+        // still mostly present, caption on phase 1.
+        board.seekPlayback(0.25f);
+        org.json.JSONArray early = board.displayedPose()
+                .optJSONArray("objects");
+        assertEquals("union early, nothing dropped",
+                objects, early.length());
+        double earlyAlpha = minAlpha(early);
+        assertTrue("leaving marker fading, not popped",
+                earlyAlpha > 0.0 && earlyAlpha < 1.0);
+        assertTrue("caption follows pose, phase 1: "
+                        + caption.getText(),
+                caption.getText().toString()
+                        .startsWith("Phase 1"));
+        // Late in the segment the same union is still on
+        // the board (no midpoint swap dropped it), the
+        // leaving marker nearly gone, caption phase 2.
+        board.seekPlayback(0.75f);
+        org.json.JSONArray late = board.displayedPose()
+                .optJSONArray("objects");
+        assertEquals("union late, no midpoint swap",
+                objects, late.length());
+        double lateAlpha = minAlpha(late);
+        assertTrue("leaving marker fades through",
+                lateAlpha >= 0.0 && lateAlpha < earlyAlpha);
+        assertTrue("caption follows pose, phase 2: "
+                        + caption.getText(),
+                caption.getText().toString()
+                        .startsWith("Phase 2"));
+        // Stored phases never carry frame alpha.
+        assertTrue("stored pose unwritten",
+                !board.snapshot().optJSONArray("phases")
+                        .optJSONObject(0)
+                        .optJSONArray("objects")
+                        .optJSONObject(0).has("alpha"));
+        board.stopPlayback();
+    }
+
+    private static double minAlpha(
+            org.json.JSONArray items) {
+        double min = 1.0;
+        for (int i = 0; i < items.length(); i++) {
+            min = Math.min(min, items.optJSONObject(i)
+                    .optDouble("alpha", 1.0));
+        }
+        return min;
     }
 
     private static void collect(View v, java.util.List<View> out) {

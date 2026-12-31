@@ -39,65 +39,77 @@ public class PitchFrameBlenderTest {
         assertEquals(30.0, p.optDouble(1), 0.001);
     }
 
-    @Test public void blendObjectsLerpsMatchedPlayer() throws Exception {
+    @Test public void crossfadeObjectsLerpsMatchedPlayer() throws Exception {
         JSONArray base = new JSONArray("[{\"type\":\"player\",\"team\":\"us\",\"label\":\"7\",\"x\":10,\"y\":20}]");
         JSONArray other = new JSONArray("[{\"type\":\"player\",\"team\":\"us\",\"label\":\"7\",\"x\":20,\"y\":40}]");
-        JSONArray out = PitchFrameBlender.blendObjects(base, other, 0.5f);
+        JSONArray out = PitchFrameBlender.crossfadeObjects(base, other, 0.5f);
         assertEquals(1, out.length());
         assertEquals(15.0, out.getJSONObject(0).optDouble("x"), 0.001);
         assertEquals(30.0, out.getJSONObject(0).optDouble("y"), 0.001);
     }
 
-    @Test public void blendObjectsMatchesByLabelNotOrder() throws Exception {
+    @Test public void crossfadeObjectsMatchesByLabelNotOrder() throws Exception {
         JSONArray base = new JSONArray("["
                 + "{\"type\":\"player\",\"team\":\"us\",\"label\":\"7\",\"x\":10,\"y\":10},"
                 + "{\"type\":\"player\",\"team\":\"us\",\"label\":\"9\",\"x\":50,\"y\":50}]");
         JSONArray other = new JSONArray("["
                 + "{\"type\":\"player\",\"team\":\"us\",\"label\":\"9\",\"x\":60,\"y\":60},"
                 + "{\"type\":\"player\",\"team\":\"us\",\"label\":\"7\",\"x\":20,\"y\":20}]");
-        JSONArray out = PitchFrameBlender.blendObjects(base, other, 0.5f);
+        JSONArray out = PitchFrameBlender.crossfadeObjects(base, other, 0.5f);
         assertEquals(15.0, out.getJSONObject(0).optDouble("x"), 0.001);
         assertEquals(55.0, out.getJSONObject(1).optDouble("x"), 0.001);
     }
 
-    @Test public void blendObjectsKeepsUnmatchedPlayerAndHandlesNulls() throws Exception {
+    @Test public void crossfadeObjectsFadesUnmatchedPlayerAndHandlesNulls() throws Exception {
         JSONArray base = new JSONArray("[{\"type\":\"player\",\"team\":\"us\",\"label\":\"7\",\"x\":10,\"y\":20}]");
-        JSONArray out = PitchFrameBlender.blendObjects(base, null, 0.5f);
+        JSONArray out = PitchFrameBlender.crossfadeObjects(base, null, 0.5f);
+        assertEquals(1, out.length());
         assertEquals(10.0, out.getJSONObject(0).optDouble("x"), 0.001);
-        assertEquals(0, PitchFrameBlender.blendObjects(null, base, 0.5f).length());
-        assertEquals(0, PitchFrameBlender.blendObjects(null, null, 0.5f).length());
+        assertEquals(0.5, out.getJSONObject(0).optDouble("alpha"), 0.001);
+        JSONArray entering = PitchFrameBlender.crossfadeObjects(null, base, 0.5f);
+        assertEquals(1, entering.length());
+        assertEquals(0.5, entering.getJSONObject(0).optDouble("alpha"), 0.001);
+        assertEquals(0, PitchFrameBlender.crossfadeObjects(null, null, 0.5f).length());
     }
 
-    @Test public void blendArrowsLerpsOnlyWhenTypesMatch() throws Exception {
+    @Test public void crossfadeArrowsTravelsOnlyWhenTypesMatch() throws Exception {
         JSONArray base = new JSONArray("[{\"type\":\"pass\",\"from\":[0,0],\"to\":[10,10]}]");
         JSONArray same = new JSONArray("[{\"type\":\"pass\",\"from\":[10,0],\"to\":[20,10]}]");
-        JSONArray out = PitchFrameBlender.blendArrows(base, same, 0.5f);
+        JSONArray out = PitchFrameBlender.crossfadeArrows(base, same, 0.5f);
         assertEquals(5.0, out.getJSONObject(0).getJSONArray("from").optDouble(0), 0.001);
         assertEquals(15.0, out.getJSONObject(0).getJSONArray("to").optDouble(0), 0.001);
         JSONArray otherType = new JSONArray("[{\"type\":\"run\",\"from\":[10,0],\"to\":[20,10]}]");
-        JSONArray kept = PitchFrameBlender.blendArrows(base, otherType, 0.5f);
+        JSONArray kept = PitchFrameBlender.crossfadeArrows(base, otherType, 0.5f);
+        assertEquals("unmatched arrows crossfade, not swap", 2, kept.length());
         assertEquals(0.0, kept.getJSONObject(0).getJSONArray("from").optDouble(0), 0.001);
         assertEquals(10.0, kept.getJSONObject(0).getJSONArray("to").optDouble(0), 0.001);
-        assertEquals(0, PitchFrameBlender.blendArrows(null, same, 0.5f).length());
+        assertEquals(0.5, kept.getJSONObject(0).optDouble("alpha"), 0.001);
+        assertEquals(0.5, kept.getJSONObject(1).optDouble("alpha"), 0.001);
+        assertEquals(1, PitchFrameBlender.crossfadeArrows(null, same, 0.5f).length());
     }
 
-    @Test public void blendZonesLerpsCornersOnlyWhenTypesMatch() throws Exception {
+    @Test public void crossfadeZonesTravelsOnlyWhenTypesMatch() throws Exception {
         JSONArray base = new JSONArray("[{\"type\":\"zone\",\"x1\":0,\"y1\":0,\"x2\":10,\"y2\":10}]");
         JSONArray same = new JSONArray("[{\"type\":\"zone\",\"x1\":10,\"y1\":10,\"x2\":20,\"y2\":20}]");
-        JSONArray out = PitchFrameBlender.blendZones(base, same, 0.5f);
+        JSONArray out = PitchFrameBlender.crossfadeZones(base, same, 0.5f);
         assertEquals(5.0, out.getJSONObject(0).optDouble("x1"), 0.001);
         assertEquals(15.0, out.getJSONObject(0).optDouble("x2"), 0.001);
         JSONArray otherType = new JSONArray("[{\"type\":\"danger\",\"x1\":10,\"y1\":10,\"x2\":20,\"y2\":20}]");
-        JSONArray kept = PitchFrameBlender.blendZones(base, otherType, 0.5f);
+        JSONArray kept = PitchFrameBlender.crossfadeZones(base, otherType, 0.5f);
+        assertEquals("unmatched zones crossfade, not swap", 2, kept.length());
         assertEquals(0.0, kept.getJSONObject(0).optDouble("x1"), 0.001);
-        assertEquals(0, PitchFrameBlender.blendZones(null, same, 0.5f).length());
+        assertEquals(0.5, kept.getJSONObject(0).optDouble("alpha"), 0.001);
+        assertEquals(0.5, kept.getJSONObject(1).optDouble("alpha"), 0.001);
+        assertEquals(1, PitchFrameBlender.crossfadeZones(null, same, 0.5f).length());
     }
 
-    @Test public void blendKeepsBaseOrderAndDoesNotMutateBase() throws Exception {
+    @Test public void crossfadeKeepsFromOrderAndDoesNotMutateFrom() throws Exception {
         JSONArray base = new JSONArray("[{\"type\":\"player\",\"team\":\"us\",\"label\":\"7\",\"x\":10,\"y\":20}]");
         JSONArray other = new JSONArray("[{\"type\":\"player\",\"team\":\"us\",\"label\":\"7\",\"x\":20,\"y\":40}]");
-        PitchFrameBlender.blendObjects(base, other, 0.5f);
+        PitchFrameBlender.crossfadeObjects(base, other, 0.5f);
         assertEquals(10.0, base.getJSONObject(0).optDouble("x"), 0.001);
-        assertTrue(PitchFrameBlender.blendObjects(base, other, 0f).getJSONObject(0).optDouble("x") == 10.0);
+        assertTrue("stored phase never carries alpha",
+                !base.getJSONObject(0).has("alpha"));
+        assertTrue(PitchFrameBlender.crossfadeObjects(base, other, 0f).getJSONObject(0).optDouble("x") == 10.0);
     }
 }

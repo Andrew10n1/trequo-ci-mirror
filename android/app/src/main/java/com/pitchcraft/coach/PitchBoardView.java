@@ -947,7 +947,7 @@ final class PitchBoardView extends View {
     /** Copy of the pose on screen right now (playback
      * blend included), for a board-replacing change to
      * travel from. Null when unreadable. */
-    private JSONObject displayedPose() {
+    JSONObject displayedPose() {
         try {
             JSONObject shown = frame != null ? frame : current();
             return shown == null ? null
@@ -1165,10 +1165,10 @@ final class PitchBoardView extends View {
             }
             frame = blendPose(restartFrom, dest,
                     SessionMotion.easeInOut(u));
-            // Position truth flips where the pose base
-            // swaps (midpoint), so the caption/numeral
-            // never count backwards through phases the
-            // pose is not visiting.
+            // Position truth flips at the travel
+            // midpoint, so the caption/numeral never
+            // count backwards through phases the pose
+            // is not visiting.
             if (u >= 0.5f && playPos != restartToPhase) {
                 playPos = restartToPhase;
                 notifyPlayback();
@@ -1279,15 +1279,27 @@ final class PitchBoardView extends View {
             float u = Math.max(0f, Math.min(1f, (f - 0.15f) / 0.7f));
             t = SessionMotion.ease(u);
         }
-        JSONObject base = t < 0.5f ? a : b;
-        JSONObject other = t < 0.5f ? b : a;
-        float tt = t < 0.5f ? t : 1f - t; // blend toward the other phase, measured from base
-        JSONObject out = new JSONObject();
-        PitchBoardStateHelpers.put(out, "name", base.optString("name", ""));
-        PitchBoardStateHelpers.put(out, "objects", PitchFrameBlender.blendObjects(base.optJSONArray("objects"), other.optJSONArray("objects"), tt));
-        PitchBoardStateHelpers.put(out, "arrows", PitchFrameBlender.blendArrows(base.optJSONArray("arrows"), other.optJSONArray("arrows"), tt));
-        PitchBoardStateHelpers.put(out, "zones", PitchFrameBlender.blendZones(base.optJSONArray("zones"), other.optJSONArray("zones"), tt));
-        PitchBoardStateHelpers.put(out, "doodles", PitchFrameBlender.blendDoodles(base.optJSONArray("doodles"), other.optJSONArray("doodles")));
+        // Board24: the sequence itself crossfades, one
+        // direction a -> b over the whole segment. The
+        // old base/other swap (the last midpoint swap in
+        // the family, named residual in board23) popped
+        // every marker, arrow, zone and doodle that
+        // exists in only one phase halfway through
+        // playback, glide and scrub alike. Matched items
+        // travel whole; unmatched items fade where they
+        // stand. Reverse glide runs t backwards through
+        // the same frames, so it is continuous too.
+        // Motion off steps t 0/1: the crossfade
+        // endpoints are the exact stored poses.
+        JSONObject out = blendPose(a, b, t);
+        // Pose name is caption truth: nearest phase, so
+        // it flips at the segment midpoint exactly where
+        // the plaque caption flips -- never ahead of
+        // the pose the coach is looking at.
+        if (t < 0.5f) {
+            PitchBoardStateHelpers.put(out, "name",
+                    a.optString("name", ""));
+        }
         return out;
     }
 

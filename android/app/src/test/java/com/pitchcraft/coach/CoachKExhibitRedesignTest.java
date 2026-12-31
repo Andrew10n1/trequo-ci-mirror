@@ -699,6 +699,60 @@ public class CoachKExhibitRedesignTest {
     }
 
     @Test
+    public void everyLandingLandsCoachk24() {
+        // Unseen rows never act; chosen rows do.
+        assertFalse(MockCoach.defendActs(false, true));
+        assertTrue(MockCoach.defendActs(true, true));
+        assertFalse(MockCoach.defendActs(true, false));
+        assertFalse(MockCoach.askBarActs(false));
+        assertTrue(MockCoach.askBarActs(true));
+        // Counter swap speaks the new situation whole.
+        assertEquals("Question 2 of 5. Inside or outside?",
+                MockCoach.situationAnnouncement(false, 1, 5,
+                        "Inside or outside?"));
+        assertEquals("Frage 2 von 5. Innen oder au\u00dfen?",
+                MockCoach.situationAnnouncement(true, 1, 5,
+                        "Innen oder au\u00dfen?"));
+        assertEquals("Question 1 of 1.",
+                MockCoach.situationAnnouncement(false, 0, 1, ""));
+        // Jumps measure the whole wall, nested or not.
+        assertEquals(0, CoachKScreen.landingOffset());
+        assertEquals(120, CoachKScreen.landingOffset(120));
+        assertEquals(920, CoachKScreen.landingOffset(40, 800, 80));
+        // Drafts: own key per field/room, draft over saved,
+        // saved stands when no draft, never blank-null.
+        assertEquals("coach.draft.attempt.free|Moment",
+                CoachKScreen.draftKey("attempt", "free|Moment"));
+        assertEquals("coach.draft.memory.",
+                CoachKScreen.draftKey("memory", null));
+        assertEquals("typed", CoachKScreen.restoredDraft(
+                "typed", "saved"));
+        assertEquals("saved", CoachKScreen.restoredDraft(
+                "", "saved"));
+        assertEquals("", CoachKScreen.restoredDraft(null, null));
+        // Abandon asks only when words stand, EN+DE whole.
+        assertFalse(CoachKVivaScreen.abandonNeedsConfirm(0, true));
+        assertTrue(CoachKVivaScreen.abandonNeedsConfirm(0, false));
+        assertTrue(CoachKVivaScreen.abandonNeedsConfirm(2, true));
+        assertEquals("Abandon this viva?",
+                CoachKVivaScreen.abandonTitle(false));
+        assertEquals("Dieses Viva abbrechen?",
+                CoachKVivaScreen.abandonTitle(true));
+        assertTrue(CoachKVivaScreen.abandonBody(false, 1)
+                .contains("1 committed turn and"));
+        assertTrue(CoachKVivaScreen.abandonBody(false, 3)
+                .contains("3 committed turns and"));
+        assertTrue(CoachKVivaScreen.abandonBody(true, 2)
+                .contains("2 festgelegte Z\u00fcge"));
+        assertTrue(CoachKVivaScreen.abandonBody(true, 0)
+                .contains("getippte Verteidigung"));
+        // Entrance budget untouched.
+        for (boolean german : new boolean[]{false, true})
+            for (boolean ready : new boolean[]{false, true})
+                assertTrue(CoachKScreen.entranceWords(german, ready) <= 25);
+    }
+
+    @Test
     public void plaqueIndexIsNumberedAndGerman() {
         assertEquals("01  Work through this moment", MockCoach.sectionTitle(1, false));
         assertEquals("01  Diesen Moment durcharbeiten", MockCoach.sectionTitle(1, true));

@@ -185,6 +185,36 @@ final class CoachKVivaScreen {
                 : "Coach K returned no question. ";
     }
 
+    /** Abandon asks first when words stand (coachk24):
+     *  one tap destroyed committed turns and the typed
+     *  defence with no confirm -- the memory room has
+     *  asked before deleting since route audit (b).
+     *  An untouched viva still leaves in one tap. Pure. */
+    static boolean abandonNeedsConfirm(int turns,
+            boolean draftEmpty) {
+        return turns > 0 || !draftEmpty;
+    }
+    static String abandonTitle(boolean german) {
+        return german ? "Dieses Viva abbrechen?"
+                : "Abandon this viva?";
+    }
+    static String abandonBody(boolean german, int turns) {
+        if (german) return turns > 0
+                ? turns + (turns == 1
+                        ? " festgelegter Zug und deine "
+                        : " festgelegte Z\u00fcge und deine ")
+                        + "getippte Verteidigung gehen verloren. "
+                        + "Nichts wird abgelegt."
+                : "Deine getippte Verteidigung geht verloren. "
+                        + "Nichts wird abgelegt.";
+        return turns > 0
+                ? turns + " committed turn"
+                        + (turns == 1 ? "" : "s")
+                        + " and your typed defence will be lost. "
+                        + "Nothing is filed."
+                : "Your typed defence will be lost. "
+                        + "Nothing is filed.";
+    }
     private static String tr(MainActivity a, String en, String de) {
         return CoachKScreen.tr(a, en, de);
     }
@@ -451,6 +481,20 @@ final class CoachKVivaScreen {
         draftView().setMinLines(4);
         draftView().setText(draft);
         draftView().setSelection(draftView().getText().length());
+        // Coachk24: typed words hang as they are typed --
+        // the draft was only kept on speak/commit, so a
+        // repaint or a detour lost the whole defence.
+        draftView().addTextChangedListener(
+                new android.text.TextWatcher() {
+                    @Override public void beforeTextChanged(
+                            CharSequence s, int st, int c, int af) { }
+                    @Override public void onTextChanged(
+                            CharSequence s, int st, int b, int c) { }
+                    @Override public void afterTextChanged(
+                            android.text.Editable e) {
+                        draft = e.toString();
+                    }
+                });
         room.addView(draftView());
 
         // Listening/transcribing status updates in place: polite live
@@ -488,6 +532,13 @@ final class CoachKVivaScreen {
             if (!problem.isEmpty()) {
                 draft = committed;
                 ActivityStage.banner(a, problem);
+                // Coachk24: the problem lands on the field
+                // it names -- banner alone left TalkBack
+                // on the commit row, words unheard.
+                if (draftView() != null) {
+                    TrequoA11y.announce(draftView(), problem);
+                    draftView().requestFocus();
+                }
                 return;
             }
             CoachKViva.Turn turn = CoachKViva.commit(kv, session, committed, voiceRaw,
@@ -531,15 +582,33 @@ final class CoachKVivaScreen {
         }
         action(a, room, tr(a, "Abandon this viva (nothing is filed)",
                 "Dieses Viva abbrechen (nichts wird abgelegt)"), false, () -> {
-            stopListening();
-            coachToken++;
-            askingCoach = false;
-            CoachKViva.abandon(kv);
-            draft = "";
-            voiceRaw = "";
-            voiceStatus = "";
-            coachError = "";
-            a.showPage("viva");
+            // Coachk24: words standing ask first; an
+            // untouched viva leaves in one tap as before.
+            String typed = draftView() == null ? draft
+                    : draftView().getText().toString();
+            Runnable leave = () -> {
+                stopListening();
+                coachToken++;
+                askingCoach = false;
+                CoachKViva.abandon(kv);
+                draft = "";
+                voiceRaw = "";
+                voiceStatus = "";
+                coachError = "";
+                a.showPage("viva");
+            };
+            if (!abandonNeedsConfirm(session.turns.size(),
+                    typed.trim().isEmpty())) {
+                leave.run();
+                return;
+            }
+            boolean german = AppLanguage.german(a);
+            ActivityStage.confirmSheetDestructive(a,
+                    abandonTitle(german),
+                    abandonBody(german, session.turns.size()),
+                    tr(a, "Abandon", "Abbrechen"),
+                    tr(a, "Keep defending", "Weiter verteidigen"),
+                    leave);
         });
     }
 
