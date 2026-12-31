@@ -121,8 +121,7 @@ jobs:
           disable-animations: true
           script: |
             SERIAL=emulator-5554 SHARD=${{ matrix.shard }} bash scripts/talkback-preenable.sh
-            cd android && bash -c './gradlew connectedDebugAndroidTest -PtrequoEmulatorAbi -Pandroid.testInstrumentationRunnerArguments.trequoShard=${{ matrix.shard }} 2>&1 | tee ../emulator-shard${{ matrix.shard }}.log; test ${PIPESTATUS[0]} -eq 0'
-            if [ "${{ matrix.shard }}" = "1" ]; then bash ../scripts/home-motion-record.sh ../home-motion.mp4; fi
+            bash -c 'cd android && ./gradlew connectedDebugAndroidTest -PtrequoEmulatorAbi -Pandroid.testInstrumentationRunnerArguments.trequoShard=${{ matrix.shard }} 2>&1 | tee ../emulator-shard${{ matrix.shard }}.log; RC=${PIPESTATUS[0]}; cd ..; if [ "${{ matrix.shard }}" = "1" ]; then bash scripts/home-motion-record.sh home-motion.mp4 || echo home-motion-record-failed; fi; exit $RC'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
