@@ -1213,7 +1213,9 @@ public final class SessionDesignActivity extends Activity {
             planBox.addView(card);
             return;
         }
-        card.addView(text("Matched template: " + match.template.name, TrequoTheme.TEXT_BODY, TEXT, true));
+        card.addView(text("Matched template: "
+                + TacticalBoardTools.boardTemplateLabel(match.template.name,
+                        AppLanguage.german(this)), TrequoTheme.TEXT_BODY, TEXT, true));
         card.addView(text("Shared themes with your problem: " + String.join(", ", match.sharedTags),
                 TrequoTheme.TEXT_CAPTION, MUTED, false));
         SmartScenarioEngine.Phase setup = match.template.phases.isEmpty() ? null : match.template.phases.get(0);

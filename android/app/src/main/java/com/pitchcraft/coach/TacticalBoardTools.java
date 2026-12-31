@@ -96,6 +96,53 @@ final class TacticalBoardTools {
         }
     }
 
+    /** Authored board-template names (german-residual6): the
+     *  three curriculum boardTemplates keys are canonical EN
+     *  data (asset keys, overlay marker table, stored board
+     *  phase names) and showed raw in a German room at every
+     *  display site. Only the display word localises; the
+     *  canonical key never changes, and a name the coach typed
+     *  (not one of the three) shows verbatim. Pure. */
+    static String boardTemplateLabel(String canonical,
+            boolean german) {
+        if (!german || canonical == null) return canonical;
+        switch (canonical) {
+            case "Build-up vs mid block (2 phases)":
+                return "Spielaufbau gegen den Mittelfeldblock (2 Phasen)";
+            case "High press & win (2 phases)":
+                return "Hohes Pressing und Ballgewinn (2 Phasen)";
+            case "Low block & counter (2 phases)":
+                return "Tiefer Block und Konter (2 Phasen)";
+            default: return canonical;
+        }
+    }
+
+    /** Authored board-template phase names (german-residual6):
+     *  the six phase names stored by applyTemplate showed raw
+     *  in the board caption and phase strip (TalkBack) in a
+     *  German room. Display only; the stored phase name stays
+     *  canonical EN, and a coach-renamed phase (not one of
+     *  the six) shows verbatim in both languages. Pure. */
+    static String boardTemplatePhaseLabel(String canonical,
+            boolean german) {
+        if (!german || canonical == null) return canonical;
+        switch (canonical) {
+            case "Starting shape \u2014 3+2 base":
+                return "Ausgangsform \u2014 3+2-Basis";
+            case "Escape the first line, switch":
+                return "Erste Linie \u00FCberspielen, Seite wechseln";
+            case "Press trigger \u2014 striker curves onto CB":
+                return "Pressingausl\u00F6ser \u2014 St\u00FCrmer kurvt auf den IV";
+            case "Win high, strike quickly":
+                return "Hoch gewinnen, schnell zuschlagen";
+            case "Compact 4-4-2, cover shadows":
+                return "Kompaktes 4-4-2, Deckungsschatten";
+            case "Win it deep \u2014 counter in 5 seconds":
+                return "Tief gewinnen \u2014 Konter in 5 Sekunden";
+            default: return canonical;
+        }
+    }
+
     /** Names of every tool offered by the strip, for tests. */
     static List<String> toolIds() {
         List<String> out = new ArrayList<>();

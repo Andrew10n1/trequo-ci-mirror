@@ -170,11 +170,11 @@ final class ProfileDeepExhibit {
     static final int QUIET_GLYPH_SP = 20;
     /** Goal remove glyph base, its own 48dp stop. */
     static final int REMOVE_GLYPH_SP = 16;
-    /** Fixed glyphs left in the held Notebook room only:
-     *  its plaque-action arrow + fold glyph, untouched
-     *  while a held content patch owns that file; the
-     *  next Profile lane takes them with glyphSp. */
-    static final int HELD_NOTEBOOK_FIXED_GLYPHS = 2;
+    /** Fixed glyphs left family-wide: zero (profile28).
+     *  The Notebook plaque-action arrow + fold glyph were
+     *  the last two, held through profile26/27; they now
+     *  take glyphSp like every other door. */
+    static final int HELD_NOTEBOOK_FIXED_GLYPHS = 0;
     /** Quiet caption base: plaque caption/state/note/status,
      *  row numeral, goal action (profile27). */
     static final int CAPTION_SP = 14;
@@ -184,12 +184,12 @@ final class ProfileDeepExhibit {
     /** Quiet body base: evidence/empty/goal/note/finding
      *  lines and the first-room honesty/value (profile27). */
     static final int BODY_SP = 16;
-    /** Fixed quiet lines left in the held Notebook room
-     *  only: 7 italic caption/body lines + plate and row
-     *  numerals, untouched while a held content patch owns
-     *  that file; the next Profile lane takes them with
-     *  captionSp/bodySp/recordSp, with its 2 glyphs. */
-    static final int HELD_NOTEBOOK_FIXED_QUIET = 9;
+    /** Fixed quiet lines left family-wide: zero
+     *  (profile28). The Notebook's 7 italic caption/body
+     *  lines + plate and row numerals were the last nine,
+     *  held through profile27; they now take captionSp/
+     *  bodySp/recordSp, with its 2 glyphs on glyphSp. */
+    static final int HELD_NOTEBOOK_FIXED_QUIET = 0;
 
     /** Two-digit plate numeral, never truncated or re-used. */
     static String plateNumeral(int plate) {
@@ -290,7 +290,14 @@ final class ProfileDeepExhibit {
      *  (caption 14 -> 11, record 15 -> 12, body 16 -> 13;
      *  effective still grows, hierarchy restored, 1.0x
      *  identical). Notebook's 9 quiet lines + 2 glyphs
-     *  stay fixed only while that file is held (named). */
+     *  stay fixed only while that file is held (named).
+     *  Profile28: that file freed, so the last room joins
+     *  -- its plate numeral takes recordSp, captions/
+     *  state/scope/kicker/row numeral captionSp, empty
+     *  and excerpt bodySp, plaque arrow and fold glyph
+     *  glyphSp. No fixed text size remains anywhere in
+     *  the Profile family; every room now reads one
+     *  stepped hierarchy at XL, 1.0x identical. */
     static int doorTitleSp(int baseSp, int widthDp,
             float fontScale) {
         if (baseSp >= SUB_PLATE_TITLE_SP) {

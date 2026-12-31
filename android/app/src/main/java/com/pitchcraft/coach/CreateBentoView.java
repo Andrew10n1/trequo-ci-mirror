@@ -922,6 +922,53 @@ final class CreateBentoView {
         return controlKind(title);
     }
 
+    /** Pure: action work from the action's own word
+     *  (iteration 27) -- the thirteen icon actions were the
+     *  last glyph-only genre in Create: a quiet icon, one
+     *  serif word and an arrow in rooms where every plaque,
+     *  choice, control, room head and door already hangs its
+     *  work. Each action now hangs the work its word names,
+     *  EN+DE; order matters (unlink before link, down
+     *  before run, decision and open-Learn before lesson).
+     *  Unknown words fall back to doorKind, never a generic
+     *  tile invented for the action. */
+    static String actionKind(String word) {
+        String t = word == null ? ""
+                : word.toLowerCase(java.util.Locale.ROOT);
+        if (t.contains("decision") || t.contains("entscheidung"))
+            return "journeydecision";
+        if (t.contains("open learn")
+                || t.contains("lernen \u00f6ffnen"))
+            return "library";
+        if (t.contains("lesson") || t.contains("lektion"))
+            return "journeylesson";
+        if (t.contains("pdf")) return "notebook";
+        if (t.contains("unlink") || t.contains("l\u00f6sen"))
+            return "gap";
+        if (t.contains("link") || t.contains("verkn\u00fcpf"))
+            return "thirdman";
+        if (t.contains("down") || t.contains("runter"))
+            return "recovery";
+        if (t.contains("find") || t.contains("finden"))
+            return "scanning";
+        if (t.contains("run") || t.contains("starten"))
+            return "speed";
+        if (t.contains("add") || t.contains("hinzuf\u00fcgen")
+                || t.contains("drill")
+                || t.contains("\u00fcbung"))
+            return "drillnew";
+        if (t.contains("up") || t.contains("hoch"))
+            return "activation";
+        if (t.contains("edit") || t.contains("bearbeiten"))
+            return "notebook";
+        if (t.contains("remove") || t.contains("entfernen"))
+            return "over";
+        if (t.contains("close")
+                || t.contains("schlie\u00dfen"))
+            return "closing";
+        return doorKind(word);
+    }
+
     /** One catalogue work at the family size, tagged and
      *  decorative -- the single factory every Create room
      *  hangs from, so no room invents its own size/genre. */

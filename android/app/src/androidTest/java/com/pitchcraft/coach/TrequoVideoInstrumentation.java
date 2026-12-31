@@ -690,8 +690,17 @@ public class TrequoVideoInstrumentation extends Instrumentation {
         double fm = frameDiff(f[0], f[2]);
         double ml = frameDiff(f[2], f[4]);
         double fl = frameDiff(f[0], f[4]);
+        // Interval diffs + end focus state (redfix87):
+        // diagnostic only, so a still-moving failure names
+        // WHEN the step landed (0-80/80-160/160-400/400-1200)
+        // and where TalkBack focus sat, instead of only the
+        // aggregated midLast. Assert inputs unchanged.
         logFlip("AUDIT-MOTION seq=" + seq + " reduced=" + reduced
-                + " firstMid=" + fm + " midLast=" + ml + " firstLast=" + fl);
+                + " firstMid=" + fm + " midLast=" + ml + " firstLast=" + fl
+                + " intervals=" + frameDiff(f[0], f[1]) + ","
+                + frameDiff(f[1], f[2]) + "," + frameDiff(f[2], f[3])
+                + "," + frameDiff(f[3], f[4])
+                + " focus=" + accessibilityFocusDescription());
         if (reduced) {
             // first->mid is the instant navigation cut itself (train73:
             // firstMid=16.68, midLast=0.0); reduced motion means no
@@ -705,6 +714,146 @@ public class TrequoVideoInstrumentation extends Instrumentation {
                 fail("motion jump-cut (scale-0 behaviour?) seq=" + seq
                         + " firstMid=" + fm + " midLast=" + ml);
         }
+    }
+
+    // TalkBack focus-highlight hygiene (redfix87): train87 is
+    // the first run with TalkBack actually bound reaching the
+    // reduced sequence (train84/85 service=off, train86 motion
+    // failed at the dock injection first), and reduced-exhibit
+    // failed firstMid=0.0 exactly, midLast=0.774 -- frames 0
+    // and 160ms pixel-identical, then a small step change by
+    // 1200ms. Every app animator on the Learn surface is
+    // scale-gated (settlePage/settleCard/countFigure via
+    // cinematicOn, MaskRevealView/TypeCadence/HeroState via
+    // scaledMs, ClubPhotoStrip via motionAllowed), so at
+    // animator scale 0 nothing in the app moves after the cut;
+    // what moves is TalkBack's accessibility-focus highlight:
+    // showPage rebuilds body (removeAllViews), the previously
+    // focused node dies with it, and TalkBack's focus recovery
+    // lands the highlight border on a new node a few hundred
+    // ms after the presented frame -- a system overlay step
+    // change inside the capture window, measured as app
+    // motion. Pin accessibility focus to a dock cell before
+    // the sequences (and again before reduced, after the
+    // dock-shrink swipe): dock items are persistent chrome
+    // (updateNavigation recolours them in place, never
+    // rebuilds), so the highlight border stays pixel-static
+    // across every navigation and the frame diffs measure
+    // the app only. This strengthens the non-reduced floors
+    // too (border movement can no longer inflate them). No
+    // floor, ceiling, schedule or assert is changed; if the
+    // pin cannot land while a service is enabled the check
+    // fails closed naming the focus state instead of
+    // misattributing the overlay to the app.
+    private String accessibilityFocusDescription() {
+        try {
+            android.view.accessibility.AccessibilityNodeInfo root =
+                    getUiAutomation().getRootInActiveWindow();
+            if (root == null) return "none(no-root)";
+            android.view.accessibility.AccessibilityNodeInfo focused =
+                    root.findFocus(android.view.accessibility
+                            .AccessibilityNodeInfo.FOCUS_ACCESSIBILITY);
+            if (focused == null) return "none";
+            android.graphics.Rect b = new android.graphics.Rect();
+            focused.getBoundsInScreen(b);
+            String label = nodeLabel(focused);
+            return (label.length() > 32 ? label.substring(0, 32) : label)
+                    + "@" + b;
+        } catch (Throwable e) {
+            return "error(" + e.getClass().getSimpleName() + ")";
+        }
+    }
+
+    private void pinAccessibilityFocusToDock(String where) {
+        if (!accessibilityServiceEnabled()) {
+            logFlip("AUDIT-MOTION-FOCUS-PIN where=" + where
+                    + " pinned=false service=off");
+            return;
+        }
+        long end = SystemClock.uptimeMillis() + 5000;
+        String lastLabel = "";
+        android.graphics.Rect lastBounds = new android.graphics.Rect();
+        while (SystemClock.uptimeMillis() < end) {
+            android.view.accessibility.AccessibilityNodeInfo root =
+                    getUiAutomation().getRootInActiveWindow();
+            if (root != null) {
+                android.graphics.Rect rootBounds =
+                        new android.graphics.Rect();
+                root.getBoundsInScreen(rootBounds);
+                java.util.List<android.view.accessibility
+                        .AccessibilityNodeInfo> nodes =
+                        new java.util.ArrayList<>();
+                collectFocusable(root, nodes);
+                // Dock row only: bottom edge at the window
+                // bottom (within 5% of height), cell width at
+                // most a third of the window, deepest bottom
+                // then leftmost. Content peeking above the
+                // dock ends higher (and is wider) and is
+                // never chosen.
+                android.view.accessibility.AccessibilityNodeInfo dock =
+                        null;
+                android.graphics.Rect dockBounds =
+                        new android.graphics.Rect();
+                for (android.view.accessibility.AccessibilityNodeInfo n
+                        : nodes) {
+                    android.graphics.Rect b =
+                            new android.graphics.Rect();
+                    n.getBoundsInScreen(b);
+                    if (b.isEmpty() || nodeLabel(n).length() == 0) continue;
+                    if (b.bottom < rootBounds.bottom
+                            - rootBounds.height() / 20) continue;
+                    if (b.top < rootBounds.top
+                            + rootBounds.height() * 4 / 5) continue;
+                    if (b.width() > rootBounds.width() / 3) continue;
+                    if (dock == null || b.bottom > dockBounds.bottom
+                            || (b.bottom == dockBounds.bottom
+                                    && b.left < dockBounds.left)) {
+                        dock = n;
+                        dockBounds.set(b);
+                    }
+                }
+                if (dock != null) {
+                    lastLabel = nodeLabel(dock);
+                    lastBounds.set(dockBounds);
+                    dock.performAction(android.view.accessibility
+                            .AccessibilityNodeInfo
+                            .ACTION_ACCESSIBILITY_FOCUS);
+                    // Wait for the highlight to actually land on
+                    // the dock cell (bounds match; the label may
+                    // gain a selected suffix after navigation)
+                    // before any frame is captured.
+                    long pinEnd = Math.min(end,
+                            SystemClock.uptimeMillis() + 2000);
+                    while (SystemClock.uptimeMillis() < pinEnd) {
+                        android.view.accessibility.AccessibilityNodeInfo r =
+                                getUiAutomation()
+                                        .getRootInActiveWindow();
+                        android.view.accessibility.AccessibilityNodeInfo f =
+                                r == null ? null : r.findFocus(
+                                        android.view.accessibility
+                                                .AccessibilityNodeInfo
+                                                .FOCUS_ACCESSIBILITY);
+                        if (f != null) {
+                            android.graphics.Rect fb =
+                                    new android.graphics.Rect();
+                            f.getBoundsInScreen(fb);
+                            if (fb.equals(dockBounds)) {
+                                logFlip("AUDIT-MOTION-FOCUS-PIN where="
+                                        + where + " pinned=true label="
+                                        + lastLabel + " bounds="
+                                        + dockBounds);
+                                return;
+                            }
+                        }
+                        SystemClock.sleep(150);
+                    }
+                }
+            }
+            SystemClock.sleep(300);
+        }
+        infra("motion focus pin failed where=" + where
+                + " dockLabel=" + lastLabel + " dockBounds=" + lastBounds
+                + " focus=" + accessibilityFocusDescription());
     }
 
     // Chain-walk (check 15) view finders: by tag / contentDescription /
@@ -2016,6 +2165,12 @@ public class TrequoVideoInstrumentation extends Instrumentation {
                 clearSystemDialogs("motion");
                 setAnimScales("1");
                 go.accept("home"); SystemClock.sleep(1500);
+                // Focus-highlight pin (redfix87, see helper):
+                // TalkBack bound for the whole instrumentation
+                // since redfix85, so its focus-recovery border
+                // is inside every capture window unless focus
+                // sits on persistent dock chrome.
+                pinAccessibilityFocusToDock("motion");
                 warmRoute(go, "learn", "home");
                 assertMotionSeq("exhibit-reveal",
                         captureSeq("exhibit-reveal", () -> go.accept("learn")), false);
@@ -2044,6 +2199,11 @@ public class TrequoVideoInstrumentation extends Instrumentation {
                 }), false);
                 setAnimScales("0");
                 go.accept("home"); SystemClock.sleep(900);
+                // Re-pin after the dock-shrink swipe (redfix87):
+                // the swipe/scroll may have moved focus, and
+                // the reduced ceiling is the one the moving
+                // highlight breaks (train87 midLast=0.774).
+                pinAccessibilityFocusToDock("reduced");
                 assertMotionSeq("reduced-exhibit",
                         captureSeq("reduced-exhibit", () -> go.accept("learn")), true);
             } finally {

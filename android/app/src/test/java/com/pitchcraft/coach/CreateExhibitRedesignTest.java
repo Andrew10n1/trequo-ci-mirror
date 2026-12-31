@@ -1281,4 +1281,102 @@ public class CreateExhibitRedesignTest {
                 a.body.findViewWithTag("create-door-work")
                         != null);
     }
+
+    @Test
+    public void actionsHangTheirWorks() {
+        // Iteration 27: every Create icon action hangs the
+        // work its word names, EN+DE; order traps pinned
+        // (unlink before link, down before run, decision
+        // and open-Learn before lesson). No action falls
+        // back to a generic tile; no gold on the action;
+        // legacy iconAction stays glyph-only for other
+        // families.
+        String[][] cases = {
+                {"Find", "scanning"},
+                {"Finden", "scanning"},
+                {"Run", "speed"},
+                {"Starten", "speed"},
+                {"Unlink", "gap"},
+                {"L\u00f6sen", "gap"},
+                {"Link", "thirdman"},
+                {"Verkn\u00fcpfen", "thirdman"},
+                {"Up", "activation"},
+                {"Hoch", "activation"},
+                {"Down", "recovery"},
+                {"Runter", "recovery"},
+                {"Edit", "notebook"},
+                {"Bearbeiten", "notebook"},
+                {"Remove", "over"},
+                {"Entfernen", "over"},
+                {"Close", "closing"},
+                {"Schlie\u00dfen", "closing"},
+                {"Add", "drillnew"},
+                {"Hinzuf\u00fcgen", "drillnew"},
+                {"PDF", "notebook"},
+                {"Drill", "drillnew"},
+                {"\u00dcbung", "drillnew"},
+                {"Lesson", "journeylesson"},
+                {"Lektion", "journeylesson"},
+                {"Open the lesson", "journeylesson"},
+                {"Die Lektion \u00f6ffnen", "journeylesson"},
+                {"Open Learn to choose today's lesson",
+                        "library"},
+                {"Lernen \u00f6ffnen, um die heutige "
+                        + "Lektion zu w\u00e4hlen", "library"},
+                {"Review the decision in the lesson",
+                        "journeydecision"},
+                {"Die Entscheidung in der Lektion ansehen",
+                        "journeydecision"},
+                {"Go to the decision in the lesson",
+                        "journeydecision"},
+                {"Zur Entscheidung in der Lektion",
+                        "journeydecision"},
+        };
+        for (String[] c : cases) {
+            assertEquals(c[0], c[1],
+                    CreateBentoView.actionKind(c[0]));
+        }
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout action = CreateStudiosUi.exhibitIconAction(
+                c, SessionIcons.Kind.SEARCH, "Find",
+                "Find drills", () -> { });
+        View work = action.findViewWithTag("create-action-work");
+        assertTrue("action work present", work != null);
+        assertTrue("action work decorative",
+                work.getImportantForAccessibility()
+                        == View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        assertTrue("action work not a target",
+                !work.isClickable() && !work.isFocusable());
+        assertEquals("action work width", PremiumUi.dp(c, 84),
+                work.getLayoutParams().width);
+        assertEquals("action work height", PremiumUi.dp(c, 56),
+                work.getLayoutParams().height);
+        assertEquals("action work at rest", 0.8f,
+                work.getAlpha(), 0.001f);
+        assertTrue("action still one stop",
+                action.isClickable() && action.isFocusable());
+        assertEquals("Find drills",
+                String.valueOf(action.getContentDescription()));
+        // No gold on the action: arrow stays muted, gold
+        // once remains the room primary door's alone.
+        LinearLayout line = (LinearLayout) action.getChildAt(1);
+        TextView arrow = (TextView) line.getChildAt(
+                line.getChildCount() - 1);
+        assertEquals(TrequoTheme.TEXT_MUTED,
+                arrow.getCurrentTextColor());
+        // Legacy action for other families: glyph only.
+        LinearLayout legacy = CreateStudiosUi.iconAction(
+                c, SessionIcons.Kind.SEARCH, "Find",
+                "Find drills", () -> { });
+        assertTrue("legacy action workless",
+                legacy.findViewWithTag("create-action-work")
+                        == null);
+        // Rendered room: session actions hang works in the
+        // real scroll (add-chapter action always stands).
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("session");
+        assertTrue("session action work",
+                a.body.findViewWithTag("create-action-work")
+                        != null);
+    }
 }

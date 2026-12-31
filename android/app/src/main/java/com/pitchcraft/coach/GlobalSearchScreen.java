@@ -113,6 +113,12 @@ final class GlobalSearchScreen {
     private boolean landedSpecific;
     private boolean roomInputFocus;
     private View lastLanded;
+    /** Announcement owed by a settling wall (search26). */
+    private Runnable pendingAnnouncement;
+    private String pendingAnnouncementText;
+    private boolean quietRender;
+    private boolean speakNowOnce;
+    private boolean guidedSeen;
 
     private GlobalSearchScreen(MainActivity activity) {
         this.a = activity;
@@ -689,6 +695,57 @@ final class GlobalSearchScreen {
             default:
                 return KEYBOARD_KEEP;
         }
+    }
+
+    /** The room speaks once, when it settles (search26): focus,
+        sight and keyboard landed together (search23-25) but the
+        voice never settled. Every keystroke announced its
+        intermediate wall at once -- "1 result for p", "4 results
+        for pr" -- interrupting the writing echo a TalkBack
+        learner types by; the show-more threshold spoke twice
+        (the re-rendered results, then the threshold); and the
+        guided wall returning on clear or delete-to-empty spoke
+        not at all, the one wall change with no voice. One
+        speech grammar whole family: typing speaks once, after
+        the wall settles, and only the final wall is ever spoken
+        (submit flushes it at once); a deliberate tap -- concept,
+        clear, return, retry -- and every room change speak
+        immediately; the threshold's own re-render stays quiet
+        so its one announcement is the threshold; the guided
+        wall speaks on every return, never on first entry where
+        the cover headline already holds TalkBack focus; and a
+        pending word is cancelled when the learner leaves, so
+        no room speaks from behind the next one. No word,
+        height, handler, name, padding or gold changes, so the
+        <=25-word cover and DE whole-word fit at
+        411/320/XL/320-DE are untouched. Pure, pinned. */
+    static final int SPEAK_NOW = 0;
+    static final int SPEAK_SETTLED = 1;
+    static final int SPEAK_QUIET = 2;
+    static final long ANNOUNCE_SETTLE_MS = 600L;
+
+    static int speakFor(int action) {
+        switch (action) {
+            case ACTION_TYPING:
+                return SPEAK_SETTLED;
+            case ACTION_THRESHOLD:
+                return SPEAK_QUIET;
+            default:
+                return SPEAK_NOW;
+        }
+    }
+
+    /** Guided wall speaks on return, not on first entry. Pure. */
+    static boolean guidedSpeaks(boolean firstGuided) {
+        return !firstGuided;
+    }
+
+    /** Guided wall spoken on return: the counted ledger in
+        words, EN+DE, never silent English. Pure, pinned. */
+    static String guidedAnnouncement(int concepts, int recent,
+                                     boolean german) {
+        return ui(german, "Guided wall. ", "Gef\u00fchrte Wand. ")
+                + guidedLedgerLabel(concepts, recent, german);
     }
 
     /** Prove room spoken on entry: title, clock and option
@@ -1797,6 +1854,62 @@ final class GlobalSearchScreen {
         }
     }
 
+    /** Speak one wall announcement (search26): settled speech
+        replaces any pending word, so only the final wall of a
+        typing run is spoken; immediate speech cancels the
+        pending word; quiet renders never speak. A settled word
+        that finds the learner gone stays unspoken. */
+    private void speak(String text, int mode) {
+        cancelAnnouncement();
+        if (mode == SPEAK_QUIET || text == null
+                || text.trim().isEmpty() || results == null) {
+            return;
+        }
+        if (mode == SPEAK_SETTLED) {
+            pendingAnnouncementText = text;
+            pendingAnnouncement = () -> {
+                pendingAnnouncement = null;
+                pendingAnnouncementText = null;
+                if ("search".equals(a.page) && results != null) {
+                    TrequoA11y.announce(results, text);
+                }
+            };
+            handler.postDelayed(pendingAnnouncement,
+                    ANNOUNCE_SETTLE_MS);
+            return;
+        }
+        TrequoA11y.announce(results, text);
+    }
+
+    /** Wall speech from a render (search26): quiet under the
+        threshold, immediate for a deliberate tap, settled
+        while the writing line holds focus. */
+    private void speakWall(String text) {
+        int mode = quietRender ? speakFor(ACTION_THRESHOLD)
+                : speakNowOnce ? SPEAK_NOW
+                : field != null && field.isFocused()
+                        ? speakFor(ACTION_TYPING) : SPEAK_NOW;
+        speakNowOnce = false;
+        speak(text, mode);
+    }
+
+    private void cancelAnnouncement() {
+        if (pendingAnnouncement != null) {
+            handler.removeCallbacks(pendingAnnouncement);
+        }
+        pendingAnnouncement = null;
+        pendingAnnouncementText = null;
+    }
+
+    /** Submit flushes the settled word at once (search26). */
+    private void flushAnnouncement() {
+        String text = pendingAnnouncementText;
+        cancelAnnouncement();
+        if (text != null && results != null) {
+            TrequoA11y.announce(results, text);
+        }
+    }
+
     private void show() {
         a.body.removeAllViews();
         // Chrome-band threshold (search14): Back alone at the
@@ -1826,6 +1939,7 @@ final class GlobalSearchScreen {
         TrequoA11y.buttonRole(back);
         back.setContentDescription(ui("Back", "Zur\u00fcck"));
         back.setOnClickListener(v -> {
+            cancelAnnouncement();
             dismissKeyboard(ACTION_RETURN);
             a.goBackOr("learn");
         });
@@ -1917,6 +2031,7 @@ final class GlobalSearchScreen {
         field.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
         field.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                flushAnnouncement();
                 dismissKeyboard(ACTION_SUBMIT);
                 scrollRoom(ACTION_SUBMIT, results);
                 return true;
@@ -1941,6 +2056,7 @@ final class GlobalSearchScreen {
         clear.setContentDescription(clearLabel(german));
         clear.setVisibility(View.GONE);
         clear.setOnClickListener(v -> {
+            speakNowOnce = true;
             field.setText("");
             landFocus(field, true);
             scrollRoom(ACTION_CLEAR, results);
@@ -2009,10 +2125,10 @@ final class GlobalSearchScreen {
                     "search-plaque-headline"), false);
             scrollRoom(ACTION_ROOM, results);
         }
-        TrequoA11y.announce(results, stateAnnouncement(
+        speak(stateAnnouncement(
                 ui("Indexing the catalogue", "Katalog wird indexiert"),
                 ui("Lessons, drills, your notes and study matches.",
-                        "Lektionen, Übungen, deine Notizen und Studienmatches.")));
+                        "Lektionen, Übungen, deine Notizen und Studienmatches.")), SPEAK_NOW);
         if (building) {
             // Re-entry while another instance builds (audit C-03): poll for
             // the finished cache instead of stranding on "Indexing" while
@@ -2060,11 +2176,11 @@ final class GlobalSearchScreen {
                                 "search-plaque-headline"), false);
                         scrollRoom(ACTION_ROOM, results);
                     }
-                    TrequoA11y.announce(results, stateAnnouncement(
+                    speak(stateAnnouncement(
                             ui("Search could not be indexed",
                                     "Suche konnte nicht indexiert werden"),
                             ui("Your notes and progress are untouched.",
-                                    "Deine Notizen und dein Fortschritt sind unverändert.")));
+                                    "Deine Notizen und dein Fortschritt sind unverändert.")), SPEAK_NOW);
                     // Retry is a framed exit threshold, never a loose
                     // action under the error plaque.
                     LinearLayout retryFrame = a.column(a);
@@ -2160,7 +2276,9 @@ final class GlobalSearchScreen {
         roomCounter = 0;
         String query = rawQuery == null ? "" : rawQuery.trim();
         if (query.isEmpty()) {
-            renderGuided();
+            String guided = renderGuided();
+            if (guidedSpeaks(!guidedSeen)) speakWall(guided);
+            guidedSeen = true;
             hangWall(roomKind(true, true));
             finishRender(transfer, specific, a11yTransfer);
             return;
@@ -2207,7 +2325,7 @@ final class GlobalSearchScreen {
         hangWall(roomKind(false, false));
         // Results replace in place under the field; without this a TalkBack
         // user typing a query hears nothing change. Polite, focus stays put.
-        TrequoA11y.announce(results, resultsAnnouncement(hits.size(),
+        speakWall(resultsAnnouncement(hits.size(),
                 totals.size(), query, german));
         finishRender(transfer, specific, a11yTransfer);
     }
@@ -2274,7 +2392,7 @@ final class GlobalSearchScreen {
     }
 
     /** Stage 1 GUIDED: suggested concepts + recent searches, fading with search mastery. */
-    private void renderGuided() {
+    private String renderGuided() {
         int limit = GlobalSearchIndex.suggestionLimit(
                 a.store.getInt(KEY_SEARCH_COUNT, 0), a.store.getInt(KEY_PROVE_COUNT, 0));
         List<String> history = GlobalSearchIndex.decodeHistory(a.store.get(KEY_HISTORY, ""));
@@ -2316,6 +2434,8 @@ final class GlobalSearchScreen {
         }
         addWallEnd(wallEndGuidedLabel(guidedConcepts, history.size(),
                 german));
+        return guidedAnnouncement(guidedConcepts, history.size(),
+                german);
     }
 
     /** Empty state teaches instead of dead-ending: nearest concept + its lesson. */
@@ -2349,7 +2469,7 @@ final class GlobalSearchScreen {
         }
         addWallEnd(wallEndNomatchLabel(nearest != null, shown,
                 german));
-        TrequoA11y.announce(results, ui("Nothing matches ", "Nichts passt zu ") + query
+        speakWall(ui("Nothing matches ", "Nichts passt zu ") + query
                 + (nearest != null ? ui(". Nearest in the catalogue: ",
                         ". Am nächsten im Katalog: ") + nearest.title : ""));
     }
@@ -2475,6 +2595,7 @@ final class GlobalSearchScreen {
                         german)
                 : conceptDescription(index, total, label, german));
         row.setOnClickListener(v -> {
+            speakNowOnce = true;
             pendingLanding = landingFor(ACTION_CONCEPT);
             pendingInputFocus = row.isFocused();
             field.setText(query);
@@ -2503,11 +2624,13 @@ final class GlobalSearchScreen {
             pendingInputFocus = focusInsideWall();
             if (expanded) expandedKinds.remove(kind);
             else expandedKinds.add(kind);
+            quietRender = true;
             renderResults(query);
-            TrequoA11y.announce(results, thresholdDescription(
+            quietRender = false;
+            speak(thresholdDescription(
                     !expanded, total, Math.min(LIMIT_PER_KIND, total),
                     groupLabel(kind, german).toLowerCase(
-                            java.util.Locale.ROOT), german));
+                            java.util.Locale.ROOT), german), SPEAK_NOW);
         }, true);
         more.setTag("search-show-more");
         more.setSingleLine(false);
@@ -2812,6 +2935,7 @@ final class GlobalSearchScreen {
     }
 
     private void open(GlobalSearchIndex.Entry entry) {
+        cancelAnnouncement();
         dismissKeyboard(ACTION_RETURN);
         recordSearch(field.getText().toString());
         switch (entry.kind) {
@@ -2876,10 +3000,10 @@ final class GlobalSearchScreen {
                                     "\u201c \u2014 dann öffnet sich dieser Check mit der Lektion."));
             results.addView(lockedPlaque);
             settleRoom(lockedPlaque);
-            TrequoA11y.announce(results, stateAnnouncement(
+            speak(stateAnnouncement(
                     ui("Locked", "Gesperrt"),
                     ui("Finish ", "Beende zuerst ") + entry.unlockTitle
-                            + ui(" first.", " zuerst.")));
+                            + ui(" first.", " zuerst.")), SPEAK_NOW);
             focusRoomHeading(lockedPlaque.findViewWithTag(
                     "search-plaque-headline"));
             scrollRoom(ACTION_ROOM, results);
@@ -2896,10 +3020,10 @@ final class GlobalSearchScreen {
                                     + "zu beweisen. Öffne es und lerne es zuerst."));
             results.addView(noCheckPlaque);
             settleRoom(noCheckPlaque);
-            TrequoA11y.announce(results, stateAnnouncement(
+            speak(stateAnnouncement(
                     ui("No check yet", "Noch kein Check"),
                     ui("Open it and learn it first.",
-                            "Öffne es und lerne es zuerst.")));
+                            "Öffne es und lerne es zuerst.")), SPEAK_NOW);
             focusRoomHeading(noCheckPlaque.findViewWithTag(
                     "search-plaque-headline"));
             scrollRoom(ACTION_ROOM, results);
@@ -3014,8 +3138,8 @@ final class GlobalSearchScreen {
         proveWallEnd = addWallEnd(wallEndProveLabel(german));
         settleRoom(proveWallEnd, staggerMs(check.options.size() + 1));
         settleRoom(questionFrame);
-        TrequoA11y.announce(results, proveAnnouncement(
-                entry.title, check.options.size(), german));
+        speak(proveAnnouncement(
+                entry.title, check.options.size(), german), SPEAK_NOW);
         focusRoomHeading(question);
         scrollRoom(ACTION_ROOM, results);
         int[] remaining = {PROVE_SECONDS};
@@ -3182,6 +3306,7 @@ final class GlobalSearchScreen {
         nextReview.setTag("search-verdict-next");
         verdictCol.addView(nextReview);
         results.addView(verdictFrame);
+        cancelAnnouncement();
         TrequoA11y.punctuate(verdictFrame, TrequoA11y.Moment.REVEAL,
                 verdictAnnouncement(choice, correct,
                         check.correct >= 0
@@ -3194,6 +3319,7 @@ final class GlobalSearchScreen {
         recordProve(check.lessonId, correct);
         addOpenBackRow(ui("Open the lesson", "Lektion \u00f6ffnen"),
                 () -> {
+                    cancelAnnouncement();
                     dismissKeyboard(ACTION_RETURN);
                     a.learn.openLesson(check.lessonId);
                 }, query);

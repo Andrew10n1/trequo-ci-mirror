@@ -319,9 +319,10 @@ final class HomeExhibit {
     /** Words in a visible string; punctuation-only
      *  tokens (the plaque separator) do not count. Pure. */
     static int wordCount(String s) {
-        if (s == null) return 0;
+        String words = cleanWords(s);
+        if (words.isEmpty()) return 0;
         int n = 0;
-        for (String w : s.trim().split("\\s+")) {
+        for (String w : words.split("\\s+")) {
             if (w.matches(".*[\\p{L}\\p{N}].*")) n++;
         }
         return n;
@@ -391,10 +392,10 @@ final class HomeExhibit {
     static String heroCaption(String title, String headline,
                               String plaque, boolean german) {
         int budget = captionWordBudget(headline, plaque);
-        if (title == null || title.trim().isEmpty()) {
+        String t = cleanWords(title);
+        if (t.isEmpty()) {
             return absenceCaptionWithin(budget, german);
         }
-        String t = title.trim();
         if (wordCount(t) <= budget) return t;
         for (String sep : new String[]{": ", ", ",
                 " \u2014 ", " - "}) {
@@ -528,7 +529,8 @@ final class HomeExhibit {
     /** Caption line budget: two lines in the room, three
      *  where narrow/XL type needs the third whole line. Pure. */
     static int captionMaxLines(int widthDp, float fontScale) {
-        return (widthDp > 0 && widthDp < 360) || fontScale > 1.15f
+        return (widthDp > 0 && widthDp < 360)
+                || safeFontScale(fontScale) > 1.15f
                 ? 3 : 2;
     }
 
@@ -538,13 +540,14 @@ final class HomeExhibit {
      *  counts its full width, never a mid-word break. Pure. */
     static int estimatedLines(String text, int measureDp,
                               int sp, float fontScale) {
-        if (text == null || text.trim().isEmpty()) return 0;
-        float fs = fontScale <= 0f ? 1f : fontScale;
+        String words = cleanWords(text);
+        if (words.isEmpty()) return 0;
+        float fs = safeFontScale(fontScale);
         float glyph = Math.max(1f, 0.5f * sp * fs);
         float measure = Math.max(glyph, measureDp);
         int lines = 1;
         float used = 0f;
-        for (String w : text.trim().split("\\s+")) {
+        for (String w : words.split("\\s+")) {
             float word = w.length() * glyph;
             float need = used == 0f ? word : used + glyph + word;
             if (need <= measure) {
@@ -569,10 +572,10 @@ final class HomeExhibit {
                               String plaque, boolean german,
                               int widthDp, float fontScale) {
         int budget = captionWordBudget(headline, plaque);
-        if (title == null || title.trim().isEmpty()) {
+        String t = cleanWords(title);
+        if (t.isEmpty()) {
             return absenceCaptionWithin(budget, german);
         }
-        String t = title.trim();
         int measure = Math.max(80, widthDp - 40 - MEASURE_DP);
         int maxLines = captionMaxLines(widthDp, fontScale);
         if (wordCount(t) <= budget && estimatedLines(t,
@@ -603,14 +606,17 @@ final class HomeExhibit {
                                   float fontScale) {
         int est = estimatedLines(label,
                 Math.max(80, widthDp - 40), PLAQUE_SP, fontScale);
+        // Redesign28: reserve every estimated line --
+        // the 4-line cap under-reserved a long label at
+        // 320-DE/XL and the plaque grew over the caption.
         return Math.max(plaqueLabelMaxLines(widthDp, fontScale),
-                Math.min(4, est));
+                est);
     }
 
     /** One plaque line at the real font scale, leading
      *  included -- the fixed 24dp under-reserved XL. Pure. */
     static int plaqueLineDp(float fontScale) {
-        float fs = fontScale <= 0f ? 1f : fontScale;
+        float fs = safeFontScale(fontScale);
         return (int) Math.ceil((PLAQUE_SP
                 + leadingExtraDp(PLAQUE_SP)) * fs);
     }
@@ -632,14 +638,17 @@ final class HomeExhibit {
     static float headlineFitSp(String headline, int widthDp,
                                float fontScale, float baseSp) {
         if (headline == null || widthDp <= 0) return baseSp;
-        float fs = fontScale <= 0f ? 1f : fontScale;
+        float fs = safeFontScale(fontScale);
         int longest = 0;
-        for (String w : headline.trim().split("\\s+")) {
+        for (String w : cleanWords(headline).split("\\s+")) {
             longest = Math.max(longest, w.length());
         }
         if (longest == 0) return baseSp;
         float fit = (widthDp - 40) / (0.5f * longest * fs);
-        return Math.max(24f, Math.min(baseSp, fit));
+        // Redesign28: the 24sp floor broke a long DE
+        // compound wider than the measure mid-word at
+        // 320/XL; shrink the type, never break the word.
+        return Math.max(12f, Math.min(baseSp, fit));
     }
 
     /** Hero motion movement by pose (redesign23: every
@@ -837,6 +846,24 @@ final class HomeExhibit {
                 && !cleanWords(words).isEmpty();
     }
 
+    // Redesign28 (whole family, visible door = spoken
+    // door, no null work, measure absolute): redesign27
+    // made the ceiling absolute, but a literal "null"
+    // title still posed as titled work (hero settled,
+    // caption and room 01 hung the word), edge null
+    // parts ("null: X") survived every builder, five
+    // factories hung doors sighted eyes could not see
+    // (blank label GONE yet clickable, hero hairline
+    // over a void), numerals hung raw, the headline
+    // 24sp floor broke a long DE compound mid-word at
+    // 320/XL, the plaque reserve capped at four lines,
+    // and a non-finite font scale poisoned every
+    // measure. Now titled() is the one work test,
+    // visibleDoor() the one door test, and every
+    // measure runs on safeFontScale. Gold stays the
+    // hero frame hairline only; no words added above
+    // the fold, EN+DE whole.
+
     // Redesign26 (whole family, no unnamed door anywhere,
     // no spoken null, no invented count): redesign25
     // guarded plaque/index/caption/hero doors, but
@@ -858,9 +885,54 @@ final class HomeExhibit {
     static String cleanWords(String s) {
         if (s == null) return "";
         String words = s.trim().replaceAll("\\s+", " ");
-        // Redesign27: the literal a null concatenation
-        // leaves behind is no words at all.
-        return "null".equals(words) ? "" : words;
+        // Redesign27/28: the literal a null concatenation
+        // leaves behind is no words at all -- whole, or
+        // as an edge part joined by the builders' own
+        // separators ("null: X", "X \u00B7 null"). A plain
+        // space edge is kept: it may be a real title.
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            if ("null".equals(words)) return "";
+            for (String sep : new String[]{": ", " \u00B7 ",
+                    " \u2014 "}) {
+                if (words.startsWith("null" + sep)) {
+                    words = words.substring(4 + sep.length())
+                            .trim();
+                    changed = true;
+                }
+                if (words.endsWith(sep + "null")) {
+                    words = words.substring(0, words.length()
+                            - sep.length() - 4).trim();
+                    changed = true;
+                }
+            }
+        }
+        return words;
+    }
+
+    /** Real titled work: words exist once the literal
+     *  null a concatenation leaves is dropped. Pure. */
+    static boolean titled(String s) {
+        return !cleanWords(s).isEmpty();
+    }
+
+    /** Font scale the measure can trust: a missing or
+     *  non-finite scale is 1.0, never an infinite
+     *  reserve or a NaN line count. Pure. */
+    static float safeFontScale(float fontScale) {
+        return Float.isNaN(fontScale)
+                || Float.isInfinite(fontScale)
+                || fontScale <= 0f ? 1f : fontScale;
+    }
+
+    /** A door sighted eyes can see and TalkBack can
+     *  name: visible words AND spoken words AND an
+     *  action -- never an invisible clickable, never
+     *  a hairline over a void. Pure. */
+    static boolean visibleDoor(String visible, String cd,
+                               Runnable action) {
+        return titled(visible) && namedDoor(cd, action);
     }
 
     /** Visible words: trimmed, literal "null" dropped,
@@ -869,7 +941,15 @@ final class HomeExhibit {
     static String visibleWords(String s) {
         if (s == null) return "";
         String words = s.trim();
-        return "null".equals(words) ? "" : words;
+        if ("null".equals(words)) return "";
+        // Redesign28: edge null parts joined by a
+        // builder separator hang no word; intentional
+        // line breaks in the copy itself are kept.
+        words = words.replaceFirst(
+                "^null\\s*[:\\u00B7\\u2014]\\s*", "");
+        words = words.replaceFirst(
+                "\\s*[:\\u00B7\\u2014]\\s*null$", "");
+        return "null".equals(words.trim()) ? "" : words;
     }
 
     /** Fallback needed when the photo resource is
@@ -1067,10 +1147,8 @@ final class HomeExhibit {
      *  over a self-drawing rule. Pure. */
     static String mastheadLine(String issueLine,
                                String eyebrow) {
-        String issue = issueLine == null ? ""
-                : issueLine.trim();
-        String eye = eyebrow == null ? ""
-                : eyebrow.trim();
+        String issue = cleanWords(issueLine);
+        String eye = cleanWords(eyebrow);
         if (issue.isEmpty()) return eye;
         if (eye.isEmpty()) return issue;
         return issue + " \u00B7 " + eye;
@@ -1407,9 +1485,11 @@ final class HomeExhibit {
     /** Route entry detail: the next-step clause after
      *  the lane name, whole EN+DE. Pure. */
     static String routeDetail(String next) {
-        if (next == null) return "";
-        int dash = next.indexOf(" \u2014 ");
-        return dash > 0 ? next.substring(dash + 3) : next;
+        String words = cleanWords(next);
+        int dash = words.indexOf(" \u2014 ");
+        return dash > 0
+                ? cleanWords(words.substring(dash + 3))
+                : words;
     }
 
     /** Environment door title, EN+DE. Pure. */
@@ -1476,7 +1556,7 @@ final class HomeExhibit {
     static int loadCellSp(int widthDp, float fontScale,
                           int labelLength) {
         int cell = loadCellWidthDp(widthDp);
-        float fs = fontScale <= 0f ? 1f : fontScale;
+        float fs = safeFontScale(fontScale);
         int len = Math.max(1, labelLength);
         int fit = (int) Math.floor(cell / (0.5f * len * fs));
         return Math.max(12, Math.min(WALL_LABEL_SP, fit));
@@ -1506,7 +1586,7 @@ final class HomeExhibit {
     static int footerCaptionSp(int widthDp, float fontScale,
                                int labelLength) {
         int cell = footerCaptionWidthDp(widthDp);
-        float fs = fontScale <= 0f ? 1f : fontScale;
+        float fs = safeFontScale(fontScale);
         int len = Math.max(1, labelLength);
         int fit = (int) Math.floor(cell / (0.5f * len * fs));
         return Math.max(12, Math.min(FOOTER_CAPTION_MAX_SP,
@@ -1660,7 +1740,8 @@ final class HomeExhibit {
      *  whole; at 320dp or XL text it wraps to two whole lines
      *  instead of autoshrinking below the type floor. Pure. */
     static int plaqueLabelMaxLines(int widthDp, float fontScale) {
-        return (widthDp > 0 && widthDp < 360) || fontScale > 1.15f
+        return (widthDp > 0 && widthDp < 360)
+                || safeFontScale(fontScale) > 1.15f
                 ? 2 : 1;
     }
 
@@ -1693,7 +1774,7 @@ final class HomeExhibit {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setPadding(0, PremiumUi.dp(c, HEAD_PAD_DP), 0, 0);
         TextView num = new TextView(c);
-        num.setText(numeral);
+        num.setText(cleanWords(numeral));
         num.setTextSize(NUMERAL_SP);
         voice(num);
         num.setTextColor(INK_NUMERAL);
@@ -1853,12 +1934,12 @@ final class HomeExhibit {
         // Redesign19/26: pin/skip is a toggle -- checkable
         // semantics, state word in the label stays; an
         // unnamed cell is words, never a crashing door.
-        if (namedDoor(cd, action)) {
+        if (visibleDoor(label, cd, action)) {
             t.setClickable(true);
             TrequoA11y.checkableRole(t, false,
                     () -> selected);
             t.setFocusable(true);
-            t.setContentDescription(cd.trim());
+            t.setContentDescription(cleanWords(cd));
             t.setOnClickListener(v -> action.run());
             TrequoTheme.pressFeedback(t);
         }
@@ -1892,7 +1973,7 @@ final class HomeExhibit {
             t.setClickable(true);
             TrequoA11y.buttonRole(t);
             t.setFocusable(true);
-            t.setContentDescription(label.trim());
+            t.setContentDescription(cleanWords(label));
             t.setOnClickListener(v -> action.run());
             TrequoTheme.pressFeedback(t);
         }
@@ -1928,7 +2009,7 @@ final class HomeExhibit {
                 PremiumUi.dp(c, MEASURE_DP),
                 PremiumUi.dp(c, COPY_GAP_DP));
         TextView num = new TextView(c);
-        num.setText(numeral);
+        num.setText(cleanWords(numeral));
         num.setTextSize(NUMERAL_SP);
         voice(num);
         num.setTextColor(INK_NUMERAL);
@@ -1997,7 +2078,7 @@ final class HomeExhibit {
         row.setPadding(0, PremiumUi.dp(c, PLAQUE_PAD_DP), 0,
                 PremiumUi.dp(c, PLAQUE_PAD_DP));
         TextView num = new TextView(c);
-        num.setText(numeral);
+        num.setText(cleanWords(numeral));
         num.setTextSize(NUMERAL_SP);
         voice(num);
         num.setTextColor(INK_NUMERAL);
@@ -2034,12 +2115,12 @@ final class HomeExhibit {
             copy.addView(d);
         }
         row.addView(copy, new LinearLayout.LayoutParams(0, -2, 1f));
-        // Redesign25: named door only (see plaque).
-        if (namedDoor(cd, action)) {
+        // Redesign25/28: named AND visible door only.
+        if (visibleDoor(doorWords(title, detail), cd, action)) {
             row.setClickable(true);
             TrequoA11y.buttonRole(row);
             row.setFocusable(true);
-            row.setContentDescription(cd.trim());
+            row.setContentDescription(cleanWords(cd));
             row.setOnClickListener(v -> action.run());
             TrequoTheme.pressFeedback(row);
         }
@@ -2085,7 +2166,7 @@ final class HomeExhibit {
                 PremiumUi.dp(c, FOOTER_CELL_PAD_DP),
                 PremiumUi.dp(c, PLAQUE_PAD_DP));
         TextView num = new TextView(c);
-        num.setText(numeral);
+        num.setText(cleanWords(numeral));
         num.setTextSize(NUMERAL_SP);
         voice(num);
         num.setTextColor(INK_NUMERAL);
@@ -2121,7 +2202,7 @@ final class HomeExhibit {
             cell.setClickable(true);
             TrequoA11y.buttonRole(cell);
             cell.setFocusable(true);
-            cell.setContentDescription(label.trim());
+            cell.setContentDescription(cleanWords(label));
             cell.setOnClickListener(v -> action.run());
             TrequoTheme.pressFeedback(cell);
         }
@@ -2144,7 +2225,7 @@ final class HomeExhibit {
         cover.setMinimumHeight(PremiumUi.dp(c,
                 COVER_PLAQUE_MIN_DP));
         TextView num = new TextView(c);
-        num.setText(numeral);
+        num.setText(cleanWords(numeral));
         num.setTextSize(NUMERAL_SP);
         voice(num);
         num.setTextColor(INK_NUMERAL);
@@ -2201,9 +2282,10 @@ final class HomeExhibit {
         }
         cover.addView(copy,
                 new LinearLayout.LayoutParams(0, -2, 1f));
-        // Redesign26: named door only (see plaque).
-        if (namedDoor(cd, action)) {
-            cover.setContentDescription(cd.trim());
+        // Redesign26/28: named AND visible door only.
+        if (visibleDoor(doorWords(doorWords(meta, title),
+                        subtitle), cd, action)) {
+            cover.setContentDescription(cleanWords(cd));
             cover.setClickable(true);
             TrequoA11y.buttonRole(cover);
             cover.setFocusable(true);
@@ -2275,12 +2357,13 @@ final class HomeExhibit {
                 PremiumUi.dp(c, PLAQUE_PAD_DP),
                 PremiumUi.dp(c, MEASURE_DP),
                 PremiumUi.dp(c, PLAQUE_PAD_DP));
-        // Redesign25: named door only (see plaque).
-        if (namedDoor(cd, action)) {
+        // Redesign25/28: named AND visible door only --
+        // a blank label hung GONE yet clickable.
+        if (visibleDoor(label, cd, action)) {
             t.setClickable(true);
             TrequoA11y.buttonRole(t);
             t.setFocusable(true);
-            t.setContentDescription(cd.trim());
+            t.setContentDescription(cleanWords(cd));
             t.setOnClickListener(v -> action.run());
             TrequoTheme.pressFeedback(t);
         }
@@ -2364,13 +2447,13 @@ final class HomeExhibit {
         row.addView(words,
                 new LinearLayout.LayoutParams(0, -2, 1f));
         go.addView(row);
-        // Redesign25: named door only (see plaque);
+        // Redesign25/28: named AND visible door only;
         // the hero door always carries its label.
-        if (namedDoor(cd, action)) {
+        if (visibleDoor(label, cd, action)) {
             go.setClickable(true);
             TrequoA11y.buttonRole(go);
             go.setFocusable(true);
-            go.setContentDescription(cd.trim());
+            go.setContentDescription(cleanWords(cd));
             go.setOnClickListener(v -> action.run());
             TrequoTheme.pressFeedback(go);
         }
@@ -2400,9 +2483,9 @@ final class HomeExhibit {
     static EditText loadInput(Context c, String hint) {
         EditText t = new EditText(c);
         t.setTag("home-load-input");
-        t.setHint(visibleWords(hint));
-        if (!visibleWords(hint).isEmpty())
-            t.setContentDescription(visibleWords(hint));
+        t.setHint(cleanWords(hint));
+        if (titled(hint))
+            t.setContentDescription(cleanWords(hint));
         t.setTextSize(PLAQUE_SP);
         voice(t);
         t.setTextColor(INK_TITLE);

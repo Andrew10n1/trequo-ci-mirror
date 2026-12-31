@@ -682,8 +682,15 @@ final class TacticalBoardScreen {
             a.toast(a.getString(R.string.coaching_board_template_none));
             return;
         }
+        // german-residual6: choice words localise; the
+        // canonical template key still selects the template.
+        java.util.List<String> labels = new java.util.ArrayList<>();
+        for (String name : names) {
+            labels.add(TacticalBoardTools.boardTemplateLabel(
+                    name, AppLanguage.german(a)));
+        }
         ActivityStage.choiceSheet(a, a.getString(R.string.coaching_board_template),
-                names, null, which -> {
+                labels, null, which -> {
                     JSONArray template = templates.optJSONArray(names.get(which));
                     if (template == null) {
                         a.toast(a.getString(R.string.coaching_board_template_none));
@@ -1260,7 +1267,9 @@ final class TacticalBoardScreen {
                 + (AppLanguage.german(a) ? " von " : " of ")
                 + board.phaseCount()
                 + (storedName.isEmpty() || defaultName
-                        ? "" : " \u00b7 " + storedName);
+                        ? "" : " \u00b7 " + TacticalBoardTools
+                                .boardTemplatePhaseLabel(storedName,
+                                        AppLanguage.german(a)));
     }
 
     /** Repaint strip selection in place (board25): the
@@ -1485,7 +1494,8 @@ final class TacticalBoardScreen {
                 + (german ? " von " : " of ")
                 + board.phaseCount()
                 + (phaseName.isEmpty() || defaultName ? ""
-                        : " \u00b7 " + phaseName);
+                        : " \u00b7 " + TacticalBoardTools
+                                .boardTemplatePhaseLabel(phaseName, german));
         if (!pose.equals(phaseCaption.getText().toString())) {
             phaseCaption.setText(pose);
         }

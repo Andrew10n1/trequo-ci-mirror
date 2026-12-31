@@ -1100,4 +1100,98 @@ public class HomeExhibitRedesignTest {
         assertEquals(15, HomeExhibit.ROOM_COUNT);
         assertEquals(0, HomeExhibit.PLAQUE_RADIUS_DP);
     }
+
+    @Test public void redesign28VisibleDoorNoNullWorkPins() {
+        // Literal null is no work, whole or edge-joined;
+        // a plain-space title is kept whole.
+        assertFalse(HomeExhibit.titled("null"));
+        assertFalse(HomeExhibit.titled(" null "));
+        assertTrue(HomeExhibit.titled("Pressing"));
+        assertEquals("Pressing",
+                HomeExhibit.cleanWords("null: Pressing"));
+        assertEquals("Pressing",
+                HomeExhibit.cleanWords("Pressing \u00B7 null"));
+        assertEquals("null hypothesis",
+                HomeExhibit.cleanWords("null hypothesis"));
+        assertEquals("", HomeExhibit.visibleWords("null"));
+        assertEquals("Pressing",
+                HomeExhibit.visibleWords(
+                        "null \u2014 Pressing"));
+        assertEquals(0, HomeExhibit.wordCount("null"));
+        // Hero caption never hangs the word null; an
+        // absence is named instead, EN+DE.
+        assertTrue(HomeExhibit.heroCaption("null",
+                "See the game.", "Open session", false)
+                .contains("No session"));
+        assertTrue(HomeExhibit.heroCaption(
+                "null: Pressing", "See the game.",
+                "Start session", false).equals("Pressing"));
+        assertEquals("Eyebrow",
+                HomeExhibit.mastheadLine("null", "Eyebrow"));
+        assertEquals("Pressing",
+                HomeExhibit.routeDetail(
+                        "Lane \u2014 Pressing"));
+        assertEquals("", HomeExhibit.routeDetail("null"));
+        // Orbit: null topic is no door, headline not void.
+        assertEquals("", MockHome.orbitLabel("null", true));
+        assertEquals(MockHome.INITIAL_HEADLINE,
+                MockHome.orbitHeadline("null", false));
+        // Visible door = spoken door + action.
+        assertTrue(HomeExhibit.visibleDoor(
+                "Pressing", "Pressing", () -> { }));
+        assertFalse(HomeExhibit.visibleDoor(
+                "", "Pressing", () -> { }));
+        assertFalse(HomeExhibit.visibleDoor(
+                "null", "Pressing", () -> { }));
+        assertFalse(HomeExhibit.visibleDoor(
+                "Pressing", "", () -> { }));
+        assertFalse(HomeExhibit.visibleDoor(
+                "Pressing", "Pressing", null));
+        // Measure absolute: non-finite scale is 1.0,
+        // plaque reserve uncapped, long DE compound
+        // fits whole below the old 24sp floor.
+        assertEquals(1f, HomeExhibit.safeFontScale(
+                Float.NaN), 0.001f);
+        assertEquals(1f, HomeExhibit.safeFontScale(
+                Float.POSITIVE_INFINITY), 0.001f);
+        assertEquals(HomeExhibit.plaqueLineDp(1f),
+                HomeExhibit.plaqueLineDp(Float.NaN));
+        String longLabel = "Einheit starten und die"
+                + " naechste Spielsituation gemeinsam"
+                + " vorbereiten heute";
+        assertTrue(HomeExhibit.plaqueReserveLines(
+                longLabel, 320, 1.3f) > 4);
+        String compound =
+                "Spielverstaendnisentwicklung";
+        float fit = HomeExhibit.headlineFitSp(
+                compound, 320, 1.3f, 52f);
+        assertTrue(0.5f * compound.length() * fit * 1.3f
+                <= 320 - 40 + 1f);
+        // 411 / 320 / XL / 320-DE: ceiling + doors.
+        int[] widths = {411, 320, 411, 320};
+        float[] scales = {1f, 1f, 1.3f, 1.3f};
+        for (int i = 0; i < widths.length; i++) {
+            boolean de = i == 3;
+            String headline = HomeExhibit.heroHeadline(
+                    de ? "Sieh das Spiel."
+                            : "See the game.", de);
+            String plaque = HomeExhibit.heroPlaqueWithin(
+                    HomeExhibit.heroPlaqueLabel(de, true, 0,
+                            ""), headline, de, true);
+            String caption = HomeExhibit.heroCaption(
+                    "null", headline, plaque, de,
+                    widths[i], scales[i]);
+            assertTrue(HomeExhibit.aboveFoldWords(
+                    headline, caption, plaque) <= 25);
+            assertTrue(HomeExhibit.plaqueReserveLines(
+                    plaque, widths[i], scales[i]) >= 1);
+            assertTrue(HomeExhibit.headlineFitSp(
+                    headline, widths[i], scales[i], 52f)
+                    >= 24f);
+            assertTrue(HomeExhibit.PLAQUE_MIN_DP >= 48);
+            assertTrue(HomeExhibit.HERO_PLAQUE_MIN_DP >= 48);
+        }
+        assertEquals(15, HomeExhibit.ROOM_COUNT);
+        assertEquals(0, HomeExhibit.PLAQUE_RADIUS_DP);
+    }
 }

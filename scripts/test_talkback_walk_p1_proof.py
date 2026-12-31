@@ -53,7 +53,20 @@ class TalkBackWalkP1ProofTest(unittest.TestCase):
                   'clearSystemDialogs("traversal-prep")',
                   'clearSystemDialogs("motion")',
                   'clearSystemDialogs("motion-dock")',
-                  'clearSystemDialogs("chain-talkback")'):
+                  'clearSystemDialogs("chain-talkback")',
+                  # Redfix87: TalkBack bound reaching reduced
+                  # motion moved its focus-recovery highlight
+                  # inside the capture window (firstMid=0.0,
+                  # midLast=0.774); focus must be pinned to
+                  # persistent dock chrome before the motion
+                  # sequences and again before reduced, and
+                  # the assert log must name interval diffs +
+                  # end focus. Floors/ceiling unchanged.
+                  'pinAccessibilityFocusToDock("motion")',
+                  'pinAccessibilityFocusToDock("reduced")',
+                  "AUDIT-MOTION-FOCUS-PIN",
+                  "accessibilityFocusDescription",
+                  "intervals="):
             self.assertIn(m, src)
         sh = read("scripts/talkback-emulator.sh")
         for m in ("enabled_accessibility_services","com.google.android.marvin.talkback",

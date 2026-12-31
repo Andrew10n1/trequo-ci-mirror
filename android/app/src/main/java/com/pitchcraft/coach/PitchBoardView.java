@@ -408,7 +408,9 @@ final class PitchBoardView extends View {
         SmartScenarioEngine.Phase authored = SmartScenarioData.authoredPhase(match.template, phaseIndex);
         SmartScenarioEngine.Evaluation evaluation = SmartScenarioEngine.evaluate(authored, SmartScenarioData.boardPhase(current(), phaseIndex));
         StringBuilder b = new StringBuilder();
-        b.append("Matched authored template: ").append(match.template.name)
+        b.append("Matched authored template: ").append(
+                TacticalBoardTools.boardTemplateLabel(match.template.name,
+                        AppLanguage.german(getContext())))
                 .append(". Shared themes: ").append(String.join(", ", match.sharedTags)).append('.');
         for (String line : evaluation.lines) b.append('\n').append(line);
         return b.toString();

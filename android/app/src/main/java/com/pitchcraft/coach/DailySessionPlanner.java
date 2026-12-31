@@ -475,7 +475,11 @@ final class DailySessionPlanner {
                 && chain.revisionAt <= chain.evidenceAt;
         if (!clearEvidence) {
             boolean german = AnalysisConfidence.german();
-            return new String[]{chain.route(), chain.title(german), chain.why(german)};
+            // Daily slot teaches, not only points (content-next87):
+            // why (with the coach's own note carried forward at the
+            // principle station) plus the station self-check.
+            return new String[]{chain.route(), chain.title(german),
+                    chain.why(german) + " " + chain.check(german)};
         }
         try {
             int events = new JSONArray(store.get("match.events", "[]")).length();

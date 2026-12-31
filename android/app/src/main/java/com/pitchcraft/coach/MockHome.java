@@ -220,8 +220,9 @@ final class MockHome {
     /** Headline sp by width/font scale (rp-320-home). Pure. */
     static float headlineSp(int widthDp, float fontScale) {
         float sp = HeroState.DISPLAY_SP;
+        float fs = HomeExhibit.safeFontScale(fontScale);
         if (widthDp > 0 && widthDp < 390) sp *= widthDp / 390f;
-        if (fontScale > 1f) sp /= (float) Math.sqrt(fontScale);
+        if (fs > 1f) sp /= (float) Math.sqrt(fs);
         return Math.max(30f, sp);
     }
 
@@ -312,19 +313,20 @@ final class MockHome {
     /** Honest thumb label: a non-current thumb swaps the hero topic in
      *  place, the current thumb starts the session. Pure. */
     static String orbitLabel(String title, boolean current) {
-        // Redesign26: an untitled topic is no door.
-        if (title == null || title.trim().isEmpty())
-            return "";
-        return "Session topic: " + title.trim() + (current
+        // Redesign26/28: an untitled (or literal-null)
+        // topic is no door.
+        String words = HomeExhibit.cleanWords(title);
+        if (words.isEmpty()) return "";
+        return "Session topic: " + words + (current
                 ? ", current hero topic. Start session" : ". Show in hero");
     }
     /** Orbit thumb label in the device language (hero strings). */
     static String orbitLabel(Context c, String title, boolean current) {
-        if (title == null || title.trim().isEmpty())
-            return "";
+        String words = HomeExhibit.cleanWords(title);
+        if (words.isEmpty()) return "";
         return c.getString(current ? R.string.hero_home_orbit_cd_current
                 : R.string.hero_home_orbit_cd_other,
-                title.trim());
+                words);
     }
 
     /** Visible topic label beside an orbit disc / on a rail poster: the
@@ -385,10 +387,9 @@ final class MockHome {
 
     /** Orbit headline with the opening headline in the device language. */
     static String orbitHeadline(String topicTitle, boolean initialTopic, String initialHeadline) {
-        String initial = initialHeadline == null ? ""
-                : initialHeadline.trim();
-        String topic = topicTitle == null ? ""
-                : topicTitle.trim();
+        String initial = HomeExhibit.cleanWords(
+                initialHeadline);
+        String topic = HomeExhibit.cleanWords(topicTitle);
         // Redesign26: never a void headline.
         if (initialTopic)
             return initial.isEmpty()
@@ -453,8 +454,8 @@ final class MockHome {
         DailySession.Item lead = null;
         if (plan != null) {
             for (DailySession.Item it : plan) {
-                if (it != null && it.title != null
-                        && !it.title.trim().isEmpty()) {
+                if (it != null
+                        && HomeExhibit.titled(it.title)) {
                     lead = it;
                     break;
                 }
@@ -619,9 +620,9 @@ final class MockHome {
         // Redesign20: no invented topic over an empty
         // plan; the visible caption is budgeted to the
         // 25-word ceiling, full title spoken below.
-        String fullTitle = lead != null && lead.title != null
-                && !lead.title.trim().isEmpty()
-                ? localRowTitle(a, lead).trim() : "";
+        String fullTitle = lead != null
+                ? HomeExhibit.cleanWords(
+                        localRowTitle(a, lead)) : "";
         // Redesign25: the budget is read once, so hero
         // plaque and room 01 can never disagree, and an
         // unproven budget names the door without minutes
@@ -778,8 +779,8 @@ final class MockHome {
                 new java.util.ArrayList<>();
         if (plan != null) {
             for (DailySession.Item it : plan) {
-                if (it != null && it.title != null
-                        && !it.title.trim().isEmpty()) {
+                if (it != null
+                        && HomeExhibit.titled(it.title)) {
                     titled.add(it);
                 }
             }
@@ -860,8 +861,10 @@ final class MockHome {
      *  labels via the fixed map; silent English rows at 320-DE
      *  were a section-D hard fail (proof matrix 2026-12-28). */
     private static String localRowTitle(MainActivity a, DailySession.Item it) {
-        if (it == null || it.title == null) return "";
-        if (!AppLanguage.german(a)) return it.title;
+        if (it == null || !HomeExhibit.titled(it.title))
+            return "";
+        String rawTitle = HomeExhibit.cleanWords(it.title);
+        if (!AppLanguage.german(a)) return rawTitle;
         if (it.lessonId != null && !it.lessonId.isEmpty() && a.curriculum != null) {
             org.json.JSONObject full = a.curriculum.lesson(it.lessonId);
             if (full != null) {
@@ -869,17 +872,18 @@ final class MockHome {
                         TranslationAssets.load(a, "translations/djugend.json")
                                 .optJSONObject("lessons"),
                         it.lessonId, LessonTranslations.DE);
-                String local = full.optString("title", "").trim();
+                String local = HomeExhibit.cleanWords(
+                        full.optString("title", ""));
                 if (!local.isEmpty()) return local;
             }
         }
-        switch (it.title) {
+        switch (rawTitle) {
             case "Pressing analysis": return "Pressing-Analyse";
             case "Set-piece analysis": return "Standard-Analyse";
             case "Freeze-frame shot analysis": return "Standbild-Analyse";
             case "Field tilt + sequences analysis": return "Feldneigung-Analyse";
             default:
-                return it.title.replace(" match analysis", "-Spielanalyse")
+                return rawTitle.replace(" match analysis", "-Spielanalyse")
                         .replace(" analysis", "-Analyse")
                         .replace(" tagging", "-Markierung");
         }
@@ -896,7 +900,7 @@ final class MockHome {
                 String.format(java.util.Locale.US, "%02d",
                         index + 1),
                 title, meta, true,
-                title == null || title.trim().isEmpty()
+                !HomeExhibit.titled(title)
                         ? "" : HomeExhibit.doorWords(
                                 meta, title),
                 start);
@@ -926,7 +930,8 @@ final class MockHome {
         // broke "Understand" mid-word; grow up to +24dp for the
         // longest word, rail scrolls. At 411dp widest+20 < share,
         // so the settled fit-all-three geometry does not move.
-        if (fontScale <= 1f) return Math.max(shareDp,
+        if (HomeExhibit.safeFontScale(fontScale) <= 1f)
+            return Math.max(shareDp,
                 Math.min(shareDp + 24, widestLineDp + 20));
         return Math.max(shareDp,
                 Math.min(260, widestLineDp + 20));
@@ -939,10 +944,12 @@ final class MockHome {
      *  positive letter-spacing the paint measure may not include. */
     private static int widestLineDp(TextView tv, boolean wholeLine,
                                     float density) {
-        String text = tv.getText() == null ? "" : tv.getText().toString();
+        String text = HomeExhibit.cleanWords(
+                tv.getText() == null ? ""
+                        : tv.getText().toString());
         float widestPx = 0f;
         for (String word : wholeLine ? new String[]{text}
-                : text.split(" ")) {
+                : text.split("\\s+")) {
             float w = tv.getPaint().measureText(word)
                     + Math.max(0f, tv.getLetterSpacing())
                             * tv.getTextSize() * word.length();
@@ -1019,9 +1026,10 @@ final class MockHome {
         // over a clickable plate speaking "null: null".
         boolean germanPoster = AppLanguage.german(a);
         String posterTitle = HomeExhibit.cleanWords(title);
-        String[] metaParts = meta == null
-                || meta.trim().isEmpty() ? new String[0]
-                : meta.split(" \u00B7 ", 2);
+        String cleanMeta = HomeExhibit.cleanWords(meta);
+        String[] metaParts = cleanMeta.isEmpty()
+                ? new String[0]
+                : cleanMeta.split(" \u00B7 ", 2);
         for (String rawPart : metaParts) {
             // Redesign26: blank meta parts hang no line.
             String part = HomeExhibit.cleanWords(rawPart);

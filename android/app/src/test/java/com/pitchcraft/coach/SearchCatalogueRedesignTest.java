@@ -3473,4 +3473,158 @@ public class SearchCatalogueRedesignTest {
         assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
         AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
     }
+
+    /** Search26 pure speech grammar: typing settles, deliberate
+        taps and room changes speak now, the threshold render
+        stays quiet, guided speaks on return only, EN+DE. */
+    @Test public void roomSpeaksOnceRules() {
+        assertEquals(GlobalSearchScreen.SPEAK_SETTLED,
+                GlobalSearchScreen.speakFor(
+                        GlobalSearchScreen.ACTION_TYPING));
+        assertEquals(GlobalSearchScreen.SPEAK_QUIET,
+                GlobalSearchScreen.speakFor(
+                        GlobalSearchScreen.ACTION_THRESHOLD));
+        assertEquals(GlobalSearchScreen.SPEAK_NOW,
+                GlobalSearchScreen.speakFor(
+                        GlobalSearchScreen.ACTION_CONCEPT));
+        assertEquals(GlobalSearchScreen.SPEAK_NOW,
+                GlobalSearchScreen.speakFor(
+                        GlobalSearchScreen.ACTION_CLEAR));
+        assertEquals(GlobalSearchScreen.SPEAK_NOW,
+                GlobalSearchScreen.speakFor(
+                        GlobalSearchScreen.ACTION_RETURN));
+        assertEquals(GlobalSearchScreen.SPEAK_NOW,
+                GlobalSearchScreen.speakFor(
+                        GlobalSearchScreen.ACTION_ROOM));
+        assertEquals(GlobalSearchScreen.SPEAK_NOW,
+                GlobalSearchScreen.speakFor(
+                        GlobalSearchScreen.ACTION_VERDICT));
+        assertEquals(GlobalSearchScreen.SPEAK_NOW,
+                GlobalSearchScreen.speakFor(
+                        GlobalSearchScreen.ACTION_SUBMIT));
+        assertEquals(GlobalSearchScreen.SPEAK_NOW,
+                GlobalSearchScreen.speakFor(99));
+        assertEquals(600L, GlobalSearchScreen.ANNOUNCE_SETTLE_MS);
+        assertFalse(GlobalSearchScreen.guidedSpeaks(true));
+        assertTrue(GlobalSearchScreen.guidedSpeaks(false));
+        assertEquals("Guided wall. Guided start \u00b7 4 concepts"
+                        + " \u00b7 2 recent",
+                GlobalSearchScreen.guidedAnnouncement(4, 2, false));
+        assertEquals("Gef\u00fchrte Wand. Gef\u00fchrter Start"
+                        + " \u00b7 4 Konzepte \u00b7 2 zuletzt",
+                GlobalSearchScreen.guidedAnnouncement(4, 2, true));
+        assertEquals(56, GlobalSearchScreen.GOLD_RULE_DP);
+    }
+
+    /** Render assertions (411): a rapid typing run lands the
+        final wall whole, clear returns the guided wall, a
+        concept tap re-hangs results, prove/verdict/return keep
+        the room whole, gold once. */
+    @Test public void roomSpeaksOnceRenders411() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        assertNotNull(field);
+        assertNotNull("guided wall on entry",
+                a.body.findViewWithTag("search-concept-row"));
+        field.requestFocus();
+        field.setText("p");
+        field.setText("pr");
+        field.setText("pressing");
+        ShadowLooper.idleMainLooper();
+        assertTrue("typing keeps writing line", field.isFocused());
+        assertNotNull("final wall hangs whole",
+                a.body.findViewWithTag("search-ledger-summary"));
+        View clear = a.body.findViewWithTag("search-clear");
+        assertNotNull(clear);
+        clear.performClick();
+        ShadowLooper.idleMainLooper();
+        assertEquals("", field.getText().toString());
+        assertNotNull("guided wall returns on clear",
+                a.body.findViewWithTag("search-concept-row"));
+        a.body.findViewWithTag("search-concept-row").performClick();
+        ShadowLooper.idleMainLooper();
+        assertNotNull("concept re-hangs results",
+                a.body.findViewWithTag("search-ledger-summary"));
+        layoutWall(a);
+        for (View prove : tagged(a, "search-action-prove")) {
+            prove.performClick();
+            if (a.body.findViewWithTag("search-prove-frame") != null) break;
+            ShadowLooper.idleMainLooper();
+        }
+        assertNotNull("prove question renders",
+                a.body.findViewWithTag("search-prove-question"));
+        List<View> options = tagged(a, "search-prove-option");
+        assertFalse(options.isEmpty());
+        options.get(0).performClick();
+        ShadowLooper.idleMainLooper();
+        assertNotNull("verdict renders",
+                a.body.findViewWithTag("search-verdict-frame"));
+        View back = a.body.findViewWithTag("search-back-results");
+        assertNotNull(back);
+        back.performClick();
+        ShadowLooper.idleMainLooper();
+        assertNotNull("return re-hangs results",
+                a.body.findViewWithTag("search-ledger-summary"));
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (320dp/XL): typing then clear returns
+        the guided wall in the narrow tall-type room, gold once. */
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void roomSpeaksOnceRenders320Xl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        field.requestFocus();
+        field.setText("pressing");
+        ShadowLooper.idleMainLooper();
+        assertNotNull("320XL results hang",
+                a.body.findViewWithTag("search-ledger-summary"));
+        a.body.findViewWithTag("search-clear").performClick();
+        ShadowLooper.idleMainLooper();
+        assertNotNull("320XL guided wall returns",
+                a.body.findViewWithTag("search-concept-row"));
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (DE 320dp): German headline whole,
+        concept then clear returns the guided wall, gold once,
+        never silent English. */
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void roomSpeaksOnceRendersDe320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        for (int i = 0; i < 100
+                && tagged(a, "search-concept-row").size() < 3; i++) {
+            ShadowLooper.idleMainLooper();
+            Thread.sleep(100);
+        }
+        assertTrue("DE 320 concept index settled",
+                tagged(a, "search-concept-row").size() >= 3);
+        TextView headline = (TextView) a.body
+                .findViewWithTag("search-headline");
+        assertEquals("Finde es. Beweise es.",
+                headline.getText().toString());
+        a.body.findViewWithTag("search-concept-row").performClick();
+        ShadowLooper.idleMainLooper();
+        assertNotNull("DE results hang",
+                a.body.findViewWithTag("search-ledger-summary"));
+        a.body.findViewWithTag("search-clear").performClick();
+        ShadowLooper.idleMainLooper();
+        assertNotNull("DE guided wall returns",
+                a.body.findViewWithTag("search-concept-row"));
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+    }
 }

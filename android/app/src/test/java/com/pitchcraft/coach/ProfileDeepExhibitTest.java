@@ -633,8 +633,8 @@ public class ProfileDeepExhibitTest {
         // at 1.0x, stepped 16 at XL/320 and at 2.0x clamp,
         // effective still grows, never over the stepped
         // door title or sub-plate; remove glyph 16 -> 13
-        // inside its 48dp stop; held Notebook residue is
-        // named (2), gold still zero.
+        // inside its 48dp stop; held Notebook residue
+        // closed in profile28 (0), gold still zero.
         assertEquals(20, ProfileDeepExhibit.QUIET_GLYPH_SP);
         assertEquals(20, ProfileDeepExhibit.glyphSp(1f));
         assertEquals(16, ProfileDeepExhibit.glyphSp(1.3f));
@@ -650,7 +650,7 @@ public class ProfileDeepExhibitTest {
         assertEquals(13, ProfileDeepExhibit.removeGlyphSp(1.3f));
         assertTrue(ProfileDeepExhibit.removeGlyphSp(1.3f)
                 * 1.3f > 16f);
-        assertEquals(2,
+        assertEquals(0,
                 ProfileDeepExhibit.HELD_NOTEBOOK_FIXED_GLYPHS);
         assertEquals(0, ProfileDeepExhibit.GOLD_BELOW_FIRST_ROOM);
     }
@@ -661,8 +661,8 @@ public class ProfileDeepExhibitTest {
         // at XL and at the 2.0x clamp, effective still
         // grows past the 1.0x size, every quiet line stays
         // under the stepped door title and sub-plate, and
-        // the held Notebook residue is named (9 quiet + 2
-        // glyphs), gold still zero.
+        // the held Notebook residue closed in profile28
+        // (0 quiet + 0 glyphs), gold still zero.
         assertEquals(14, ProfileDeepExhibit.CAPTION_SP);
         assertEquals(14, ProfileDeepExhibit.captionSp(1f));
         assertEquals(11, ProfileDeepExhibit.captionSp(1.3f));
@@ -686,9 +686,42 @@ public class ProfileDeepExhibitTest {
                 < ProfileDeepExhibit.bodySp(1.3f));
         assertTrue(ProfileDeepExhibit.recordSp(1.3f)
                 < ProfileDeepExhibit.plateTitleSp(320, true, 1.3f));
-        assertEquals(9,
+        assertEquals(0,
                 ProfileDeepExhibit.HELD_NOTEBOOK_FIXED_QUIET);
-        assertEquals(2,
+        assertEquals(0,
+                ProfileDeepExhibit.HELD_NOTEBOOK_FIXED_GLYPHS);
+        assertEquals(0, ProfileDeepExhibit.GOLD_BELOW_FIRST_ROOM);
+    }
+
+    @Test public void profile28NotebookJoinsTheStep() {
+        // Last room, same hierarchy: Notebook plate numeral
+        // record 15 -> 12, captions/state/scope/kicker/row
+        // numeral 14 -> 11, empty/excerpt body 16 -> 13,
+        // plaque arrow/fold glyph 20 -> 16 at XL and at
+        // the 2.0x clamp; effective sizes still grow past
+        // 1.0x, quiet lines stay under their stepped door
+        // title, glyph never over it, and no fixed text
+        // size remains family-wide (0 + 0), gold zero.
+        assertEquals(12, ProfileDeepExhibit.recordSp(1.3f));
+        assertEquals(11, ProfileDeepExhibit.captionSp(1.3f));
+        assertEquals(13, ProfileDeepExhibit.bodySp(1.3f));
+        assertEquals(16, ProfileDeepExhibit.glyphSp(1.3f));
+        assertEquals(16, ProfileDeepExhibit.glyphSp(2f));
+        assertTrue(ProfileDeepExhibit.recordSp(1.3f) * 1.3f
+                > 15f);
+        assertTrue(ProfileDeepExhibit.captionSp(1.3f) * 1.3f
+                > 14f);
+        assertTrue(ProfileDeepExhibit.bodySp(1.3f) * 1.3f
+                > 16f);
+        assertTrue(ProfileDeepExhibit.glyphSp(1.3f) * 1.3f
+                > 20f);
+        assertTrue(ProfileDeepExhibit.bodySp(1.3f)
+                < ProfileDeepExhibit.doorTitleSp(20, 320, 1.3f));
+        assertTrue(ProfileDeepExhibit.glyphSp(1.3f)
+                <= ProfileDeepExhibit.doorTitleSp(20, 320, 1.3f));
+        assertEquals(0,
+                ProfileDeepExhibit.HELD_NOTEBOOK_FIXED_QUIET);
+        assertEquals(0,
                 ProfileDeepExhibit.HELD_NOTEBOOK_FIXED_GLYPHS);
         assertEquals(0, ProfileDeepExhibit.GOLD_BELOW_FIRST_ROOM);
     }

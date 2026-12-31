@@ -39,6 +39,21 @@ import java.util.Locale;
  * plate (doorTitleSp), and the fold rises 16dp/260ms like
  * every family door. 1.0x sizes, routes, storage, drafts,
  * search, pagination, spoken labels and gold-zero unchanged.
+ *
+ * Profile28 whole-family redesign (2026-12-31): the last
+ * fixed sizes in the family stood in this room -- 9 quiet
+ * lines (plate/row numerals, captions, state, scope,
+ * kicker, empty/excerpt body) and 2 glyphs (plaque arrow,
+ * fold) stayed 14/15/16/20sp while every other Profile
+ * room stepped at XL (profile26/27), so at 320-DE-XL the
+ * footnote read as loud as its stepped door and the
+ * pointer outranked it. Every site now takes captionSp/
+ * recordSp/bodySp/glyphSp(fontScale()): 1.0x identical,
+ * XL effective still grows, hierarchy restored, DE whole
+ * words keep their width. Routes, storage, drafts,
+ * search, pagination, spoken labels, >=48dp plaque rows
+ * and gold-zero unchanged; no fixed text size remains
+ * anywhere in the Profile family.
  */
 final class ProfileNotebookSection {
     private final MainActivity a;
@@ -79,7 +94,8 @@ final class ProfileNotebookSection {
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(0, PremiumUi.dp(a, 16), 0, 0);
         TextView numeral = TrequoUi.text(a,
-                ProfileDeepExhibit.plateNumeral(plate++), 15,
+                ProfileDeepExhibit.plateNumeral(plate++),
+                ProfileDeepExhibit.recordSp(fontScale()),
                 ProfileHubArt.labelInk(), true);
         numeral.setTypeface(TrequoType.monoMedium(a));
         numeral.setTag("profile-notebook-plate-numeral");
@@ -124,7 +140,8 @@ final class ProfileNotebookSection {
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         words.addView(t);
         if (caption != null && !caption.isEmpty()) {
-            TextView cap = EditorialUi.italic(a, caption, 14,
+            TextView cap = EditorialUi.italic(a, caption,
+                    ProfileDeepExhibit.captionSp(fontScale()),
                     TrequoTheme.TEXT_SECONDARY);
             cap.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
             cap.setImportantForAccessibility(
@@ -132,7 +149,8 @@ final class ProfileNotebookSection {
             words.addView(cap);
         }
         row.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView go = TrequoUi.text(a, "\u2192", 20,
+        TextView go = TrequoUi.text(a, "\u2192",
+                ProfileDeepExhibit.glyphSp(fontScale()),
                 ProfileHubArt.labelInk(), true);
         go.setPadding(PremiumUi.dp(a, 12), 0, 0, 0);
         go.setImportantForAccessibility(
@@ -192,7 +210,8 @@ final class ProfileNotebookSection {
         TrequoA11y.heading(title);
         room.addView(title);
         TextView body = EditorialUi.italic(a,
-                a.getString(bodyRes), 16,
+                a.getString(bodyRes),
+                ProfileDeepExhibit.bodySp(fontScale()),
                 TrequoTheme.TEXT_SECONDARY);
         body.setPadding(0, PremiumUi.dp(a, 8), 0,
                 PremiumUi.dp(a, 8));
@@ -281,7 +300,8 @@ final class ProfileNotebookSection {
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         doorWords.addView(doorTitle);
         TextView doorCaption = EditorialUi.italic(a,
-                ProfileDeepExhibit.notebookNewCaption(german), 14,
+                ProfileDeepExhibit.notebookNewCaption(german),
+                ProfileDeepExhibit.captionSp(fontScale()),
                 TrequoTheme.TEXT_SECONDARY);
         doorCaption.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
         doorCaption.setImportantForAccessibility(
@@ -289,7 +309,8 @@ final class ProfileNotebookSection {
         doorWords.addView(doorCaption);
         final TextView doorState = EditorialUi.italic(a,
                 ProfileDeepExhibit.foldStateWord(
-                        existingNotes.length() == 0, german), 14,
+                        existingNotes.length() == 0, german),
+                ProfileDeepExhibit.captionSp(fontScale()),
                 TrequoTheme.TEXT_SECONDARY);
         doorState.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
         doorState.setImportantForAccessibility(
@@ -299,7 +320,8 @@ final class ProfileNotebookSection {
                 new LinearLayout.LayoutParams(0, -2, 1));
         final TextView doorGlyph = TrequoUi.text(a,
                 ProfileDeepExhibit.foldGlyph(
-                        existingNotes.length() == 0), 20,
+                        existingNotes.length() == 0),
+                ProfileDeepExhibit.glyphSp(fontScale()),
                 ProfileHubArt.labelInk(), true);
         doorGlyph.setPadding(PremiumUi.dp(a, 12), 0, 0, 0);
         doorGlyph.setImportantForAccessibility(
@@ -406,7 +428,8 @@ final class ProfileNotebookSection {
                     a.getString(R.string.coaching_notebook_export)));
                 }));
         TextView scope = EditorialUi.italic(a,
-                a.getString(R.string.coaching_notebook_scope), 14,
+                a.getString(R.string.coaching_notebook_scope),
+                ProfileDeepExhibit.captionSp(fontScale()),
                 TrequoTheme.TEXT_SECONDARY);
         scope.setPadding(0, PremiumUi.dp(a, 12), 0, 0);
         a.body.addView(scope);
@@ -583,7 +606,8 @@ final class ProfileNotebookSection {
         LinearLayout row = a.row(a);
         row.setPadding(0, PremiumUi.dp(a, 12), 0, 0);
         TextView numeral = TrequoUi.text(a,
-                String.format(Locale.ROOT, "%02d", index), 14,
+                String.format(Locale.ROOT, "%02d", index),
+                ProfileDeepExhibit.captionSp(fontScale()),
                 ProfileHubArt.labelInk(), true);
         numeral.setTypeface(TrequoType.monoMedium(a));
         row.addView(numeral, new LinearLayout.LayoutParams(
@@ -593,12 +617,14 @@ final class ProfileNotebookSection {
         // Profile18: entry label is an italic plaque line,
         // never a 12sp kicker; whole at 320/XL/DE.
         TextView kicker = EditorialUi.italic(a,
-                ProfileCoachSection.clip(label, 48), 14,
+                ProfileCoachSection.clip(label, 48),
+                ProfileDeepExhibit.captionSp(fontScale()),
                 TrequoTheme.TEXT_SECONDARY);
         kicker.setTag("profile-notebook-plaque-line");
         words.addView(kicker);
         TextView excerpt = EditorialUi.italic(a,
-                ProfileCoachSection.clip(content, 170), 16,
+                ProfileCoachSection.clip(content, 170),
+                ProfileDeepExhibit.bodySp(fontScale()),
                 TrequoTheme.TEXT);
         excerpt.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
         words.addView(excerpt);

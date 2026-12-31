@@ -905,6 +905,32 @@ final class CreateStudiosUi {
      */
     static LinearLayout iconAction(Context c, SessionIcons.Kind kind, String word,
                                    String description, Runnable run) {
+        return iconActionImpl(c, kind, word, description, run,
+                false);
+    }
+
+    /** Exhibit icon action (whole-family redesign
+     *  iteration 27): the action hangs the work its word
+     *  names at the family size where the bare glyph stood
+     *  -- find scans, link joins, up rises, down rests,
+     *  remove crosses the line -- wall label beside it,
+     *  arrow last. The glyph genre is retired in Create;
+     *  legacy iconAction above stays glyph-only for other
+     *  families' callers. Work rests at 0.8 ink, focus
+     *  settles and lights it, blur rests it; painting
+     *  decorative, never a target; spoken description,
+     *  button role and 56dp floor unchanged; no gold --
+     *  the room's one gold stays on its primary door. */
+    static LinearLayout exhibitIconAction(Context c,
+            SessionIcons.Kind kind, String word,
+            String description, Runnable run) {
+        return iconActionImpl(c, kind, word, description, run,
+                true);
+    }
+
+    private static LinearLayout iconActionImpl(Context c,
+            SessionIcons.Kind kind, String word,
+            String description, Runnable run, boolean exhibit) {
         LinearLayout cell = new LinearLayout(c);
         cell.setOrientation(LinearLayout.VERTICAL);
         cell.setTag("create-plaque-surface");
@@ -917,12 +943,22 @@ final class CreateStudiosUi {
         LinearLayout line = row(c);
         line.setPadding(0, PremiumUi.dp(c, TrequoTokens.SPACE_ROW_DP),
                 0, PremiumUi.dp(c, TrequoTokens.SPACE_ROW_DP));
-        SessionIcons.IconView icon = new SessionIcons.IconView(c, kind, description);
-        icon.setClickable(false);
-        icon.setFocusable(false);
-        icon.setColour(TrequoTheme.TEXT_MUTED);
-        line.addView(icon, new LinearLayout.LayoutParams(
-                PremiumUi.dp(c, 40), PremiumUi.dp(c, 40)));
+        final CreateBentoView.CataloguePainting work = exhibit
+                ? controlWork(c, "create-action-work",
+                        CreateBentoView.actionKind(word), false)
+                : null;
+        if (work != null) {
+            work.setAlpha(0.8f);
+            line.addView(work);
+        } else {
+            SessionIcons.IconView icon =
+                    new SessionIcons.IconView(c, kind, description);
+            icon.setClickable(false);
+            icon.setFocusable(false);
+            icon.setColour(TrequoTheme.TEXT_MUTED);
+            line.addView(icon, new LinearLayout.LayoutParams(
+                    PremiumUi.dp(c, 40), PremiumUi.dp(c, 40)));
+        }
         TextView w = TrequoUi.text(c, word, PremiumUi.TITLE_SP,
                 TrequoTheme.TEXT, true);
         w.setTypeface(EditorialUi.display(c));
@@ -931,7 +967,7 @@ final class CreateStudiosUi {
         w.setHyphenationFrequency(
                 android.text.Layout.HYPHENATION_FREQUENCY_NONE);
         LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(0, -2, 1f);
-        wp.leftMargin = PremiumUi.dp(c, 12);
+        wp.leftMargin = PremiumUi.dp(c, work != null ? 0 : 12);
         line.addView(w, wp);
         TextView arrow = TrequoUi.text(c, "\u2192", PremiumUi.TITLE_SP,
                 TrequoTheme.TEXT_MUTED, false);
@@ -947,6 +983,12 @@ final class CreateStudiosUi {
         cell.setFocusable(true);
         cell.setOnClickListener(v -> run.run());
         TrequoTheme.pressFeedback(cell);
+        if (work != null) {
+            cell.setOnFocusChangeListener((v, hasFocus) -> {
+                work.setAlpha(hasFocus ? 1f : 0.8f);
+                if (hasFocus) settleWork(c, work);
+            });
+        }
         cell.setLayoutParams(new LinearLayout.LayoutParams(-1, -2));
         return cell;
     }

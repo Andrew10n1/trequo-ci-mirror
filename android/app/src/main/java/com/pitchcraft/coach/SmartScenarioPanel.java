@@ -101,7 +101,9 @@ final class SmartScenarioPanel extends LinearLayout {
             return;
         }
 
-        copy.addView(TrequoUi.text(getContext(), match.template.name + " · "
+        copy.addView(TrequoUi.text(getContext(),
+                TacticalBoardTools.boardTemplateLabel(match.template.name,
+                        AppLanguage.german(getContext())) + " · "
                         + String.join(", ", match.sharedTags),
                 TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false));
         TextView toggle = TrequoUi.text(getContext(), expanded ? "Hide the reading  ⌃" : "Show the reading  ⌄",

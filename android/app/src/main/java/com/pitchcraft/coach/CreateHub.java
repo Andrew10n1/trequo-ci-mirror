@@ -1106,14 +1106,14 @@ final class CreateHub {
                     a.getString(R.string.create_act_group_drill),
                     TrequoTheme.TEXT_MUTED));
             LinearLayout findRow = a.column(a); // plaque rows stack, never tile sideways
-            findRow.addView(CreateStudiosUi.iconAction(a, SessionIcons.Kind.SEARCH, a.getString(R.string.create_act_find), a.getString(R.string.create_act_find_cd), () -> TrequoTheme.startScreen(a,
+            findRow.addView(CreateStudiosUi.exhibitIconAction(a, SessionIcons.Kind.SEARCH, a.getString(R.string.create_act_find), a.getString(R.string.create_act_find_cd), () -> TrequoTheme.startScreen(a,
                     new android.content.Intent(a, DrillLibraryActivity.class).putExtra(DrillLibraryActivity.EXTRA_SEARCH, blockName))));
             if (linked != null) {
-                findRow.addView(CreateStudiosUi.iconAction(a, SessionIcons.Kind.RUN, a.getString(R.string.create_act_run), a.getString(R.string.create_act_run_cd), () -> TrequoTheme.startScreen(a,
+                findRow.addView(CreateStudiosUi.exhibitIconAction(a, SessionIcons.Kind.RUN, a.getString(R.string.create_act_run), a.getString(R.string.create_act_run_cd), () -> TrequoTheme.startScreen(a,
                         new android.content.Intent(a, DrillLibraryActivity.class).putExtra(DrillLibraryActivity.EXTRA_SEARCH, linked.name))));
-                findRow.addView(CreateStudiosUi.iconAction(a, SessionIcons.Kind.CLOSE, a.getString(R.string.create_act_unlink), a.getString(R.string.create_act_unlink_cd), () -> { a.store.put("session.blocks", CreateHubArt.setDrill(blocks, at, null).toString()); renderSessionRefresh(); }));
+                findRow.addView(CreateStudiosUi.exhibitIconAction(a, SessionIcons.Kind.CLOSE, a.getString(R.string.create_act_unlink), a.getString(R.string.create_act_unlink_cd), () -> { a.store.put("session.blocks", CreateHubArt.setDrill(blocks, at, null).toString()); renderSessionRefresh(); }));
             } else {
-                findRow.addView(CreateStudiosUi.iconAction(a, SessionIcons.Kind.LINK, a.getString(R.string.create_act_link), a.getString(R.string.create_act_link_cd), () -> {
+                findRow.addView(CreateStudiosUi.exhibitIconAction(a, SessionIcons.Kind.LINK, a.getString(R.string.create_act_link), a.getString(R.string.create_act_link_cd), () -> {
                     final java.util.List<DrillLibraryData.Drill> all = DrillLibraryData.all();
                     String[] names = new String[all.size()];
                     for (int d = 0; d < names.length; d++) names[d] = all.get(d).name;
@@ -1128,10 +1128,10 @@ final class CreateHub {
                     a.getString(R.string.create_act_group_chapter),
                     TrequoTheme.TEXT_MUTED));
             LinearLayout actions = a.column(a); // plaque rows stack, never tile sideways
-            if (i > 0) actions.addView(CreateStudiosUi.iconAction(a, SessionIcons.Kind.UP, a.getString(R.string.create_act_up), a.getString(R.string.create_act_up_cd), () -> { a.store.put("session.blocks", CreateHubArt.move(blocks, at, -1).toString()); selectedBlock = at - 1; renderSessionRefresh(); }));
-            if (i < blocks.length() - 1) actions.addView(CreateStudiosUi.iconAction(a, SessionIcons.Kind.DOWN, a.getString(R.string.create_act_down), a.getString(R.string.create_act_down_cd), () -> { a.store.put("session.blocks", CreateHubArt.move(blocks, at, 1).toString()); selectedBlock = at + 1; renderSessionRefresh(); }));
-            actions.addView(CreateStudiosUi.iconAction(a, SessionIcons.Kind.EDIT, a.getString(R.string.create_act_edit), editBlockOpen ? a.getString(R.string.create_act_close_editor) : a.getString(R.string.create_act_edit_cd), () -> { editBlockOpen = !editBlockOpen; renderSessionRefresh(); }));
-            actions.addView(CreateStudiosUi.iconAction(a, SessionIcons.Kind.CLOSE, a.getString(R.string.create_act_remove), a.getString(R.string.create_act_remove_cd), () ->
+            if (i > 0) actions.addView(CreateStudiosUi.exhibitIconAction(a, SessionIcons.Kind.UP, a.getString(R.string.create_act_up), a.getString(R.string.create_act_up_cd), () -> { a.store.put("session.blocks", CreateHubArt.move(blocks, at, -1).toString()); selectedBlock = at - 1; renderSessionRefresh(); }));
+            if (i < blocks.length() - 1) actions.addView(CreateStudiosUi.exhibitIconAction(a, SessionIcons.Kind.DOWN, a.getString(R.string.create_act_down), a.getString(R.string.create_act_down_cd), () -> { a.store.put("session.blocks", CreateHubArt.move(blocks, at, 1).toString()); selectedBlock = at + 1; renderSessionRefresh(); }));
+            actions.addView(CreateStudiosUi.exhibitIconAction(a, SessionIcons.Kind.EDIT, a.getString(R.string.create_act_edit), editBlockOpen ? a.getString(R.string.create_act_close_editor) : a.getString(R.string.create_act_edit_cd), () -> { editBlockOpen = !editBlockOpen; renderSessionRefresh(); }));
+            actions.addView(CreateStudiosUi.exhibitIconAction(a, SessionIcons.Kind.CLOSE, a.getString(R.string.create_act_remove), a.getString(R.string.create_act_remove_cd), () ->
                 // Destructive, no undo (route audit (b) slice 7): confirm
                 // first, naming the chapter (and its text) that goes.
                 ActivityStage.confirmSheetDestructive(a, a.getString(R.string.create_hub_remove_title),
@@ -1194,7 +1194,7 @@ final class CreateHub {
         // ADD A CHAPTER — labelled just-create escape hatch, icon-first.
         a.body.addView(CreateStudiosUi.roomHead(a, a.getString(R.string.create_hub_just_create)));
         LinearLayout addRow = a.column(a);
-        addRow.addView(CreateStudiosUi.iconAction(a,
+        addRow.addView(CreateStudiosUi.exhibitIconAction(a,
                 addChapterOpen ? SessionIcons.Kind.CLOSE : SessionIcons.Kind.PLUS,
                 addChapterOpen ? a.getString(R.string.create_act_close) : a.getString(R.string.create_act_add),
                 addChapterOpen ? a.getString(R.string.create_hub_close_form_cd) : a.getString(R.string.create_hub_just_create_cd),
@@ -1262,10 +1262,10 @@ final class CreateHub {
         // THE ISSUE ENDS IN DOING: icon plates out of the app.
         a.body.addView(CreateStudiosUi.roomHead(a, a.getString(R.string.create_hub_to_pitch)));
         LinearLayout waysOut = a.column(a); // plaque rows stack, never tile sideways
-        waysOut.addView(CreateStudiosUi.iconAction(a, SessionIcons.Kind.SHARE, "PDF",
+        waysOut.addView(CreateStudiosUi.exhibitIconAction(a, SessionIcons.Kind.SHARE, "PDF",
                 a.getString(R.string.create_act_pdf_cd),
                 () -> printDocument(a.store.get("session.title", a.getString(R.string.create_hub_training_session)), sessionReport(blocks))));
-        waysOut.addView(CreateStudiosUi.iconAction(a, SessionIcons.Kind.RUN, a.getString(R.string.create_act_drill), a.getString(R.string.create_act_drill_cd), () -> {
+        waysOut.addView(CreateStudiosUi.exhibitIconAction(a, SessionIcons.Kind.RUN, a.getString(R.string.create_act_drill), a.getString(R.string.create_act_drill_cd), () -> {
             for (int i = 0; i < blocks.length(); i++) {
                 JSONObject b = blocks.optJSONObject(i);
                 if (b == null) continue;
@@ -1289,7 +1289,7 @@ final class CreateHub {
         a.learn.addPracticeAssessment("session", a.learn::sessionPracticeArtifact);
         if (a.learn.hasLessonPractice("session")) {
             LinearLayout backRow = a.column(a);
-            backRow.addView(CreateStudiosUi.iconAction(a, SessionIcons.Kind.BACK, a.getString(R.string.create_act_lesson),
+            backRow.addView(CreateStudiosUi.exhibitIconAction(a, SessionIcons.Kind.BACK, a.getString(R.string.create_act_lesson),
                     a.getString(R.string.create_act_lesson_cd),
                     () -> { a.lessonStep = 2; a.showPage("lesson"); }));
             backRow.addView(CreateStudiosUi.caption(a, a.getString(R.string.create_hub_back_lesson)));

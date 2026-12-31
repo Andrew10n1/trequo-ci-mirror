@@ -21,8 +21,12 @@ final class ChainStripView {
     static TextView build(Context context, KeyValueStore store, boolean german,
                           Runnable onTap) {
         ChainState chain = ChainState.read(store);
+        // Third line (content-next87): the station's exit criterion,
+        // so every surface teaches what "done" looks like here, not
+        // only where the coach stands. Same tokens, no new colour.
         TextView strip = TrequoUi.text(context,
-                chain.title(german) + "\n" + chain.stripLine(german),
+                chain.title(german) + "\n" + chain.stripLine(german)
+                        + "\n" + chain.doneWhen(german),
                 TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_SECONDARY, false);
         strip.setTag("chain.strip");
         strip.setContentDescription(chain.talkBack(german));

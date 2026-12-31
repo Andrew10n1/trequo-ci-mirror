@@ -208,7 +208,7 @@ final class CreateJourneyMap {
     private LinearLayout iconAction(SessionIcons.Kind kind, String description, Runnable run) {
         // Whole phrase as the plaque title: the first-word tile
         // label ("Open") said nothing on the surface.
-        return CreateStudiosUi.iconAction(a, kind, description, description, run);
+        return CreateStudiosUi.exhibitIconAction(a, kind, description, description, run);
     }
 
 }

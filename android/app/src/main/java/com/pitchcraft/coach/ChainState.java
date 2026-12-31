@@ -42,10 +42,13 @@ final class ChainState {
     final long evidenceAt;
     final long revisionAt;
     final String newestNote;
+    /** First GameLab phase with no principle yet, or "" when all covered. */
+    final String firstEmptyPhase;
 
     private ChainState(GameLabLoop.Step step, int notes, int principles, int modelLines,
                        int phasesCovered, int phasesTotal, int openFlags,
-                       long evidenceAt, long revisionAt, String newestNote) {
+                       long evidenceAt, long revisionAt, String newestNote,
+                       String firstEmptyPhase) {
         this.step = step;
         this.notes = notes;
         this.principles = principles;
@@ -56,6 +59,7 @@ final class ChainState {
         this.evidenceAt = evidenceAt;
         this.revisionAt = revisionAt;
         this.newestNote = newestNote == null ? "" : newestNote;
+        this.firstEmptyPhase = firstEmptyPhase == null ? "" : firstEmptyPhase;
     }
 
     /** Snapshot from stored evidence only. A null store reads as a fresh device. */
@@ -66,6 +70,7 @@ final class ChainState {
         int covered = 0;
         int modelLines = 0;
         int openFlags = 0;
+        String firstEmptyPhase = "";
         long evidenceAt = 0;
         long revisionAt = 0;
         if (store != null) {
@@ -86,9 +91,14 @@ final class ChainState {
                 }
                 GameLabEngine.Model parsed =
                         GameLabEngine.Model.parse(model.gameLabRaw());
-                for (int perPhase : GameLabEngine.principlesPerPhase(parsed)) {
-                    principles += perPhase;
-                    if (perPhase > 0) covered++;
+                int[] perPhaseCounts = GameLabEngine.principlesPerPhase(parsed);
+                for (int i = 0; i < perPhaseCounts.length; i++) {
+                    principles += perPhaseCounts[i];
+                    if (perPhaseCounts[i] > 0) {
+                        covered++;
+                    } else if (firstEmptyPhase.isEmpty()) {
+                        firstEmptyPhase = GameLabEngine.PHASES[i];
+                    }
                 }
             } catch (Exception ignored) {
                 // Unreadable model state counts as unwritten, never a crash.
@@ -132,7 +142,8 @@ final class ChainState {
         GameLabLoop.Step step = GameLabLoop.step(notes, principlesForStep, covered,
                 GameLabEngine.PHASES.length, openFlags, evidenceAt, revisionAt);
         return new ChainState(step, notes, principles, modelLines, covered,
-                GameLabEngine.PHASES.length, openFlags, evidenceAt, revisionAt, newest);
+                GameLabEngine.PHASES.length, openFlags, evidenceAt, revisionAt, newest,
+                firstEmptyPhase);
     }
 
     /** The route where the current step is actually done. */
@@ -173,9 +184,41 @@ final class ChainState {
 
     /** Why this step, from the stored counts only. */
     String why(boolean german) {
-        return GameLabLoop.explain(step, notes,
+        String base = GameLabLoop.explain(step, notes,
                 principles > 0 ? principles : modelLines,
                 phasesCovered, phasesTotal, openFlags, german);
+        // Connected hand-off (content-next87): at the principle station
+        // the coach's own newest note is quoted back, so the principle
+        // is written from their observation, not from a count alone.
+        String carry = ChainGuide.carryForward(step, newestNote, german);
+        return carry.isEmpty() ? base : base + " " + carry;
+    }
+
+    /** Exit criterion for the current station (ChainGuide), EN/DE. */
+    String doneWhen(boolean german) {
+        String done = ChainGuide.doneWhen(step, german);
+        if (step == GameLabLoop.Step.MODEL && !firstEmptyPhase.isEmpty()) {
+            done += german
+                    ? " Erste Phase ohne Prinzip: "
+                            + ChainGuide.phaseName(firstEmptyPhase, true) + "."
+                    : " First phase without a principle: "
+                            + ChainGuide.phaseName(firstEmptyPhase, false) + ".";
+        }
+        if (step == GameLabLoop.Step.STRESS) {
+            done += " " + ChainGuide.stressKind(evidenceAt, revisionAt, german);
+        }
+        return done;
+    }
+
+    /** Weak-versus-strong contrast for the current station, EN/DE. */
+    String contrast(boolean german) {
+        return ChainGuide.weak(step, german) + " " + ChainGuide.strong(step, german);
+    }
+
+    /** Self-check question plus answer guidance for this station. */
+    String check(boolean german) {
+        return ChainGuide.check(step, german) + " "
+                + ChainGuide.checkAnswer(step, german);
     }
 
     /** One visible line: the five stations with the current one marked. */
@@ -190,12 +233,14 @@ final class ChainState {
             return "GameLab-Kette, Schritt " + at + " von 5. " + title(true)
                     + ". " + notes + " Notizen, " + principles + " Prinzipien, "
                     + phasesCovered + " von " + phasesTotal + " Phasen abgedeckt, "
-                    + openFlags + " offene Punkte. " + GameLabLoop.next(step, true);
+                    + openFlags + " offene Punkte. " + GameLabLoop.next(step, true)
+                    + " " + doneWhen(true) + " " + ChainGuide.check(step, true);
         }
         return "GameLab chain, step " + at + " of 5. " + title(false)
                 + ". " + notes + " notes, " + principles + " principles, "
                 + phasesCovered + " of " + phasesTotal + " phases covered, "
-                + openFlags + " open points. " + GameLabLoop.next(step, false);
+                + openFlags + " open points. " + GameLabLoop.next(step, false)
+                + " " + doneWhen(false) + " " + ChainGuide.check(step, false);
     }
 
     /**
