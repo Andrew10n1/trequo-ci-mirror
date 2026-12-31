@@ -131,17 +131,18 @@ public class StudyMatchPickerActivity extends Activity {
                 MatchLabExhibit.filmWord("studyLabel", german)));
         col.addView(MatchLabExhibit.displayHead(this,
                 getString(R.string.uiux_picker_title)));
-        col.addView(TrequoUi.text(this, "Full matches and tactical breakdowns from official channels. The still is the match — tap it to watch.",
+        col.addView(TrequoUi.text(this, german ? "Ganze Spiele und taktische Analysen offizieller Kan\u00e4le. Das Standbild ist das Spiel \u2014 tippen zum Ansehen." : "Full matches and tactical breakdowns from official channels. The still is the match — tap it to watch.",
                 TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_SECONDARY, false));
         col.addView(MatchLabExhibit.plaqueLine(this,
                 MatchLabExhibit.filmWord("readLabel", german),
                 MatchLabExhibit.filmWord("readBody", german)));
         col.addView(MatchLabExhibit.loopPlaque(this, german));
+        col.addView(MatchLabExhibit.capabilityPlaque(this, german));
 
         // Match search-and-import (5 Dec 2026): find any match, import its event data,
         // pair the official video. Only matches in the free StatsBomb catalogue import
         // with data; 11footy covers league matches with shots + xG + cards.
-        TextView search = TrequoUi.text(this, "Search for a match", TrequoTheme.TEXT_BODY, TrequoTheme.onAccent(), true);
+        TextView search = TrequoUi.text(this, german ? "Spiel suchen" : "Search for a match", TrequoTheme.TEXT_BODY, TrequoTheme.onAccent(), true);
         search.setTag(TAG_SEARCH);
         search.setContentDescription(search.getContext().getString(R.string.cd_search_for_match));
         search.setGravity(Gravity.CENTER);
@@ -183,13 +184,13 @@ public class StudyMatchPickerActivity extends Activity {
 
         buildGrid();
 
-        TextView pasteLabel = MatchLabExhibit.head(this, "Or open any YouTube link");
+        TextView pasteLabel = MatchLabExhibit.head(this, german ? "Oder YouTube-Link \u00f6ffnen" : "Or open any YouTube link");
         LinearLayout.LayoutParams pasteLp = new LinearLayout.LayoutParams(-1, -2);
         pasteLp.topMargin = TrequoTheme.space(this, 4);
         col.addView(pasteLabel, pasteLp);
         final EditText input = new EditText(this);
         input.setTag(TAG_URL_INPUT);
-        input.setHint("Paste a YouTube link\u2026");
+        input.setHint(german ? "YouTube-Link einf\u00fcgen\u2026" : "Paste a YouTube link\u2026");
         input.setHintTextColor(TrequoTheme.TEXT_MUTED);
         input.setTextColor(TrequoTheme.TEXT);
         input.setTextSize(TrequoTheme.TEXT_BODY);
@@ -205,7 +206,7 @@ public class StudyMatchPickerActivity extends Activity {
         error.setTag(TAG_URL_ERROR);
         error.setVisibility(View.GONE);
         col.addView(error);
-        TextView open = TrequoUi.text(this, "Open video", TrequoTheme.TEXT_BODY, TrequoTheme.onAccent(), true);
+        TextView open = TrequoUi.text(this, german ? "Video \u00f6ffnen" : "Open video", TrequoTheme.TEXT_BODY, TrequoTheme.onAccent(), true);
         open.setTag(TAG_URL_OPEN);
         open.setContentDescription(open.getContext().getString(R.string.cd_open_video));
         open.setGravity(Gravity.CENTER);
@@ -227,7 +228,7 @@ public class StudyMatchPickerActivity extends Activity {
         openLp.topMargin = TrequoTheme.space(this, 2);
         col.addView(open, openLp);
 
-        TextView back = TrequoUi.text(this, "Back to Analyse", TrequoTheme.TEXT_BODY, PremiumUi.CREAM, true);
+        TextView back = TrequoUi.text(this, german ? "Zur\u00fcck zu Analyse" : "Back to Analyse", TrequoTheme.TEXT_BODY, PremiumUi.CREAM, true);
         MatchLabExhibit.restylePlaqueAction(back);
         back.setGravity(Gravity.CENTER);
         back.setMinHeight(Math.round(48 * getResources().getDisplayMetrics().density));
@@ -469,7 +470,8 @@ public class StudyMatchPickerActivity extends Activity {
             compView.setPadding(TrequoTheme.space(this, 2), 0, TrequoTheme.space(this, 2), 0);
             inner.addView(compView);
         }
-        TextView pill = TrequoUi.text(this, "IMPORTED \u00b7 " + rec.sourceId.toUpperCase(java.util.Locale.ROOT),
+        boolean german = "de".equals(java.util.Locale.getDefault().getLanguage());
+        TextView pill = TrequoUi.text(this, (german ? "IMPORTIERT \u00b7 " : "IMPORTED \u00b7 ") + rec.sourceId.toUpperCase(java.util.Locale.ROOT),
                 TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, true);
         pill.setEllipsize(null);
         pill.setPadding(TrequoTheme.space(this, 2), TrequoTheme.space(this, 1), TrequoTheme.space(this, 2), 0);
@@ -486,14 +488,14 @@ public class StudyMatchPickerActivity extends Activity {
         }
         StatsBombStore.Match data = rec.storeMatchId > 0 && sbStore != null ? sbStore.match(rec.storeMatchId) : null;
         TextView dataLine = TrequoUi.text(this,
-                data != null ? "StatsBomb data ready \u00b7 " + data.events.size() + " events"
-                        : rec.videoOnly ? "Video only — no event data"
-                        : "No event data yet",
+                data != null ? (german ? "StatsBomb-Daten bereit \u00b7 " + data.events.size() + " Ereignisse" : "StatsBomb data ready \u00b7 " + data.events.size() + " events")
+                        : rec.videoOnly ? (german ? "Nur Video \u2014 keine Ereignisdaten" : "Video only — no event data")
+                        : (german ? "Noch keine Ereignisdaten" : "No event data yet"),
                 TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT, false);
         dataLine.setPadding(TrequoTheme.space(this, 2), 0, TrequoTheme.space(this, 2), TrequoTheme.space(this, 2));
         inner.addView(dataLine);
         if (rec.scoreMismatch) {
-            TextView warn = TrequoUi.text(this, "Note: the shot-goal count does not match the score.",
+            TextView warn = TrequoUi.text(this, german ? "Hinweis: Schuss-Tor-Zahl passt nicht zum Ergebnis." : "Note: the shot-goal count does not match the score.",
                     TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false);
             warn.setPadding(TrequoTheme.space(this, 2), 0, TrequoTheme.space(this, 2), TrequoTheme.space(this, 2));
             inner.addView(warn);

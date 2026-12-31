@@ -126,6 +126,13 @@ final class GameLabScreen {
         TextView title = TrequoA11y.heading(label(GameLabScreenCopy.copy(german, GameLabScreenCopy.C_TITLE), TrequoTheme.TEXT_TITLE, TEXT, true));
         title.setTypeface(TrequoType.display(context));
         root.addView(title);
+        // Exhibit plaques (matchlab21): chain, uncertainty and
+        // capability above tabs, pitch and every figure, so the
+        // simulation room itself shows notes feeding principles,
+        // model, simulation and feedback. Data as plaque only.
+        root.addView(MatchLabExhibit.chainStrip(context, german));
+        root.addView(MatchLabExhibit.uncertaintyPlaque(context, german, null));
+        root.addView(MatchLabExhibit.capabilityPlaque(context, german));
         root.addView(label(introOpen
                 ? GameLabScreenCopy.copy(german, GameLabScreenCopy.C_INTRO_OPEN)
                 : GameLabScreenCopy.copy(german, GameLabScreenCopy.C_INTRO_CLOSED), TrequoTheme.TEXT_CAPTION, MUTED, false));
@@ -140,13 +147,9 @@ final class GameLabScreen {
         // Signature touch (audit 4 Dec 2026): the green board in a purple frame — the
         // same 8dp mount MatchLabScreen.boardFrame gives the study board. The lab's
         // pitch sat bare on the ground; framed, it reads as the FM board it is.
-        LinearLayout frame = new LinearLayout(context);
-        frame.setOrientation(LinearLayout.VERTICAL);
-        android.graphics.drawable.GradientDrawable frameBg = new android.graphics.drawable.GradientDrawable();
-        frameBg.setColor(TrequoTheme.SURFACE_RAISED);
-        frameBg.setCornerRadius(PremiumUi.dp(context, 12));
-        frameBg.setStroke(PremiumUi.dp(context, 1), TrequoTheme.BORDER);
-        frame.setBackground(frameBg);
+        // Framed artwork, not a rounded cockpit card: hairline
+        // plaque frame, gold nowhere spent on the mount.
+        LinearLayout frame = MatchLabExhibit.plaque(context);
         frame.setPadding(PremiumUi.dp(context, 8), PremiumUi.dp(context, 8), PremiumUi.dp(context, 8), PremiumUi.dp(context, 8));
         frame.addView(pitch, new LinearLayout.LayoutParams(-1, -2));
         root.addView(frame, new LinearLayout.LayoutParams(-1, -2));

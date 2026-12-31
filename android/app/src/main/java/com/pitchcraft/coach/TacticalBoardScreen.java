@@ -296,18 +296,36 @@ final class TacticalBoardScreen {
         // index, continued -- 08 Coach K, 09 workflow (inside
         // its panel), 10 Analyse. No headless foreign cards
         // after room 07, no restarted numerals.
-        root.addView(BoardExhibit.sectionHead(a, "08",
-                BoardExhibit.word(a, "Coach K", "Coach K")),
+        // Board22: the reveal finishes the room -- rooms
+        // 08-11 used to arrive settled in one frame while
+        // the artwork and rooms 01-07 were still lighting,
+        // the last jump cut in the family. Same stagger
+        // grammar, continuing the sequence; transform
+        // only, so layout, words, DE breaks, gold once
+        // and every touch target stay unmoved, and
+        // animator scale 0 lands the end state at once.
+        java.util.List<View> finalRooms =
+                new java.util.ArrayList<>();
+        View coachHead = BoardExhibit.sectionHead(a, "08",
+                BoardExhibit.word(a, "Coach K", "Coach K"));
+        root.addView(coachHead,
                 ProToolUi.lp(-1, -2, a, 0, 24, 0, 4));
-        root.addView(CoachKSurfaceEntry.card(a, () -> CoachKSurfaceEntry.boardContext(board.snapshot())));
+        finalRooms.add(coachHead);
+        View coachCard = CoachKSurfaceEntry.card(a, () -> CoachKSurfaceEntry.boardContext(board.snapshot()));
+        root.addView(coachCard);
+        finalRooms.add(coachCard);
         // F-05: everything the classic board had lives on boardpro now —
         // coaching workflow notes and accessible controls follow the sheet.
         BoardWorkflowPanel workflowPanel = new BoardWorkflowPanel(a, board);
-        root.addView(workflowPanel.view());
+        View workflowRoom = workflowPanel.view();
+        root.addView(workflowRoom);
+        finalRooms.add(workflowRoom);
         a.analyse.setWorkflowRefresh(workflowPanel::refresh);
-        root.addView(BoardExhibit.sectionHead(a, "10",
-                BoardExhibit.word(a, "Analyse", "Analyse")),
+        View analyseHead = BoardExhibit.sectionHead(a, "10",
+                BoardExhibit.word(a, "Analyse", "Analyse"));
+        root.addView(analyseHead,
                 ProToolUi.lp(-1, -2, a, 0, 24, 0, 4));
+        finalRooms.add(analyseHead);
         a.analyse.addAccessibleControls(board);
         a.analyse.renderBoardWorkflow(board);
         a.learn.addPracticeAssessment("board", board::snapshot);
@@ -317,16 +335,35 @@ final class TacticalBoardScreen {
             // room 10, the one exit outside the index.
             // Same words, handler and step; only the room
             // head and sub-index join the one index.
-            root.addView(BoardExhibit.sectionHead(a, "11",
-                    BoardExhibit.word(a, "Lesson", "Lektion")),
+            View lessonHead = BoardExhibit.sectionHead(a, "11",
+                    BoardExhibit.word(a, "Lesson", "Lektion"));
+            root.addView(lessonHead,
                     ProToolUi.lp(-1, -2, a, 0, 24, 0, 4));
-            root.addView(BoardExhibit.plaqueAction(a,
+            finalRooms.add(lessonHead);
+            View lessonRow = BoardExhibit.plaqueAction(a,
                     a.getString(R.string.coaching_board_done_lesson),
                     a.getString(R.string.coaching_board_done_lesson),
                     () -> { a.showPage("lesson"); a.lessonStep = 2; },
-                    PremiumUi.CREAM, "11.1"),
+                    PremiumUi.CREAM, "11.1");
+            root.addView(lessonRow,
                     ProToolUi.lp(-1, -2, a, 0, 4, 0, 16));
+            finalRooms.add(lessonRow);
         }
+        for (View room : finalRooms) {
+            room.setAlpha(0.35f);
+            room.setTranslationY(PremiumUi.dp(a, 18));
+        }
+        stage.postOnAnimation(() -> {
+            for (int i = 0; i < finalRooms.size(); i++) {
+                finalRooms.get(i).animate().alpha(1f)
+                        .translationY(0f)
+                        .setDuration(900L)
+                        .setStartDelay(620L + 80L * i)
+                        .setInterpolator(input ->
+                                SessionMotion.easeInOut(input))
+                        .start();
+            }
+        });
         if (a.learn.hasLessonPractice("board")
                 && "{}".equals(a.store.get("practice.baseline.board", "{}"))) {
             a.store.put("practice.baseline.board", board.snapshot().toString());

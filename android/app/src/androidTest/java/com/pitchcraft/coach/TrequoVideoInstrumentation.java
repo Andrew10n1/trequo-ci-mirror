@@ -485,6 +485,10 @@ public class TrequoVideoInstrumentation extends Instrumentation {
         if (bmp == null) infra("motion capture screenshot null " + name);
         sink.add(bmp);
         names.add(name);
+        return samplePixels(bmp);
+    }
+
+    private int[] samplePixels(Bitmap bmp) {
         int step = 16, w = bmp.getWidth(), h = bmp.getHeight();
         int[] px = new int[((w + step - 1) / step) * ((h + step - 1) / step)];
         int i = 0;
@@ -533,9 +537,47 @@ public class TrequoVideoInstrumentation extends Instrumentation {
         java.util.List<String> names = new java.util.ArrayList<>();
         StringBuilder actual = new StringBuilder();
         try {
+            // Presentation gate (redfix78): train78 board-step
+            // firstMid=0.0 midLast=7.68 even after warmRoute --
+            // frames 0 and 160ms were pixel-identical and the
+            // board only presented by 1200ms. showPage returns
+            // before the heavy board's first traversal/draw is
+            // presented on swiftshader, so a clock started at
+            // trigger-return samples the outgoing page twice and
+            // measures presentation lag, not settle pacing (the
+            // settle itself arms postOnAnimation, i.e. at first
+            // presentation). Poll screenshots until the frame
+            // actually changes from pre-trigger (5s cap), use
+            // that presented frame as t=0, then sample the exact
+            // 80/160/400/1200 schedule. Floors unchanged; if the
+            // frame never changes the assert still fails frozen.
+            Bitmap preBmp = getUiAutomation().takeScreenshot();
+            int[] pre = preBmp == null ? null : samplePixels(preBmp);
+            if (preBmp != null) preBmp.recycle();
+            long trigAt = SystemClock.uptimeMillis();
             trigger.run();
+            long presentDeadline = trigAt + 5000;
+            while (true) {
+                Bitmap bmp = getUiAutomation().takeScreenshot();
+                if (bmp == null) infra("motion capture screenshot null " + seq);
+                int[] px = samplePixels(bmp);
+                boolean presented = pre == null || px.length != pre.length
+                        || frameDiff(pre, px) > 0.5;
+                if (presented || SystemClock.uptimeMillis() >= presentDeadline) {
+                    frames[0] = px;
+                    sink.add(bmp);
+                    names.add("motion-" + seq + "-0ms");
+                    logFlip("AUDIT-MOTION-PRESENT seq=" + seq
+                            + " waitMs=" + (SystemClock.uptimeMillis() - trigAt)
+                            + " presented=" + presented);
+                    break;
+                }
+                bmp.recycle();
+                SystemClock.sleep(40);
+            }
             long start = SystemClock.uptimeMillis();
-            for (int i = 0; i < at.length; i++) {
+            actual.append(0);
+            for (int i = 1; i < at.length; i++) {
                 long wait = start + at[i] - SystemClock.uptimeMillis();
                 if (wait > 0) SystemClock.sleep(wait);
                 if (actual.length() > 0) actual.append(',');
@@ -762,9 +804,28 @@ public class TrequoVideoInstrumentation extends Instrumentation {
         prevA11yEnabled = android.provider.Settings.Secure.getString(
                 target.getContentResolver(),
                 android.provider.Settings.Secure.ACCESSIBILITY_ENABLED);
+        // Bind hardening (redfix78): train78 on google_apis
+        // (package present) still service=off; timing fits
+        // bound=false after 15s in both check16 and check17.
+        // A present-but-disabled TalkBack component never binds
+        // from the settings write alone, and a stale services
+        // value needs an off->on toggle to force rebind. Enable
+        // package+component explicitly, toggle, then read the
+        // settings back into the log so the next failure names
+        // which step did not take. Fail-closed contract and
+        // restore are unchanged.
+        shell("pm enable com.google.android.marvin.talkback");
+        shell("pm enable " + tb);
+        shell("settings put secure accessibility_enabled 0");
+        shell("settings put secure enabled_accessibility_services \"\"");
+        SystemClock.sleep(500);
         shell("settings put secure enabled_accessibility_services " + tb);
         shell("settings put secure accessibility_enabled 1");
-        long end = SystemClock.uptimeMillis() + 15000;
+        logFlip("AUDIT-TALKBACK-ENABLE settings services="
+                + shell("settings get secure enabled_accessibility_services").trim()
+                + " enabled="
+                + shell("settings get secure accessibility_enabled").trim());
+        long end = SystemClock.uptimeMillis() + 30000;
         while (SystemClock.uptimeMillis() < end) {
             if (accessibilityServiceEnabled()) {
                 talkBackEnabledByUs = true;
@@ -773,7 +834,7 @@ public class TrequoVideoInstrumentation extends Instrumentation {
             }
             SystemClock.sleep(500);
         }
-        logFlip("AUDIT-TALKBACK-ENABLE bound=false afterMs=15000");
+        logFlip("AUDIT-TALKBACK-ENABLE bound=false afterMs=30000");
         talkBackEnabledByUs = true; // restore what we changed
         restoreTalkBack();
         return false;
@@ -814,8 +875,36 @@ public class TrequoVideoInstrumentation extends Instrumentation {
     // still pass every label/revisit assert, and a route where
     // focus never lands still fails, now naming attempts, node
     // count, service state and first labels.
+    // System ANR dialog hygiene (redfix78): train78 google_apis
+    // shard1 rootPkg=android labels=[Pixel Launcher isn't
+    // responding | Close app | Wait] for both check16
+    // (livematchday, first shard1 route) and check17 -- the
+    // launcher ANR dialog was the active window, so the walk
+    // measured the ANR dialog's 3 nodes, not the app, and the
+    // dialog check never saw its own dialog. Clicking "Wait"
+    // (never "Close app") dismisses the system dialog without
+    // touching the app under test; every label/focus/trap
+    // assert afterwards is unchanged, and if the ANR returns
+    // and stays, the walk still fails naming it.
+    private boolean dismissAnrIfPresent(
+            android.view.accessibility.AccessibilityNodeInfo root) {
+        if (root == null) return false;
+        String dump = dump(root);
+        if (!dump.contains("isn't responding")) return false;
+        android.view.accessibility.AccessibilityNodeInfo wait =
+                findNode(root, null, "Wait");
+        if (wait == null) return false;
+        boolean clicked = wait.performAction(
+                android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK);
+        logFlip("AUDIT-ANR-DISMISS clicked=" + clicked
+                + " rootPkg=" + root.getPackageName());
+        if (clicked) SystemClock.sleep(700);
+        return clicked;
+    }
+
     private int focusWalk(String route) {
         long end = SystemClock.uptimeMillis() + 5000;
+        int anrDismissals = 0;
         int attempts = 0;
         int lastNodes = 0;
         String lastLabels = "";
@@ -825,6 +914,14 @@ public class TrequoVideoInstrumentation extends Instrumentation {
             attempts++;
             android.view.accessibility.AccessibilityNodeInfo root =
                     getUiAutomation().getRootInActiveWindow();
+            if (anrDismissals < 3 && dismissAnrIfPresent(root)) {
+                // ANR dismissal is harness recovery, not route
+                // time: restart the 5s fresh-root budget per
+                // dismissal (capped) so the app window returns.
+                anrDismissals++;
+                end = SystemClock.uptimeMillis() + 5000;
+                continue;
+            }
             if (root != null) {
                 lastPkg = String.valueOf(root.getPackageName());
                 java.util.List<android.view.accessibility.AccessibilityNodeInfo> nodes =
@@ -1686,10 +1783,16 @@ public class TrequoVideoInstrumentation extends Instrumentation {
             boolean sawKeep = false, sawClose = false;
             StringBuilder dump = new StringBuilder();
             long dlgEnd = SystemClock.uptimeMillis() + 5000;
+            int dlgAnrDismissals = 0;
             while (true) {
                 android.view.accessibility.AccessibilityNodeInfo root =
                         getUiAutomation().getRootInActiveWindow();
                 if (root == null) infra("no accessibility root in dialog");
+                if (dlgAnrDismissals < 3 && dismissAnrIfPresent(root)) {
+                    dlgAnrDismissals++;
+                    dlgEnd = SystemClock.uptimeMillis() + 5000;
+                    continue;
+                }
                 nodes.clear();
                 collectFocusable(root, nodes);
                 sawKeep = false; sawClose = false; dump.setLength(0);

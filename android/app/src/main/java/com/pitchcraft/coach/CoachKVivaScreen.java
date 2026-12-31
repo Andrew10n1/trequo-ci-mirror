@@ -128,6 +128,30 @@ final class CoachKVivaScreen {
                 ? "Vorbereitung, keine Lizenzpr\u00fcfung. KI-Fragen gekennzeichnet."
                 : "Preparation, not a licence. AI questions labelled.";
     }
+    /** Question-source words (coachk22): a deterministic
+     *  question is not an offline state. Offline is said
+     *  only when Coach K is not set up; set up, the rules
+     *  question is labelled as the rules' and Coach K as
+     *  available below. AI questions keep their label.
+     *  Pure pin. */
+    static String questionSourceLine(boolean german,
+            boolean aiQuestion, boolean configured) {
+        if (aiQuestion) return german
+                ? "Coach K (KI-Pr\u00fcfer) \u2014 KI-generiert und ungepr\u00fcft. Er befragt die "
+                + "Worte, die du festgelegt hast; er hat weder das Spiel noch die "
+                + "Einheit noch dich als Trainer gesehen."
+                : CoachKViva.AI_LABEL;
+        if (!configured) return offlineLabelText(german);
+        return german
+                ? "Diese Pr\u00fcferfrage kommt aus Trequos eigenen Regeln, gerichtet auf "
+                + "die schw\u00e4chste Stelle deiner letzten Antwort. Coach K ist "
+                + "eingerichtet und kann unten stattdessen pr\u00fcfen. Nichts hier "
+                + "ist eine Antwort von Coach K."
+                : "This examiner question comes from Trequo's own rules, aimed at "
+                + "the weakest part of your last answer. Coach K is set up and "
+                + "can examine instead below. Nothing here is a Coach K reply.";
+    }
+
     static String noQuestionText(boolean german) {
         return german ? "Coach K lieferte keine Frage. "
                 : "Coach K returned no question. ";
@@ -325,7 +349,8 @@ final class CoachKVivaScreen {
                         a.showPage("viva");
                     });
             row.setTag("viva-candidate");
-            row.setMaxLines(3);
+            // Coachk22: candidate titles hang whole, no
+            // three-line cap over a decision's own words.
             row.setContentDescription(c.title + ". " + c.provenance);
             if (!c.sourceText.trim().isEmpty()) {
                 passage(a, picker, tr(a, "The decision", "Die Entscheidung"),
@@ -361,7 +386,8 @@ final class CoachKVivaScreen {
                         : tr(a, "Examiner — Trequo's rules", "Prüfer — Trequos Regeln"),
                 session.pendingQuestion, true);
         passage(a, room, tr(a, "Question source", "Fragenquelle"),
-                aiQuestion ? aiLabel(a) : offlineLabel(a), false);
+                questionSourceLine(AppLanguage.german(a),
+                        aiQuestion, configured(kv)), false);
 
         if (session.scaffold != CoachKViva.Scaffold.UNAIDED) {
             StringBuilder starters = new StringBuilder();
@@ -391,9 +417,13 @@ final class CoachKVivaScreen {
 
         // Listening/transcribing status updates in place: polite live
         // region so TalkBack speaks it without moving focus.
+        // Coachk22: listening state is consequential -- wall
+        // size, never the caption small print coachk17
+        // retired from the rest of the family.
         voiceStatusViewRef = new java.lang.ref.WeakReference<>(TrequoA11y.liveRegion(
-                TrequoUi.text(a, voiceStatus, TrequoTheme.TEXT_CAPTION,
+                TrequoUi.text(a, voiceStatus, TrequoTheme.TEXT_BODY,
                         TrequoTheme.TEXT_SECONDARY, false)));
+        voiceStatusView().setTag("viva-voice-status");
         room.addView(voiceStatusView());
         passage(a, room, tr(a, "Voice", "Sprache"), voiceDisclosure(a), false);
 
@@ -492,7 +522,8 @@ final class CoachKVivaScreen {
                         TrequoTheme.TEXT_LABEL, CoachKScreen.labelInk(), true));
                 if (!e.citation.isEmpty()) {
                     TextView cited = TrequoUi.text(a, "\u201c" + e.citation + "\u201d",
-                            22, TrequoTheme.TEXT, false);
+                            CoachKScreen.stepped(a, 22),
+                            TrequoTheme.TEXT, false);
                     cited.setTypeface(TrequoType.headlineUpright(a));
                     entry.addView(cited);
                 }

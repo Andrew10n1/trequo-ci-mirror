@@ -99,6 +99,14 @@ final class MockCoach {
     static String heroChrome(boolean german) {
         return "Coach K " + (german ? "Coach K fragen" : "Ask Coach K");
     }
+    /** Ask-row words say where the row actually goes
+     *  (coachk22): not set up, the row scrolls to set-up,
+     *  so it says set up -- never "Ask" over an offline
+     *  room. Four words at most, gold untouched. Pure. */
+    static String askBarLabel(boolean german, boolean ready) {
+        if (ready) return german ? "Coach K fragen" : "Ask Coach K";
+        return german ? "Coach K einrichten" : "Set up Coach K";
+    }
     static String sectionTitle(int number, boolean german) {
         String title;
         switch (number) {
@@ -113,6 +121,12 @@ final class MockCoach {
 
     /** Adds the exhibit room at the top of the Coach K page. {@code onAsk} scrolls to the ask field. */
     static void add(Activity a, LinearLayout body, KeyValueStore kv, Runnable onAsk, Runnable onDecide) {
+        add(a, body, kv, onAsk, onDecide,
+                kv != null && !kv.get("coach.endpoint", "").trim().isEmpty());
+    }
+
+    static void add(Activity a, LinearLayout body, KeyValueStore kv, Runnable onAsk, Runnable onDecide,
+            boolean ready) {
         final boolean german = AppLanguage.german(a);
         List<JSONObject> qs = questions(a, kv);
         int top = ShellInsets.lastTopPx;
@@ -125,8 +139,50 @@ final class MockCoach {
         final int roomWidthDp = HeroState.windowWidthDp(a);
         final int roomDp = Math.max(0, HeroState.windowHeightDp(a)
                 - TrequoTokens.NAV_PILL_DP);
+        // Coachk22 whole words: size the frame from the
+        // longest copy the counter can show (DE answers to
+        // 99 chars, verdicts to 185+), so no answer or
+        // verdict is ellipsised and no swap moves the room.
+        int themeChars = 0, questionChars = 0;
+        int optionRowsDp = 0, verdictChars = 0;
+        for (JSONObject s : qs) {
+            String sid = s.optString("id");
+            String theme = german
+                    ? germanText(sid, "theme", s.optString("theme"))
+                    : s.optString("theme");
+            String question = german
+                    ? germanText(sid, "question", s.optString("question"))
+                    : s.optString("question");
+            themeChars = Math.max(themeChars, theme.length());
+            questionChars = Math.max(questionChars, question.length());
+            int rowsDp = 0;
+            for (JSONObject o : three(s)) {
+                String oid = o.optString("id");
+                String label = german
+                        ? germanText(sid, "opt:" + oid, o.optString("t"))
+                        : o.optString("t");
+                String why = german
+                        ? germanText(sid, "why:" + oid, o.optString("why"))
+                        : o.optString("why");
+                String cost = german
+                        ? germanText(sid, "cost:" + oid, o.optString("cost"))
+                        : o.optString("cost");
+                rowsDp += CoachKExhibitGeometry.optionRowDp(
+                        label.length(), roomWidthDp, fontScale);
+                // Verdict word + why/cost joiners ride along.
+                verdictChars = Math.max(verdictChars,
+                        why.length() + cost.length() + 40);
+            }
+            optionRowsDp = Math.max(optionRowsDp, rowsDp);
+        }
+        if (optionRowsDp == 0) optionRowsDp = 3
+                * CoachKExhibitGeometry.plaqueRowDp(fontScale);
+        final int verdictReserveDp = CoachKExhibitGeometry
+                .wholeFeedbackTextDp(verdictChars, roomWidthDp,
+                        fontScale);
         final int frameHeightDp = CoachKExhibitGeometry.frameHeightDp(
-                roomDp, roomWidthDp, fontScale);
+                roomDp, roomWidthDp, fontScale, themeChars,
+                questionChars, optionRowsDp, verdictReserveDp);
         room.setPadding(PremiumUi.dp(a, 24), top + PremiumUi.dp(a, 12),
                 PremiumUi.dp(a, 24), PremiumUi.dp(a, 8));
 
@@ -163,7 +219,7 @@ final class MockCoach {
 
         final LinearLayout cardHost = MockUi.col(a);
         room.addView(cardHost, MockUi.lp(-1, -2));
-        room.addView(askBar(a, onAsk, german), askLp(a));
+        room.addView(askBar(a, onAsk, german, ready), askLp(a));
 
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-1, -2);
         cp.setMargins(-body.getPaddingLeft(), 0, -body.getPaddingRight(), PremiumUi.dp(a, 16));
@@ -187,11 +243,10 @@ final class MockCoach {
                     CoachKExhibitGeometry.steppedSp(12, roomWidthDp, fontScale),
                     PremiumUi.LABEL_MUTED_LAVENDER);
             themeView.setLetterSpacing(0f);
-            // One-line caption plaque: theme ellipsises, the
-            // counter never wraps under it (320-XL "Final/third"
-            // wrap, 87d2a4df judge).
-            themeView.setSingleLine(true);
-            themeView.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            // Coachk22: the theme wraps whole beside the
+            // counter, never ellipsised; the caption reserve
+            // already paid for its lines in the frame size.
+            themeView.setEllipsize(null);
             themeView.setTag("coach-caption-theme");
             caption.addView(themeView, new LinearLayout.LayoutParams(0, -2, 1f));
             final TextView counter = MockUi.mono(a, "",
@@ -204,6 +259,8 @@ final class MockCoach {
             counter.setText(heroCounter(idx[0], qs.size()));
             counter.setMinHeight(PremiumUi.dp(a, 48));
             counter.setMinimumHeight(PremiumUi.dp(a, 48));
+            counter.setMinWidth(PremiumUi.dp(a, 48));
+            counter.setMinimumWidth(PremiumUi.dp(a, 48));
             counter.setFocusable(qs.size() > 1);
             counter.setContentDescription(a.getString(
                     R.string.lint_a_mock_question_cd, idx[0] + 1, qs.size())
@@ -219,7 +276,7 @@ final class MockCoach {
             caption.addView(counter);
             caption.setTag("coach-caption");
             cardHost.addView(caption, MockUi.lp(-1, -2));
-            cardHost.addView(card(a, s, german, () -> {
+            cardHost.addView(card(a, s, german, verdictReserveDp, () -> {
                 idx[0] = (idx[0] + 1) % qs.size();
                 show[0].run();
             }, onDecide));
@@ -312,7 +369,7 @@ final class MockCoach {
         return layers;
     }
 
-    private static View card(Activity a, JSONObject s, boolean german, Runnable next, Runnable onDecide) {
+    private static View card(Activity a, JSONObject s, boolean german, int verdictReserveDp, Runnable next, Runnable onDecide) {
         // Plaque below the frame: huge question on calm ground,
         // then three plaque rows. No slab panel, no glass.
         LinearLayout block = MockUi.col(a);
@@ -341,11 +398,13 @@ final class MockCoach {
                         HeroState.windowWidthDp(a), fontScale), W.fg);
         q.setTag("coach-question");
         TrequoA11y.heading(q);
-        // Autosize to at most three lines: XL type shrinks
-        // instead of pushing choice A under the dock.
-        q.setMaxLines(3);
+        // Coachk22: autosize over four whole lines with a
+        // stepped floor -- a fixed 20sp floor is 40dp
+        // effective at 2.0x and clipped the DE question.
+        q.setMaxLines(4);
         q.setEllipsize(null);
-        q.setAutoSizeTextTypeUniformWithConfiguration(20,
+        q.setAutoSizeTextTypeUniformWithConfiguration(
+                CoachKExhibitGeometry.questionFloorSp(fontScale),
                 CoachKExhibitGeometry.questionSp(
                         HeroState.windowWidthDp(a), fontScale), 1,
                 android.util.TypedValue.COMPLEX_UNIT_SP);
@@ -381,12 +440,13 @@ final class MockCoach {
         // the room geometry is honest before and after a tap;
         // full why/cost in the live region (coachk3).
         TrequoA11y.liveRegion(fb);
-        fb.setMaxLines(CoachKExhibitGeometry.FEEDBACK_LINES);
-        fb.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        fb.setMinHeight(PremiumUi.dp(a,
-                CoachKExhibitGeometry.feedbackTextDp(fontScale)));
-        fb.setMinimumHeight(PremiumUi.dp(a,
-                CoachKExhibitGeometry.feedbackTextDp(fontScale)));
+        // Coachk22: the verdict hangs whole (why+cost, no
+        // three-line ellipsis); the reserve is the longest
+        // verdict the counter can show, so a tap or swap
+        // never moves the ask row.
+        fb.setEllipsize(null);
+        fb.setMinHeight(PremiumUi.dp(a, verdictReserveDp));
+        fb.setMinimumHeight(PremiumUi.dp(a, verdictReserveDp));
         final List<View> rows = new ArrayList<>();
         List<JSONObject> opts = three(s);
         String[] letters = {"A", "B", "C"};
@@ -399,7 +459,9 @@ final class MockCoach {
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding(PremiumUi.dp(a, 8), PremiumUi.dp(a, 16), PremiumUi.dp(a, 4), PremiumUi.dp(a, 16));
             row.setMinimumHeight(PremiumUi.dp(a,
-                    CoachKExhibitGeometry.plaqueRowDp(fontScale)));
+                    CoachKExhibitGeometry.optionRowDp(
+                            labelText.length(),
+                            HeroState.windowWidthDp(a), fontScale)));
             row.setBackground(rowGround(a, 0));
             TextView b = MockUi.mono(a, letters[i],
                     CoachKExhibitGeometry.steppedSp(12,
@@ -409,10 +471,10 @@ final class MockCoach {
             TextView label = MockUi.sans(a, labelText,
                     CoachKExhibitGeometry.steppedSp(OPTION_LABEL_SP,
                             HeroState.windowWidthDp(a), fontScale), W.fg, false);
-            // Two lines on the plaque; the row's content
-            // description carries the full label (coachk3).
-            label.setMaxLines(2);
-            label.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            // Coachk22: the answer hangs whole on its
+            // plaque, every line; the content description
+            // still carries the full label for TalkBack.
+            label.setEllipsize(null);
             row.addView(label, new LinearLayout.LayoutParams(0, -2, 1f));
             row.setClickable(true);
             TrequoA11y.buttonRole(row);
@@ -464,25 +526,29 @@ final class MockCoach {
         return l;
     }
 
-    private static View askBar(Activity a, Runnable onAsk, boolean german) {
+    private static View askBar(Activity a, Runnable onAsk, boolean german, boolean ready) {
         // Exhibit hairline row, square: no pill, no orb disc.
         // Gold stays on the selected plaque row; arrow lavender.
         FrameLayout bar = new FrameLayout(a);
         bar.setTag("coach-ask-bar");
         bar.setBackground(rowGround(a, 0));
         bar.setPadding(PremiumUi.dp(a, 2), 0, PremiumUi.dp(a, 8), 0);
-        TextView t = MockUi.sans(a, german ? "Coach K fragen" : "Ask Coach K",
+        TextView t = MockUi.sans(a, askBarLabel(german, ready),
                 CoachKExhibitGeometry.steppedSp(16, HeroState.windowWidthDp(a),
                         a.getResources().getConfiguration().fontScale),
                 MockUi.alpha(W.fg, 0.85f), false);
         bar.addView(t, MockUi.fl(-2, -2, Gravity.CENTER_VERTICAL | Gravity.START));
-        TextView arrow = MockUi.sans(a, "\u2192", 20f, W.fg, true);
+        TextView arrow = MockUi.sans(a, "\u2192",
+                CoachKExhibitGeometry.steppedSp(20,
+                        HeroState.windowWidthDp(a),
+                        a.getResources().getConfiguration().fontScale),
+                W.fg, true);
         arrow.setGravity(Gravity.CENTER);
         bar.addView(arrow, MockUi.fl(PremiumUi.dp(a, 44), PremiumUi.dp(a, 44), Gravity.CENTER_VERTICAL | Gravity.END));
         bar.setClickable(true);
         TrequoA11y.buttonRole(bar);
         bar.setFocusable(true);
-        bar.setContentDescription(bar.getContext().getString(R.string.cd_ask_coach_k));
+        bar.setContentDescription(askBarLabel(german, ready));
         if (onAsk != null) bar.setOnClickListener(v -> onAsk.run());
         return bar;
     }

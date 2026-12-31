@@ -13,7 +13,8 @@ class TalkBackWalkP1ProofTest(unittest.TestCase):
                   "AUDIT-TALKBACK-DIALOG done","union=59/59","trequoTalkBack",
                   "ACTION_ACCESSIBILITY_FOCUS","final int total = 17",
                   "FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES",
-                  "AUDIT-MOTION-WARM","target: google_apis"):
+                  "AUDIT-MOTION-WARM","target: google_apis","AUDIT-MOTION-PRESENT",
+                  "AUDIT-ANR-DISMISS","pm enable "):
             self.assertIn(m, src)
         sh = read("scripts/talkback-emulator.sh")
         for m in ("enabled_accessibility_services","com.google.android.marvin.talkback",

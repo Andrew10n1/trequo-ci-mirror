@@ -1377,4 +1377,57 @@ public class MatchLabSimulatorExhibitTest {
                 room.getMeasuredHeight() > 0);
         assertPlaqueGrammar(room, "remaining-rooms-320xl-de");
     }
+
+    @Test public void gameLabLiveChainCapabilityAboveFigures() {
+        // matchlab21: Game Lab and live matchday rooms share
+        // the desk order -- chain, uncertainty, capability
+        // above pitch/score/figures, EN and DE, DE whole and
+        // each plaque at most 25 visible words, gold nowhere.
+        for (boolean german : new boolean[]{false, true}) {
+            Context c = RuntimeEnvironment.getApplication();
+            LinearLayout room = MatchLabExhibit.plaque(c);
+            room.addView(MatchLabExhibit.chainStrip(c, german));
+            room.addView(MatchLabExhibit.uncertaintyPlaque(c, german, null));
+            room.addView(MatchLabExhibit.capabilityPlaque(c, german));
+            room.addView(MatchLabExhibit.dataRow(c,
+                    german ? "Tore" : "Goals", "1"));
+            assertPlaqueGrammar(room, "gamelab-live-chain");
+            int chainAt = -1, capAt = -1, uncAt = -1, dataAt = -1, at = 0;
+            for (View v : all(room)) {
+                if ("matchlab-chain-strip".equals(v.getTag()) && chainAt < 0) chainAt = at;
+                if ("matchlab-capability-plaque".equals(v.getTag()) && capAt < 0) capAt = at;
+                if ("matchlab-uncertainty-plaque".equals(v.getTag()) && uncAt < 0) uncAt = at;
+                if ("matchlab-data-row".equals(v.getTag()) && dataAt < 0) dataAt = at;
+                at++;
+            }
+            assertTrue("chain above figures", chainAt >= 0 && chainAt < dataAt);
+            assertTrue("uncertainty above figures", uncAt >= 0 && uncAt < dataAt);
+            assertTrue("capability above figures", capAt >= 0 && capAt < dataAt);
+            String chain = MatchLabExhibit.chainWord("chainLabel", german)
+                    + " " + MatchLabExhibit.chainWord("chainBody", german);
+            String cap = MatchLabExhibit.chainWord("capabilityLabel", german)
+                    + " " + MatchLabExhibit.chainWord("capabilityBody", german);
+            assertTrue("chain <=25 words", chain.trim().split("\\s+").length <= 25);
+            assertTrue("capability <=25 words", cap.trim().split("\\s+").length <= 25);
+        }
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp", fontScale = 2.0f)
+    public void gameLabLiveSurvive320XlDe() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout room = MatchLabExhibit.plaque(c);
+        room.addView(MatchLabExhibit.chainStrip(c, true));
+        room.addView(MatchLabExhibit.uncertaintyPlaque(c, true, null));
+        room.addView(MatchLabExhibit.capabilityPlaque(c, true));
+        room.measure(View.MeasureSpec.makeMeasureSpec(
+                        Math.round(320 * c.getResources()
+                                .getDisplayMetrics().density),
+                        View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0,
+                        View.MeasureSpec.UNSPECIFIED));
+        assertTrue("320XL DE gamelab/live room has height",
+                room.getMeasuredHeight() > 0);
+        assertPlaqueGrammar(room, "gamelab-live-320xl-de");
+    }
 }

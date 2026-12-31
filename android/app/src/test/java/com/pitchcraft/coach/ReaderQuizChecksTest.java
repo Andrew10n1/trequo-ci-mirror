@@ -72,14 +72,31 @@ public class ReaderQuizChecksTest {
         View v = checks.createCheck(c, id, 1, sink);
         assertNotNull(v);
         assertEquals(ReaderQuizChecks.TAG, v.getTag());
-        assertNotNull("question text is the lesson's own", find(v, item.getString("q")));
+        assertNotNull("question hero is the lesson's own, capped whole",
+                find(v, ReaderQuizChecks.visibleWords(item.getString("q"), 14)));
         int correct = item.getInt("correct");
-        TextView wrong = find(v, item.getJSONArray("opts").getString((correct + 1) % item.getJSONArray("opts").length()));
+        TextView wrong = find(v, ReaderQuizChecks.visibleWords(
+                item.getJSONArray("opts").getString((correct + 1) % item.getJSONArray("opts").length()), 6));
         wrong.performClick();
         assertEquals(Boolean.FALSE, sink.got.get("q0"));
-        find(v, item.getJSONArray("opts").getString(correct)).performClick();
+        find(v, ReaderQuizChecks.visibleWords(item.getJSONArray("opts").getString(correct), 6)).performClick();
         assertEquals("first answer stays", Boolean.FALSE, sink.got.get("q0"));
         assertNull(checks.createCheck(c, id, 2, sink));
+    }
+
+    @Test public void checkWordsCappedDeWholeGoldOnce() {
+        // Lesson17: visible caps whole (label 4 + question 14 +
+        // first option 6 <= 25 above the fold), DE compounds step
+        // the hero size down instead of breaking mid-word.
+        assertEquals("one two three\u2026",
+                ReaderQuizChecks.visibleWords("one two three four", 3));
+        assertEquals("short", ReaderQuizChecks.visibleWords(" short ", 14));
+        assertEquals(28f, ReaderQuizChecks.questionSpFor("Kurze Frage?", 1f), 0.01f);
+        assertEquals(21f, ReaderQuizChecks.questionSpFor(
+                "Pressingausloeser erkennen?", 1f), 0.01f);
+        assertEquals(20f, ReaderQuizChecks.questionSpFor(
+                "Verteidigungsverbundverschiebung erkennen?", 1f), 0.01f);
+        assertTrue(ReaderQuizChecks.questionSpFor("Frage?", 1.3f) < 28f);
     }
 
     @Test public void answeredCheckShowsTheAnswerWhenReopened() throws Exception {

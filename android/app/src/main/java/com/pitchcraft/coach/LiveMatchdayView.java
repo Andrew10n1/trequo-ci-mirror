@@ -136,6 +136,12 @@ final class LiveMatchdayView {
         counted.addView(MatchLabExhibit.plaqueLine(c, null,
                 c.getString(R.string.livematchday_honesty)));
         root.addView(counted);
+        // Chain + capability plaques (matchlab21) above the
+        // score and every figure: pitch-side notes feed
+        // principles, model, simulation and feedback, and only
+        // hand-tagged facts are shown, never tracking claims.
+        root.addView(MatchLabExhibit.chainStrip(c, german));
+        root.addView(MatchLabExhibit.capabilityPlaque(c, german));
         String score = match.goals(LiveMatchday.TEAM_US) + " \u2013 "
                 + match.goals(LiveMatchday.TEAM_THEM);
         String shots = match.shots(LiveMatchday.TEAM_US) + "-"

@@ -1081,6 +1081,88 @@ public class BoardExhibitRedesignTest {
                 !board.isPlaybackPoseShown());
     }
 
+    @Test public void restartAndLoopTravelNotTeleport()
+            throws Exception {
+        // Board22: Play from the last phase snapped to
+        // phase 1, a looping sequence snapped end->start,
+        // and rooms 08-11 arrived settled while the rest
+        // of the room was still lighting. Restart/loop
+        // now travel through the pose blend and the
+        // reveal finishes the whole room.
+        MainActivity a = HubSmokeSupport.boot();
+        android.provider.Settings.Global.putFloat(
+                a.getContentResolver(),
+                android.provider.Settings.Global
+                        .ANIMATOR_DURATION_SCALE, 1f);
+        android.provider.Settings.Global.putFloat(
+                a.getContentResolver(),
+                android.provider.Settings.Global
+                        .TRANSITION_ANIMATION_SCALE, 1f);
+        a.showPage("board");
+        PitchBoardView board = null;
+        View coachRoom = null;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            if (v instanceof PitchBoardView) {
+                board = (PitchBoardView) v;
+            }
+            if ("board-room-08".equals(v.getTag())) {
+                coachRoom = v;
+            }
+        }
+        HubSmokeSupport.nonNull("board", board);
+        HubSmokeSupport.nonNull("coach room", coachRoom);
+        assertTrue("final rooms still lighting",
+                coachRoom.getAlpha() < 1f
+                        || coachRoom.getTranslationY() > 0f);
+        board.applyTemplate(BoardFormations
+                .templatePhases("4-4-2", true, "4-4-2"), true);
+        board.finishPoseMorph();
+        while (board.phaseCount() < 3) board.addPhase();
+        // Last pose differs from the first, so a restart
+        // has somewhere to travel from.
+        board.selectPhase(2);
+        assertTrue(board.selectNextObject(true));
+        assertTrue(board.nudgeSelected(5, 0));
+        // Play from the last phase travels home first,
+        // position truth still at the last phase.
+        assertTrue(board.play());
+        assertTrue("restart travels, not teleports",
+                board.isRestartTravelling());
+        assertEquals(0, board.restartTarget());
+        assertTrue(board.isPlaying());
+        assertEquals(2f, board.playbackPosition(), 0.0001f);
+        board.finishRestartTravel();
+        assertEquals(0f, board.playbackPosition(), 0.0001f);
+        assertTrue("playing after restart lands",
+                board.isPlaying());
+        board.pausePlayback();
+        assertTrue(!board.isPlaying());
+        // A looping sequence travels end->start as one
+        // more segment instead of snapping to phase 1.
+        board.setLoop(true);
+        board.seekPlayback(1.99f);
+        assertTrue(board.play());
+        java.lang.reflect.Field f = PitchBoardView.class
+                .getDeclaredField("lastFrameNanos");
+        f.setAccessible(true);
+        f.setLong(board,
+                System.nanoTime() - 5_000_000_000L);
+        java.lang.reflect.Method t = PitchBoardView.class
+                .getDeclaredMethod("tick");
+        t.setAccessible(true);
+        t.invoke(board);
+        assertTrue("loop travels, not teleports",
+                board.isRestartTravelling());
+        assertTrue(board.isPlaying());
+        assertTrue("position not snapped to start",
+                board.playbackPosition() > 1.5f);
+        board.finishRestartTravel();
+        assertEquals(0f, board.playbackPosition(), 0.0001f);
+        assertTrue(board.isPlaying());
+        board.pausePlayback();
+        board.setLoop(false);
+    }
+
     private static void collect(View v, java.util.List<View> out) {
         out.add(v);
         if (v instanceof android.view.ViewGroup) {

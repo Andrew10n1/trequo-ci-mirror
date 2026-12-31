@@ -186,7 +186,8 @@ final class MatchVideoScreen {
         if (inApp != null) {
             embed = RestrictedEmbed.create(a, inApp.url, hosts, PremiumUi.dp(a, 220));
             AnalyseUi.addSpaced(a, embed, 12);
-            AnalyseUi.addSpaced(a, AnalyseUi.body(a, "Official embed from " + inApp.name
+            AnalyseUi.addSpaced(a, AnalyseUi.body(a, german() ? "Offizielle Einbettung von " + inApp.name
+                    + ". Trequo liest den Player nicht; Tafel mit eigener Uhr f\u00fchren." : "Official embed from " + inApp.name
                     + ". Trequo does not read the player, so scrub the board with your own clock.", true), 6);
         } else if (!options.isEmpty() || !selection.hasEvents()) {
             LinearLayout card = MatchLabExhibit.plaque(a);
@@ -200,7 +201,7 @@ final class MatchVideoScreen {
         for (MatchVideoRouting.Option o : options) {
             if (o == inApp) continue;
             final String url = o.url;
-            AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.primary(a, "Open " + o.name + " video", () -> openExternally(url))), 6);
+            AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.primary(a, german() ? o.name + "-Video \u00f6ffnen" : "Open " + o.name + " video", () -> openExternally(url))), 6);
         }
         // The official-embed + notes screen (route videoembed) had no caller
         // anywhere (audit P0-02); its registry parent is this screen.
@@ -211,7 +212,8 @@ final class MatchVideoScreen {
     /** True when the event board itself is shown. */
     private boolean renderEventsCard() {
         if (!selection.hasEvents()) {
-            AnalyseUi.addSpaced(a, AnalyseUi.body(a, "No open event data for this match. Watch it, then save what you see "
+            AnalyseUi.addSpaced(a, AnalyseUi.body(a, german() ? "Keine offenen Ereignisdaten f\u00fcr dieses Spiel. Ansehen, Gesehenes unten "
+                    + "mit Zeit speichern. Eigener Clip schaltet Messwerte frei." : "No open event data for this match. Watch it, then save what you see "
                     + "against a time below. Add your own clip to unlock measured values.", true), 12);
             return false;
         }
@@ -226,9 +228,9 @@ final class MatchVideoScreen {
      */
     private void renderScoreOnlyNextSteps() {
         roomLabel("nextStep");
-        AnalyseUi.addSpaced(a, MatchLabExhibit.label(a, selection.hasEvents() ? "Or work without the board" : "Scores only, no event data"), 2);
+        AnalyseUi.addSpaced(a, MatchLabExhibit.label(a, selection.hasEvents() ? (german() ? "Oder ohne Tafel arbeiten" : "Or work without the board") : (german() ? "Nur Ergebnis, keine Ereignisdaten" : "Scores only, no event data")), 2);
         AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.primary(a,
-                "Start guided video-only analysis of this match", () -> {
+                german() ? "Gef\u00fchrte Nur-Video-Analyse dieses Spiels starten" : "Start guided video-only analysis of this match", () -> {
                     GuidedMatchAnalysis.savePendingCatalogue(kv, selection.title,
                             selection.competition, selection.date);
                     a.showPage("guidedmatch");
@@ -236,44 +238,44 @@ final class MatchVideoScreen {
         String query = selection.title + " " + selection.competition + " "
                 + selection.date + " highlights";
         AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.secondary(a,
-                "Search official clips for this match", () ->
+                german() ? "Offizielle Clips zu diesem Spiel suchen" : "Search official clips for this match", () ->
                         openExternally(ResourceHub.searchUrl("youtube", query)))), 4);
         AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.secondary(a,
-                "Import event data for this match", () -> MatchSearchActivity.open(a))), 4);
+                german() ? "Ereignisdaten zu diesem Spiel importieren" : "Import event data for this match", () -> MatchSearchActivity.open(a))), 4);
         AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.secondary(a,
-                "Import your own clip of this match", () -> a.showPage("clipimport"))), 4);
+                german() ? "Eigenen Clip dieses Spiels importieren" : "Import your own clip of this match", () -> a.showPage("clipimport"))), 4);
     }
 
     /** A note box for matches with no tracked clip. The saved copy says it came from a link, not from tracking. */
     private void renderNoteOnly() {
         roomLabel("noteLabel");
-        final EditText moment = writingLine(AnalyseUi.field(a, "Time or moment, for example 38:12 turnover"));
-        final EditText note = writingLine(AnalyseUi.field(a, "What did you see?"));
+        final EditText moment = writingLine(AnalyseUi.field(a, german() ? "Zeit oder Moment, z. B. 38:12 Ballverlust" : "Time or moment, for example 38:12 turnover"));
+        final EditText note = writingLine(AnalyseUi.field(a, german() ? "Was hast du gesehen?" : "What did you see?"));
         AnalyseUi.addSpaced(a, moment, 6);
         AnalyseUi.addSpaced(a, note, 6);
         final TextView status = AnalyseUi.body(a, "", true);
-        AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.primary(a, "Save this moment", () -> {
+        AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.primary(a, german() ? "Diesen Moment speichern" : "Save this moment", () -> {
             SavedAnalysisStore.Saved s = new SavedAnalysisStore(kv).add(System.currentTimeMillis(), selection.title,
                     selection.hasEvents() ? "events" : "link", text(moment), text(note), new ArrayList<>());
             status.setText(s == null ? R.string.lint_a_write_note_first : R.string.lint_a_saved_profile);
             if (s != null) note.setText("");
         })), 8);
         AnalyseUi.addSpaced(a, status, 4);
-        AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.secondary(a, "Add your own clip for measured values", () -> a.showPage("clipimport"))), 4);
+        AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.secondary(a, german() ? "Eigenen Clip f\u00fcr Messwerte hinzuf\u00fcgen" : "Add your own clip for measured values", () -> a.showPage("clipimport"))), 4);
     }
 
     // ---- Tracked clip: board, scrubber, moments, evidence ----
 
     private void renderTracked() {
         if (clip == null) {
-            emptyRoom("No tracked clip on this device",
-                    "The bundled tracking clip could not be read.", null, null);
+            emptyRoom(german() ? "Kein Tracking-Clip auf diesem Ger\u00e4t" : "No tracked clip on this device",
+                    german() ? "Der mitgelieferte Tracking-Clip war nicht lesbar." : "The bundled tracking clip could not be read.", null, null);
             return;
         }
         usable = clip.usableFrames();
         if (usable.isEmpty()) {
-            emptyRoom("No usable frames",
-                    "This clip has no frames that are safe to replay.", null, null);
+            emptyRoom(german() ? "Keine brauchbaren Bilder" : "No usable frames",
+                    german() ? "Dieser Clip hat keine sicher abspielbaren Bilder." : "This clip has no frames that are safe to replay.", null, null);
             return;
         }
         offsetMs = parseOffset(kv.get(syncKey(), "0"));
@@ -390,15 +392,16 @@ final class MatchVideoScreen {
         evidence.setBackground(MatchLabExhibit.hairlineTop(a));
         evidence.setTag("matchlab-film-evidence-plaque");
         a.body.addView(evidence);
-        AnalyseUi.addSpaced(a, AnalyseUi.body(a, "Measured comes straight from tracked positions. Detected is a rule's call: "
+        AnalyseUi.addSpaced(a, AnalyseUi.body(a, german() ? "Gemessen kommt direkt aus Tracking-Positionen. Erkannt ist eine Regelentscheidung: "
+                + "im Clip pr\u00fcfen, bevor du daraus coachst." : "Measured comes straight from tracked positions. Detected is a rule's call: "
                 + "check it on the clip before you coach from it.", true), 6);
 
         // Save
         roomLabel("saveLabel");
-        final EditText note = writingLine(AnalyseUi.field(a, "What did you see?"));
+        final EditText note = writingLine(AnalyseUi.field(a, german() ? "Was hast du gesehen?" : "What did you see?"));
         AnalyseUi.addSpaced(a, note, 6);
         final TextView status = AnalyseUi.body(a, "", true);
-        AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.primary(a, "Save with evidence", () -> {
+        AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.primary(a, german() ? "Mit Belegen speichern" : "Save with evidence", () -> {
             List<String> lines = new ArrayList<>();
             for (AnalyseEvidence.Row r : currentRows) lines.add(r.line());
             SavedAnalysisStore.Saved s = new SavedAnalysisStore(kv).add(System.currentTimeMillis(), selection.title,
@@ -408,7 +411,7 @@ final class MatchVideoScreen {
         })), 8);
         AnalyseUi.addSpaced(a, status, 4);
         AnalyseUi.addSpaced(a, AnalyseUi.body(a, clip.provenanceNote(), true), 10);
-        TextView srcNote = MatchLabExhibit.label(a, "Tracking data from the converted demo clip. No video pixels from any match are stored.");
+        TextView srcNote = MatchLabExhibit.label(a, german() ? "Tracking-Daten aus dem konvertierten Demo-Clip. Keine Videopixel gespeichert." : "Tracking data from the converted demo clip. No video pixels from any match are stored.");
         AnalyseUi.addSpaced(a, srcNote, 8);
 
         goToPosition(0, false);
@@ -538,8 +541,8 @@ final class MatchVideoScreen {
             if (i.id.equals(selection.importId)) imp = i;
         }
         if (imp == null) {
-            emptyRoom("Clip not found",
-                    "This clip is no longer in your imports.", "Import a clip", () -> a.showPage("clipimport"));
+            emptyRoom(german() ? "Clip nicht gefunden" : "Clip not found",
+                    german() ? "Dieser Clip ist nicht mehr in deinen Importen." : "This clip is no longer in your imports.", german() ? "Clip importieren" : "Import a clip", () -> a.showPage("clipimport"));
             return;
         }
         final VideoImportModel.Import clipImport = imp;
@@ -560,7 +563,8 @@ final class MatchVideoScreen {
         addLocalTransport(video, gen);
         video.setOnErrorListener((mp, what, extra) -> {
             if (gen != generation || localVideo != video) return true; // stale: route left/re-rendered
-            AnalyseUi.addSpaced(a, AnalyseUi.body(a, "This clip would not play. It may have moved or use a format this phone "
+            AnalyseUi.addSpaced(a, AnalyseUi.body(a, german() ? "Dieser Clip spielt nicht. Vielleicht verschoben oder Format nicht "
+                    + "dekodierbar. Erneut importieren." : "This clip would not play. It may have moved or use a format this phone "
                     + "cannot decode. Import it again.", false), 6);
             return true;
         });
@@ -574,35 +578,36 @@ final class MatchVideoScreen {
         try {
             localVideo.setVideoURI(Uri.parse(clipImport.uri));
         } catch (RuntimeException e) {
-            AnalyseUi.addSpaced(a, AnalyseUi.body(a, "This clip could not be opened. Import it again.", false), 6);
+            AnalyseUi.addSpaced(a, AnalyseUi.body(a, german() ? "Dieser Clip lie\u00df sich nicht \u00f6ffnen. Erneut importieren." : "This clip could not be opened. Import it again.", false), 6);
         }
         final TextView reading = AnalyseUi.body(a, "", false);
         if (clipImport.calibration == null) {
             measure.setVisibility(View.GONE);
-            AnalyseUi.addSpaced(a, AnalyseUi.body(a, "The pitch is not marked yet, so nothing can be measured.", true), 8);
-            AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.primary(a, "Mark the pitch corners", () -> a.showPage("clipimport"))), 6);
+            AnalyseUi.addSpaced(a, AnalyseUi.body(a, german() ? "Das Feld ist noch nicht markiert; nichts messbar." : "The pitch is not marked yet, so nothing can be measured.", true), 8);
+            AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.primary(a, german() ? "Feldecken markieren" : "Mark the pitch corners", () -> a.showPage("clipimport"))), 6);
         } else {
             measure.setup(clipImport.calibration, clipImport.width, clipImport.height, reading::setText);
             roomLabel("measureLabel");
-            AnalyseUi.addSpaced(a, AnalyseUi.body(a, "Pause the clip, then tap two points on the pitch. The distance is read "
+            AnalyseUi.addSpaced(a, AnalyseUi.body(a, german() ? "Clip pausieren, zwei Punkte auf dem Feld tippen. Distanz nur "
+                    + "so genau wie deine markierten Ecken." : "Pause the clip, then tap two points on the pitch. The distance is read "
                     + "through the corners you marked, so it is only as exact as they are.", true), 4);
             AnalyseUi.addSpaced(a, reading, 4);
-            AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.secondary(a, "Clear points", () -> {
+            AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.secondary(a, german() ? "Punkte l\u00f6schen" : "Clear points", () -> {
                 measure.reset();
                 reading.setText("");
             })), 4);
         }
         roomLabel("noteLabel");
-        final EditText moment = writingLine(AnalyseUi.field(a, "Time, for example 12:40"));
-        final EditText note = writingLine(AnalyseUi.field(a, "What did you see?"));
+        final EditText moment = writingLine(AnalyseUi.field(a, german() ? "Zeit, z. B. 12:40" : "Time, for example 12:40"));
+        final EditText note = writingLine(AnalyseUi.field(a, german() ? "Was hast du gesehen?" : "What did you see?"));
         AnalyseUi.addSpaced(a, moment, 6);
         AnalyseUi.addSpaced(a, note, 6);
         final TextView status = AnalyseUi.body(a, "", true);
-        AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.primary(a, "Save this moment", () -> {
+        AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.primary(a, german() ? "Diesen Moment speichern" : "Save this moment", () -> {
             List<String> lines = new ArrayList<>();
             double d = measure.getVisibility() == View.VISIBLE ? measure.distanceM() : -1;
             if (d >= 0) {
-                lines.add(String.format(Locale.ROOT, "Distance between two points: %.1f m (Measured, from your pitch corners)", d));
+                lines.add(String.format(Locale.ROOT, german() ? "Distanz zwischen zwei Punkten: %.1f m (Gemessen, aus deinen Feldecken)" : "Distance between two points: %.1f m (Measured, from your pitch corners)", d));
             }
             SavedAnalysisStore.Saved s = new SavedAnalysisStore(kv).add(System.currentTimeMillis(), selection.title,
                     "tracking", text(moment), text(note), lines);
@@ -610,7 +615,7 @@ final class MatchVideoScreen {
             if (s != null) note.setText("");
         })), 8);
         AnalyseUi.addSpaced(a, status, 4);
-        AnalyseUi.addSpaced(a, AnalyseUi.body(a, clipImport.displayName + " stays on this device. Trequo does not upload it.", true), 10);
+        AnalyseUi.addSpaced(a, AnalyseUi.body(a, clipImport.displayName + (german() ? " bleibt auf diesem Ger\u00e4t. Trequo l\u00e4dt nichts hoch." : " stays on this device. Trequo does not upload it."), true), 10);
     }
 
     /**
@@ -624,7 +629,7 @@ final class MatchVideoScreen {
         LinearLayout row = new LinearLayout(a);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        final TextView play = plaqueAction(AnalyseUi.secondary(a, "Play", () -> { }));
+        final TextView play = plaqueAction(AnalyseUi.secondary(a, german() ? "Abspielen" : "Play", () -> { }));
         final TextView clock = AnalyseUi.mono(a, "0:00.0 / 0:00.0", 13f,
                 AnalyseUi.muted(a));
         final SeekBar bar = ActivityStage.scrub(a);
@@ -726,7 +731,7 @@ final class MatchVideoScreen {
         try {
             a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
         } catch (ActivityNotFoundException e) {
-            PremiumUi.toast(a, "No app can open this link.");
+            PremiumUi.toast(a, german() ? "Keine App kann diesen Link \u00f6ffnen." : "No app can open this link.");
         }
     }
 

@@ -576,6 +576,72 @@ public class CoachKExhibitRedesignTest {
     }
 
     @Test
+    public void everyWordWholeStateHonestCoachk22() {
+        // Longest DE copy the hero can show: answer 99
+        // chars, verdict 185 + joiners, question 72.
+        assertEquals(3, CoachKExhibitGeometry.wholeLines(
+                99, 411, 16, 1f, 84));
+        assertEquals(4, CoachKExhibitGeometry.wholeLines(
+                99, 320, 16, 1f, 84));
+        assertEquals(92, CoachKExhibitGeometry.optionRowDp(
+                99, 411, 1f));
+        assertEquals(112, CoachKExhibitGeometry.optionRowDp(
+                99, 320, 1f));
+        assertTrue(CoachKExhibitGeometry.optionRowDp(99, 320, 1f)
+                > CoachKExhibitGeometry.plaqueRowDp(1f));
+        assertEquals(102, CoachKExhibitGeometry
+                .wholeFeedbackTextDp(225, 411, 1f));
+        assertEquals(136, CoachKExhibitGeometry
+                .wholeFeedbackTextDp(225, 320, 1f));
+        assertTrue(CoachKExhibitGeometry
+                .wholeFeedbackTextDp(225, 320, 1f)
+                > CoachKExhibitGeometry.feedbackTextDp(1f));
+        // Legacy reserve unchanged with no copy measured.
+        assertEquals(173, CoachKExhibitGeometry
+                .frameHeightDp(823, 411, 1f));
+        // Whole DE copy: frame gives height back (118, floor
+        // 104 held at 320), choice A whole above the dock
+        // at 411 and 320 1.0x; at 320-XL the whole answer
+        // is the scroll cue, never an ellipsis.
+        assertEquals(118, CoachKExhibitGeometry.frameHeightDp(
+                823, 411, 1f, 14, 72, 236, 102));
+        assertEquals(104, CoachKExhibitGeometry.frameHeightDp(
+                572, 320, 1f, 14, 72, 276, 136));
+        assertTrue(CoachKExhibitGeometry.choiceABottomDp(
+                823, 411, 1f, 14, 72, 236, 102, 92) <= 823);
+        assertTrue(CoachKExhibitGeometry.choiceABottomDp(
+                572, 320, 1f, 14, 72, 276, 136, 112) <= 572);
+        // Question autosize floor steps with font scale.
+        assertEquals(20, CoachKExhibitGeometry.questionFloorSp(1f));
+        assertEquals(15, CoachKExhibitGeometry.questionFloorSp(1.3f));
+        assertEquals(12, CoachKExhibitGeometry.questionFloorSp(2f));
+        // Ask row says where it goes, EN+DE, <=4 words.
+        assertEquals("Ask Coach K", MockCoach.askBarLabel(false, true));
+        assertEquals("Set up Coach K", MockCoach.askBarLabel(false, false));
+        assertEquals("Coach K fragen", MockCoach.askBarLabel(true, true));
+        assertEquals("Coach K einrichten", MockCoach.askBarLabel(true, false));
+        // Viva source honesty: deterministic is not offline
+        // when set up; offline only when not set up; AI
+        // keeps its label in both languages.
+        assertTrue(CoachKVivaScreen.questionSourceLine(
+                false, false, true).contains("Coach K is set up"));
+        assertTrue(CoachKVivaScreen.questionSourceLine(
+                true, false, true).contains("eingerichtet"));
+        assertEquals(CoachKVivaScreen.offlineLabelText(false),
+                CoachKVivaScreen.questionSourceLine(false, false, false));
+        assertEquals(CoachKVivaScreen.offlineLabelText(true),
+                CoachKVivaScreen.questionSourceLine(true, false, false));
+        assertTrue(CoachKVivaScreen.questionSourceLine(
+                false, true, true).contains("AI"));
+        assertTrue(CoachKVivaScreen.questionSourceLine(
+                true, true, false).contains("KI"));
+        // Entrance budget and gold grammar untouched.
+        for (boolean german : new boolean[]{false, true})
+            for (boolean ready : new boolean[]{false, true})
+                assertTrue(CoachKScreen.entranceWords(german, ready) <= 25);
+    }
+
+    @Test
     public void plaqueIndexIsNumberedAndGerman() {
         assertEquals("01  Work through this moment", MockCoach.sectionTitle(1, false));
         assertEquals("01  Diesen Moment durcharbeiten", MockCoach.sectionTitle(1, true));

@@ -113,10 +113,105 @@ final class CoachKExhibitGeometry {
         return feedbackTextDp(fontScale) + DEFEND_DP;
     }
 
+    /** Whole-word lines (coachk22): DE options run to 99
+     *  chars and verdicts to 185+ while the hero capped
+     *  answers at two ellipsised lines and the verdict at
+     *  three -- the eye never saw the whole word, only
+     *  TalkBack did. Lines are estimated from the actual
+     *  longest copy at the stepped size (0.52em mean glyph,
+     *  word-wrap slack in the ceiling), so the frame gives
+     *  height back instead of the copy being cut. Pure. */
+    static int wholeLines(int chars, int widthDp, int sp,
+            float fontScale, int insetDp) {
+        if (chars <= 0) return 0;
+        float f = Math.max(0.85f, Math.min(2f, fontScale));
+        float usable = Math.max(80f, widthDp - insetDp);
+        float charsPerLine = Math.max(8f,
+                usable / (sp * f * 0.52f));
+        return Math.max(1,
+                (int) Math.ceil(chars / charsPerLine));
+    }
+
+    /** Caption plaque with the theme wrapped whole, never
+     *  ellipsised beside the counter. Pure. */
+    static int captionDp(int themeChars, int widthDp,
+            float fontScale) {
+        int lines = wholeLines(themeChars, widthDp,
+                steppedSp(12, widthDp, fontScale), fontScale, 112);
+        float f = Math.max(0.85f, Math.min(2f, fontScale));
+        int lineDp = Math.round(steppedSp(12, widthDp, fontScale)
+                * f * 1.25f);
+        return Math.max(CAPTION_DP, lines * lineDp);
+    }
+
+    /** Autosize floor for the hero question: nominal sp
+     *  steps down as font scale rises so the effective
+     *  floor stays near 20dp and a 72-char DE question
+     *  hangs in four whole lines instead of clipping at
+     *  a fixed 20sp floor (40dp effective at 2.0x). Pure. */
+    static int questionFloorSp(float fontScale) {
+        float f = Math.max(1f, Math.min(2f, fontScale));
+        return Math.max(12, Math.round(20f / f));
+    }
+
+    /** Reserved question block for the actual longest
+     *  question, four lines at most, never below the
+     *  legacy reserve. Pure. */
+    static int wholeQuestionBlockDp(int questionChars,
+            int widthDp, float fontScale) {
+        int lines = Math.min(4, wholeLines(questionChars,
+                widthDp, questionFloorSp(fontScale),
+                fontScale, 48));
+        float f = Math.max(0.85f, Math.min(2f, fontScale));
+        float lineDp = Math.min(
+                questionSp(widthDp, fontScale) * f, 44f) * 1.05f;
+        return Math.max(questionBlockDp(widthDp, fontScale),
+                Math.round(lines * lineDp) + 26);
+    }
+
+    /** One answer plaque row holding its label whole:
+     *  every line reserved, floor unchanged. Pure. */
+    static int optionRowDp(int labelChars, int widthDp,
+            float fontScale) {
+        int sp = steppedSp(16, widthDp, fontScale);
+        int lines = wholeLines(labelChars, widthDp, sp,
+                fontScale, 84);
+        float f = Math.max(0.85f, Math.min(2f, fontScale));
+        int whole = Math.round(lines * sp * f * 1.25f) + 32;
+        return Math.max(plaqueRowDp(fontScale), whole);
+    }
+
+    /** Reserved verdict holding why+cost whole, never
+     *  below the legacy three-line reserve. Pure. */
+    static int wholeFeedbackTextDp(int verdictChars,
+            int widthDp, float fontScale) {
+        int sp = steppedSp(14, widthDp, fontScale);
+        int lines = wholeLines(verdictChars, widthDp, sp,
+                fontScale, 48);
+        float f = Math.max(0.85f, Math.min(2f, fontScale));
+        int whole = Math.round(lines * sp * f * 1.25f) + 14;
+        return Math.max(feedbackTextDp(fontScale), whole);
+    }
+
     /** Everything except the framed work. Pure. */
     static int reserveDp(int widthDp, float fontScale) {
-        return HEAD_DP + CAPTION_DP + questionBlockDp(widthDp, fontScale)
-                + 3 * plaqueRowDp(fontScale) + feedbackBlockDp(fontScale) + ASK_DP;
+        return reserveDp(widthDp, fontScale, 0, 0,
+                3 * plaqueRowDp(fontScale),
+                feedbackTextDp(fontScale));
+    }
+
+    /** Whole-word reserve (coachk22): the frame is sized
+     *  from the longest theme/question/answer/verdict the
+     *  counter can show, so no swap or tap cuts a word or
+     *  moves the room. Zero chars = legacy reserve. Pure. */
+    static int reserveDp(int widthDp, float fontScale,
+            int themeChars, int questionChars,
+            int optionRowsDp, int verdictDp) {
+        return HEAD_DP + captionDp(themeChars, widthDp, fontScale)
+                + wholeQuestionBlockDp(questionChars, widthDp,
+                        fontScale)
+                + optionRowsDp + verdictDp
+                + DEFEND_DP + ASK_DP;
     }
 
     /** Framed-work height from the room (viewport minus dock).
@@ -126,8 +221,20 @@ final class CoachKExhibitGeometry {
      *  104dp floor, choices A-C whole, ask is scroll cue.
      *  320-XL: floor holds, caption one line, A whole. Pure. */
     static int frameHeightDp(int roomDp, int widthDp, float fontScale) {
+        return frameHeightDp(roomDp, widthDp, fontScale, 0, 0,
+                3 * plaqueRowDp(fontScale),
+                feedbackTextDp(fontScale));
+    }
+
+    /** Whole-word frame (coachk22): copy whole first, the
+     *  framed work takes what remains, floor unchanged. */
+    static int frameHeightDp(int roomDp, int widthDp, float fontScale,
+            int themeChars, int questionChars,
+            int optionRowsDp, int verdictDp) {
         if (roomDp <= 0) return FRAME_MIN_DP;
-        int raw = roomDp - reserveDp(widthDp, fontScale);
+        int raw = roomDp - reserveDp(widthDp, fontScale,
+                themeChars, questionChars, optionRowsDp,
+                verdictDp);
         if (raw < FRAME_MIN_DP) return FRAME_MIN_DP;
         return Math.min(FRAME_MAX_DP, raw);
     }
@@ -135,23 +242,60 @@ final class CoachKExhibitGeometry {
     /** Bottom of choice C in the room: must stay above the
      *  dock (room bottom) at 411 and 320, 1.0x. Pure. */
     static int choicesBottomDp(int roomDp, int widthDp, float fontScale) {
-        return HEAD_DP + frameHeightDp(roomDp, widthDp, fontScale)
-                + CAPTION_DP + questionBlockDp(widthDp, fontScale)
-                + 3 * plaqueRowDp(fontScale);
+        return choicesBottomDp(roomDp, widthDp, fontScale, 0, 0,
+                3 * plaqueRowDp(fontScale),
+                feedbackTextDp(fontScale));
+    }
+
+    static int choicesBottomDp(int roomDp, int widthDp, float fontScale,
+            int themeChars, int questionChars,
+            int optionRowsDp, int verdictDp) {
+        return HEAD_DP + frameHeightDp(roomDp, widthDp, fontScale,
+                        themeChars, questionChars, optionRowsDp,
+                        verdictDp)
+                + captionDp(themeChars, widthDp, fontScale)
+                + wholeQuestionBlockDp(questionChars, widthDp,
+                        fontScale)
+                + optionRowsDp;
     }
 
     /** Bottom of choice A: whole above the dock even at
      *  320-XL, where B/C are the scroll cue. Pure. */
     static int choiceABottomDp(int roomDp, int widthDp, float fontScale) {
-        return HEAD_DP + frameHeightDp(roomDp, widthDp, fontScale)
-                + CAPTION_DP + questionBlockDp(widthDp, fontScale)
-                + plaqueRowDp(fontScale);
+        return choiceABottomDp(roomDp, widthDp, fontScale, 0, 0,
+                3 * plaqueRowDp(fontScale),
+                feedbackTextDp(fontScale), plaqueRowDp(fontScale));
+    }
+
+    /** Whole-word choice A: optionRowDp is the tallest
+     *  single answer row, optionRowsDp the tallest
+     *  three-row total the counter can show. Pure. */
+    static int choiceABottomDp(int roomDp, int widthDp, float fontScale,
+            int themeChars, int questionChars,
+            int optionRowsDp, int verdictDp, int optionRowDp) {
+        return HEAD_DP + frameHeightDp(roomDp, widthDp, fontScale,
+                        themeChars, questionChars, optionRowsDp,
+                        verdictDp)
+                + captionDp(themeChars, widthDp, fontScale)
+                + wholeQuestionBlockDp(questionChars, widthDp,
+                        fontScale)
+                + optionRowDp;
     }
 
     /** Bottom of the ask row: whole above the dock on a tall
      *  room. Pure. */
     static int askBottomDp(int roomDp, int widthDp, float fontScale) {
-        return choicesBottomDp(roomDp, widthDp, fontScale)
-                + feedbackBlockDp(fontScale) + ASK_DP;
+        return askBottomDp(roomDp, widthDp, fontScale, 0, 0,
+                3 * plaqueRowDp(fontScale),
+                feedbackTextDp(fontScale));
+    }
+
+    static int askBottomDp(int roomDp, int widthDp, float fontScale,
+            int themeChars, int questionChars,
+            int optionRowsDp, int verdictDp) {
+        return choicesBottomDp(roomDp, widthDp, fontScale,
+                        themeChars, questionChars, optionRowsDp,
+                        verdictDp)
+                + verdictDp + DEFEND_DP + ASK_DP;
     }
 }

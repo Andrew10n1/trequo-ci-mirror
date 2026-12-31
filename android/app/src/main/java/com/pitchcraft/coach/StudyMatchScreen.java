@@ -89,10 +89,10 @@ final class StudyMatchScreen {
             card.addView(text(a, comp + date + kind, TrequoTheme.TEXT_CAPTION, MUTED, false));
             if (data != null) {
                 String size = data.sample
-                        ? "StatsBomb data ready · sample: " + data.events.size() + " of " + data.totalEvents + " events"
-                        : "StatsBomb data ready · " + data.events.size() + " events";
+                        ? (german ? "StatsBomb-Daten bereit \u00b7 Stichprobe: " + data.events.size() + " von " + data.totalEvents + " Ereignissen" : "StatsBomb data ready · sample: " + data.events.size() + " of " + data.totalEvents + " events")
+                        : (german ? "StatsBomb-Daten bereit \u00b7 " + data.events.size() + " Ereignisse" : "StatsBomb data ready · " + data.events.size() + " events");
                 card.addView(text(a, size, TrequoTheme.TEXT_CAPTION, INK, false));
-                String refreshLine = refreshStatusLine(data);
+                String refreshLine = refreshStatusLine(data, german);
                 if (!refreshLine.isEmpty()) {
                     card.addView(text(a, refreshLine, TrequoTheme.TEXT_CAPTION, MUTED, false));
                 }
@@ -120,27 +120,27 @@ final class StudyMatchScreen {
             card.addView(MatchLabExhibit.head(a, rec.title()));
             String comp = rec.competition.isEmpty() ? "" : rec.competition;
             String date = rec.date.isEmpty() ? "" : (comp.isEmpty() ? "" : " · ") + rec.date;
-            card.addView(text(a, comp + date + " · IMPORTED · " + rec.sourceId,
+            card.addView(text(a, comp + date + (german ? " \u00b7 IMPORTIERT \u00b7 " : " · IMPORTED · ") + rec.sourceId,
                     TrequoTheme.TEXT_CAPTION, MUTED, false));
             if (!rec.snapshotLabel.isEmpty()) {
                 card.addView(text(a, rec.snapshotLabel, TrequoTheme.TEXT_CAPTION, MUTED, false));
             }
             if (data != null) {
-                card.addView(text(a, "StatsBomb data ready · " + data.events.size() + " events",
+                card.addView(text(a, german ? "StatsBomb-Daten bereit \u00b7 " + data.events.size() + " Ereignisse" : "StatsBomb data ready · " + data.events.size() + " events",
                         TrequoTheme.TEXT_CAPTION, INK, false));
-                String refreshLine = refreshStatusLine(data);
+                String refreshLine = refreshStatusLine(data, german);
                 if (!refreshLine.isEmpty()) {
                     card.addView(text(a, refreshLine, TrequoTheme.TEXT_CAPTION, MUTED, false));
                 }
             } else {
-                card.addView(text(a, rec.videoOnly ? "Video only — no event data"
-                        : "No StatsBomb data yet.", TrequoTheme.TEXT_CAPTION, MUTED, false));
+                card.addView(text(a, rec.videoOnly ? (german ? "Nur Video \u2014 keine Ereignisdaten" : "Video only — no event data")
+                        : (german ? "Noch keine StatsBomb-Daten." : "No StatsBomb data yet."), TrequoTheme.TEXT_CAPTION, MUTED, false));
             }
             if (!rec.coverageNote.isEmpty()) {
                 card.addView(text(a, rec.coverageNote, TrequoTheme.TEXT_CAPTION, MUTED, false));
             }
             if (rec.scoreMismatch) {
-                card.addView(text(a, "Note: the shot-goal count does not match the score.",
+                card.addView(text(a, german ? "Hinweis: Schuss-Tor-Zahl passt nicht zum Ergebnis." : "Note: the shot-goal count does not match the score.",
                         TrequoTheme.TEXT_CAPTION, MUTED, false));
             }
             card.addView(MatchLabExhibit.restylePlaqueAction(button(a, data != null ? (german ? "Studie \u00f6ffnen" : "Open study") : (german ? "Studie \u00f6ffnen (nur Video)" : "Open study (video only)"),
@@ -150,7 +150,7 @@ final class StudyMatchScreen {
                         () -> StudyVideoActivity.open(a, rec.youtubeId, 0))));
             }
         }
-        buildLibrary();
+        buildLibrary(german);
         a.body.addView(MatchLabExhibit.restylePlaqueAction(button(a, german ? "Zur\u00fcck zu Daten & Clips" : "Back to Data & clips", false, () -> a.showPageBack("matchlab"))));
     }
 
@@ -161,12 +161,14 @@ final class StudyMatchScreen {
      * first open fetches it (fetch fresh, fail soft to the stored copy),
      * after which the hourly refresh above keeps it current.
      */
-    private void buildLibrary() {
-        a.body.addView(MatchLabExhibit.label(a, "Match library"));
-        a.body.addView(MatchLabExhibit.head(a, "Guided missions"));
-        a.body.addView(text(a, "Finals with a mission each. Data is fetched on first open "
+    private void buildLibrary(boolean german) {
+        a.body.addView(MatchLabExhibit.label(a, german ? "Spielbibliothek" : "Match library"));
+        a.body.addView(MatchLabExhibit.head(a, german ? "Gef\u00fchrte Missionen" : "Guided missions"));
+        a.body.addView(text(a, (german ? "Finalspiele mit je einer Mission. Daten beim ersten \u00d6ffnen geladen "
+                + "(ca. 2,5 MB je Spiel, nur auf diesem Ger\u00e4t), danach aktualisiert; "
+                + "offline gilt die gespeicherte Kopie. " : "Finals with a mission each. Data is fetched on first open "
                 + "(about 2.5 MB per match, on this device only) and refreshed after that; "
-                + "offline, the stored copy is shown. " + StatsBombCatalogue.LICENCE,
+                + "offline, the stored copy is shown. ") + StatsBombCatalogue.LICENCE,
                 TrequoTheme.TEXT_CAPTION, MUTED, false));
         for (MatchLibrary.Entry entry : MatchLibrary.all()) {
             StatsBombStore.Match data = sbStore.match(entry.matchId);
@@ -177,20 +179,20 @@ final class StudyMatchScreen {
             card.addView(text(a, entry.why, TrequoTheme.TEXT_BODY, INK, false));
             card.addView(text(a, entry.missionLine(), TrequoTheme.TEXT_CAPTION, MUTED, false));
             if (data != null && !data.events.isEmpty()) {
-                card.addView(text(a, "StatsBomb data ready · " + data.events.size() + " events",
+                card.addView(text(a, german ? "StatsBomb-Daten bereit \u00b7 " + data.events.size() + " Ereignisse" : "StatsBomb data ready · " + data.events.size() + " events",
                         TrequoTheme.TEXT_CAPTION, INK, false));
-                String refreshLine = refreshStatusLine(data);
+                String refreshLine = refreshStatusLine(data, german);
                 if (!refreshLine.isEmpty()) {
                     card.addView(text(a, refreshLine, TrequoTheme.TEXT_CAPTION, MUTED, false));
                 }
-                card.addView(MatchLabExhibit.restylePlaqueAction(button(a, "Open mission", true, () -> open(entry.toSession()))));
+                card.addView(MatchLabExhibit.restylePlaqueAction(button(a, german ? "Mission \u00f6ffnen" : "Open mission", true, () -> open(entry.toSession()))));
             } else {
                 String failed = libraryStatus(entry.matchId);
                 card.addView(text(a, failed.isEmpty()
-                                ? "Data not fetched yet — first open downloads it from StatsBomb open data."
+                                ? (german ? "Daten noch nicht geladen \u2014 erstes \u00d6ffnen l\u00e4dt sie aus StatsBomb Open Data." : "Data not fetched yet — first open downloads it from StatsBomb open data.")
                                 : failed,
                         TrequoTheme.TEXT_CAPTION, MUTED, false));
-                card.addView(MatchLabExhibit.restylePlaqueAction(button(a, "Fetch data + start mission", true,
+                card.addView(MatchLabExhibit.restylePlaqueAction(button(a, german ? "Daten laden + Mission starten" : "Fetch data + start mission", true,
                         () -> fetchLibraryMatch(entry))));
             }
         }
@@ -221,12 +223,13 @@ final class StudyMatchScreen {
     private static final SubmitGuard.Gate FETCH_GATE = new SubmitGuard.Gate();
 
     private void fetchLibraryMatch(MatchLibrary.Entry entry) {
+        boolean german = "de".equals(Locale.getDefault().getLanguage());
         if (!FETCH_GATE.tryAcquire()) {
-            a.toast("Still fetching match data — wait for that download to finish.");
+            a.toast(german ? "Spieldaten laden noch \u2014 bitte Download abwarten." : "Still fetching match data — wait for that download to finish.");
             return;
         }
         synchronized (LIBRARY_FAILED) {
-            LIBRARY_FAILED.put(entry.matchId, "Fetching data…");
+            LIBRARY_FAILED.put(entry.matchId, german ? "Daten laden\u2026" : "Fetching data…");
         }
         render();
         new Thread(() -> {
@@ -254,8 +257,8 @@ final class StudyMatchScreen {
                     synchronized (LIBRARY_FAILED) {
                         LIBRARY_FAILED.put(entry.matchId,
                                 shown == StatsBombRefresh.Result.NO_NETWORK
-                                        ? "Couldn't fetch data — no network. Nothing was stored; try again online."
-                                        : "Couldn't fetch data — the download did not check out. Nothing was stored.");
+                                        ? (german ? "Daten nicht geladen \u2014 kein Netz. Nichts gespeichert; online erneut versuchen." : "Couldn't fetch data — no network. Nothing was stored; try again online.")
+                                        : (german ? "Daten nicht geladen \u2014 Download fehlerhaft. Nichts gespeichert." : "Couldn't fetch data — the download did not check out. Nothing was stored."));
                     }
                     if ("studymatch".equals(a.page)) render();
                 }
@@ -301,14 +304,14 @@ final class StudyMatchScreen {
      * is what is shown. Refreshed: the refresh date. Never refreshed (e.g. the bundled sample
      * before its first refresh): no extra line.
      */
-    private static String refreshStatusLine(StatsBombStore.Match data) {
+    private static String refreshStatusLine(StatsBombStore.Match data, boolean german) {
         synchronized (REFRESH_FAILED) {
             if (REFRESH_FAILED.containsKey(data.id)) {
-                return "Couldn't refresh data — showing the stored copy.";
+                return german ? "Aktualisierung fehlgeschlagen \u2014 gespeicherte Kopie gezeigt." : "Couldn't refresh data — showing the stored copy.";
             }
         }
         if (data.refreshedAtMs > 0) {
-            return "Data refreshed " + refreshDate(data.refreshedAtMs);
+            return (german ? "Daten aktualisiert " : "Data refreshed ") + refreshDate(data.refreshedAtMs);
         }
         return "";
     }

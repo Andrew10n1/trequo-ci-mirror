@@ -26,6 +26,7 @@ final class AutoMatchPickView {
                        String confirmedKey, Consumer<String> onConfirm,
                        Consumer<StatsBombCatalogue.CatalogueMatch> onImport,
                        Consumer<String> onError) {
+        boolean german = "de".equals(java.util.Locale.getDefault().getLanguage());
         List<IndexedMatch> indexRows = new ArrayList<>(FamousMatches.all());
         indexRows.addAll(AnalyseHomeScreen.deserialiseIndexRows(
                 store.get(AnalyseHomeScreen.STATS_BOMB_INDEX_KEY, "")));
@@ -36,18 +37,20 @@ final class AutoMatchPickView {
                 TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_SECONDARY, false));
         for (FixtureAutoMatch.Candidate c : result.candidates) {
             if (!c.exact && !c.key().equals(confirmedKey)) {
-                a.addCatalogueAction("Confirm same fixture: " + c.identityLabel(),
+                a.addCatalogueAction((german ? "Gleiches Spiel best\u00e4tigen: " : "Confirm same fixture: ") + c.identityLabel(),
                         () -> onConfirm.accept(c.key()));
                 continue;
             }
             if ("StatsBomb".equals(c.provider)) {
-                a.addCatalogueAction("Import event data: " + c.identityLabel(), () -> {
+                a.addCatalogueAction((german ? "Ereignisdaten importieren: " : "Import event data: ") + c.identityLabel(), () -> {
                     StatsBombCatalogue.CatalogueMatch cat =
                             new StatsBombCatalogue.CatalogueMatch();
                     try {
                         cat.matchId = Long.parseLong(c.ref);
                     } catch (NumberFormatException e) {
-                        onError.accept("That StatsBomb id is unreadable — use "
+                        onError.accept(german ? "Diese StatsBomb-ID ist unlesbar \u2014 Katalogsuche "
+                                + "oder gef\u00fchrtes Nur-Video nutzen."
+                                : "That StatsBomb id is unreadable — use "
                                 + "the catalogue search or guided video-only.");
                         return;
                     }
@@ -64,8 +67,10 @@ final class AutoMatchPickView {
                 });
             } else {
                 col.addView(TrequoUi.text(a, c.identityLabel()
-                        + " — open it from Analyse home search to import its "
-                        + "events, or continue guided/clip/11footy below.",
+                        + (german ? " \u2014 \u00fcber die Analyse-Suche \u00f6ffnen und Ereignisse "
+                        + "importieren, oder unten gef\u00fchrt/Clip/11footy weiter."
+                        : " — open it from Analyse home search to import its "
+                        + "events, or continue guided/clip/11footy below."),
                         TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_MUTED, false));
             }
         }

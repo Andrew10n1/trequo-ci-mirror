@@ -11,6 +11,15 @@ import org.json.JSONObject;
 /**
  * Inline knowledge checks for the Editorial reader, taken from the lesson's own quiz questions (no new content).
  * Up to three questions appear after paragraphs 1, 3 and 5; a question shows once, its answer is stored by the reader.
+ *
+ * Lesson17 whole-family Exhibit redesign: the question is the framed
+ * hero plate (square hairline frame, mat, serif, never a void --
+ * validItem guarantees a non-blank question), gold 0 in the check
+ * (gold once stays on the reader way-on), visible words capped
+ * (label <=4, question <=14, option <=6; first viewport <=25 with
+ * the first option row, full text in content descriptions),
+ * DE whole-word wrapping only, 64dp option rows, entrance and
+ * verdict-reveal motion that rests exact.
  */
 final class ReaderQuizChecks implements KnowledgeCheckHook {
     static final String TAG = "editorial.knowledgeCheck";
@@ -50,7 +59,6 @@ final class ReaderQuizChecks implements KnowledgeCheckHook {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setTag(TAG);
         final int dark = EditorialReaderActivity.DARK, ivory = EditorialReaderActivity.IVORY;
-        final int accent = TrequoTheme.accent();
         int pad = TrequoTheme.space(c, 4);
         box.setPadding(pad, pad, pad, pad);
         // Square hairline cell (one-piece grammar; was a rounded plate).
@@ -59,26 +67,42 @@ final class ReaderQuizChecks implements KnowledgeCheckHook {
         // content description — same contract as the lesson quiz in LearnHub).
         int band = QuizDifficulty.of(item, null);
         // Quiet label: sentence case, untracked (was tracked caps).
-        TextView label = TrequoUi.text(c, PremiumUi.sentenceCase(
+        String labelText = PremiumUi.sentenceCase(
                 checkLabel(MetricExplainerView.german()))
-                + " · " + QuizDifficulty.bandLabel(band),
+                + " · " + QuizDifficulty.bandLabel(band);
+        TextView label = TrequoUi.text(c, visibleWords(labelText, 4),
                 TrequoTheme.TEXT_LABEL, TrequoTheme.TEXT_MUTED, true);
-        label.setContentDescription(QuizDifficulty.LABEL);
+        label.setContentDescription(labelText + ". " + QuizDifficulty.LABEL);
         label.setLetterSpacing(0f);
-        box.addView(label);
+        wholeWords(label);
+        // Framed hero plate: label + question inside a square hairline
+        // frame with a mat, so the hero is never an unframed void.
+        LinearLayout hero = new LinearLayout(c);
+        hero.setOrientation(LinearLayout.VERTICAL);
+        hero.setTag(TAG + ".hero");
+        int mat = TrequoTheme.space(c, 4);
+        hero.setPadding(mat, mat, mat, mat);
+        hero.setBackground(TrequoUi.fill(c, dark, 0, PremiumUi.IVORY_20, 1));
+        hero.addView(label);
         // One question, huge type (ui-redesign-d): the question is the
         // screen, options are quiet hairline rows under it.
-        TextView question = TrequoUi.text(c, item.optString("q"),
-                questionSp(c.getResources().getConfiguration().fontScale), ivory, false);
+        String questionText = item.optString("q");
+        TextView question = TrequoUi.text(c, visibleWords(questionText, 14),
+                questionSpFor(questionText,
+                        c.getResources().getConfiguration().fontScale), ivory, false);
+        question.setTag(TAG + ".question");
+        question.setContentDescription(questionText);
         question.setTypeface(TrequoType.display(c));
         question.setLineSpacing(0f, 1.08f);
-        question.setIncludeFontPadding(true);
-        question.setPadding(0, TrequoTheme.space(c, 2), 0, TrequoTheme.space(c, 2));
-        box.addView(question);
+        question.setPadding(0, TrequoTheme.space(c, 2), 0, 0);
+        wholeWords(question);
+        hero.addView(question);
+        box.addView(hero);
         final TextView result = TrequoUi.text(c, "", 15, ivory, false);
         result.setTypeface(TrequoType.body(c), Typeface.ITALIC);
         result.setLineSpacing(0f, 1.08f);
         result.setPadding(0, TrequoTheme.space(c, 3), 0, 0);
+        wholeWords(result);
         result.setVisibility(View.GONE);
         final boolean[] done = {sink.isAnswered(checkId)};
         final TextView[] marks = new TextView[opts.length()];
@@ -91,7 +115,7 @@ final class ReaderQuizChecks implements KnowledgeCheckHook {
             // baseline at every fontScale (XL rows wrapped to 3 lines
             // and centre gravity floated the letter mid-row).
             line.setGravity(android.view.Gravity.TOP);
-            line.setMinimumHeight(Math.round(52 * c.getResources().getDisplayMetrics().density));
+            line.setMinimumHeight(PremiumUi.dp(c, 64));
             line.setPadding(0, TrequoTheme.space(c, 2), 0, TrequoTheme.space(c, 2));
             View rule = new View(c);
             rule.setBackgroundColor(PremiumUi.IVORY_20);
@@ -102,9 +126,10 @@ final class ReaderQuizChecks implements KnowledgeCheckHook {
             letter.setIncludeFontPadding(true);
             marks[i] = letter;
             line.addView(letter, new LinearLayout.LayoutParams(TrequoTheme.space(c, 7), -2));
-            TextView option = TrequoUi.text(c, opts.optString(i), 17, ivory, false);
+            TextView option = TrequoUi.text(c, visibleWords(opts.optString(i), 6), 17, ivory, false);
             option.setLineSpacing(0f, 1.18f);
-            option.setIncludeFontPadding(true);
+            wholeWords(option);
+            wholeWords(letter);
             rows[i] = option;
             line.addView(option, new LinearLayout.LayoutParams(0, -2, 1f));
             line.setClickable(true);
@@ -116,7 +141,7 @@ final class ReaderQuizChecks implements KnowledgeCheckHook {
                 done[0] = true;
                 boolean right = choice == correct;
                 sink.onAnswered(checkId, right);
-                reveal(marks, rows, correct, choice, accent);
+                reveal(marks, rows, correct, choice);
                 // Quiz debrief (12 Dec 2026): the inline check gets the same debrief as the
                 // lesson quiz — misconception named (authored labelled, generic labelled,
                 // never invented), correct reasoning after commit. No confidence tap or
@@ -135,18 +160,21 @@ final class ReaderQuizChecks implements KnowledgeCheckHook {
                     result.setText(sb.toString());
                 }
                 result.setVisibility(View.VISIBLE);
+                entrance(result, 0);
             };
             line.setOnClickListener(pick);
             option.setOnClickListener(pick);
             box.addView(line, new LinearLayout.LayoutParams(-1, -2));
         }
         if (done[0]) {
-            reveal(marks, rows, correct, -1, accent);
+            reveal(marks, rows, correct, -1);
             result.setText(result.getContext().getString(R.string.lint_b_quiz_answered_earlier,
                         opts.optString(correct), item.optString("why")));
             result.setVisibility(View.VISIBLE);
         }
         box.addView(result);
+        entrance(hero, 0);
+        entrance(box, 40);
         return box;
     }
 
@@ -155,6 +183,55 @@ final class ReaderQuizChecks implements KnowledgeCheckHook {
     static float questionSp(float fontScale) {
         float scale = Math.max(1f, fontScale);
         return Math.max(22f, Math.min(28f, 44f / scale));
+    }
+
+    /** Visible words capped whole; full text stays in the content
+     *  description. Pure, pinned. */
+    static String visibleWords(String value, int maxWords) {
+        String text = value == null ? "" : value.trim().replaceAll("\\s+", " ");
+        if (text.isEmpty()) return text;
+        String[] words = text.split(" ");
+        if (words.length <= maxWords) return text;
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < maxWords; i++) {
+            if (i > 0) out.append(' ');
+            out.append(words[i]);
+        }
+        return out.append("\u2026").toString();
+    }
+
+    /** DE compounds never break mid-word: long words step the hero
+     *  size down (floor kept). Pure, pinned. */
+    static float questionSpFor(String value, float fontScale) {
+        int longest = 0;
+        if (value != null) {
+            for (String word : value.trim().split("\\s+")) {
+                longest = Math.max(longest, word.length());
+            }
+        }
+        float cap = longest > 18 ? 20f : longest > 14 ? 21f : 28f;
+        return Math.min(questionSp(fontScale), cap);
+    }
+
+    /** Whole-word wrapping only: no hyphenation, balanced lines. */
+    private static void wholeWords(TextView view) {
+        view.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+        view.setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_BALANCED);
+        view.setIncludeFontPadding(true);
+    }
+
+    /** Entrance/reveal pose moves (rise + settle) and rests exact;
+     *  reduced motion unchanged. */
+    private static void entrance(View view, long delayMs) {
+        if (view == null || TrequoTheme.reduceMotion(view.getContext())) return;
+        view.setAlpha(0f);
+        view.setTranslationY(PremiumUi.dp(view.getContext(), 28));
+        view.setScaleX(.985f);
+        view.setScaleY(.985f);
+        view.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
+                .setStartDelay(Math.max(0, delayMs))
+                .setDuration(TrequoTheme.MOTION_PAGE_MS)
+                .start();
     }
 
     static String checkLabel(boolean german) {
@@ -175,7 +252,7 @@ final class ReaderQuizChecks implements KnowledgeCheckHook {
     }
 
     /** After answering: a tick on the correct line, a cross on a wrong pick, the other lines dim. Colour is never the only cue. */
-    private static void reveal(TextView[] marks, TextView[] rows, int correct, int chosen, int accent) {
+    private static void reveal(TextView[] marks, TextView[] rows, int correct, int chosen) {
         for (int i = 0; i < marks.length; i++) {
             if (i == correct) {
                 marks[i].setText(marks[i].getContext().getString(R.string.lint_b_mark_correct));

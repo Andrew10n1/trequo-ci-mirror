@@ -160,7 +160,7 @@ final class CoachKScreen {
         body.removeAllViews();
         MockCoach.add(a, body, kv, this::scrollToAsk, () -> {
             if (a instanceof MainActivity) ((MainActivity) a).showPage("decision");
-        });
+        }, configured());
         // Coachk9 whole-family (open gallery): nothing in this
         // family is folded or hidden any more. The five numbered
         // rooms stand open under the hero in one scroll -- serif
@@ -255,6 +255,18 @@ final class CoachKScreen {
         // file row demoted -- challenge row is room 01's
         // gold), viva entrance short honest plaque with
         // full disclosure kept in its evidence room.
+        // Coachk22 whole-family (every word whole, state
+        // honest): DE answers (99 chars) ellipsised at two
+        // lines, verdicts (185+) at three, theme and index
+        // single-line cut, question clipped at a fixed
+        // autosize floor, viva candidate titles capped,
+        // voice status in caption small print, cited words
+        // and passage unstepped, deterministic viva
+        // questions labelled offline even when set up, and
+        // the hero ask row said Ask over a set-up scroll.
+        // Now every word hangs whole with the frame sized
+        // from the longest copy, and every state label
+        // says only what is true.
         paintEntrance(german);
         // Coachk10 whole-family (gallery plan, one wall per
         // room): the open gallery was a long undifferentiated
@@ -507,7 +519,8 @@ final class CoachKScreen {
                                 ? "Raum 0" + room + "."
                                 : "Room 0" + room + ".");
                     }), false);
-            row.setSingleLine(true);
+            // Coachk22: index rows wrap whole at 320-DE-XL,
+            // never single-line cut ("Gedaechtnis" whole).
             row.setTag("coach-index-0" + room);
             row.setContentDescription((german ? "Zu " : "Go to ")
                     + title);
@@ -1710,7 +1723,7 @@ final class CoachKScreen {
     private TextView passageText(String value) {
         TextView passage = new TextView(a);
         passage.setText(value);
-        passage.setTextSize(PASSAGE_SP);
+        passage.setTextSize(stepped(a, PASSAGE_SP));
         passage.setTag("coach-reply-passage");
         passage.setTextColor(TrequoTheme.TEXT);
         passage.setTypeface(TrequoType.body(a));
@@ -2053,7 +2066,7 @@ final class CoachKScreen {
             // Coachk16: remembered words stand in the same
             // reading voice as the reply passage.
             TextView quote = text(a, "\u201c" + entry.text + "\u201d",
-                    PASSAGE_SP, TrequoTheme.TEXT, false);
+                    stepped(a, PASSAGE_SP), TrequoTheme.TEXT, false);
             quote.setTypeface(TrequoType.headlineUpright(a));
             quote.setLineSpacing(0, READING_LEADING);
             quote.setTag("coach-memory-quote");

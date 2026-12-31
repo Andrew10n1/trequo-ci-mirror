@@ -25,12 +25,16 @@ final class MatchSearchKeysCard {
         // Exhibit plaque (matchlab18): muted label over serif
         // head, writing lines, plaque actions, gold nowhere.
         // Same masked fields, storage and handlers.
+        boolean german = "de".equals(java.util.Locale.getDefault().getLanguage());
         LinearLayout card = MatchLabExhibit.plaque(main);
         card.setTag("matchlab-search-keys-plaque");
-        card.addView(MatchLabExhibit.label(main, "Match search"));
-        card.addView(MatchLabExhibit.head(main, "Match search keys"));
+        card.addView(MatchLabExhibit.label(main, german ? "Spielsuche" : "Match search"));
+        card.addView(MatchLabExhibit.head(main, german ? "Schl\u00fcssel der Spielsuche" : "Match search keys"));
         card.addView(TrequoUi.text(main,
-                "Optional free keys for searching real matches. They stay on this "
+                german ? "Optionale kostenlose Schl\u00fcssel f\u00fcr echte Spiele. Sie bleiben verschl\u00fcsselt "
+                        + "auf diesem Ger\u00e4t, ohne Backup und Sync. Neuer Schl\u00fcssel ersetzt den "
+                        + "gespeicherten; Entfernen l\u00f6scht ihn. Leeres Feld \u00e4ndert nichts."
+                        : "Optional free keys for searching real matches. They stay on this "
                         + "device in encrypted storage and are left out of backups and sync. "
                         + "Type a new key to replace a saved one, or use its Remove button "
                         + "to delete it. Leaving a field empty changes nothing.",
@@ -40,29 +44,29 @@ final class MatchSearchKeysCard {
         TextView status = TrequoUi.text(main, "", 13, TrequoTheme.TEXT_MUTED, false);
         status.setEllipsize(null);
         status.setAccessibilityLiveRegion(android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        EditText apiFootball = masked(main, "API-Football key", keys.hasApiFootballKey());
-        EditText footballData = masked(main, "football-data.org key", keys.hasFootballDataKey());
-        EditText youtube = masked(main, "YouTube Data API key", keys.hasYoutubeKey());
+        EditText apiFootball = masked(main, german ? "API-Football-Schl\u00fcssel" : "API-Football key", keys.hasApiFootballKey());
+        EditText footballData = masked(main, german ? "football-data.org-Schl\u00fcssel" : "football-data.org key", keys.hasFootballDataKey());
+        EditText youtube = masked(main, german ? "YouTube-Data-API-Schl\u00fcssel" : "YouTube Data API key", keys.hasYoutubeKey());
         EditText proxy = writingLine(main,
-                main.edit("Search proxy URL (optional, https://…)"));
+                main.edit(german ? "Such-Proxy-URL (optional, https://\u2026)" : "Search proxy URL (optional, https://…)"));
         proxy.setText(keys.proxyUrl());
         proxy.setSingleLine(true);
-        EditText proxyToken = masked(main, "Search proxy token", keys.hasProxyToken());
+        EditText proxyToken = masked(main, german ? "Such-Proxy-Token" : "Search proxy token", keys.hasProxyToken());
         card.addView(apiFootball);
-        addRemove(card, main, "Remove API-Football key", keys.hasApiFootballKey(),
+        addRemove(card, main, german ? "API-Football-Schl\u00fcssel entfernen" : "Remove API-Football key", keys.hasApiFootballKey(),
                 keys::clearApiFootballKey, status, onChanged);
         card.addView(footballData);
-        addRemove(card, main, "Remove football-data.org key", keys.hasFootballDataKey(),
+        addRemove(card, main, german ? "football-data.org-Schl\u00fcssel entfernen" : "Remove football-data.org key", keys.hasFootballDataKey(),
                 keys::clearFootballDataKey, status, onChanged);
         card.addView(youtube);
-        addRemove(card, main, "Remove YouTube key", keys.hasYoutubeKey(),
+        addRemove(card, main, german ? "YouTube-Schl\u00fcssel entfernen" : "Remove YouTube key", keys.hasYoutubeKey(),
                 keys::clearYoutubeKey, status, onChanged);
         card.addView(proxy);
         card.addView(proxyToken);
-        addRemove(card, main, "Remove proxy token", keys.hasProxyToken(),
+        addRemove(card, main, german ? "Proxy-Token entfernen" : "Remove proxy token", keys.hasProxyToken(),
                 keys::clearProxyToken, status, onChanged);
         card.addView(status);
-        card.addView(MatchLabExhibit.restylePlaqueAction(TrequoUi.secondaryButton(main, "Save match search keys", () -> {
+        card.addView(MatchLabExhibit.restylePlaqueAction(TrequoUi.secondaryButton(main, german ? "Schl\u00fcssel der Spielsuche speichern" : "Save match search keys", () -> {
             save(apiFootball, keys::setApiFootballKey);
             save(footballData, keys::setFootballDataKey);
             save(youtube, keys::setYoutubeKey);
@@ -85,7 +89,7 @@ final class MatchSearchKeysCard {
     }
 
     private static EditText masked(MainActivity main, String hint, boolean saved) {
-        EditText field = main.edit(saved ? hint + " (saved — type to replace)" : hint);
+        EditText field = main.edit(saved ? hint + ("de".equals(java.util.Locale.getDefault().getLanguage()) ? " (gespeichert \u2014 tippen zum Ersetzen)" : " (saved — type to replace)") : hint);
         field.setInputType(InputType.TYPE_CLASS_TEXT
                 | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         field.setSingleLine(true);

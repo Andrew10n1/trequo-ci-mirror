@@ -108,6 +108,21 @@ final class PitchBoardView extends View {
     private JSONObject morphFrom;
     private long morphStartNanos;
     private static final long MORPH_DURATION_MS = 800L;
+    // Board22 restart travel: the sequence itself still
+    // teleported -- Play from the last phase snapped to
+    // phase 1, a looping sequence snapped end->start,
+    // and Play mid-morph snapped to the stored pose.
+    // Restarting now travels through the same pose blend
+    // (last -> first is one more segment, not a cut),
+    // then playback continues from the destination.
+    // Position truth flips at the blend midpoint, where
+    // the pose base swaps, never backwards through the
+    // phases in between. Motion off = destination at
+    // once, the established grammar.
+    private boolean restartTravelling;
+    private JSONObject restartFrom;
+    private int restartToPhase;
+    private long restartStartNanos, restartDurationMs;
     private float speed = 1f;
     private long lastFrameNanos;
     private long lastNotifyNanos;
@@ -804,8 +819,17 @@ final class PitchBoardView extends View {
             if (dragMoved) commitChange(dragBefore); // keep the move and its undo step instead of dropping it silently
             attached.clear();
         }
-        if (frame == null) playPos = phaseIndex >= phases.length() - 1 ? 0f : phaseIndex;
-        else if (playPos >= phases.length() - 1) playPos = 0f;
+        float fromPos = frame == null ? phaseIndex : playPos;
+        int startPhase = fromPos >= phases.length() - 1
+                ? 0 : Math.round(fromPos);
+        // Board22: restarting from the last pose (or
+        // interrupting a morph) travels to the start
+        // pose instead of snapping to it. Resuming a
+        // paused blend continues in place, no travel.
+        JSONObject shown = displayedPose();
+        JSONObject startPose = phases.optJSONObject(startPhase);
+        boolean restart = fromPos >= phases.length() - 1
+                || morphing;
         draft = false;
         dragging = false;
         clearSelection();
@@ -814,16 +838,32 @@ final class PitchBoardView extends View {
         morphFrom = null;
         playing = true;
         lastFrameNanos = 0;
-        frame = buildFrame(playPos);
-        notifyPlayback();
-        invalidate();
         removeCallbacks(ticker);
-        postOnAnimation(ticker);
+        if (restart && shown != null && startPose != null
+                && motionEnabled()
+                && !layersEqual(shown, startPose)) {
+            startRestartTravel(shown, startPhase, fromPos);
+        } else {
+            restartTravelling = false;
+            restartFrom = null;
+            playPos = fromPos >= phases.length() - 1
+                    ? 0f : fromPos;
+            frame = buildFrame(playPos);
+            notifyPlayback();
+            invalidate();
+            postOnAnimation(ticker);
+        }
         return true;
     }
 
     /** Pauses on the current pose. The stored phase is not changed until settle() or stopPlayback(). */
     void pausePlayback() {
+        if (restartTravelling) {
+            // Pause lands the restart on its destination
+            // pose, paused -- never back at the cut.
+            landRestartTravel(false);
+            return;
+        }
         if (gliding) { finishPhaseGlide(); return; }
         if (morphing) { finishPoseMorph(); return; }
         if (!playing) return;
@@ -852,6 +892,8 @@ final class PitchBoardView extends View {
         float from = playbackPosition();
         morphing = false;
         morphFrom = null;
+        restartTravelling = false;
+        restartFrom = null;
         playing = false;
         removeCallbacks(ticker);
         phaseIndex = target;
@@ -918,6 +960,8 @@ final class PitchBoardView extends View {
     private void startPoseMorph(JSONObject from) {
         morphing = false;
         morphFrom = null;
+        restartTravelling = false;
+        restartFrom = null;
         if (from == null || !motionEnabled()) return;
         if ((poseEmpty(from) && poseEmpty(current()))
                 || layersEqual(from, current())) {
@@ -1034,6 +1078,8 @@ final class PitchBoardView extends View {
         gliding = false;
         morphing = false;
         morphFrom = null;
+        restartTravelling = false;
+        restartFrom = null;
         playing = false;
         removeCallbacks(ticker);
         frame = null;
@@ -1061,6 +1107,8 @@ final class PitchBoardView extends View {
         gliding = false;
         morphing = false;
         morphFrom = null;
+        restartTravelling = false;
+        restartFrom = null;
         playing = false;
         removeCallbacks(ticker);
         playPos = Float.isNaN(position) ? 0f : Math.max(0f, Math.min(phases.length() - 1, position));
@@ -1069,7 +1117,82 @@ final class PitchBoardView extends View {
         invalidate();
     }
 
+    boolean isRestartTravelling() {
+        return restartTravelling;
+    }
+
+    int restartTarget() { return restartToPhase; }
+
+    /** Travel from the shown pose to a phase pose, then
+     *  keep playing from there (board22). One segment of
+     *  the sequence, speed-scaled, on the one curve. */
+    private void startRestartTravel(JSONObject from,
+            int toPhase, float fromPos) {
+        restartTravelling = true;
+        restartFrom = from;
+        restartToPhase = toPhase;
+        restartStartNanos = System.nanoTime();
+        restartDurationMs = Math.max(250L, Math.min(1600L,
+                Math.round(MORPH_DURATION_MS / speed)));
+        playPos = fromPos;
+        JSONObject dest = phases.optJSONObject(toPhase);
+        frame = dest == null ? buildFrame(toPhase)
+                : blendPose(from, dest, 0f);
+        notifyPlayback();
+        invalidate();
+        removeCallbacks(ticker);
+        postOnAnimation(ticker);
+    }
+
+    /** Land the restart on its destination now; resume
+     *  playing only when asked (pause lands paused). */
+    private void landRestartTravel(boolean resume) {
+        if (!restartTravelling) return;
+        restartTravelling = false;
+        restartFrom = null;
+        removeCallbacks(ticker);
+        playPos = restartToPhase;
+        playing = resume;
+        lastFrameNanos = 0;
+        frame = buildFrame(playPos);
+        notifyPlayback();
+        invalidate();
+        if (resume) postOnAnimation(ticker);
+    }
+
+    void finishRestartTravel() {
+        landRestartTravel(playing);
+    }
+
     private void tick() {
+        if (restartTravelling) {
+            float u = (System.nanoTime()
+                    - restartStartNanos)
+                    / (restartDurationMs * 1_000_000f);
+            if (u >= 1f) {
+                landRestartTravel(true);
+                return;
+            }
+            JSONObject dest = phases
+                    .optJSONObject(restartToPhase);
+            if (dest == null) {
+                landRestartTravel(true);
+                return;
+            }
+            frame = blendPose(restartFrom, dest,
+                    SessionMotion.easeInOut(u));
+            // Position truth flips where the pose base
+            // swaps (midpoint), so the caption/numeral
+            // never count backwards through phases the
+            // pose is not visiting.
+            if (u >= 0.5f && playPos != restartToPhase) {
+                playPos = restartToPhase;
+                notifyPlayback();
+            }
+            invalidate();
+            postOnAnimation(ticker);
+            return;
+        }
         if (morphing) {
             float u = (System.nanoTime() - morphStartNanos)
                     / (MORPH_DURATION_MS * 1_000_000f);
@@ -1105,6 +1228,17 @@ final class PitchBoardView extends View {
             // FEAT-18: looping is ambient motion — with reduce motion on, the
             // playback stops at the last phase instead of looping forever.
             if (loop && SessionMotion.motionOn(getContext())) {
+                // Board22: the loop is one more segment,
+                // last pose travelling to the first --
+                // not a teleport to phase 1. Identical
+                // end poses hold still, no fake motion.
+                JSONObject shown = displayedPose();
+                JSONObject first = phases.optJSONObject(0);
+                if (shown != null && first != null
+                        && !layersEqual(shown, first)) {
+                    startRestartTravel(shown, 0, end);
+                    return;
+                }
                 playPos = 0f;
             } else {
                 // natural end: land on the last phase as the active one (as the old step-by-step play did), editing unlocks
