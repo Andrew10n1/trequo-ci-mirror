@@ -36,12 +36,12 @@ final class AutoMatchPickView {
                 TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_SECONDARY, false));
         for (FixtureAutoMatch.Candidate c : result.candidates) {
             if (!c.exact && !c.key().equals(confirmedKey)) {
-                a.addCataloguePill("Confirm same fixture: " + c.identityLabel(),
+                a.addCatalogueAction("Confirm same fixture: " + c.identityLabel(),
                         () -> onConfirm.accept(c.key()));
                 continue;
             }
             if ("StatsBomb".equals(c.provider)) {
-                a.addCataloguePill("Import event data: " + c.identityLabel(), () -> {
+                a.addCatalogueAction("Import event data: " + c.identityLabel(), () -> {
                     StatsBombCatalogue.CatalogueMatch cat =
                             new StatsBombCatalogue.CatalogueMatch();
                     try {
