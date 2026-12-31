@@ -740,11 +740,49 @@ final class MockHome {
         // No settled occluder/dome (owner: dome shape removed;
         // refs carry headline low on calm scrim, nothing slicing
         // type). CTA pixel-fixed at the hero foot.
-        FrameLayout.LayoutParams gp = MockUi.fl(-1, -2,
+        // Layout v3: one focal pill door (reference CTA),
+        // neighbour plate peeking at the right edge.
+        // Gold stays once on the hero frame hairline.
+        if (go.getChildCount() > 0) {
+            go.getChildAt(0).setVisibility(View.GONE);
+        }
+        android.graphics.drawable.GradientDrawable pill =
+                new android.graphics.drawable.GradientDrawable();
+        pill.setColor(ExhibitRoom.LAVENDER);
+        pill.setCornerRadius(PremiumUi.dp(a, 26));
+        go.setBackground(pill);
+        go.setPadding(PremiumUi.dp(a, 28),
+                PremiumUi.dp(a, 6), PremiumUi.dp(a, 28),
+                PremiumUi.dp(a, 6));
+        for (int i = 0; i < go.getChildCount(); i++) {
+            View child = go.getChildAt(i);
+            if (child instanceof android.widget.LinearLayout) {
+                android.widget.LinearLayout row =
+                        (android.widget.LinearLayout) child;
+                for (int j = 0; j < row.getChildCount(); j++) {
+                    View w = row.getChildAt(j);
+                    if (w instanceof android.widget.TextView) {
+                        ((android.widget.TextView) w)
+                                .setTextColor(ExhibitRoom.GROUND);
+                        ((android.widget.TextView) w)
+                                .setTextSize(12);
+                        ((android.widget.TextView) w)
+                                .setLetterSpacing(0.12f);
+                    }
+                }
+            }
+        }
+        FrameLayout.LayoutParams gp = MockUi.fl(-2, -2,
                 Gravity.BOTTOM | Gravity.START);
         gp.setMargins(PremiumUi.dp(a, 20), 0, PremiumUi.dp(a, 20),
                 PremiumUi.dp(a, 22));
         stack.root.addView(go, gp);
+        FrameLayout peek = HomeExhibit.neighbourPeek(a,
+                germanHero ? "WEITER" : "NEXT", widthDp);
+        FrameLayout.LayoutParams peekLp = MockUi.fl(-1,
+                PremiumUi.dp(a, 180),
+                Gravity.CENTER_VERTICAL | Gravity.END);
+        stack.root.addView(peek, peekLp);
         // No orbit rail (owner 2026-12-27: tiny right rail, dead
         // photo): the hero is one focal crop, huge quiet headline,
         // one plaque door. Topic choice lives on the poster rail

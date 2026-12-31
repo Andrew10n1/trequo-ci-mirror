@@ -78,9 +78,12 @@ final class DJugendCoachingView {
     /** The stored player file, or null when it is missing or unreadable (the tab then shows no players). */
     static JSONObject loadData(MainActivity a) {
         SharedPreferences prefs = a.getSharedPreferences(PLAYER_FILE, Context.MODE_PRIVATE);
+        String raw = prefs.getString(PLAYER_KEY, "{}");
         try {
-            return new JSONObject(prefs.getString(PLAYER_KEY, "{}"));
+            return new JSONObject(raw);
         } catch (Exception e) {
+            // Corrupt player file: quarantine the only copy, never read-as-empty.
+            PitchCraftStore.quarantineIn(prefs, PLAYER_KEY, raw);
             return null;
         }
     }

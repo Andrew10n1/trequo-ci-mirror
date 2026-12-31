@@ -8,6 +8,7 @@ import android.graphics.drawable.LayerDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -2322,7 +2323,10 @@ final class HomeExhibit {
         t.setText(visibleWords(text));
         if (visibleWords(text).isEmpty())
             t.setVisibility(View.GONE);
-        t.setTextSize(WALL_LABEL_SP);
+        // Layout v3 (reference ratio display:support
+        // ~4.5:1): caption is support scale, not a
+        // second headline under the 52sp display.
+        t.setTextSize(12);
         voice(t);
         t.setTextColor(INK_LABEL);
         // Redesign20: whole words, no 2/3-line cap --
@@ -2333,6 +2337,133 @@ final class HomeExhibit {
         t.setImportantForAccessibility(
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         return t;
+    }
+
+    // ---- Layout v3 (2026-12-31, reference spec): one hero
+    // subject, eyebrow, display word, <=2 support lines, one
+    // pill door, neighbour peek. Ratio display:eyebrow:
+    // support = 46:11:12. Gold once = the eyebrow tick.
+    static final int HOME_DISPLAY_SP = 46;
+    static final int HOME_EYEBROW_SP = 11;
+    static final int HOME_SUPPORT_SP = 12;
+
+    /** Eyebrow row: gold tick (the viewport's one gold) +
+     *  tracked caps. Decorative; headline speaks. */
+    static LinearLayout homeEyebrow(Context c, String text) {
+        LinearLayout row = new LinearLayout(c);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setTag("home-eyebrow");
+        View tick = new View(c);
+        tick.setBackgroundColor(ExhibitRoom.GOLD);
+        TrequoA11y.decorative(tick);
+        LinearLayout.LayoutParams tickLp =
+                new LinearLayout.LayoutParams(
+                        PremiumUi.dp(c, 40),
+                        Math.max(1, PremiumUi.dp(c, 2)));
+        tickLp.rightMargin = PremiumUi.dp(c, 12);
+        row.addView(tick, tickLp);
+        TextView t = new TextView(c);
+        t.setText(visibleWords(text));
+        t.setTextSize(HOME_EYEBROW_SP);
+        t.setLetterSpacing(0.18f);
+        t.setTextColor(INK_LABEL);
+        wholeWords(t);
+        t.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        row.addView(t);
+        return row;
+    }
+
+    /** Display word: serif, whole words, heading. */
+    static TextView homeDisplay(Context c, String text,
+                                int widthDp) {
+        TextView t = new TextView(c);
+        t.setTag("home-display");
+        t.setText(visibleWords(text));
+        t.setTextSize(widthDp > 0 && widthDp < 360
+                ? 38 : HOME_DISPLAY_SP);
+        voice(t);
+        t.setTextColor(INK_TITLE);
+        t.setLineSpacing(-PremiumUi.dp(c, 10), 1f);
+        wholeWords(t);
+        TrequoA11y.heading(t);
+        return t;
+    }
+
+    /** Support copy: <=2 short lines at support scale. */
+    static TextView homeSupport(Context c, String text) {
+        TextView t = new TextView(c);
+        t.setTag("home-support");
+        t.setText(visibleWords(text));
+        t.setTextSize(HOME_SUPPORT_SP);
+        t.setTextColor(INK_LABEL);
+        t.setLineSpacing(PremiumUi.dp(c, 4), 1f);
+        wholeWords(t);
+        return t;
+    }
+
+    /** The one focal door: lavender pill, ink caps,
+     *  52dp target. No gold (tick already spent). */
+    static TextView homePillDoor(Context c, String label,
+                                 String cd, Runnable action) {
+        TextView t = new TextView(c);
+        t.setText(visibleWords(label));
+        t.setTextSize(12);
+        t.setLetterSpacing(0.14f);
+        t.setTextColor(ExhibitRoom.GROUND);
+        t.setGravity(Gravity.CENTER);
+        t.setMinHeight(PremiumUi.dp(c, 48));
+        t.setMinimumHeight(PremiumUi.dp(c, 48));
+        t.setPadding(PremiumUi.dp(c, 30),
+                PremiumUi.dp(c, 8), PremiumUi.dp(c, 30),
+                PremiumUi.dp(c, 8));
+        GradientDrawable pill = new GradientDrawable();
+        pill.setColor(ExhibitRoom.LAVENDER);
+        pill.setCornerRadius(PremiumUi.dp(c, 26));
+        t.setBackground(pill);
+        wholeWords(t);
+        if (visibleDoor(label, cd, action)) {
+            t.setClickable(true);
+            TrequoA11y.buttonRole(t);
+            t.setFocusable(true);
+            t.setContentDescription(cleanWords(cd));
+            t.setOnClickListener(v -> action.run());
+            TrequoTheme.pressFeedback(t);
+        }
+        return t;
+    }
+
+    /** Neighbour peek: the next plate cropped by the
+     *  right edge (4-6% of width visible) with a caps
+     *  label inward of it. Decorative spatial cue;
+     *  the pill is the one door. */
+    static FrameLayout neighbourPeek(Context c, String label,
+                                     int widthDp) {
+        FrameLayout peek = new FrameLayout(c);
+        peek.setTag("home-neighbour-peek");
+        peek.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        LinearLayout plate = absencePlate(c, 220);
+        FrameLayout.LayoutParams plateLp = new FrameLayout.LayoutParams(
+                PremiumUi.dp(c, 220), PremiumUi.dp(c, 150),
+                Gravity.TOP | Gravity.END);
+        // Only ~22dp of the plate stays on screen.
+        plateLp.rightMargin = -PremiumUi.dp(c, 150);
+        peek.addView(plate, plateLp);
+        TextView t = new TextView(c);
+        t.setText(visibleWords(label));
+        t.setTextSize(HOME_EYEBROW_SP);
+        t.setLetterSpacing(0.18f);
+        t.setTextColor(INK_LABEL);
+        wholeWords(t);
+        FrameLayout.LayoutParams labelLp =
+                new FrameLayout.LayoutParams(-2, -2,
+                        Gravity.TOP | Gravity.END);
+        labelLp.rightMargin = PremiumUi.dp(c, 80);
+        labelLp.topMargin = PremiumUi.dp(c, 162);
+        peek.addView(t, labelLp);
+        return peek;
     }
 
     /** Caption door (club credit/source): wall-label words

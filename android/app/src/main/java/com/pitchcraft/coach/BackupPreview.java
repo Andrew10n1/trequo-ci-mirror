@@ -46,8 +46,14 @@ final class BackupPreview {
     }
 
     static boolean isProtectedKey(String key) {
-        return key.startsWith("secret.") || key.startsWith("sync.")
-                || key.startsWith("draft.") || key.startsWith("backup.");
+        return isProtectedKey(key, false);
+    }
+
+    /** Complete local backups may carry drafts and Jugend D/player keys;
+        secrets/sync/API keys/undo area are refused from every backup. */
+    static boolean isProtectedKey(String key, boolean complete) {
+        if (PitchCraftStore.isNeverBackedUp(key)) return true;
+        return !complete && PitchCraftStore.isExcludedFromBackup(key);
     }
 
     // ------------------------------------------------------------ validation
@@ -178,10 +184,11 @@ final class BackupPreview {
         preview.exportedAt = CloudSyncSafety.exportedAt(backup);
         Map<String, Object> current = entries(currentData);
         Map<String, Object> incoming = entries(backup.optJSONObject("data"));
+        boolean complete = backup.optBoolean("complete", false);
 
         Map<String, int[]> byStore = new TreeMap<>(); // store -> [before, after]
         for (Map.Entry<String, Object> e : current.entrySet()) {
-            if (isProtectedKey(e.getKey())) continue; // snapshots exclude these anyway
+            if (isProtectedKey(e.getKey(), complete)) continue;
             byStore.computeIfAbsent(storeOf(e.getKey()), k -> new int[2])[0]
                     += recordCount(e.getValue());
         }
@@ -191,7 +198,7 @@ final class BackupPreview {
         for (Map.Entry<String, Object> e : incoming.entrySet()) {
             String key = e.getKey();
             Object value = e.getValue();
-            if (isProtectedKey(key)) {
+            if (isProtectedKey(key, complete)) {
                 preview.refusedProtected++;
                 continue;
             }
@@ -213,7 +220,7 @@ final class BackupPreview {
             else preview.overwritten++;
         }
         for (String key : current.keySet()) {
-            if (!isProtectedKey(key) && !after.containsKey(key)) preview.removed++;
+            if (!isProtectedKey(key, complete) && !after.containsKey(key)) preview.removed++;
         }
         for (Map.Entry<String, int[]> e : byStore.entrySet()) {
             preview.stores.add(new StoreLine(e.getKey(), e.getValue()[0], e.getValue()[1]));
@@ -240,7 +247,7 @@ final class BackupPreview {
                 + " · Removed from this device: " + preview.removed
                 + " · Already the same: " + preview.unchanged + ".");
         lines.add("Nothing is merged: this backup replaces the data above."
-                + " Your sync endpoint, token, secrets and unsent drafts stay"
+                + " Your sync endpoint, token, secrets and API keys stay"
                 + " on this device and are never taken from a backup.");
         if (preview.refusedProtected > 0) {
             lines.add(preview.refusedProtected + " protected entr"
@@ -299,7 +306,7 @@ final class BackupPreview {
             Map<String, Object> simulated = new LinkedHashMap<>();
             Map<String, Object> incoming = entries(backup.optJSONObject("data"));
             for (Map.Entry<String, Object> e : incoming.entrySet()) {
-                if (isProtectedKey(e.getKey())) continue;
+                if (isProtectedKey(e.getKey(), backup.optBoolean("complete", false))) continue;
                 Object v = e.getValue();
                 if (v instanceof String || v instanceof Number || v instanceof Boolean) {
                     simulated.put(e.getKey(), v);

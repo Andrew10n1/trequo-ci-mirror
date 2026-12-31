@@ -70,7 +70,7 @@ final class BackupActions {
     static String write(Activity a, PitchCraftStore store, Uri uri) {
         if (uri == null) return null;
         try {
-            JSONObject snapshot = store.snapshot();
+            JSONObject snapshot = store.snapshotComplete();
             byte[] bytes = snapshot.toString(2).getBytes("UTF-8");
             try (OutputStream out = a.getContentResolver().openOutputStream(uri, "wt")) {
                 if (out == null) return "The chosen file could not be opened for writing.";
@@ -132,7 +132,7 @@ final class BackupActions {
             String versionRefusal = importVersionRefusal(json);
             if (versionRefusal != null) return PreparedImport.refused(versionRefusal);
             BackupPreview.Preview preview = BackupPreview.compute(
-                    store.snapshot().optJSONObject("data"), json);
+                    store.snapshotComplete().optJSONObject("data"), json);
             return PreparedImport.ready(json, preview);
         } catch (org.json.JSONException e) {
             return PreparedImport.refused("That file is not a Trequo backup, so nothing was imported.");
@@ -200,7 +200,11 @@ final class BackupActions {
             }
             store.restore(json);
             BackupHealth.recordImport(store);
-            return "Backup imported. Your earlier data on this device was replaced."
+            return "Backup imported. Your earlier data on this device was replaced"
+                    + (json.optBoolean("complete", false)
+                            ? ", including Jugend D and player data."
+                            : ". This older backup did not carry Jugend D/player data,"
+                                    + " so that data on this device was kept.")
                     + " Undo is in Settings > Your data.";
         } catch (Exception e) {
             return "The backup was not imported: " + e.getMessage();
@@ -221,7 +225,7 @@ final class BackupActions {
      */
     static boolean saveUndo(PitchCraftStore store, String source) {
         try {
-            boolean saved = store.putSync(KEY_UNDO, store.snapshot().toString());
+            boolean saved = store.putSync(KEY_UNDO, store.snapshotComplete().toString());
             if (saved) saved = store.putSync(KEY_UNDO_SOURCE, source);
             return saved;
         } catch (Exception e) {

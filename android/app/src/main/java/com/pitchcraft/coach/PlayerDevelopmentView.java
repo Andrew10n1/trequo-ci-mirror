@@ -65,7 +65,12 @@ final class PlayerDevelopmentView {
     static View create(Context context) { return new PlayerDevelopmentView(context).root; }
 
     private void load() {
-        try { data = new JSONObject(prefs.getString(KEY, "{}")); } catch (Exception e) { data = new JSONObject(); }
+        String rawData = prefs.getString(KEY, "{}");
+        try { data = new JSONObject(rawData); } catch (Exception e) {
+            // Corrupt player file: quarantine before any save can overwrite it.
+            PitchCraftStore.quarantineIn(prefs, KEY, rawData);
+            data = new JSONObject();
+        }
         try {
             if (!data.has("players")) data.put("players", new JSONArray());
             if (!data.has("safeguarding")) data.put("safeguarding", new JSONObject());

@@ -174,7 +174,7 @@ final class BackupHealth {
      */
     static String runHealthCheck(PitchCraftStore store) {
         try {
-            JSONObject snapshot = store.snapshot();
+            JSONObject snapshot = store.snapshotComplete();
             JSONObject data = snapshot.optJSONObject("data");
             BackupPreview.DryRun result = BackupPreview.dryRun(data, snapshot);
             if (result.ok && BackupActions.canUndo(store)) {
@@ -295,18 +295,19 @@ final class BackupHealth {
                 || "1".equals(store.get(KEY_GUIDE_SEEN, ""));
         List<String> lines = new ArrayList<>();
         if (experienced) {
-            lines.add("Reminder: a backup replaces, it does not merge. Secrets,"
-                    + " the sync token, drafts, match-search API keys and your"
-                    + " players/IDP plans never leave this device in a backup.");
+            lines.add("Reminder: a backup replaces, it does not merge. The local"
+                    + " export file includes Jugend D and player data; keep that"
+                    + " file private. Secrets, the sync token and API keys are"
+                    + " never in it, and cloud sync never carries player data.");
             return lines;
         }
         lines.add("How backup and sync work here");
         lines.add("Export writes one JSON file with your progress, notes, match"
-                + " log, board and plans. You choose where it goes; the app"
-                + " sends it nowhere. Secrets, the sync token, unsent drafts and"
-                + " match-search API keys are left out, always. Players and IDP"
-                + " plans are not in this backup either — they stay on this"
-                + " phone; use Export JSON on the My team page for those.");
+                + " log, board, plans, drafts, Jugend D data and player/IDP data."
+                + " You choose where it goes; the app sends it nowhere. Keep the"
+                + " file private: it contains young players' first names or"
+                + " nicknames. Secrets, the sync token and match-search API keys"
+                + " are left out, always. Cloud sync never carries player data.");
         lines.add("Import and cloud restore replace this device's data with the"
                 + " backup — they do not merge. Before anything is replaced you"
                 + " see a preview of exactly what changes, and an undo snapshot"
@@ -314,10 +315,11 @@ final class BackupHealth {
         lines.add("Sync is manual: nothing uploads or downloads until you tap"
                 + " Push or Restore. If the cloud copy and this device disagree,"
                 + " the app stops and asks instead of overwriting either side.");
-        lines.add("What this does not do: there is no automatic backup, no"
-                + " account, and no copy anywhere you did not put one. If this"
-                + " device is lost without an exported file or a pushed sync,"
-                + " the data is lost with it.");
+        lines.add("What this does not do: Trequo has no account and uploads"
+                + " nothing by itself. Android Auto Backup may copy the main"
+                + " app data (never the player file, diagnostics or secrets)"
+                + " if it is enabled on this device. Without an exported file"
+                + " or a pushed sync, do not rely on that copy.");
         return lines;
     }
 

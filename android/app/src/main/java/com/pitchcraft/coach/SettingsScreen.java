@@ -551,15 +551,17 @@ final class SettingsScreen {
         LinearLayout data = settingsSection(c);
         data.addView(TrequoA11y.heading(PremiumUi.mastheadKicker(c, t(german, "Backup and restore", "Sicherung und Wiederherstellung"))));
         data.addView(TrequoUi.text(c, t(german, "Export writes one JSON file you choose the location for: match events, plans, "
-                + "reflections, lesson progress and settings. Secrets, the sync token, unsent drafts and "
-                + "match-search API keys are left out, D-Jugend observation notes about "
-                + "young players stay on this device only, and players/IDP plans are not included "
-                + "(export those from My team). Import replaces everything currently on this device.",
+                + "reflections, lesson progress, settings, drafts, Jugend D data and player/IDP data. "
+                + "Keep the file private. Secrets, the sync token and match-search API keys are left out. "
+                + "Importing a complete backup replaces that data on this device; an older backup without "
+                + "Jugend D/player data keeps the Jugend D/player data already here. Imported tracking-clip "
+                + "files are not in the backup.",
                 "Der Export schreibt eine JSON-Datei an einen Ort deiner Wahl: Spielereignisse, Pläne, "
-                + "Reflexionen, Lernfortschritt und Einstellungen. Geheimnisse, Sync-Token, ungesendete "
-                + "Entwürfe und API-Schlüssel bleiben draußen, D-Jugend-Beobachtungen bleiben nur auf "
-                + "diesem Gerät, Spieler-/IDP-Pläne sind nicht enthalten (exportiere sie aus Mein Team). "
-                + "Der Import ersetzt alles auf diesem Gerät."), 15, TrequoTheme.TEXT, false),
+                + "Reflexionen, Lernfortschritt, Einstellungen, Entwürfe, Jugend-D-Daten und Spieler-/IDP-Daten. "
+                + "Halte die Datei privat. Geheimnisse, Sync-Token und API-Schlüssel bleiben draußen. "
+                + "Der Import einer vollständigen Sicherung ersetzt diese Daten auf diesem Gerät; eine ältere "
+                + "Sicherung ohne Jugend-D-/Spielerdaten lässt die vorhandenen Jugend-D-/Spielerdaten bestehen. "
+                + "Importierte Tracking-Clip-Dateien sind nicht in der Sicherung."), 15, TrequoTheme.TEXT, false),
                 match(c, 0, 1, 0, 3));
         LinearLayout backup = new LinearLayout(c);
         // Plaque rows, no gold slab: export carries this page's

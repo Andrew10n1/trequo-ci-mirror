@@ -1,6 +1,8 @@
 package com.pitchcraft.coach;
 
+import android.view.Gravity;
 import android.view.View;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -45,62 +47,89 @@ final class HomeHub {
         MainActivity.ProgressSnapshot progress = a.snapshotProgress();
         int mastered = progress.mastered;
         if (a.curriculum == null || a.curriculum.lessonCount() == 0) {
-            // Degraded Home is still the exhibit (redesign6):
-            // numbered room + statement + plaque action, EN+DE,
-            // never the boxed EN-only state card.
+            // Layout v3 (2026-12-31 reference spec): degraded
+            // Home is the same exhibit composition as the
+            // populated hero -- eyebrow, display word, two
+            // support lines, one edge-cropped subject,
+            // neighbour peek, one pill door. <=25 words
+            // above the fold; full absence spoken, not
+            // printed as the headline. Top pad clears the
+            // shell search/profile discs (no overlap).
             boolean germanError = "de".equals(
                     Locale.getDefault().getLanguage());
-            a.body.addView(HomeExhibit.roomHead(a, "01",
-                    germanError ? "Inhalte nicht verfügbar"
-                            : "Academy content unavailable",
-                    HomeExhibit.roomMeta(germanError, 1)));
-            TextView degraded = HomeExhibit.statement(a,
-                    germanError
-                    ? "Die Lektionen konnten nicht geladen werden. Fortschritt und \u201EAls Nächstes\u201C bleiben verborgen. Die Werkzeuge unten funktionieren weiter."
-                    : "The lessons could not be loaded, so progress and \u201CUp next\u201D are hidden. The tools below still work.");
-            // One statement hang (redesign17): every
-            // statement sits COPY_GAP under its head,
-            // degraded room 01 included.
-            degraded.setPadding(PremiumUi.dp(a,
-                    HomeExhibit.COPY_COL_DP), PremiumUi.dp(a,
-                    HomeExhibit.COPY_GAP_DP),
-                    PremiumUi.dp(a, HomeExhibit.MEASURE_DP), 0);
-            a.body.addView(degraded);
-            // The empty room hung (redesign18): where the
-            // framed lesson would hang, an empty framed
-            // plate with an honest caption -- no substitute
-            // photo, no invented lesson or progress. The
-            // caption is the spoken absence; the plate is
-            // decorative.
-            int degradedWidthDp = Math.round(a.getResources()
+            int widthDp = Math.round(a.getResources()
                     .getDisplayMetrics().widthPixels
                     / a.getResources().getDisplayMetrics().density);
-            LinearLayout.LayoutParams plateLp =
-                    new LinearLayout.LayoutParams(-1, -2);
-            plateLp.topMargin = PremiumUi.dp(a,
-                    HomeExhibit.BLOCK_GAP_DP);
-            a.body.addView(HomeExhibit.absencePlate(a,
-                    degradedWidthDp), plateLp);
-            TextView absence = HomeExhibit.wallLabel(a,
+            LinearLayout hero = new LinearLayout(a);
+            hero.setOrientation(LinearLayout.VERTICAL);
+            hero.setTag("home-degraded-hero");
+            hero.setContentDescription(
                     HomeExhibit.absenceCaption(germanError));
-            absence.setTag("home-absence-caption");
-            absence.setGravity(HomeExhibit.hangGravity());
-            absence.setPadding(PremiumUi.dp(a,
-                            HomeExhibit.COPY_COL_DP),
-                    PremiumUi.dp(a, HomeExhibit.COPY_GAP_DP),
-                    PremiumUi.dp(a, HomeExhibit.MEASURE_DP), 0);
-            a.body.addView(absence);
-            TextView retry = HomeExhibit.plaqueAction(a,
-                    germanError ? "Erneut versuchen" : "Try again",
+            hero.setPadding(PremiumUi.dp(a, 20),
+                    PremiumUi.dp(a, 64), PremiumUi.dp(a, 20), 0);
+            hero.addView(HomeExhibit.homeEyebrow(a,
+                    germanError ? "TREQUO \u00B7 START"
+                            : "TREQUO \u00B7 HOME"));
+            TextView display = HomeExhibit.homeDisplay(a,
+                    germanError ? "Inhalte\nfehlen"
+                            : "Content\nunavailable", widthDp);
+            LinearLayout.LayoutParams displayLp =
+                    new LinearLayout.LayoutParams(-1, -2);
+            displayLp.topMargin = PremiumUi.dp(a, 18);
+            hero.addView(display, displayLp);
+            TextView support = HomeExhibit.homeSupport(a,
+                    germanError
+                    ? "Lektionen konnten nicht laden.\nWerkzeuge funktionieren weiter."
+                    : "Lessons could not load.\nTools still work.");
+            LinearLayout.LayoutParams supportLp =
+                    new LinearLayout.LayoutParams(-1, -2);
+            supportLp.topMargin = PremiumUi.dp(a, 14);
+            hero.addView(support, supportLp);
+            // One hero subject: the empty pitch plate,
+            // wider than the screen and cropped by the
+            // right edge; neighbour plate peeks at the
+            // same edge below it (spatial carousel cue).
+            FrameLayout subject = new FrameLayout(a);
+            subject.setTag("home-degraded-subject");
+            LinearLayout plate = HomeExhibit.absencePlate(a,
+                    widthDp - 110);
+            FrameLayout.LayoutParams plateLp =
+                    new FrameLayout.LayoutParams(
+                            PremiumUi.dp(a, widthDp - 110),
+                            PremiumUi.dp(a, 240),
+                            Gravity.TOP | Gravity.START);
+            plateLp.leftMargin = PremiumUi.dp(a, 20);
+            subject.addView(plate, plateLp);
+            FrameLayout peek = HomeExhibit.neighbourPeek(a,
+                    germanError ? "LERNEN" : "LEARN", widthDp);
+            FrameLayout.LayoutParams peekLp =
+                    new FrameLayout.LayoutParams(-1,
+                            PremiumUi.dp(a, 180),
+                            Gravity.CENTER_VERTICAL | Gravity.END);
+            subject.addView(peek, peekLp);
+            LinearLayout.LayoutParams subjectLp =
+                    new LinearLayout.LayoutParams(-1,
+                            PremiumUi.dp(a, 320));
+            subjectLp.topMargin = PremiumUi.dp(a, 28);
+            subjectLp.leftMargin = -PremiumUi.dp(a, 20);
+            subjectLp.rightMargin = -PremiumUi.dp(a, 20);
+            hero.addView(subject, subjectLp);
+            TextView retry = HomeExhibit.homePillDoor(a,
+                    germanError ? "ERNEUT VERSUCHEN" : "TRY AGAIN",
+                    HomeExhibit.retryCd(germanError),
                     () -> a.showPage("home"));
             retry.setTag("home-degraded-retry");
-            retry.setContentDescription(
-                    HomeExhibit.retryCd(germanError));
             LinearLayout.LayoutParams retryLp =
-                    new LinearLayout.LayoutParams(-1, -2);
-            retryLp.topMargin = PremiumUi.dp(a,
-                    HomeExhibit.BLOCK_GAP_DP);
-            a.body.addView(retry, retryLp);
+                    new LinearLayout.LayoutParams(-2, -2);
+            retryLp.topMargin = PremiumUi.dp(a, 8);
+            hero.addView(retry, retryLp);
+            // Tools room starts whole below the dock,
+            // never sliced above it.
+            View heroFoot = new View(a);
+            hero.addView(heroFoot,
+                    new LinearLayout.LayoutParams(-1,
+                            PremiumUi.dp(a, 110)));
+            a.body.addView(hero);
             addHomeTools();
             return;
         }

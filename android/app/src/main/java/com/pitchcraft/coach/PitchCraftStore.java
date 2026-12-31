@@ -11,9 +11,13 @@ import java.util.Map;
 
 final class PitchCraftStore {
     private static final String FILE = "pitchcraft";
+    /** Player/Jugend D welfare file: local-only, never cloud-synced. */
+    static final String PLAYER_FILE = "pitchcraft_playerdev";
+    private final Context context;
     private final SharedPreferences preferences;
 
     PitchCraftStore(Context context) {
+        this.context = context.getApplicationContext();
         preferences = context.getSharedPreferences(FILE, Context.MODE_PRIVATE);
     }
 
@@ -61,11 +65,70 @@ final class PitchCraftStore {
     /* Only the key name is logged, never the value: a dropped key should be diagnosable without
        putting user data into logcat. */
     private void drop(String key, ClassCastException e) {
+        // Never delete the only copy: quarantine the raw value first
+        // (data-loss fix 2026-12-31), then remove the mistyped key.
+        Object raw = preferences.getAll().get(key);
+        if (raw != null) quarantine(key, String.valueOf(raw));
         android.util.Log.w("TrequoStore", "Dropped mistyped preference '" + key + "': " + e.getMessage());
         preferences.edit().remove(key).apply();
     }
 
+    /**
+     * Strict-read quarantine (data-loss fix 2026-12-31): a non-blank value
+     * that no longer parses as JSON is the user's only copy of something.
+     * Preserve it verbatim under {@code backup.corrupt.<key>.<millis>}
+     * (excluded from snapshots/restores, so no backup can wipe it) before
+     * any read-as-empty or overwrite. Idempotent per distinct raw value.
+     * Returns true when a quarantine copy exists afterwards.
+     */
+    boolean quarantine(String key, String raw) {
+        return quarantineIn(preferences, key, raw);
+    }
+
+    /** Same quarantine for the player file's direct SharedPreferences users. */
+    static boolean quarantineIn(SharedPreferences prefs, String key, String raw) {
+        if (raw == null || raw.trim().isEmpty()) return false;
+        String prefix = "backup.corrupt." + key + ".";
+        for (Map.Entry<String, ?> e : prefs.getAll().entrySet()) {
+            if (e.getKey().startsWith(prefix) && raw.equals(e.getValue())) return true;
+        }
+        boolean saved = prefs.edit()
+                .putString(prefix + System.currentTimeMillis(), raw).commit();
+        if (saved) android.util.Log.w("TrequoStore",
+                "Quarantined unreadable value for '" + key + "' before it could be overwritten.");
+        return saved;
+    }
+
+    /** True when a stored string claims to be JSON but does not parse. */
+    static boolean isCorruptJson(String raw) {
+        if (raw == null) return false;
+        String t = raw.trim();
+        if (t.isEmpty()) return false;
+        try {
+            if (t.startsWith("[")) new JSONArray(t);
+            else if (t.startsWith("{")) new JSONObject(t);
+            else return false;
+            return false;
+        } catch (JSONException e) {
+            return true;
+        }
+    }
+
+    /**
+     * Guard run before every overwrite: if the current value is corrupt
+     * JSON, quarantine it first so the write can never destroy the only
+     * copy. This is the chokepoint every read-modify-write store passes
+     * through, including writers that read fail-soft as empty.
+     */
+    private void guardOverwrite(String key) {
+        Object current = preferences.getAll().get(key);
+        if (current instanceof String && isCorruptJson((String) current)) {
+            quarantine(key, (String) current);
+        }
+    }
+
     void put(String key, String value) {
+        guardOverwrite(key);
         preferences.edit().putString(key, value).apply();
     }
 
@@ -77,6 +140,7 @@ final class PitchCraftStore {
        before the restore it protects against begins, or process death between
        the two would leave the restore irreversible (12 Dec 2026). */
     boolean putSync(String key, String value) {
+        guardOverwrite(key);
         return preferences.edit().putString(key, value).commit();
     }
 
@@ -97,10 +161,17 @@ final class PitchCraftStore {
      * (audit C-01 — keys now live in SecureSecretStore; this exclusion is
      * defence in depth for any legacy plaintext copy not yet migrated).
      */
-    static boolean isExcludedFromBackup(String key) {
+    /** Keys no backup of any kind may carry or wipe: secrets, sync token,
+        API keys, and the undo/quarantine area itself. */
+    static boolean isNeverBackedUp(String key) {
         return key.startsWith("secret.") || key.startsWith("sync.")
-                || key.startsWith("draft.") || key.startsWith("backup.")
-                || key.startsWith("search.api_key.")
+                || key.startsWith("backup.")
+                || key.startsWith("search.api_key.");
+    }
+
+    static boolean isExcludedFromBackup(String key) {
+        return isNeverBackedUp(key)
+                || key.startsWith("draft.")
                 // Audit C-05 + solve-partials R-1/R-2: D-Jugend observation
                 // AND attendance/group data are about minors, and any IDP
                 // key is player-development data — all local-only welfare
@@ -113,17 +184,45 @@ final class PitchCraftStore {
                 || key.startsWith("playerdev.");
     }
 
+    /**
+     * Cloud-safe snapshot: minors'/player data and drafts stay on device.
+     * This is what cloud sync pushes; it must never widen.
+     */
     JSONObject snapshot() throws JSONException {
+        return snapshot(false);
+    }
+
+    /**
+     * Complete LOCAL backup (data-loss fix 2026-12-31): everything except
+     * secrets/sync/API keys — including Jugend D observations, attendance,
+     * groups, IDP, drafts, and the whole player file under
+     * {@code playerData}. Only for the user-chosen export file and the
+     * on-device undo snapshot; never for cloud sync.
+     */
+    JSONObject snapshotComplete() throws JSONException {
+        return snapshot(true);
+    }
+
+    private JSONObject snapshot(boolean complete) throws JSONException {
         JSONObject data = new JSONObject();
         for (Map.Entry<String, ?> entry : preferences.getAll().entrySet()) {
             String key = entry.getKey();
-            /* backup.* holds the persisted undo snapshot: it must never ride inside
-               a snapshot (it would nest copies of itself) nor be wiped by a restore. */
-            if (isExcludedFromBackup(key)) continue;
+            if (complete ? isNeverBackedUp(key) : isExcludedFromBackup(key)) continue;
             data.put(key, entry.getValue());
         }
-        return new JSONObject().put("app", "Trequo").put("version", 1)
+        JSONObject out = new JSONObject().put("app", "Trequo").put("version", 1)
                 .put("exported", System.currentTimeMillis()).put("data", data);
+        if (complete) {
+            out.put("complete", true);
+            JSONObject playerData = new JSONObject();
+            for (Map.Entry<String, ?> entry : context
+                    .getSharedPreferences(PLAYER_FILE, Context.MODE_PRIVATE)
+                    .getAll().entrySet()) {
+                playerData.put(entry.getKey(), entry.getValue());
+            }
+            out.put("playerData", playerData);
+        }
+        return out;
     }
 
     void restore(JSONObject backup) throws JSONException {
@@ -135,6 +234,13 @@ final class PitchCraftStore {
         if (version != 1) throw new JSONException("Unsupported backup version: " + version + ". This build reads version 1 backups.");
         JSONObject data = backup.optJSONObject("data");
         if (data == null) throw new JSONException("Backup data is missing.");
+        // Complete local backups also replace Jugend D/player/draft data;
+        // older or cloud backups must never wipe what they do not carry.
+        boolean complete = backup.optBoolean("complete", false);
+        JSONObject playerData = complete ? backup.optJSONObject("playerData") : null;
+        if (complete && playerData == null) {
+            throw new JSONException("Complete backup is missing its player data section.");
+        }
         Map<String, ?> before = preferences.getAll();
         // Validate BEFORE wiping (2026-12-04, F7): a null, object or array value has
         // no SharedPreferences form, and stringifying it would store the literal
@@ -146,7 +252,7 @@ final class PitchCraftStore {
         java.util.Iterator<String> keys = data.keys();
         while (keys.hasNext()) {
             String key = keys.next();
-            if (isExcludedFromBackup(key)) continue;
+            if (complete ? isNeverBackedUp(key) : isExcludedFromBackup(key)) continue;
             Object value = data.get(key);
             if (value instanceof Number || value instanceof Boolean || value instanceof String) valid.put(key, value);
             else skipped.add(key);
@@ -156,7 +262,8 @@ final class PitchCraftStore {
         }
         SharedPreferences.Editor editor = preferences.edit();
         for (String key : before.keySet()) {
-            if (!isExcludedFromBackup(key) && !skipped.contains(key)) editor.remove(key);
+            boolean excluded = complete ? isNeverBackedUp(key) : isExcludedFromBackup(key);
+            if (!excluded && !skipped.contains(key)) editor.remove(key);
         }
         for (Map.Entry<String, Object> entry : valid.entrySet()) {
             String key = entry.getKey();
@@ -174,13 +281,73 @@ final class PitchCraftStore {
         if (!editor.commit()) {
             throw new JSONException("Restore could not be saved to disk; nothing was reported as restored.");
         }
+        if (complete) restorePlayerData(playerData);
+    }
+
+    /** Replaces the player/Jugend D file from a complete backup. Validated
+        before wiping, committed synchronously, same rules as restore(). */
+    private void restorePlayerData(JSONObject playerData) throws JSONException {
+        SharedPreferences playerPrefs =
+                context.getSharedPreferences(PLAYER_FILE, Context.MODE_PRIVATE);
+        Map<String, ?> before = playerPrefs.getAll();
+        java.util.Map<String, Object> valid = new java.util.LinkedHashMap<>();
+        java.util.Set<String> skipped = new java.util.HashSet<>();
+        java.util.Iterator<String> keys = playerData.keys();
+        while (keys.hasNext()) {
+            String key = keys.next();
+            Object value = playerData.get(key);
+            if (value instanceof Number || value instanceof Boolean || value instanceof String) {
+                valid.put(key, value);
+            } else skipped.add(key);
+        }
+        SharedPreferences.Editor editor = playerPrefs.edit();
+        for (String key : before.keySet()) {
+            if (!skipped.contains(key)) editor.remove(key);
+        }
+        for (Map.Entry<String, Object> entry : valid.entrySet()) {
+            Object value = entry.getValue();
+            if (value instanceof Number) putNumber(editor, entry.getKey(), (Number) value, before.get(entry.getKey()));
+            else if (value instanceof Boolean) editor.putBoolean(entry.getKey(), (Boolean) value);
+            else editor.putString(entry.getKey(), (String) value);
+        }
+        if (!editor.commit()) {
+            throw new JSONException("Player data could not be saved to disk.");
+        }
     }
 
     JSONArray getArray(String key) {
+        String raw = get(key, "[]");
         try {
-            return new JSONArray(get(key, "[]"));
+            return new JSONArray(raw == null || raw.trim().isEmpty() ? "[]" : raw);
         } catch (JSONException e) {
+            // Read-as-empty is only safe once the raw copy is quarantined.
+            quarantine(key, raw);
             return new JSONArray();
+        }
+    }
+
+    /** Strict object read: blank = empty object; non-blank unparseable =
+        null (refuse) with the raw value quarantined, never overwritten. */
+    JSONObject getObjectStrict(String key) {
+        String raw = get(key, "");
+        if (raw == null || raw.trim().isEmpty()) return new JSONObject();
+        try {
+            return new JSONObject(raw);
+        } catch (JSONException e) {
+            quarantine(key, raw);
+            return null;
+        }
+    }
+
+    /** Strict array read: blank = empty; corrupt = null + quarantine. */
+    JSONArray getArrayStrict(String key) {
+        String raw = get(key, "");
+        if (raw == null || raw.trim().isEmpty()) return new JSONArray();
+        try {
+            return new JSONArray(raw);
+        } catch (JSONException e) {
+            quarantine(key, raw);
+            return null;
         }
     }
 
