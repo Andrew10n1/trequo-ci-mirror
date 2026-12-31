@@ -51,7 +51,7 @@ final class HomeHub {
             // Home is the same exhibit composition as the
             // populated hero -- eyebrow, display word, two
             // support lines, one edge-cropped subject,
-            // neighbour peek, one pill door. <=25 words
+            // neighbour peek, one no-fill action row. <=25 words
             // above the fold; full absence spoken, not
             // printed as the headline. Top pad clears the
             // shell search/profile discs (no overlap).
@@ -114,13 +114,17 @@ final class HomeHub {
             subjectLp.leftMargin = -PremiumUi.dp(a, 20);
             subjectLp.rightMargin = -PremiumUi.dp(a, 20);
             hero.addView(subject, subjectLp);
-            TextView retry = HomeExhibit.homePillDoor(a,
+            // No filled button anywhere (Andrew 2026-12-31):
+            // degraded retry is the shared no-fill action row.
+            ActionRowView retry = ActionRowView.create(a,
                     germanError ? "ERNEUT VERSUCHEN" : "TRY AGAIN",
-                    HomeExhibit.retryCd(germanError),
+                    ActionRowView.Mark.ARROW,
                     () -> a.showPage("home"));
+            retry.setContentDescription(
+                    HomeExhibit.retryCd(germanError));
             retry.setTag("home-degraded-retry");
             LinearLayout.LayoutParams retryLp =
-                    new LinearLayout.LayoutParams(-2, -2);
+                    new LinearLayout.LayoutParams(-1, -2);
             retryLp.topMargin = PremiumUi.dp(a, 8);
             hero.addView(retry, retryLp);
             // Tools room starts whole below the dock,
