@@ -143,11 +143,13 @@ final class CoachKVivaScreen {
         room.setTag(tag);
         room.addView(TrequoUi.text(a, number, TrequoTheme.TEXT_LABEL,
                 CoachKScreen.labelInk(), true));
-        TextView head = TrequoA11y.heading(TrequoUi.text(a, title, 28,
+        TextView head = TrequoA11y.heading(TrequoUi.text(a, title,
+                CoachKScreen.stepped(a, 28),
                 TrequoTheme.TEXT, true));
         head.setTypeface(TrequoType.headlineUpright(a));
         room.addView(head);
         body.addView(room);
+        CoachKScreen.revealSettle(a, room);
         return room;
     }
 
@@ -157,7 +159,8 @@ final class CoachKVivaScreen {
         room.addView(TrequoUi.text(a, label, TrequoTheme.TEXT_LABEL,
                 CoachKScreen.labelInk(), true));
         TextView body = TrequoUi.text(a, text,
-                serif ? 22 : TrequoTheme.TEXT_BODY,
+                serif ? CoachKScreen.stepped(a, 22)
+                        : TrequoTheme.TEXT_BODY,
                 serif ? TrequoTheme.TEXT : TrequoTheme.TEXT_SECONDARY, false);
         if (serif) body.setTypeface(TrequoType.headlineUpright(a));
         room.addView(body);
@@ -233,7 +236,7 @@ final class CoachKVivaScreen {
                 CoachKScreen.labelInk(), true));
         TextView headline = TrequoA11y.heading(TrequoUi.text(a,
                 vivaHeadline(AppLanguage.german(a)),
-                40, TrequoTheme.TEXT, true));
+                CoachKScreen.stepped(a, 40), TrequoTheme.TEXT, true));
         headline.setTypeface(TrequoType.headlineUpright(a));
         hero.addView(headline);
         // Coachk8: honesty was a loose caption under the headline;
@@ -246,6 +249,7 @@ final class CoachKVivaScreen {
                     followUp, false);
         }
         body.addView(hero);
+        CoachKScreen.revealSettle(a, hero);
 
         CoachKViva.Session session = CoachKViva.load(kv);
         if (session != null && session.phase == CoachKViva.Phase.AWAITING_DEFENCE) {
@@ -527,7 +531,7 @@ final class CoachKVivaScreen {
         verdict.addView(TrequoUi.text(a, tr(a, "Verdict", "Urteil"),
                 TrequoTheme.TEXT_LABEL, CoachKScreen.labelInk(), true));
         TextView percent = TrequoA11y.heading(TrequoUi.text(a,
-                session.percent() + "%", 64, TrequoTheme.TEXT, true));
+                session.percent() + "%", CoachKScreen.stepped(a, 64), TrequoTheme.TEXT, true));
         percent.setTypeface(TrequoType.headlineUpright(a));
         verdict.addView(percent);
         verdict.addView(TrequoUi.text(a, verdictLine(AppLanguage.german(a),

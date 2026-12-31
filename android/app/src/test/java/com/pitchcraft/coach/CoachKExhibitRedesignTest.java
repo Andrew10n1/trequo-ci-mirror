@@ -543,6 +543,39 @@ public class CoachKExhibitRedesignTest {
     }
 
     @Test
+    public void everyHeadStepsEveryRevealRisesCoachk21() {
+        // 1.0x unchanged at every width.
+        for (int base : new int[]{44, 40, 38, 28, 22, 17, 16, 14, 12}) {
+            assertEquals(base, CoachKExhibitGeometry.steppedSp(base, 411, 1f));
+            assertEquals(base, CoachKExhibitGeometry.steppedSp(base, 320, 1f));
+        }
+        // XL caps: hierarchy holds, DE titles under numeral.
+        assertEquals(34, CoachKExhibitGeometry.steppedSp(44, 411, 1.3f));
+        assertEquals(32, CoachKExhibitGeometry.steppedSp(44, 320, 1.3f));
+        assertEquals(31, CoachKExhibitGeometry.steppedSp(38, 411, 1.3f));
+        assertEquals(29, CoachKExhibitGeometry.steppedSp(38, 320, 1.3f));
+        assertEquals(31, CoachKExhibitGeometry.steppedSp(40, 411, 1.3f));
+        assertEquals(24, CoachKExhibitGeometry.steppedSp(28, 411, 1.3f));
+        assertEquals(19, CoachKExhibitGeometry.steppedSp(22, 411, 1.3f));
+        assertEquals(15, CoachKExhibitGeometry.steppedSp(17, 411, 1.3f));
+        assertEquals(14, CoachKExhibitGeometry.steppedSp(16, 320, 1.3f));
+        assertEquals(11, CoachKExhibitGeometry.steppedSp(12, 320, 1.3f));
+        // Effective size still grows at XL; 2.0x clamps to cap.
+        assertTrue(CoachKExhibitGeometry.steppedSp(38, 411, 1.3f) * 1.3f > 38);
+        assertEquals(CoachKExhibitGeometry.steppedSp(38, 320, 1.3f),
+                CoachKExhibitGeometry.steppedSp(38, 320, 2f));
+        assertTrue(CoachKExhibitGeometry.steppedSp(44, 320, 1.3f)
+                > CoachKExhibitGeometry.steppedSp(38, 320, 1.3f));
+        // Empty hero hangs a programme, never a void; DE whole.
+        assertEquals("Ask Coach K below.", MockCoach.emptyProgramme(false));
+        assertEquals("Frage Coach K unten.", MockCoach.emptyProgramme(true));
+        assertTrue(CoachKScreen.wordCount(MockCoach.emptyProgramme(true)) <= 4);
+        // One reveal grammar family-wide.
+        assertEquals(180L, CoachKScreen.revealSettleMs(false));
+        assertEquals(0L, CoachKScreen.revealSettleMs(true));
+    }
+
+    @Test
     public void plaqueIndexIsNumberedAndGerman() {
         assertEquals("01  Work through this moment", MockCoach.sectionTitle(1, false));
         assertEquals("01  Diesen Moment durcharbeiten", MockCoach.sectionTitle(1, true));

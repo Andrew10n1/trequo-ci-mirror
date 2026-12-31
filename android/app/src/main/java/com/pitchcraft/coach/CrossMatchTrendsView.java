@@ -60,6 +60,8 @@ final class CrossMatchTrendsView {
         hero.addView(MatchLabExhibit.plaqueLine(c,
                 MatchLabExhibit.recordWord("readLabel", german),
                 c.getString(R.string.studio_trends_caption)));
+        hero.addView(MatchLabExhibit.chainStrip(c, german));
+        hero.addView(MatchLabExhibit.capabilityPlaque(c, german));
         hero.setContentDescription(c.getString(R.string.studio_trends_title)
                 + ". " + c.getString(R.string.studio_trends_caption)
                 + ". " + MatchLabExhibit.recordWord("readBody", german));

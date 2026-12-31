@@ -98,11 +98,12 @@ final class PitchBoardView extends View {
     private long glideStartNanos, glideDurationMs;
     // Board20 pose morph: replacing the whole board
     // (formation, library load, import, undo, redo) used
-    // to teleport every marker in one frame -- the last
-    // jump cuts in the family after board19's step glide.
-    // The displayed pose now travels to the new board
-    // through the same blend; stored phases, persistence
-    // and undo truth are the destination at once.
+    // to teleport every marker in one frame. Board21
+    // closes the rest of the family: clear, delete-phase
+    // and new-scenario fade-travel instead of vanishing,
+    // doodles ride every blend, TalkBack scroll glides,
+    // settle travels. Stored phases, persistence and
+    // undo truth are always the destination at once.
     private boolean morphing;
     private JSONObject morphFrom;
     private long morphStartNanos;
@@ -308,6 +309,7 @@ final class PitchBoardView extends View {
 
     void deletePhase() {
         if (phases.length() < 2) return;
+        JSONObject poseBefore = displayedPose();
         String before = stateString();
         JSONArray next = new JSONArray();
         for (int i = 0; i < phases.length(); i++) if (i != phaseIndex) next.put(phases.opt(i));
@@ -315,6 +317,7 @@ final class PitchBoardView extends View {
         phaseIndex = Math.max(0, phaseIndex - 1);
         clearSelection();
         commitChange(before);
+        startPoseMorph(poseBefore);
     }
 
     void renamePhase(String name) {
@@ -397,6 +400,7 @@ final class PitchBoardView extends View {
     }
 
     void clearBoard() {
+        JSONObject poseBefore = displayedPose();
         String before = stateString();
         PitchBoardStateHelpers.put(current(), "objects", new JSONArray());
         PitchBoardStateHelpers.put(current(), "arrows", new JSONArray());
@@ -404,6 +408,7 @@ final class PitchBoardView extends View {
         PitchBoardStateHelpers.put(current(), "doodles", new JSONArray());
         clearSelection();
         commitChange(before);
+        startPoseMorph(poseBefore);
     }
 
     // ---------------------------------------------------------------- public API (new)
@@ -694,6 +699,7 @@ final class PitchBoardView extends View {
 
     void newScenario() {
         corruptBoard = false; // explicit start-empty choice (F-10)
+        JSONObject poseBefore = displayedPose();
         String before = stateString(true);
         phases = new JSONArray().put(PitchFrameBlender.emptyPhase());
         phaseIndex = 0;
@@ -701,6 +707,7 @@ final class PitchBoardView extends View {
         workflow = new JSONObject();
         clearSelection();
         commitChange(before);
+        startPoseMorph(poseBefore);
     }
 
     /** Renders the board of the active phase to a bitmap with a caption band (scenario and phase). */
@@ -899,23 +906,21 @@ final class PitchBoardView extends View {
     }
 
     /** Travel from {@code from} to the stored active
-     * phase (board20). Skipped when motion is off, when
-     * either pose is empty (a blend from nothing would
-     * pop at the halfway swap; the entry reveal covers
-     * a fresh board) or when the poses already match.
-     * Editing intent finishes it instantly (touch and
-     * centre-place/nudge), so it never taxes the coach. */
+     * phase (board20, completed board21). Skipped when
+     * motion is off, when both poses are empty, or when
+     * every layer already matches (no fake motion). An
+     * empty destination or source no longer skips: the
+     * pose fades out/in whole (clear, delete-phase,
+     * new scenario, undo of a clear) instead of
+     * vanishing in one frame. Editing intent finishes
+     * it instantly (touch, centre-place, nudge), so it
+     * never taxes the coach. */
     private void startPoseMorph(JSONObject from) {
         morphing = false;
         morphFrom = null;
         if (from == null || !motionEnabled()) return;
-        JSONArray fromObjects = from.optJSONArray("objects");
-        JSONArray toObjects = current().optJSONArray("objects");
-        if (fromObjects == null || toObjects == null
-                || fromObjects.length() == 0
-                || toObjects.length() == 0
-                || fromObjects.toString()
-                        .equals(toObjects.toString())) {
+        if ((poseEmpty(from) && poseEmpty(current()))
+                || layersEqual(from, current())) {
             return;
         }
         morphing = true;
@@ -940,17 +945,70 @@ final class PitchBoardView extends View {
         invalidate();
     }
 
+    private static final String[] POSE_LAYERS =
+            {"objects", "arrows", "zones", "doodles"};
+
+    /** Empty = every layer empty (a doodles-only board
+     *  still has something to fade, board21). */
+    private static boolean poseEmpty(JSONObject pose) {
+        if (pose == null) return true;
+        for (String layer : POSE_LAYERS) {
+            JSONArray a = pose.optJSONArray(layer);
+            if (a != null && a.length() > 0) return false;
+        }
+        return true;
+    }
+
+    private static boolean layersEqual(JSONObject a,
+            JSONObject b) {
+        for (String layer : POSE_LAYERS) {
+            JSONArray x = a.optJSONArray(layer);
+            JSONArray y = b.optJSONArray(layer);
+            String xs = x == null ? "[]" : x.toString();
+            String ys = y == null ? "[]" : y.toString();
+            if (!xs.equals(ys)) return false;
+        }
+        return true;
+    }
+
     /** One blended pose, same base/other swap the phase
      * blend uses, so matched markers travel the whole
-     * way and unmatched ones swap at the midpoint. */
+     * way and unmatched ones swap at the midpoint.
+     * Doodles ride the blend (board21). When one side
+     * is empty the other side's pose stays whole and
+     * fades across the full morph -- no halfway pop. */
     private JSONObject blendPose(JSONObject from,
             JSONObject to, float t) {
-        JSONObject base = t < 0.5f ? from : to;
-        JSONObject other = t < 0.5f ? to : from;
-        float tt = t < 0.5f ? t : 1f - t;
         JSONObject out = new JSONObject();
         PitchBoardStateHelpers.put(out, "name",
                 to.optString("name", ""));
+        boolean fromEmpty = poseEmpty(from);
+        boolean toEmpty = poseEmpty(to);
+        if (fromEmpty != toEmpty) {
+            JSONObject shown = fromEmpty ? to : from;
+            PitchBoardStateHelpers.put(out, "objects",
+                    PitchFrameBlender.blendObjects(
+                            shown.optJSONArray("objects"),
+                            null, 0f));
+            PitchBoardStateHelpers.put(out, "arrows",
+                    PitchFrameBlender.blendArrows(
+                            shown.optJSONArray("arrows"),
+                            null, 0f));
+            PitchBoardStateHelpers.put(out, "zones",
+                    PitchFrameBlender.blendZones(
+                            shown.optJSONArray("zones"),
+                            null, 0f));
+            PitchBoardStateHelpers.put(out, "doodles",
+                    PitchFrameBlender.blendDoodles(
+                            shown.optJSONArray("doodles"),
+                            null));
+            PitchBoardStateHelpers.put(out, "fade",
+                    toEmpty ? 1f - t : t);
+            return out;
+        }
+        JSONObject base = t < 0.5f ? from : to;
+        JSONObject other = t < 0.5f ? to : from;
+        float tt = t < 0.5f ? t : 1f - t;
         PitchBoardStateHelpers.put(out, "objects",
                 PitchFrameBlender.blendObjects(
                         base.optJSONArray("objects"),
@@ -963,6 +1021,10 @@ final class PitchBoardView extends View {
                 PitchFrameBlender.blendZones(
                         base.optJSONArray("zones"),
                         other.optJSONArray("zones"), tt));
+        PitchBoardStateHelpers.put(out, "doodles",
+                PitchFrameBlender.blendDoodles(
+                        base.optJSONArray("doodles"),
+                        other.optJSONArray("doodles")));
         return out;
     }
 
@@ -981,12 +1043,16 @@ final class PitchBoardView extends View {
         }
     }
 
-    /** Leaves playback and makes the nearest phase the active one (persisted). */
+    /** Leaves playback and makes the nearest phase the
+     *  active one (persisted). The shown blend travels
+     *  to that phase (board21) instead of snapping. */
     void settlePlayback() {
         if (frame == null) return;
         int target = Math.max(0, Math.min(phases.length() - 1, Math.round(playPos)));
+        JSONObject poseBefore = displayedPose();
         stopPlayback();
         selectPhase(target);
+        startPoseMorph(poseBefore);
     }
 
     /** Scrub: position 0..phaseCount-1 (fractional shows the blend). Pauses playback. */
@@ -1103,6 +1169,7 @@ final class PitchBoardView extends View {
         PitchBoardStateHelpers.put(out, "objects", PitchFrameBlender.blendObjects(base.optJSONArray("objects"), other.optJSONArray("objects"), tt));
         PitchBoardStateHelpers.put(out, "arrows", PitchFrameBlender.blendArrows(base.optJSONArray("arrows"), other.optJSONArray("arrows"), tt));
         PitchBoardStateHelpers.put(out, "zones", PitchFrameBlender.blendZones(base.optJSONArray("zones"), other.optJSONArray("zones"), tt));
+        PitchBoardStateHelpers.put(out, "doodles", PitchFrameBlender.blendDoodles(base.optJSONArray("doodles"), other.optJSONArray("doodles")));
         return out;
     }
 
@@ -1126,6 +1193,7 @@ final class PitchBoardView extends View {
     /** Moves the selected object by whole board units (about one metre each). Arrows tied to it follow. Undoable. */
     boolean nudgeSelected(int dx, int dy) {
         if (morphing) finishPoseMorph();
+        if (gliding) finishPhaseGlide();
         if (selKind != 1 || frame != null) return false;
         JSONObject item = objectAt(selIndex);
         if (item == null) return false;
@@ -1145,6 +1213,7 @@ final class PitchBoardView extends View {
     /** Places an object for the current placement tool at the pitch centre, offset when occupied. */
     boolean placeAtCentre() {
         if (morphing) finishPoseMorph();
+        if (gliding) finishPhaseGlide();
         if (!isPlaceTool(tool) || frame != null) return false;
         float x = 50f, y = 30f;
         // Step by a full marker diameter (~7 units, BoardFormations
@@ -1455,11 +1524,14 @@ final class PitchBoardView extends View {
     public boolean performAccessibilityAction(int action, Bundle arguments) {
         if (action == R.id.board_action_next_object) return selectNextObject(true);
         if (action == R.id.board_action_prev_object) return selectNextObject(false);
+        // Board21: TalkBack scroll travels like the step
+        // buttons (glide), destination spoken at once;
+        // it was the last instant phase swap in the family.
         if (action == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD && phaseIndex + 1 < phases.length()) {
-            selectPhase(phaseIndex + 1); announce(phaseName() + ", phase " + (phaseIndex + 1) + " of " + phases.length()); return true;
+            glideToPhase(phaseIndex + 1); announce(phaseName() + ", phase " + (phaseIndex + 1) + " of " + phases.length()); return true;
         }
         if (action == AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD && phaseIndex > 0) {
-            selectPhase(phaseIndex - 1); announce(phaseName() + ", phase " + (phaseIndex + 1) + " of " + phases.length()); return true;
+            glideToPhase(phaseIndex - 1); announce(phaseName() + ", phase " + (phaseIndex + 1) + " of " + phases.length()); return true;
         }
         return super.performAccessibilityAction(action, arguments);
     }
@@ -1732,6 +1804,16 @@ final class PitchBoardView extends View {
         drawPitch(canvas);
 
         JSONObject phase = frame != null && interactive ? frame : current();
+        // Board21 fade travel: an empty-side morph carries
+        // "fade" 0..1; the whole pose layer fades as one
+        // exhibit piece, pitch and markings stay lit.
+        double fade = phase.optDouble("fade", 1.0);
+        int fadeLayer = -1;
+        if (interactive && fade < 0.999) {
+            fadeLayer = canvas.saveLayerAlpha(0f, 0f, w, h,
+                    (int) Math.round(255.0
+                            * Math.max(0.0, fade)));
+        }
         JSONArray zones = phase.optJSONArray("zones");
         for (int i = 0; i < zones.length(); i++) {
             JSONObject z = zones.optJSONObject(i);
@@ -1761,6 +1843,7 @@ final class PitchBoardView extends View {
             JSONObject item = objects.optJSONObject(i);
             if (item != null) drawObject(canvas, item, interactive && selKind == 1 && selIndex == i);
         }
+        if (fadeLayer >= 0) canvas.restoreToCount(fadeLayer);
         if (interactive && draft && frame == null) {
             if (isArrowTool(tool)) shapeDraw.drawArrow(canvas, tool, px(startX), py(startY), px(draftX), py(draftY), objects, 170, false);
             else if (isZoneTool(tool)) shapeDraw.drawZone(canvas, tool, startX, startY, draftX, draftY, 170, false);

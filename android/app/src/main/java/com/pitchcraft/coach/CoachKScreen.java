@@ -61,6 +61,13 @@ final class CoachKScreen {
     static int labelInk() { return PremiumUi.LABEL_MUTED_LAVENDER; }
     static int accentInk() { return TrequoWorld.COACH.accent; }
 
+    /** Stepped family size at this room (coachk21). */
+    static int stepped(Activity a, int baseSp) {
+        return CoachKExhibitGeometry.steppedSp(baseSp,
+                HeroState.windowWidthDp(a),
+                a.getResources().getConfiguration().fontScale);
+    }
+
     private final Activity a;
     private final LinearLayout body;
     private final KeyValueStore kv;
@@ -399,6 +406,13 @@ final class CoachKScreen {
      *  by a posted fallback so a cancelled animator can
      *  never leave it dim or offset (poses move, end rest). */
     private void revealSettle(View view) {
+        revealSettle(a, view);
+    }
+
+    /** Shared family reveal (coachk21): hero plaque, defend
+     *  row and viva walls settle with the same tokens as
+     *  the rooms -- one motion grammar, rest exact. */
+    static void revealSettle(Activity a, View view) {
         long ms = revealSettleMs(TrequoTheme.reduceMotion(a));
         view.animate().cancel();
         if (ms == 0L) {
@@ -463,7 +477,7 @@ final class CoachKScreen {
         plaque.addView(stateLabel);
         TextView line = wallText(text(a,
                 stateLine(german, configured()),
-                EXHIBIT_HEAD_SP, TrequoTheme.TEXT, true));
+                stepped(a, EXHIBIT_HEAD_SP), TrequoTheme.TEXT, true));
         line.setTypeface(TrequoType.headlineUpright(a));
         line.setIncludeFontPadding(false);
         line.setTag("coach-state-line");
@@ -538,7 +552,7 @@ final class CoachKScreen {
         // the title is the room's one headline -- larger
         // than every sub-head inside the wall.
         TextView numeral = TrequoUi.text(a, "0" + number,
-                44, labelInk(), true);
+                stepped(a, 44), labelInk(), true);
         numeral.setTypeface(TrequoType.headlineUpright(a));
         numeral.setIncludeFontPadding(false);
         numeral.setTag("coach-room-numeral-0" + number);
@@ -548,7 +562,8 @@ final class CoachKScreen {
         // The stripped title stands huge serif (38) and wraps
         // whole at 320/XL/320-DE.
         TextView titleView = TrequoA11y.heading(TrequoUi.text(a,
-                roomTitleLine(title), 38, TrequoTheme.TEXT, true));
+                roomTitleLine(title), stepped(a, 38),
+                TrequoTheme.TEXT, true));
         titleView.setTypeface(TrequoType.headlineUpright(a));
         titleView.setIncludeFontPadding(false);
         titleView.setTag("coach-room-title-0" + number);
@@ -863,7 +878,7 @@ final class CoachKScreen {
         ruleParams.bottomMargin = PremiumUi.dp(a, EXHIBIT_GAP_DP);
         hang.addView(rule, ruleParams);
         TextView head = TrequoA11y.heading(TrequoUi.text(a, title,
-                EXHIBIT_HEAD_SP, TrequoTheme.TEXT, true));
+                stepped(a, EXHIBIT_HEAD_SP), TrequoTheme.TEXT, true));
         head.setTypeface(TrequoType.headlineUpright(a));
         head.setIncludeFontPadding(false);
         head.setTag(tag);
@@ -1052,7 +1067,7 @@ final class CoachKScreen {
      *  exhibit rivalling it. Words and heading role unchanged. */
     private void addStage(LinearLayout room, String title, String tag) {
         TextView head = TrequoA11y.heading(
-                TrequoUi.text(a, title, STAGE_HEAD_SP,
+                TrequoUi.text(a, title, stepped(a, STAGE_HEAD_SP),
                         TrequoTheme.TEXT, true));
         head.setTypeface(TrequoType.headlineUpright(a));
         head.setIncludeFontPadding(false);
@@ -1232,7 +1247,7 @@ final class CoachKScreen {
             LinearLayout col = new LinearLayout(a);
             col.setOrientation(LinearLayout.VERTICAL);
             TextView stepTitle = TrequoA11y.heading(
-                    TrequoUi.text(a, step.title, STAGE_HEAD_SP,
+                    TrequoUi.text(a, step.title, stepped(a, STAGE_HEAD_SP),
                     TrequoTheme.TEXT, true));
             stepTitle.setTypeface(TrequoType.headlineUpright(a));
             stepTitle.setTag("coach-guided-step-title");
@@ -1637,7 +1652,7 @@ final class CoachKScreen {
                 // (17 serif), spaced like a hung entry --
                 // not a micro-label over the passage.
                 TextView heading = TrequoA11y.heading(text(a, part[0],
-                        STAGE_HEAD_SP, TrequoTheme.TEXT, true));
+                        stepped(a, STAGE_HEAD_SP), TrequoTheme.TEXT, true));
                 heading.setTypeface(TrequoType.headlineUpright(a));
                 heading.setTag("coach-reply-section");
                 LinearLayout.LayoutParams headingParams =

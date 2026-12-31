@@ -72,10 +72,11 @@ public class PitchSideTest {
         assertTrue("cue must be >=20sp", cue.getTextSize() >= twentySpPx);
         assertEquals("12", ((TextView) findByTag(card, PitchSideCard.TAG_MINUTES)).getText().toString());
 
-        // At rest: exactly setup, cue, minutes, min, Next, Details toggle.
-        // The desk detail text is NOT visible until tapped.
-        assertEquals(Arrays.asList("16 players · 30×20 m", "First touch away from pressure",
-                "12", " minutes", "Next", "Details"), visibleTexts(card));
+        // At rest: cue hero plate first (no diagram, hero void 0), then
+        // setup, minutes, min, Next, Details toggle. Desk detail hidden.
+        assertEquals(Arrays.asList("First touch away from pressure",
+                "16 players · 30×20 m", "12", " minutes", "Next", "Details"),
+                visibleTexts(card));
         assertEquals(View.GONE, findByTag(card, PitchSideCard.TAG_DETAILS).getVisibility());
 
         findByTag(card, PitchSideCard.TAG_DETAILS_TOGGLE).performClick();
@@ -105,6 +106,27 @@ public class PitchSideTest {
                 ((TextView) findByTag(deck, PitchSideCard.TAG_SETUP)).getText().toString());
         assertEquals("Next cue",
                 ((TextView) findByTag(deck, PitchSideCard.TAG_NEXT)).getText().toString());
+    }
+
+    @Test
+    public void cueCardWordsCappedDeWholeGoldOnce() {
+        // DE compound caps cue size, never below 20sp floor.
+        assertEquals(28f, PitchSideCard.cueSpFor("Kurz") + 6f, 0.01f);
+        assertEquals(20f, PitchSideCard.cueSpFor(
+                "Gegenpressingausloesemoment"), 0.01f);
+        assertEquals(21f, PitchSideCard.cueSpFor("Pressingausloeser"), 0.01f);
+        // Visible words capped, whole words only, ellipsis marks the cap.
+        assertEquals("one two three\u2026",
+                PitchSideCard.visibleWords("one two three four five", 3));
+        assertEquals("one two", PitchSideCard.visibleWords("one two", 6));
+        // Minutes 0 shows no invented numeral; hero cue still present.
+        Context ctx = RuntimeEnvironment.getApplication();
+        LinearLayout card = PitchSideCard.create(ctx,
+                new PitchSideCard.Step("U14", "Scan first", 0, ""),
+                null, "Next", () -> { });
+        assertTrue(findByTag(card, PitchSideCard.TAG_MINUTES) == null);
+        assertEquals("Scan first",
+                ((TextView) findByTag(card, PitchSideCard.TAG_CUE)).getText().toString());
     }
 
     @Test

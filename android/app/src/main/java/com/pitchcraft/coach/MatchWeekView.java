@@ -46,6 +46,8 @@ final class MatchWeekView {
         hero.addView(MatchLabExhibit.uncertaintyPlaque(c, german,
                 c.getString(R.string.matchweek_honesty) + " "
                         + MatchLabExhibit.recordWord("readBody", german)));
+        hero.addView(MatchLabExhibit.chainStrip(c, german));
+        hero.addView(MatchLabExhibit.capabilityPlaque(c, german));
         hero.addView(MatchLabExhibit.dataRow(c,
                 c.getString(R.string.matchweek_weeks),
                 String.valueOf(all.size())));

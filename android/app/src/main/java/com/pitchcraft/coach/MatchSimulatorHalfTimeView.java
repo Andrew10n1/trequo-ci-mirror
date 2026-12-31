@@ -75,6 +75,8 @@ final class MatchSimulatorHalfTimeView extends LinearLayout {
                 SimGuidedChrome.halfTimeSub(german)));
         addView(MatchLabExhibit.uncertaintyPlaque(context, german,
                 MatchLabExhibit.halfWord("readBody", german)));
+        addView(MatchLabExhibit.chainStrip(context, german));
+        addView(MatchLabExhibit.capabilityPlaque(context, german));
         addView(MatchLabExhibit.scorePlaque(context,
                 MatchSimulatorChrome.you(german),
                 state.goalsFor + " \u2013 " + state.goalsAgainst,

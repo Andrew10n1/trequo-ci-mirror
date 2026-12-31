@@ -38,6 +38,12 @@ public class TrequoVideoInstrumentation extends Instrumentation {
     // Union of shards 0+1 is the full suite; no check/route dropped.
     private int shard = -1;
     private boolean talkBackRequested;
+    // TalkBack enabled by this instrumentation for checks 16/17
+    // (redfix76), restored before finish; previous secure values
+    // are kept verbatim so a populated device is left as found.
+    private boolean talkBackEnabledByUs;
+    private String prevA11yServices;
+    private String prevA11yEnabled;
     private int reported;
     private String auditReport = "";
     private final StringBuilder flipEvidence = new StringBuilder();
@@ -453,30 +459,47 @@ public class TrequoVideoInstrumentation extends Instrumentation {
         SystemClock.sleep(300);
     }
 
-    private int[] sampleFrame(String name) {
+    // Sampled pixels now, PNG evidence after the sequence
+    // (redfix76): compressing a full-screen PNG between frames
+    // slips the 0/80/160ms schedule by hundreds of ms on the
+    // emulator, so the nominal mid frame can land after the
+    // 880ms settle and read as a jump cut. Bitmaps are held in
+    // the sink and written by captureSeq once sampling is done;
+    // file names and the diff contract are unchanged.
+    private int[] sampleFrame(String name,
+            java.util.List<Bitmap> sink, java.util.List<String> names) {
         Bitmap bmp = getUiAutomation().takeScreenshot();
         if (bmp == null) infra("motion capture screenshot null " + name);
-        try {
-            File dir = target.getExternalFilesDir("screenshots");
-            if (dir != null) {
-                dir.mkdirs();
-                try (FileOutputStream o = new FileOutputStream(
-                        new File(dir, name + ".png"))) {
-                    bmp.compress(Bitmap.CompressFormat.PNG, 100, o);
-                } catch (Throwable ignored) { }
+        sink.add(bmp);
+        names.add(name);
+        int step = 16, w = bmp.getWidth(), h = bmp.getHeight();
+        int[] px = new int[((w + step - 1) / step) * ((h + step - 1) / step)];
+        int i = 0;
+        for (int y = 0; y < h; y += step)
+            for (int x = 0; x < w; x += step) {
+                int c = bmp.getPixel(x, y);
+                px[i++] = (android.graphics.Color.red(c) * 3
+                        + android.graphics.Color.green(c) * 6
+                        + android.graphics.Color.blue(c)) / 10;
             }
-            int step = 16, w = bmp.getWidth(), h = bmp.getHeight();
-            int[] px = new int[((w + step - 1) / step) * ((h + step - 1) / step)];
-            int i = 0;
-            for (int y = 0; y < h; y += step)
-                for (int x = 0; x < w; x += step) {
-                    int c = bmp.getPixel(x, y);
-                    px[i++] = (android.graphics.Color.red(c) * 3
-                            + android.graphics.Color.green(c) * 6
-                            + android.graphics.Color.blue(c)) / 10;
+        return px;
+    }
+
+    private void writeFrames(java.util.List<Bitmap> sink,
+            java.util.List<String> names) {
+        File dir = target.getExternalFilesDir("screenshots");
+        for (int i = 0; i < sink.size(); i++) {
+            Bitmap bmp = sink.get(i);
+            try {
+                if (dir != null) {
+                    dir.mkdirs();
+                    try (FileOutputStream o = new FileOutputStream(
+                            new File(dir, names.get(i) + ".png"))) {
+                        bmp.compress(Bitmap.CompressFormat.PNG, 100, o);
+                    } catch (Throwable ignored) { }
                 }
-            return px;
-        } finally { bmp.recycle(); }
+            } finally { bmp.recycle(); }
+        }
     }
 
     private double frameDiff(int[] a, int[] b) {
@@ -493,13 +516,28 @@ public class TrequoVideoInstrumentation extends Instrumentation {
     private int[][] captureSeq(String seq, Runnable trigger) {
         int[] at = {0, 80, 160, 400, 1200};
         int[][] frames = new int[at.length][];
-        trigger.run();
-        long start = SystemClock.uptimeMillis();
-        for (int i = 0; i < at.length; i++) {
-            long wait = start + at[i] - SystemClock.uptimeMillis();
-            if (wait > 0) SystemClock.sleep(wait);
-            frames[i] = sampleFrame("motion-" + seq + "-" + at[i] + "ms");
+        java.util.List<Bitmap> sink = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        StringBuilder actual = new StringBuilder();
+        try {
+            trigger.run();
+            long start = SystemClock.uptimeMillis();
+            for (int i = 0; i < at.length; i++) {
+                long wait = start + at[i] - SystemClock.uptimeMillis();
+                if (wait > 0) SystemClock.sleep(wait);
+                if (actual.length() > 0) actual.append(',');
+                actual.append(SystemClock.uptimeMillis() - start);
+                frames[i] = sampleFrame("motion-" + seq + "-" + at[i] + "ms",
+                        sink, names);
+            }
+        } finally {
+            // Evidence PNGs after sampling, never between frames.
+            writeFrames(sink, names);
         }
+        // Actual capture times are evidence, not an assert input:
+        // if a mid frame ever lands late again the log names the
+        // slip instead of reading as app jump-cut behaviour.
+        logFlip("AUDIT-MOTION-FRAMES seq=" + seq + " actualMs=[" + actual + "]");
         return frames;
     }
 
@@ -632,6 +670,83 @@ public class TrequoVideoInstrumentation extends Instrumentation {
         return svcs != null && !svcs.isEmpty();
     }
 
+    /** Shell command with output drained (see setAnimScales). */
+    private String shell(String cmd) {
+        StringBuilder out = new StringBuilder();
+        try {
+            android.os.ParcelFileDescriptor fd =
+                    getUiAutomation().executeShellCommand(cmd);
+            if (fd != null) {
+                try (java.io.InputStream in =
+                        new android.os.ParcelFileDescriptor.AutoCloseInputStream(fd)) {
+                    byte[] buf = new byte[1024];
+                    int r;
+                    while ((r = in.read(buf)) >= 0) {
+                        out.append(new String(buf, 0, r, "UTF-8"));
+                    }
+                }
+            }
+        } catch (Throwable ignored) { }
+        return out.toString();
+    }
+
+    // Real TalkBack for the focus walk (redfix76): the mirror
+    // connected run passes no trequoTalkBack and enables no
+    // service, and with no accessibility service bound every
+    // ACTION_ACCESSIBILITY_FOCUS returned false (livematchday +
+    // home-after-dialog, twice) -- the walk was asserting focus
+    // in an environment where focus cannot land. Same enable
+    // steps as scripts/talkback-emulator.sh, inside the check so
+    // motion/chain still run service-off; previous settings are
+    // restored before finish. If TalkBack is absent on the image
+    // or never binds, that is logged exactly and the walk still
+    // runs (and still fails) service-off -- never a fake pass.
+    // The trequoTalkBack=1 route keeps its fail-closed contract:
+    // the script must have enabled the service before launch.
+    private boolean ensureTalkBack() {
+        if (accessibilityServiceEnabled()) return true;
+        String tb = "com.google.android.marvin.talkback"
+                + "/com.google.android.marvin.talkback.TalkBackService";
+        if (!shell("pm list packages com.google.android.marvin.talkback")
+                .contains("com.google.android.marvin.talkback")) {
+            logFlip("AUDIT-TALKBACK-ENABLE absent"
+                    + " package=com.google.android.marvin.talkback");
+            return false;
+        }
+        prevA11yServices = android.provider.Settings.Secure.getString(
+                target.getContentResolver(),
+                android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+        prevA11yEnabled = android.provider.Settings.Secure.getString(
+                target.getContentResolver(),
+                android.provider.Settings.Secure.ACCESSIBILITY_ENABLED);
+        shell("settings put secure enabled_accessibility_services " + tb);
+        shell("settings put secure accessibility_enabled 1");
+        long end = SystemClock.uptimeMillis() + 15000;
+        while (SystemClock.uptimeMillis() < end) {
+            if (accessibilityServiceEnabled()) {
+                talkBackEnabledByUs = true;
+                logFlip("AUDIT-TALKBACK-ENABLE bound=true");
+                return true;
+            }
+            SystemClock.sleep(500);
+        }
+        logFlip("AUDIT-TALKBACK-ENABLE bound=false afterMs=15000");
+        talkBackEnabledByUs = true; // restore what we changed
+        restoreTalkBack();
+        return false;
+    }
+
+    private void restoreTalkBack() {
+        if (!talkBackEnabledByUs) return;
+        talkBackEnabledByUs = false;
+        shell("settings put secure enabled_accessibility_services "
+                + (prevA11yServices == null || prevA11yServices.isEmpty()
+                        ? "\"\"" : prevA11yServices));
+        shell("settings put secure accessibility_enabled "
+                + (prevA11yEnabled == null ? "0" : prevA11yEnabled));
+        logFlip("AUDIT-TALKBACK-ENABLE restored=true");
+    }
+
     private static String nodeLabel(
             android.view.accessibility.AccessibilityNodeInfo n) {
         CharSequence l = n.getContentDescription();
@@ -644,44 +759,107 @@ public class TrequoVideoInstrumentation extends Instrumentation {
     // node in traversal order via ACTION_ACCESSIBILITY_FOCUS,
     // asserting every focused node is labelled and focus never
     // revisits a node (order is a strict sequence). Bounded.
-    private int focusWalk(String route,
-            android.view.accessibility.AccessibilityNodeInfo root) {
-        java.util.List<android.view.accessibility.AccessibilityNodeInfo> nodes =
-                new java.util.ArrayList<>();
-        collectFocusable(root, nodes);
-        if (nodes.isEmpty()) fail("talkback route " + route + " no focusable nodes");
-        java.util.Set<String> seen = new java.util.HashSet<>();
-        StringBuilder order = new StringBuilder();
-        int focused = 0;
-        for (android.view.accessibility.AccessibilityNodeInfo n : nodes) {
-            String label = nodeLabel(n);
-            if (label.length() == 0) {
-                android.graphics.Rect b = new android.graphics.Rect();
-                n.getBoundsInScreen(b);
-                fail("talkback route " + route + " unlabelled focusable "
-                        + n.getClassName() + " bounds=" + b);
+    //
+    // Fresh-root retry (redfix76): a single root read can be a
+    // dying window (dialog just dismissed) or a tree generation
+    // the route render has already replaced, and then every
+    // performAction on those stale nodes returns false -- mirror
+    // shard1 livematchday + home-after-dialog "focus never
+    // landed" twice, while labels/counts read fine. Poll a fresh
+    // root for up to 5s (same pattern as the dialog keep/close
+    // poll and waitForRoute); the attempt that lands focus must
+    // still pass every label/revisit assert, and a route where
+    // focus never lands still fails, now naming attempts, node
+    // count, service state and first labels.
+    private int focusWalk(String route) {
+        long end = SystemClock.uptimeMillis() + 5000;
+        int attempts = 0;
+        int lastNodes = 0;
+        String lastLabels = "";
+        String lastPkg = "";
+        String unlabelled = null;
+        while (true) {
+            attempts++;
+            android.view.accessibility.AccessibilityNodeInfo root =
+                    getUiAutomation().getRootInActiveWindow();
+            if (root != null) {
+                lastPkg = String.valueOf(root.getPackageName());
+                java.util.List<android.view.accessibility.AccessibilityNodeInfo> nodes =
+                        new java.util.ArrayList<>();
+                collectFocusable(root, nodes);
+                lastNodes = nodes.size();
+                java.util.Set<String> seen = new java.util.HashSet<>();
+                StringBuilder order = new StringBuilder();
+                StringBuilder labels = new StringBuilder();
+                int focused = 0;
+                unlabelled = null;
+                for (android.view.accessibility.AccessibilityNodeInfo n : nodes) {
+                    String label = nodeLabel(n);
+                    if (labels.length() < 300) {
+                        if (labels.length() > 0) labels.append(" | ");
+                        labels.append(label.length() == 0
+                                ? "<unlabelled " + n.getClassName() + ">"
+                                : label.length() > 32
+                                        ? label.substring(0, 32) : label);
+                    }
+                    if (label.length() == 0) {
+                        if (unlabelled == null) {
+                            android.graphics.Rect b = new android.graphics.Rect();
+                            n.getBoundsInScreen(b);
+                            unlabelled = n.getClassName() + " bounds=" + b;
+                        }
+                        continue;
+                    }
+                    boolean ok = n.performAction(
+                            android.view.accessibility.AccessibilityNodeInfo
+                                    .ACTION_ACCESSIBILITY_FOCUS);
+                    if (!ok) {
+                        // Focus may have landed even when the action
+                        // reports false (already-focused node); only
+                        // a refreshed node that says so counts.
+                        try { ok = n.refresh() && n.isAccessibilityFocused(); }
+                        catch (Throwable ignored) { ok = false; }
+                    }
+                    if (!ok) continue; // virtual/decorative: counted in tree, focus refused
+                    focused++;
+                    android.graphics.Rect kb = new android.graphics.Rect();
+                    n.getBoundsInScreen(kb);
+                    String key = label + "@" + kb;
+                    if (!seen.add(key)) {
+                        fail("talkback route " + route + " focus revisited " + label);
+                    }
+                    if (order.length() < 600) {
+                        if (order.length() > 0) order.append(" > ");
+                        order.append(label.length() > 32 ? label.substring(0, 32) : label);
+                    }
+                }
+                lastLabels = labels.toString();
+                if (focused > 0) {
+                    if (unlabelled != null) {
+                        fail("talkback route " + route
+                                + " unlabelled focusable " + unlabelled);
+                    }
+                    logFlip("AUDIT-TALKBACK-WALK route=" + route
+                            + " focusable=" + nodes.size() + " focused=" + focused
+                            + " attempts=" + attempts
+                            + " order=" + order);
+                    return focused;
+                }
             }
-            boolean ok = n.performAction(
-                    android.view.accessibility.AccessibilityNodeInfo
-                            .ACTION_ACCESSIBILITY_FOCUS);
-            if (!ok) continue; // virtual/decorative: counted in tree, focus refused
-            focused++;
-            android.graphics.Rect kb = new android.graphics.Rect();
-            n.getBoundsInScreen(kb);
-            String key = label + "@" + kb;
-            if (!seen.add(key)) {
-                fail("talkback route " + route + " focus revisited " + label);
-            }
-            if (order.length() < 600) {
-                if (order.length() > 0) order.append(" > ");
-                order.append(label.length() > 32 ? label.substring(0, 32) : label);
-            }
+            if (SystemClock.uptimeMillis() >= end) break;
+            SystemClock.sleep(300);
         }
-        if (focused == 0) fail("talkback route " + route + " focus never landed");
-        logFlip("AUDIT-TALKBACK-WALK route=" + route
-                + " focusable=" + nodes.size() + " focused=" + focused
-                + " order=" + order);
-        return focused;
+        if (lastNodes == 0) {
+            fail("talkback route " + route + " no focusable nodes"
+                    + " attempts=" + attempts + " rootPkg=" + lastPkg);
+        }
+        fail("talkback route " + route + " focus never landed"
+                + " attempts=" + attempts + " focusable=" + lastNodes
+                + " service=" + (accessibilityServiceEnabled() ? "on" : "off")
+                + " rootPkg=" + lastPkg
+                + (unlabelled != null ? " unlabelled=" + unlabelled : "")
+                + " labels=[" + lastLabels + "]");
+        return 0;
     }
 
     private static void collectFocusable(
@@ -1372,6 +1550,9 @@ public class TrequoVideoInstrumentation extends Instrumentation {
             Activity a = main[0];
             if (a == null) infra("no main activity (device/process lost)");
             boolean service = accessibilityServiceEnabled();
+            // Mirror connected run (no trequoTalkBack): enable the
+            // real service here so focus can land at all (redfix76).
+            if (!service && !talkBackArg()) service = ensureTalkBack();
             logFlip("AUDIT-TALKBACK-WALK service=" + (service ? "on" : "off")
                     + " required=" + talkBackArg() + " shard=" + shard);
             if (talkBackArg() && !service) {
@@ -1404,15 +1585,15 @@ public class TrequoVideoInstrumentation extends Instrumentation {
                 SystemClock.sleep(700);
                 int[] counts = waitForRoute(a, route);
                 if (counts[0] < 5) fail("talkback route " + route + " empty");
-                android.view.accessibility.AccessibilityNodeInfo root =
-                        getUiAutomation().getRootInActiveWindow();
-                if (root == null) infra("no accessibility root on " + route);
-                focusWalk(route, root);
+                focusWalk(route);
                 walked++;
             }
             logFlip("AUDIT-TALKBACK-WALK done shard=" + shard
                     + " routes=" + walked + "/" + routes.length
                     + " union=59/59");
+            // Shard0 has no dialog check after this; shard1 keeps
+            // the service for check17 and restores before finish.
+            if (shard == 0) restoreTalkBack();
         });
 
         // P1: dialog focus trap. A modal dialog over the app must
@@ -1490,13 +1671,14 @@ public class TrequoVideoInstrumentation extends Instrumentation {
             runOnMainSync(() -> dlg[0].dismiss());
             SystemClock.sleep(500);
             if (dlg[0].isShowing()) fail("dialog did not dismiss");
-            android.view.accessibility.AccessibilityNodeInfo after =
-                    getUiAutomation().getRootInActiveWindow();
-            if (after == null) infra("no accessibility root after dialog");
-            focusWalk("home-after-dialog", after);
+            // focusWalk polls a fresh root: the first read after
+            // dismiss can still be the dying dialog window, whose
+            // stale nodes refuse every focus action (redfix76).
+            focusWalk("home-after-dialog");
             logFlip("AUDIT-TALKBACK-DIALOG done dismissed=true"
                     + " focusReturned=true");
         });
+        restoreTalkBack();
         try { if (holder[0] != null) runOnMainSync(() -> holder[0].finish()); } catch (Throwable ignored) { }
         try { if (main[0] != null) runOnMainSync(() -> main[0].finish()); } catch (Throwable ignored) { }
         Bundle r = new Bundle();

@@ -90,6 +90,12 @@ final class MockCoach {
     static String heroCounter(int index, int total) {
         return total <= 0 ? "0 / 0" : (index + 1) + " / " + total;
     }
+    /** Empty hero programme (coachk21): no situation loaded
+     *  still hangs a whole plaque -- headline, this line and
+     *  the ask row, never a void under the frame. Pure. */
+    static String emptyProgramme(boolean german) {
+        return german ? "Frage Coach K unten." : "Ask Coach K below.";
+    }
     static String heroChrome(boolean german) {
         return "Coach K " + (german ? "Coach K fragen" : "Ask Coach K");
     }
@@ -130,7 +136,8 @@ final class MockCoach {
         LinearLayout head = MockUi.row(a);
         head.setGravity(Gravity.CENTER_VERTICAL);
         head.setPadding(0, 0, PremiumUi.dp(a, SHELL_RESERVE_DP), 0);
-        TextView k = MockUi.mono(a, "Coach K", 12f, W.fg);
+        TextView k = MockUi.mono(a, "Coach K",
+                CoachKExhibitGeometry.steppedSp(12, roomWidthDp, fontScale), W.fg);
         k.setLetterSpacing(0f);
         k.setAlpha(0.85f);
         head.addView(k);
@@ -176,7 +183,9 @@ final class MockCoach {
             String theme = german && s != null
                     ? germanText(s.optString("id"), "theme", themeEn)
                     : (german && s == null ? "Heute" : themeEn);
-            TextView themeView = MockUi.mono(a, theme, 12f, PremiumUi.LABEL_MUTED_LAVENDER);
+            TextView themeView = MockUi.mono(a, theme,
+                    CoachKExhibitGeometry.steppedSp(12, roomWidthDp, fontScale),
+                    PremiumUi.LABEL_MUTED_LAVENDER);
             themeView.setLetterSpacing(0f);
             // One-line caption plaque: theme ellipsises, the
             // counter never wraps under it (320-XL "Final/third"
@@ -185,7 +194,9 @@ final class MockCoach {
             themeView.setEllipsize(android.text.TextUtils.TruncateAt.END);
             themeView.setTag("coach-caption-theme");
             caption.addView(themeView, new LinearLayout.LayoutParams(0, -2, 1f));
-            final TextView counter = MockUi.mono(a, "", 12f, MockUi.alpha(W.fg, 0.75f));
+            final TextView counter = MockUi.mono(a, "",
+                    CoachKExhibitGeometry.steppedSp(12, roomWidthDp, fontScale),
+                    MockUi.alpha(W.fg, 0.75f));
             counter.setTag("coach-counter");
             counter.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
             counter.setSingleLine(true);
@@ -212,6 +223,10 @@ final class MockCoach {
                 idx[0] = (idx[0] + 1) % qs.size();
                 show[0].run();
             }, onDecide));
+            // Coachk21: the next situation rises into the
+            // frame's plaque like every wall (8dp/180ms,
+            // rest exact); a counter tap never snaps.
+            CoachKScreen.revealSettle(a, cardHost);
         };
         show[0].run();
     }
@@ -303,9 +318,18 @@ final class MockCoach {
         LinearLayout block = MockUi.col(a);
         block.setTag("coach-card");
         if (s == null) {
+            float emptyScale = a.getResources().getConfiguration().fontScale;
             TextView t = MockUi.disp(a, german ? "Keine Situation geladen." : "No situation is loaded.",
-                    QUESTION_SP, W.fg);
+                    CoachKExhibitGeometry.questionSp(
+                            HeroState.windowWidthDp(a), emptyScale), W.fg);
+            TrequoA11y.heading(t);
             block.addView(t, withTop(a, 10));
+            TextView programme = MockUi.sans(a, emptyProgramme(german),
+                    CoachKExhibitGeometry.steppedSp(16,
+                            HeroState.windowWidthDp(a), emptyScale),
+                    MockUi.alpha(W.fg, 0.85f), false);
+            programme.setTag("coach-empty-programme");
+            block.addView(programme, withTop(a, 12));
             return block;
         }
         String id = s.optString("id");
@@ -337,7 +361,9 @@ final class MockCoach {
 
         final TextView defend = MockUi.sans(a,
                 german ? "Verteidige es schriftlich \u2192" : "Defend it in writing \u2192",
-                14f, MockUi.alpha(W.fg, 0.85f), true);
+                CoachKExhibitGeometry.steppedSp(14,
+                        HeroState.windowWidthDp(a), fontScale),
+                MockUi.alpha(W.fg, 0.85f), true);
         defend.setTag("coach-defend");
         defend.setContentDescription(defend.getText());
         // Reserved INVISIBLE, never GONE: picking an answer
@@ -347,7 +373,9 @@ final class MockCoach {
         // instruction paragraph competing with the question;
         // the live region speaks only a real verdict.
         final TextView fb = MockUi.sans(a, "",
-                14f, MockUi.alpha(W.fg, 0.7f), false);
+                CoachKExhibitGeometry.steppedSp(14,
+                        HeroState.windowWidthDp(a), fontScale),
+                MockUi.alpha(W.fg, 0.7f), false);
         fb.setTag("coach-feedback");
         // Reserved verdict block: fixed lines + min height so
         // the room geometry is honest before and after a tap;
@@ -373,9 +401,14 @@ final class MockCoach {
             row.setMinimumHeight(PremiumUi.dp(a,
                     CoachKExhibitGeometry.plaqueRowDp(fontScale)));
             row.setBackground(rowGround(a, 0));
-            TextView b = MockUi.mono(a, letters[i], 12f, MockUi.alpha(W.fg, 0.55f));
+            TextView b = MockUi.mono(a, letters[i],
+                    CoachKExhibitGeometry.steppedSp(12,
+                            HeroState.windowWidthDp(a), fontScale),
+                    MockUi.alpha(W.fg, 0.55f));
             row.addView(b, MockUi.lp(PremiumUi.dp(a, 24), -2));
-            TextView label = MockUi.sans(a, labelText, OPTION_LABEL_SP, W.fg, false);
+            TextView label = MockUi.sans(a, labelText,
+                    CoachKExhibitGeometry.steppedSp(OPTION_LABEL_SP,
+                            HeroState.windowWidthDp(a), fontScale), W.fg, false);
             // Two lines on the plaque; the row's content
             // description carries the full label (coachk3).
             label.setMaxLines(2);
@@ -405,6 +438,7 @@ final class MockCoach {
                         : o.optString("cost");
                 fb.setTextColor(W.fg);
                 defend.setVisibility(onDecide == null ? View.GONE : View.VISIBLE);
+                if (onDecide != null) CoachKScreen.revealSettle(a, defend);
                 String verdictText = a.getString(R.string.lint_a_mock_why_cost, label2, why, cost.isEmpty() ? "" : a.getString(R.string.lint_a_mock_cost, cost));
                 fb.setText(verdictText);
                 fb.setContentDescription(verdictText);
@@ -438,7 +472,9 @@ final class MockCoach {
         bar.setBackground(rowGround(a, 0));
         bar.setPadding(PremiumUi.dp(a, 2), 0, PremiumUi.dp(a, 8), 0);
         TextView t = MockUi.sans(a, german ? "Coach K fragen" : "Ask Coach K",
-                16f, MockUi.alpha(W.fg, 0.85f), false);
+                CoachKExhibitGeometry.steppedSp(16, HeroState.windowWidthDp(a),
+                        a.getResources().getConfiguration().fontScale),
+                MockUi.alpha(W.fg, 0.85f), false);
         bar.addView(t, MockUi.fl(-2, -2, Gravity.CENTER_VERTICAL | Gravity.START));
         TextView arrow = MockUi.sans(a, "\u2192", 20f, W.fg, true);
         arrow.setGravity(Gravity.CENTER);

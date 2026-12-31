@@ -278,8 +278,16 @@ final class SessionMotion {
      * where the headline mass sits. Chrome (dock) is not part of
      * {@code body}, so it stays pixel-fixed like the references.
      */
+    // Generation per body so a settle armed for a page the user has
+    // already left cannot start after the next navigation (main
+    // thread only, like every helper here).
+    private static final java.util.WeakHashMap<View, Integer> SETTLE_GEN =
+            new java.util.WeakHashMap<>();
+
     static void settlePage(View body, int offsetDp) {
         if (body == null) return;
+        int gen = SETTLE_GEN.containsKey(body) ? SETTLE_GEN.get(body) + 1 : 1;
+        SETTLE_GEN.put(body, gen);
         if (!cinematicOn(body.getContext())) { settleRest(body); return; }
         float density = body.getResources().getDisplayMetrics().density;
         body.animate().cancel();
@@ -291,17 +299,35 @@ final class SessionMotion {
         body.setScaleX(MotionTokens.PAGE_FROM_SCALE);
         body.setScaleY(MotionTokens.PAGE_FROM_SCALE);
         body.setTranslationY(offsetDp * density);
-        body.animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0f)
-                .setStartDelay(0L)
-                .setDuration(MotionTokens.PAGE_SETTLE_MS)
-                .setInterpolator(MotionTokens.EMPHASIZED)
-                .withEndAction(() -> {
-                    // Restore the default centre pivot so later press
-                    // scaling on this container is not skewed.
-                    if (body.getWidth() > 0) body.setPivotX(body.getWidth() / 2f);
-                    if (body.getHeight() > 0) body.setPivotY(body.getHeight() / 2f);
-                })
-                .start();
+        // Start on the next animation frame, not synchronously
+        // (redfix76): an animator started inside showPage takes its
+        // start time from the first frame pulse, then that pulse's
+        // traversal lays out the incoming page -- on a heavy route
+        // (session) layout/draw stalls the main thread past
+        // PAGE_SETTLE_MS, so the next pulse sees the whole duration
+        // elapsed and the first presented frame is already settled:
+        // a jump cut with no visible motion (mirror shard1
+        // session-phase firstMid=29.03 midLast=0.0, twice). Arming
+        // via postOnAnimation means the animator's clock starts on
+        // the pulse after that traversal, so the settle is actually
+        // seen; the legible from-state above is what the first
+        // presented frame shows. Duration/curve/rest values and the
+        // reduced-motion gate are unchanged.
+        body.postOnAnimation(() -> {
+            Integer current = SETTLE_GEN.get(body);
+            if (current == null || current != gen) return;
+            body.animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0f)
+                    .setStartDelay(0L)
+                    .setDuration(MotionTokens.PAGE_SETTLE_MS)
+                    .setInterpolator(MotionTokens.EMPHASIZED)
+                    .withEndAction(() -> {
+                        // Restore the default centre pivot so later press
+                        // scaling on this container is not skewed.
+                        if (body.getWidth() > 0) body.setPivotX(body.getWidth() / 2f);
+                        if (body.getHeight() > 0) body.setPivotY(body.getHeight() / 2f);
+                    })
+                    .start();
+        });
     }
 
     /**

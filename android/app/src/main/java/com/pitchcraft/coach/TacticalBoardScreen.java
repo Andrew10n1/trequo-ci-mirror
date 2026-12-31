@@ -258,10 +258,40 @@ final class TacticalBoardScreen {
                     .start();
         });
 
-        root.addView(timelinePanel());
-        root.addView(momentRow());
-        root.addView(editRow());
-        root.addView(actionSheet(), ProToolUi.lp(-1, -2, a, 0, 8, 0, 8));
+        // Board21: the reveal reaches the rooms below
+        // the plaque -- timeline, moment, edit and the
+        // action sheet used to arrive settled in one
+        // frame while the artwork was still lighting.
+        // Same stagger grammar, transform only: layout,
+        // words, DE breaks, gold once and every touch
+        // target unmoved; animator scale 0 lands the
+        // end state at once.
+        View timelineRoom = timelinePanel();
+        timelineRoom.setTag("board-timeline-room");
+        View momentRoom = momentRow();
+        View editRoom = editRow();
+        View sheetRoom = actionSheet();
+        View[] lowerRooms = {timelineRoom, momentRoom,
+                editRoom, sheetRoom};
+        for (View room : lowerRooms) {
+            room.setAlpha(0.35f);
+            room.setTranslationY(PremiumUi.dp(a, 18));
+        }
+        stage.postOnAnimation(() -> {
+            for (int i = 0; i < lowerRooms.length; i++) {
+                lowerRooms[i].animate().alpha(1f)
+                        .translationY(0f)
+                        .setDuration(900L)
+                        .setStartDelay(300L + 80L * i)
+                        .setInterpolator(input ->
+                                SessionMotion.easeInOut(input))
+                        .start();
+            }
+        });
+        root.addView(timelineRoom);
+        root.addView(momentRoom);
+        root.addView(editRoom);
+        root.addView(sheetRoom, ProToolUi.lp(-1, -2, a, 0, 8, 0, 8));
         // Board5: the scroll below the sheet is the same room
         // index, continued -- 08 Coach K, 09 workflow (inside
         // its panel), 10 Analyse. No headless foreign cards

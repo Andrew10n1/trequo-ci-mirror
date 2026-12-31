@@ -21,8 +21,12 @@ import android.widget.TextView;
  * five things and one primary action (Next).
  *
  * <p>The diagram is a slot: callers pass a {@code DrillDiagramView} (or any
- * pitch view) and it fills the stage; with no diagram the stage stays an
- * empty purple pitch plate rather than inventing content. Colours come from
+ * pitch view) and it fills the framed stage inside a mat. With no diagram
+ * the cue itself becomes the framed hero plate (serif, centred) rather
+ * than leaving an empty stage — hero void 0, nothing invented. Gold is
+ * spent once, as the hairline frame of the Next plaque. Visible words
+ * above the fold stay <=25 (setup <=6, cue <=12, minutes, Next, Details);
+ * full text stays in content descriptions. Colours come from
  * {@link TrequoTheme} tokens only — no literals, no palette decisions here.
  */
 final class PitchSideCard {
@@ -40,6 +44,53 @@ final class PitchSideCard {
     static final float MINUTE_NUMERAL_SP = 44f;
 
     private PitchSideCard() {}
+
+    /** Visible words capped; the full text stays in the content description. */
+    static String visibleWords(String value, int maxWords) {
+        String text = value == null ? "" : value.trim().replaceAll("\\s+", " ");
+        if (text.isEmpty()) return text;
+        String[] words = text.split(" ");
+        if (words.length <= maxWords) return text;
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < maxWords; i++) {
+            if (i > 0) out.append(' ');
+            out.append(words[i]);
+        }
+        return out.append("\u2026").toString();
+    }
+
+    /** Cap cue size so a long German compound fits whole, never below the 20sp floor. */
+    static float cueSpFor(String value) {
+        int longest = 0;
+        if (value != null) {
+            for (String word : value.trim().split("\\s+")) {
+                longest = Math.max(longest, word.length());
+            }
+        }
+        if (longest > 18) return 20f;
+        if (longest > 14) return 21f;
+        return CUE_SP;
+    }
+
+    /** Whole-word wrapping only: no hyphenation, balanced lines (DE breaks 0). */
+    private static void wholeWords(TextView view) {
+        view.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+        view.setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_BALANCED);
+        view.setIncludeFontPadding(true);
+    }
+
+    /** Entrance pose moves (rise + settle) and rests exact; reduced motion unchanged. */
+    private static void entrance(View view, long delayMs) {
+        if (view == null || TrequoTheme.reduceMotion(view.getContext())) return;
+        view.setAlpha(0f);
+        view.setTranslationY(PremiumUi.dp(view.getContext(), 28));
+        view.setScaleX(.985f);
+        view.setScaleY(.985f);
+        view.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
+                .setStartDelay(Math.max(0, delayMs))
+                .setDuration(TrequoTheme.MOTION_PAGE_MS)
+                .start();
+    }
 
     /** One step of a session / one drill, reduced to what hurry allows. */
     static final class Step {
@@ -79,29 +130,54 @@ final class PitchSideCard {
         if (step.minutes > 0) diagramSpoken.append(". ").append(step.minutes)
                 .append(german ? " Minuten" : " minutes");
         stage.setContentDescription(diagramSpoken.toString());
+        // Framed hero with a 12dp mat; no diagram -> the cue itself is
+        // the hero plate, so the stage is never an empty void.
+        FrameLayout.LayoutParams heroParams = new FrameLayout.LayoutParams(-1, -1);
+        heroParams.setMargins(PremiumUi.dp(ctx, 12), PremiumUi.dp(ctx, 12),
+                PremiumUi.dp(ctx, 12), PremiumUi.dp(ctx, 12));
         if (diagram != null) {
-            stage.addView(diagram, new FrameLayout.LayoutParams(-1, -1));
+            stage.addView(diagram, heroParams);
+        } else {
+            TextView heroCue = text(ctx, visibleWords(step.cue, 12),
+                    cueSpFor(step.cue) + 6f, TrequoTheme.TEXT, false);
+            heroCue.setTag(TAG_CUE);
+            heroCue.setTypeface(Typeface.SERIF, Typeface.BOLD);
+            heroCue.setGravity(Gravity.CENTER);
+            heroCue.setLineSpacing(0f, 1.12f);
+            heroCue.setContentDescription(step.cue);
+            wholeWords(heroCue);
+            stage.addView(heroCue, heroParams);
         }
-        card.addView(stage, new LinearLayout.LayoutParams(-1, PremiumUi.dp(ctx, 240)));
+        card.addView(stage, new LinearLayout.LayoutParams(-1,
+                PremiumUi.dp(ctx, diagram != null ? 240 : 196)));
 
         // 2 · Setup line: players / area. Short by design, but at 320dp /
         // XL font it wraps whole instead of ellipsizing the area away.
-        TextView setup = text(ctx, step.setup, 15f, TrequoTheme.TEXT_SECONDARY, false);
+        TextView setup = text(ctx, visibleWords(step.setup, 6), 15f,
+                TrequoTheme.TEXT_SECONDARY, false);
         setup.setTag(TAG_SETUP);
+        setup.setContentDescription(step.setup);
         setup.setEllipsize(null);
+        wholeWords(setup);
         setup.setLineSpacing(0f, 1.2f);
         LinearLayout.LayoutParams setupParams = new LinearLayout.LayoutParams(-1, -2);
         setupParams.topMargin = PremiumUi.dp(ctx, 16);
         card.addView(setup, setupParams);
 
-        // 3 · The ONE cue, serif, arm's length.
-        TextView cue = text(ctx, step.cue, CUE_SP, TrequoTheme.TEXT, false);
-        cue.setTag(TAG_CUE);
-        cue.setTypeface(Typeface.SERIF, Typeface.BOLD);
-        cue.setLineSpacing(0f, 1.12f);
-        LinearLayout.LayoutParams cueParams = new LinearLayout.LayoutParams(-1, -2);
-        cueParams.topMargin = PremiumUi.dp(ctx, 6);
-        card.addView(cue, cueParams);
+        // 3 · The ONE cue, serif, arm's length — below a diagram hero;
+        // without a diagram it already is the hero plate above.
+        if (diagram != null) {
+            TextView cue = text(ctx, visibleWords(step.cue, 12),
+                    cueSpFor(step.cue), TrequoTheme.TEXT, false);
+            cue.setTag(TAG_CUE);
+            cue.setTypeface(Typeface.SERIF, Typeface.BOLD);
+            cue.setLineSpacing(0f, 1.12f);
+            cue.setContentDescription(step.cue);
+            wholeWords(cue);
+            LinearLayout.LayoutParams cueParams = new LinearLayout.LayoutParams(-1, -2);
+            cueParams.topMargin = PremiumUi.dp(ctx, 6);
+            card.addView(cue, cueParams);
+        }
 
         // 4+5 · Cream minute numeral in words + the one gold primary: Next.
         LinearLayout row = new LinearLayout(ctx);
@@ -110,25 +186,35 @@ final class PitchSideCard {
         LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(-1, -2);
         rowParams.topMargin = PremiumUi.dp(ctx, 18);
 
-        TextView minutes = text(ctx, String.valueOf(step.minutes), MINUTE_NUMERAL_SP, TrequoTheme.TEXT, true);
-        minutes.setTag(TAG_MINUTES);
-        minutes.setContentDescription(step.minutes + (german ? " Minuten" : " minutes"));
-        row.addView(minutes);
-        TextView minLabel = text(ctx, german ? " Minuten" : " minutes", 15f, TrequoTheme.TEXT_MUTED, false);
-        minLabel.setEllipsize(null);
-        minLabel.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        row.addView(minLabel);
+        if (step.minutes > 0) {
+            TextView minutes = text(ctx, String.valueOf(step.minutes),
+                    MINUTE_NUMERAL_SP, TrequoTheme.TEXT, true);
+            minutes.setTypeface(Typeface.SERIF, Typeface.BOLD);
+            minutes.setTag(TAG_MINUTES);
+            minutes.setContentDescription(step.minutes + (german ? " Minuten" : " minutes"));
+            row.addView(minutes);
+            TextView minLabel = text(ctx, german ? " Minuten" : " minutes", 15f,
+                    TrequoTheme.TEXT_MUTED, false);
+            minLabel.setEllipsize(null);
+            wholeWords(minLabel);
+            minLabel.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            row.addView(minLabel);
+        }
 
         View spacer = new View(ctx);
         row.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1f));
 
         TextView next = text(ctx, nextLabel == null || nextLabel.isEmpty()
                         ? (german ? "Weiter" : "Next") : nextLabel,
-                17f, TrequoTheme.onAccent(), true);
+                17f, TrequoTheme.TEXT, true);
         next.setTag(TAG_NEXT);
         next.setGravity(Gravity.CENTER);
-        // Square gold way-on (the one gold), never a pill.
-        next.setBackground(fill(TrequoTheme.accent(), 0));
+        wholeWords(next);
+        // Exhibit plaque way-on: gold spent once, as its hairline
+        // frame; cream text, square, never a gold slab or pill.
+        android.graphics.drawable.GradientDrawable nextFrame = fill(TrequoTheme.SURFACE, 0);
+        nextFrame.setStroke(PremiumUi.dp(ctx, 1), TrequoTheme.accent());
+        next.setBackground(nextFrame);
         next.setMinHeight(PremiumUi.dp(ctx, 64));
         next.setMinWidth(PremiumUi.dp(ctx, 112));
         next.setEllipsize(null); // long DE next labels wrap, pill grows
@@ -149,8 +235,11 @@ final class PitchSideCard {
             details.setTag(TAG_DETAILS);
             details.setVisibility(View.GONE);
             details.setLineSpacing(0f, 1.3f);
+            wholeWords(details);
 
-            TextView toggle = text(ctx, "Details", 14f, TrequoTheme.TEXT_MUTED, true);
+            TextView toggle = text(ctx, ctx.getString(R.string.lint_b_details),
+                    14f, TrequoTheme.TEXT_MUTED, true);
+            wholeWords(toggle);
             toggle.setTag(TAG_DETAILS_TOGGLE);
             toggle.setMinHeight(PremiumUi.dp(ctx, 64));
             toggle.setEllipsize(null);
@@ -171,6 +260,8 @@ final class PitchSideCard {
             card.addView(toggle, toggleParams);
             card.addView(details, new LinearLayout.LayoutParams(-1, -2));
         }
+        entrance(card, 0);
+        entrance(stage, 40);
         return card;
     }
 

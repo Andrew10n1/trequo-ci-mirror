@@ -985,6 +985,102 @@ public class BoardExhibitRedesignTest {
                 !board.isMorphing());
     }
 
+    @Test public void nothingVanishesOrSnaps() {
+        // Board21: clear/delete/new used to vanish the
+        // pose in one frame (morph skipped empty sides),
+        // doodles dropped out of every blend, TalkBack
+        // scroll swapped phases instantly, settle snapped
+        // from the blend, and the rooms below the plaque
+        // arrived settled while the artwork still lit.
+        MainActivity a = HubSmokeSupport.boot();
+        android.provider.Settings.Global.putFloat(
+                a.getContentResolver(),
+                android.provider.Settings.Global
+                        .ANIMATOR_DURATION_SCALE, 1f);
+        android.provider.Settings.Global.putFloat(
+                a.getContentResolver(),
+                android.provider.Settings.Global
+                        .TRANSITION_ANIMATION_SCALE, 1f);
+        a.showPage("board");
+        PitchBoardView board = null;
+        View timelineRoom = null;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            if (v instanceof PitchBoardView) {
+                board = (PitchBoardView) v;
+            }
+            if ("board-timeline-room".equals(v.getTag())) {
+                timelineRoom = v;
+            }
+        }
+        HubSmokeSupport.nonNull("board", board);
+        HubSmokeSupport.nonNull("timeline room",
+                timelineRoom);
+        assertTrue("lower rooms still lighting",
+                timelineRoom.getAlpha() < 1f
+                        || timelineRoom.getTranslationY() > 0f);
+        board.applyTemplate(BoardFormations
+                .templatePhases("4-4-2", true, "4-4-2"), true);
+        board.finishPoseMorph();
+        // Clear fade-travels; stored board empty at once.
+        board.clearBoard();
+        assertTrue("clear travels, not vanishes",
+                board.isMorphing());
+        assertEquals("stored pose empty at once", 0,
+                board.snapshot().optJSONArray("phases")
+                        .optJSONObject(0)
+                        .optJSONArray("objects").length());
+        board.finishPoseMorph();
+        assertTrue("editing unlocked after clear",
+                !board.isPlaybackPoseShown());
+        // Undo of the clear fades back in from empty.
+        assertTrue(board.undo());
+        assertTrue("undo from empty travels",
+                board.isMorphing());
+        board.finishPoseMorph();
+        // Delete-phase travels to the surviving pose.
+        board.addPhase();
+        board.clearBoard();
+        board.finishPoseMorph();
+        board.deletePhase();
+        assertTrue("delete-phase travels",
+                board.isMorphing());
+        assertEquals(1, board.phaseCount());
+        board.finishPoseMorph();
+        // Doodles ride blends instead of dropping out.
+        org.json.JSONArray strokes =
+                new org.json.JSONArray().put(
+                        new org.json.JSONObject());
+        assertEquals(1, PitchFrameBlender
+                .blendDoodles(strokes, null).length());
+        assertEquals(0, PitchFrameBlender
+                .blendDoodles(null, strokes).length());
+        // TalkBack scroll glides like the step buttons,
+        // destination active and spoken at once.
+        board.addPhase();
+        board.selectPhase(1);
+        assertTrue(board.selectNextObject(true));
+        assertTrue(board.nudgeSelected(5, 0));
+        board.selectPhase(0);
+        assertTrue(board.performAccessibilityAction(
+                android.view.accessibility
+                        .AccessibilityNodeInfo
+                        .ACTION_SCROLL_FORWARD, null));
+        assertEquals("destination active at once", 1,
+                board.activePhase());
+        assertTrue("TalkBack scroll glides",
+                board.isGliding());
+        board.finishPhaseGlide();
+        // Settle travels from the shown blend.
+        board.seekPlayback(0.5f);
+        board.settlePlayback();
+        assertEquals(1, board.activePhase());
+        assertTrue("settle travels, not snaps",
+                board.isMorphing());
+        board.finishPoseMorph();
+        assertTrue("editing unlocked after settle",
+                !board.isPlaybackPoseShown());
+    }
+
     private static void collect(View v, java.util.List<View> out) {
         out.add(v);
         if (v instanceof android.view.ViewGroup) {

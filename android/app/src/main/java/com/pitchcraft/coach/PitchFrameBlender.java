@@ -104,6 +104,18 @@ final class PitchFrameBlender {
         return out;
     }
 
+    /** Doodle strokes are handwriting: unmatched strokes
+     *  cannot lerp, so a blend carries the base phase's
+     *  strokes whole (the caller's base/other swap hands
+     *  over at the midpoint, same grammar as arrows and
+     *  zones). Before board21 blends dropped doodles, so
+     *  every glide/morph made them vanish then reappear.
+     *  Returned by reference: frame drawing only reads
+     *  them, and editing is locked while a frame shows. */
+    static JSONArray blendDoodles(JSONArray base, JSONArray other) {
+        return base == null ? new JSONArray() : base;
+    }
+
     static JSONObject emptyPhase() {
         try {
             return new JSONObject().put("name", "Phase 1").put("objects", new JSONArray())

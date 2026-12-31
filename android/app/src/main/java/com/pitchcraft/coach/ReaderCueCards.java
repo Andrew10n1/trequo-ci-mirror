@@ -91,6 +91,8 @@ final class ReaderCueCards {
             boolean last = index == cues.size() - 1;
             boolean german = "de".equals(java.util.Locale.getDefault().getLanguage());
             setTag("lesson-cue-deck");
+            setContentDescription((german ? "Hinweis " : "Cue ") + (index + 1)
+                    + (german ? " von " : " of ") + cues.size());
             // Visible index in words EN+DE, so position is never
             // TalkBack-only; setup kept verbatim after the index.
             String indexLine = (german ? "Hinweis " : "Cue ") + (index + 1)

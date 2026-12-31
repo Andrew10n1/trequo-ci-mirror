@@ -130,7 +130,7 @@ final class MatchVideoScreen {
         if (selection == null) {
             AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.secondary(a, "Analyse", () -> a.showPage("analysehome"))), 4);
             emptyRoom(a.getString(R.string.uiux_nomatch_title),
-                    "Pick a match in Analyse first.", "Pick a match", () -> a.showPage("analysehome"));
+                    german() ? "W\u00e4hle zuerst ein Spiel in Analyse." : "Pick a match in Analyse first.", german() ? "Spiel w\u00e4hlen" : "Pick a match", () -> a.showPage("analysehome"));
             return;
         }
         boolean demo = "Tracked demo clip".equals(selection.competition);
@@ -146,6 +146,7 @@ final class MatchVideoScreen {
                 MatchLabExhibit.filmWord("readLabel", german()),
                 MatchLabExhibit.filmWord("readBody", german())), 8);
         AnalyseUi.addSpaced(a, MatchLabExhibit.loopPlaque(a, german()), 4);
+        AnalyseUi.addSpaced(a, MatchLabExhibit.capabilityPlaque(a, german()), 4);
         // Lane 5: chosen-question carry-through on EVERY branch (demo,
         // imported clip and catalogue pick alike) with its interpret ->
         // learn next step, so evidence never dead-ends.
@@ -189,10 +190,10 @@ final class MatchVideoScreen {
                     + ". Trequo does not read the player, so scrub the board with your own clock.", true), 6);
         } else if (!options.isEmpty() || !selection.hasEvents()) {
             LinearLayout card = MatchLabExhibit.plaque(a);
-            card.addView(MatchLabExhibit.head(a, "Plays on the official site"));
+            card.addView(MatchLabExhibit.head(a, german() ? "L\u00e4uft auf der offiziellen Seite" : "Plays on the official site"));
             card.addView(AnalyseUi.text(a, options.isEmpty()
-                            ? "No video link is known for this match."
-                            : "This match is link-only in Trequo. It opens in your browser, never inside the app.",
+                            ? (german() ? "Kein Videolink f\u00fcr dieses Spiel bekannt." : "No video link is known for this match.")
+                            : (german() ? "Nur Link in Trequo. \u00d6ffnet im Browser, nie in der App." : "This match is link-only in Trequo. It opens in your browser, never inside the app."),
                     TrequoTheme.TEXT_BODY, AnalyseUi.fg2(a), false));
             AnalyseUi.addSpaced(a, card, 12);
         }
@@ -204,7 +205,7 @@ final class MatchVideoScreen {
         // The official-embed + notes screen (route videoembed) had no caller
         // anywhere (audit P0-02); its registry parent is this screen.
         AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.secondary(a,
-                "Watch an official embed with notes", () -> a.showPage("videoembed"))), 4);
+                german() ? "Offizielles Video mit Notizen ansehen" : "Watch an official embed with notes", () -> a.showPage("videoembed"))), 4);
     }
 
     /** True when the event board itself is shown. */
@@ -293,7 +294,7 @@ final class MatchVideoScreen {
         android.widget.FrameLayout.LayoutParams cp = new android.widget.FrameLayout.LayoutParams(-2, -2, android.view.Gravity.TOP | android.view.Gravity.START);
         cp.setMargins(PremiumUi.dp(a, 16), PremiumUi.dp(a, 16) + ShellInsets.lastTopPx, 0, 0);
         stage.addView(clock, cp);
-        TextView embedChip = MatchLabExhibit.label(a, "Tracked demo");
+        TextView embedChip = MatchLabExhibit.label(a, german() ? "Tracking-Demo" : "Tracked demo");
         android.widget.FrameLayout.LayoutParams ep = new android.widget.FrameLayout.LayoutParams(-2, -2, android.view.Gravity.TOP | android.view.Gravity.END);
         ep.setMargins(0, PremiumUi.dp(a, 16) + ShellInsets.lastTopPx, PremiumUi.dp(a, 16), 0);
         stage.addView(embedChip, ep);
@@ -361,16 +362,16 @@ final class MatchVideoScreen {
         LinearLayout nav = new LinearLayout(a);
         nav.setOrientation(LinearLayout.HORIZONTAL);
         nav.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        nav.addView(toolAction("\u2190 Previous", () -> stepMoment(-1)), toolLp(false));
-        nav.addView(toolAction("Next \u2192", () -> stepMoment(1)), toolLp(true));
+        nav.addView(toolAction(german() ? "\u2190 Zur\u00fcck" : "\u2190 Previous", () -> stepMoment(-1)), toolLp(false));
+        nav.addView(toolAction(german() ? "Weiter \u2192" : "Next \u2192", () -> stepMoment(1)), toolLp(true));
         AnalyseUi.addSpaced(a, nav, 8);
 
         // Sync and drawing: one row of tools, the explanation as a quiet caption underneath
         LinearLayout sync = new LinearLayout(a);
         sync.setOrientation(LinearLayout.HORIZONTAL);
-        sync.addView(toolAction("Board \u22121 s", () -> nudge(-NUDGE_MS)), toolLp(false));
-        sync.addView(toolAction("Board +1 s", () -> nudge(NUDGE_MS)), toolLp(false));
-        final TextView drawChip = toolAction("Draw arrow", null);
+        sync.addView(toolAction(german() ? "Tafel \u22121 s" : "Board \u22121 s", () -> nudge(-NUDGE_MS)), toolLp(false));
+        sync.addView(toolAction(german() ? "Tafel +1 s" : "Board +1 s", () -> nudge(NUDGE_MS)), toolLp(false));
+        final TextView drawChip = toolAction(a.getString(R.string.lint_a_video_draw_arrow), null);
         drawChip.setOnClickListener(v -> {
             replay.setDrawing(!replay.isDrawing());
             drawChip.setText(replay.isDrawing() ? R.string.lint_a_video_stop_drawing : R.string.lint_a_video_draw_arrow);
@@ -378,7 +379,7 @@ final class MatchVideoScreen {
         });
         sync.addView(drawChip, toolLp(true));
         AnalyseUi.addSpaced(a, sync, 6);
-        AnalyseUi.addSpaced(a, AnalyseUi.body(a, "The board follows your video clock. Nudge it if it is early or late.", true), 6);
+        AnalyseUi.addSpaced(a, AnalyseUi.body(a, german() ? "Die Tafel folgt deiner Videouhr. Korrigiere sie bei Versatz." : "The board follows your video clock. Nudge it if it is early or late.", true), 6);
         AnalyseUi.addSpaced(a, replayStatus, 2);
 
         // Evidence

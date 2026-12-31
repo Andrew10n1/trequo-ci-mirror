@@ -57,6 +57,10 @@ final class MatchdayReportView extends LinearLayout {
         addView(MatchLabExhibit.displayHead(context,
                 headlineFor(context, stats)));
 
+        addView(MatchLabExhibit.chainStrip(context, german));
+        addView(MatchLabExhibit.capabilityPlaque(context, german));
+        addView(MatchLabExhibit.uncertaintyPlaque(context, german,
+                MatchLabExhibit.fullTimeWord("reportState", german)));
         addView(MatchLabExhibit.scorePlaque(context,
                 context.getString(R.string.report_row_score),
                 stats.goalsFor + " – " + stats.goalsAgainst,
@@ -66,8 +70,6 @@ final class MatchdayReportView extends LinearLayout {
                         + stats.goalsFor + " – " + stats.goalsAgainst
                         + ". " + context.getString(
                                 R.string.report_simulated)));
-        addView(MatchLabExhibit.uncertaintyPlaque(context, german,
-                MatchLabExhibit.fullTimeWord("reportState", german)));
         addView(statsPlaque(context, stats));
 
         LinearLayout events = MatchLabExhibit.plaque(context);

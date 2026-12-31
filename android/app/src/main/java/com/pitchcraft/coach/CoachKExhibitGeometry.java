@@ -60,6 +60,29 @@ final class CoachKExhibitGeometry {
         return 34;
     }
 
+    /** Stepped family scale (coachk21): only the hero
+     *  question stepped at XL -- room numeral 44, title 38,
+     *  viva headline 40, exhibit/stage heads and every hero
+     *  plaque row stayed fixed, so at 320-DE-XL a door read
+     *  57sp effective and DE titles wrapped unreserved
+     *  lines over their programmes. 1.0x unchanged at every
+     *  width; XL caps keep effective size growing while the
+     *  hierarchy (numeral > title > exhibit > stage > row)
+     *  holds whole. Pure. */
+    static int steppedSp(int baseSp, int widthDp, float fontScale) {
+        if (fontScale < 1.15f) return baseSp;
+        boolean narrow = widthDp > 0 && widthDp <= 340;
+        float cap;
+        if (baseSp >= 40) cap = narrow ? 0.72f : 0.78f;
+        else if (baseSp >= 34) cap = narrow ? 0.76f : 0.82f;
+        else if (baseSp >= 28) cap = narrow ? 0.79f : 0.85f;
+        else if (baseSp >= 22) cap = narrow ? 0.80f : 0.86f;
+        else if (baseSp >= 17) cap = narrow ? 0.82f : 0.88f;
+        else if (baseSp >= 14) cap = narrow ? 0.85f : 0.90f;
+        else cap = narrow ? 0.88f : 0.92f;
+        return Math.max(10, Math.round(baseSp * cap));
+    }
+
     /** Plaque row floor: grows with font scale so a two-line
      *  answer label is never clipped. Pure. */
     static int plaqueRowDp(float fontScale) {

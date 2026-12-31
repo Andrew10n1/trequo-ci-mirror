@@ -232,6 +232,10 @@ final class MatchSimulatorScreen {
                 MatchSimulatorChrome.mastheadTitle(german())));
         root.addView(MatchLabExhibit.uncertaintyPlaque(context, german(),
                 SimCalibration.calibrationCaption(german())));
+        // matchlab20: chain + capability above score, pitch,
+        // decisions and every figure/action in the play room.
+        root.addView(MatchLabExhibit.chainStrip(context, german()));
+        root.addView(MatchLabExhibit.capabilityPlaque(context, german()));
 
         if (state == null || moments.isEmpty()) {
             LinearLayout empty = MatchLabExhibit.plaque(context);

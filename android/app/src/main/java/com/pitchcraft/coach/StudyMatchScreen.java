@@ -59,9 +59,12 @@ final class StudyMatchScreen {
                 MatchLabExhibit.filmWord("readLabel", german),
                 MatchLabExhibit.filmWord("readBody", german)));
         a.body.addView(MatchLabExhibit.loopPlaque(a, german));
+        a.body.addView(MatchLabExhibit.capabilityPlaque(a, german));
 
-        a.body.addView(text(a, "Pick a study match to load its video and its StatsBomb event data "
-                + "together. The video plays with the numbers plotted on the timeline and the pitch — "
+        a.body.addView(text(a, german ? "W\u00e4hle ein Studienspiel: Video und StatsBomb-Ereignisdaten "
+                + "zusammen, Zahlen auf Zeitleiste und Feld \u2014 keine Zahlenwand."
+                : "Pick a study match to load its video and its StatsBomb event data "
+                + "together. The video plays with the numbers plotted on the timeline and the pitch \u2014 "
                 + "no wall of numbers.", TrequoTheme.TEXT_BODY, MUTED, false));
 
         StudyMatches.ensureLoaded(a);
@@ -69,9 +72,9 @@ final class StudyMatchScreen {
         triggerRefreshes();
         if (StudyMatches.state() != StudyMatches.State.READY) {
             String line = StudyMatches.stateLine();
-            a.body.addView(MatchLabExhibit.emptyPlaque(a, "No study matches listed",
-                    line.isEmpty() ? "No study matches are listed yet." : line));
-            a.body.addView(MatchLabExhibit.restylePlaqueAction(button(a, "Back to Data & clips", false, () -> a.showPageBack("matchlab"))));
+            a.body.addView(MatchLabExhibit.emptyPlaque(a, german ? "Keine Studienspiele gelistet" : "No study matches listed",
+                    line.isEmpty() ? (german ? "Noch keine Studienspiele gelistet." : "No study matches are listed yet.") : line));
+            a.body.addView(MatchLabExhibit.restylePlaqueAction(button(a, german ? "Zur\u00fcck zu Daten & Clips" : "Back to Data & clips", false, () -> a.showPageBack("matchlab"))));
             return;
         }
         for (StudyMatches.Match m : StudyMatches.all()) {
@@ -94,15 +97,15 @@ final class StudyMatchScreen {
                     card.addView(text(a, refreshLine, TrequoTheme.TEXT_CAPTION, MUTED, false));
                 }
             } else {
-                card.addView(text(a, "No StatsBomb data yet — import it with tools/statsbomb-import.js.",
+                card.addView(text(a, german ? "Noch keine StatsBomb-Daten \u2014 Import mit tools/statsbomb-import.js." : "No StatsBomb data yet \u2014 import it with tools/statsbomb-import.js.",
                         TrequoTheme.TEXT_CAPTION, MUTED, false));
             }
             if (!m.note.isEmpty()) {
                 card.addView(text(a, m.note, TrequoTheme.TEXT_CAPTION, MUTED, false));
             }
-            card.addView(MatchLabExhibit.restylePlaqueAction(button(a, data != null ? "Open study" : "Open study (video only)",
+            card.addView(MatchLabExhibit.restylePlaqueAction(button(a, data != null ? (german ? "Studie \u00f6ffnen" : "Open study") : (german ? "Studie \u00f6ffnen (nur Video)" : "Open study (video only)"),
                     data != null, () -> open(link))));
-            card.addView(MatchLabExhibit.restylePlaqueAction(button(a, "Watch only", false, () -> StudyVideoActivity.open(a, m, 0))));
+            card.addView(MatchLabExhibit.restylePlaqueAction(button(a, german ? "Nur ansehen" : "Watch only", false, () -> StudyVideoActivity.open(a, m, 0))));
         }
         // Match search-and-import (5 Dec 2026): imported matches sit alongside the curated
         // ones, labelled with their source. A data match opens its study session; a
@@ -140,15 +143,15 @@ final class StudyMatchScreen {
                 card.addView(text(a, "Note: the shot-goal count does not match the score.",
                         TrequoTheme.TEXT_CAPTION, MUTED, false));
             }
-            card.addView(MatchLabExhibit.restylePlaqueAction(button(a, data != null ? "Open study" : "Open study (video only)",
+            card.addView(MatchLabExhibit.restylePlaqueAction(button(a, data != null ? (german ? "Studie \u00f6ffnen" : "Open study") : (german ? "Studie \u00f6ffnen (nur Video)" : "Open study (video only)"),
                     data != null, () -> open(link))));
             if (YouTubeUrl.isValidId(rec.youtubeId)) {
-                card.addView(MatchLabExhibit.restylePlaqueAction(button(a, "Watch only", false,
+                card.addView(MatchLabExhibit.restylePlaqueAction(button(a, german ? "Nur ansehen" : "Watch only", false,
                         () -> StudyVideoActivity.open(a, rec.youtubeId, 0))));
             }
         }
         buildLibrary();
-        a.body.addView(MatchLabExhibit.restylePlaqueAction(button(a, "Back to Data & clips", false, () -> a.showPageBack("matchlab"))));
+        a.body.addView(MatchLabExhibit.restylePlaqueAction(button(a, german ? "Zur\u00fcck zu Daten & Clips" : "Back to Data & clips", false, () -> a.showPageBack("matchlab"))));
     }
 
     /**

@@ -1329,4 +1329,52 @@ public class MatchLabSimulatorExhibitTest {
                 room.getMeasuredHeight() > 0);
         assertPlaqueGrammar(room, "chain-room-320xl-de");
     }
+
+    @Test public void remainingRoomsChainCapabilityAboveFigures() {
+        // matchlab20: play, half-time, week, trends, day-report
+        // rooms share the desk order -- chain, capability and
+        // uncertainty above score/figures/actions, EN and DE.
+        for (boolean german : new boolean[]{false, true}) {
+            Context c = RuntimeEnvironment.getApplication();
+            LinearLayout room = MatchLabExhibit.plaque(c);
+            room.addView(MatchLabExhibit.displayHead(c,
+                    german ? "Spiel" : "Match"));
+            room.addView(MatchLabExhibit.chainStrip(c, german));
+            room.addView(MatchLabExhibit.capabilityPlaque(c, german));
+            room.addView(MatchLabExhibit.uncertaintyPlaque(c, german, null));
+            room.addView(MatchLabExhibit.dataRow(c,
+                    german ? "Sch\u00fcsse" : "Shots", "3"));
+            assertPlaqueGrammar(room, "remaining-rooms-chain");
+            int chainAt = -1, capAt = -1, uncAt = -1, dataAt = -1, at = 0;
+            for (View v : all(room)) {
+                if ("matchlab-chain-strip".equals(v.getTag()) && chainAt < 0) chainAt = at;
+                if ("matchlab-capability-plaque".equals(v.getTag()) && capAt < 0) capAt = at;
+                if ("matchlab-uncertainty-plaque".equals(v.getTag()) && uncAt < 0) uncAt = at;
+                if ("matchlab-data-row".equals(v.getTag()) && dataAt < 0) dataAt = at;
+                at++;
+            }
+            assertTrue("chain above figures", chainAt >= 0 && chainAt < dataAt);
+            assertTrue("capability above figures", capAt >= 0 && capAt < dataAt);
+            assertTrue("uncertainty above figures", uncAt >= 0 && uncAt < dataAt);
+        }
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp", fontScale = 2.0f)
+    public void remainingRoomsSurvive320XlDe() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout room = MatchLabExhibit.plaque(c);
+        room.addView(MatchLabExhibit.chainStrip(c, true));
+        room.addView(MatchLabExhibit.capabilityPlaque(c, true));
+        room.addView(MatchLabExhibit.uncertaintyPlaque(c, true, null));
+        room.measure(View.MeasureSpec.makeMeasureSpec(
+                        Math.round(320 * c.getResources()
+                                .getDisplayMetrics().density),
+                        View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0,
+                        View.MeasureSpec.UNSPECIFIED));
+        assertTrue("320XL DE remaining room has height",
+                room.getMeasuredHeight() > 0);
+        assertPlaqueGrammar(room, "remaining-rooms-320xl-de");
+    }
 }
