@@ -114,65 +114,65 @@ final class MatchLibrary {
                 case 3869685L:
                     return new String[] {
                         "Das Finale, das zweimal kippte: Kontrolle, dann Chaos, dann Nerven.",
-                        "Wie Argentinien die Mitte sch\xfctzt, w\xe4hrend Messi zwischen den Linien frei bleibt.",
+                        "Wie Argentinien die Mitte sch\u00fctzt, w\u00e4hrend Messi zwischen den Linien frei bleibt.",
                         "Bei jedem Stopp vor einem Schuss: Woher kommt die Gefahr \u2014 links, Mitte oder rechts?",
                         "Vergleiche danach die Schusskarte mit deinen Gefahrenrufen: Kamen die Chancen von dort, wohin du gezeigt hast?",
-                        "Beispiel: Lies das erste Tor auf dem Feld zur\xfcck \u2014 der Elfmeter kam aus einem Lauf in den Strafraum, nicht aus Dauerdruck. Gefahr kann ein Lauf sein, nicht zehn P\xe4sse.",
+                        "Beispiel: Lies das erste Tor auf dem Feld zur\u00fcck \u2014 der Elfmeter kam aus einem Lauf in den Strafraum, nicht aus Dauerdruck. Gefahr kann ein Lauf sein, nicht zehn P\u00e4sse.",
                     };
                 case 3943043L:
                     return new String[] {
-                        "Positionsspiel mit Fl\xfcgelspielern, die wirklich au\xdfen gehen \u2014 die moderne Vorlage.",
-                        "Wie Spaniens Au\xdfenspieler die Au\xdfenverteidiger binden, damit die Halbr\xe4ume aufgehen.",
-                        "Stopp vor einer Chance: Ist die n\xe4chste Aktion R\xfcckpass, Flanke oder Schuss?",
-                        "Pr\xfcfe die Passkarte: Wie viele spanische P\xe4sse enden in den Halbr\xe4umen, die du vorhergesagt hast?",
-                        "Beispiel: Spaniens erstes Tor ist ein Fl\xfcgelspieler, der au\xdfen annimmt, dann der R\xfcckpass \u2014 erst Breite, dann Gefahr. Suche diese Reihenfolge.",
+                        "Positionsspiel mit Fl\u00fcgelspielern, die wirklich au\u00dfen gehen \u2014 die moderne Vorlage.",
+                        "Wie Spaniens Au\u00dfenspieler die Au\u00dfenverteidiger binden, damit die Halbr\u00e4ume aufgehen.",
+                        "Stopp vor einer Chance: Ist die n\u00e4chste Aktion R\u00fcckpass, Flanke oder Schuss?",
+                        "Pr\u00fcfe die Passkarte: Wie viele spanische P\u00e4sse enden in den Halbr\u00e4umen, die du vorhergesagt hast?",
+                        "Beispiel: Spaniens erstes Tor ist ein Fl\u00fcgelspieler, der au\u00dfen annimmt, dann der R\u00fcckpass \u2014 erst Breite, dann Gefahr. Suche diese Reihenfolge.",
                     };
                 case 3906390L:
                     return new String[] {
-                        "Ein 1:0-Finale, gewonnen durch Kontrolle: eine F\xfchrung sch\xfctzen, ohne sich einzuigeln.",
-                        "Was Spanien in den f\xfcnf Minuten nach dem Tor tut \u2014 pressen, Ball halten oder fallen lassen?",
-                        "Bei jedem Stopp: Beschleunigt das n\xe4chste Ereignis das Spiel oder bremst es?",
-                        "Pr\xfcfe die Zeitb\xe4nder: Wo h\xe4uften sich Englands Sch\xfcsse, und hat Spaniens Kontrolle sie wirklich begrenzt?",
-                        "Beispiel: Eine Ein-Tor-F\xfchrung ist ein Spielstand, kein Ergebnis \u2014 beobachte Spaniens ersten Ballbesitz nach dem Tor und benenne seine Absicht.",
+                        "Ein 1:0-Finale, gewonnen durch Kontrolle: eine F\u00fchrung sch\u00fctzen, ohne sich einzuigeln.",
+                        "Was Spanien in den f\u00fcnf Minuten nach dem Tor tut \u2014 pressen, Ball halten oder fallen lassen?",
+                        "Bei jedem Stopp: Beschleunigt das n\u00e4chste Ereignis das Spiel oder bremst es?",
+                        "Pr\u00fcfe die Zeitb\u00e4nder: Wo h\u00e4uften sich Englands Sch\u00fcsse, und hat Spaniens Kontrolle sie wirklich begrenzt?",
+                        "Beispiel: Eine Ein-Tor-F\u00fchrung ist ein Spielstand, kein Ergebnis \u2014 beobachte Spaniens ersten Ballbesitz nach dem Tor und benenne seine Absicht.",
                     };
                 case 18236L:
                     return new String[] {
-                        "Guardiolas Barcelona auf dem H\xf6hepunkt \u2014 die Referenz f\xfcr positionelle Dominanz.",
+                        "Guardiolas Barcelona auf dem H\u00f6hepunkt \u2014 die Referenz f\u00fcr positionelle Dominanz.",
                         "Wo Messi steht, wenn Barcelona aufbaut, und wen das aus der Position zieht.",
                         "Stopp vor einem Schuss: Welcher Barcelona-Spieler ist frei, und warum ist er frei?",
-                        "Pr\xfcfe das Passnetz: Ist der freie Mann, den du genannt hast, wirklich die Drehscheibe, die die Daten zeigen?",
+                        "Pr\u00fcfe das Passnetz: Ist der freie Mann, den du genannt hast, wirklich die Drehscheibe, die die Daten zeigen?",
                         "Beispiel: Die falsche Neun ist keine Position, sie ist eine Frage \u2014 frage bei jedem Stopp, wer sie beantworten muss.",
                     };
                 case 2302764L:
                     return new String[] {
                         "Istanbul: 0:3 zur Halbzeit, in sechs Minuten ausgeglichen \u2014 Spielstand als Waffe.",
-                        "Was sich an Liverpools Form und Risiko nach der Halbzeit \xe4ndert.",
+                        "Was sich an Liverpools Form und Risiko nach der Halbzeit \u00e4ndert.",
                         "Stopp vor jeder Chance in der zweiten Halbzeit: Druck, Standardsituation oder ein durch Druck erzwungener Fehler?",
-                        "Pr\xfcfe die Schuss-Zeitlinie: Wie gedr\xe4ngt war die Aufholjagd, und was hat Milan aufgeh\xf6rt zu tun?",
-                        "Beispiel: Aufholjagden sind selten eine \xc4nderung \u2014 z\xe4hle die \xc4nderungen (Form, Tempo, Risiko) vor dem ersten Anschlusstor.",
+                        "Pr\u00fcfe die Schuss-Zeitlinie: Wie gedr\u00e4ngt war die Aufholjagd, und was hat Milan aufgeh\u00f6rt zu tun?",
+                        "Beispiel: Aufholjagden sind selten eine \u00c4nderung \u2014 z\u00e4hle die \u00c4nderungen (Form, Tempo, Risiko) vor dem ersten Anschlusstor.",
                     };
                 case 18240L:
                     return new String[] {
-                        "Klopps Dortmund gegen Heynckes' Bayern: Pressing gegen Kontrolle, beide in voller St\xe4rke.",
-                        "Wann Dortmund zum Pressen springt und wann es h\xe4lt \u2014 was ist der Ausl\xf6ser?",
-                        "Stopp vor einem Ballgewinn: Wurde das Pressing durch eine schlechte Annahme, einen R\xfcckpass oder die Seitenlinie ausgel\xf6st?",
-                        "Pr\xfcfe die Pressing-Hitze: Wo hat Dortmund wirklich gewonnen, verglichen mit deiner Ausl\xf6ser-Vorhersage?",
-                        "Beispiel: Ein Pressing ist eine Falle mit Ausl\xf6ser \u2014 benenne den Ausl\xf6ser laut, bevor der Stopp endet.",
+                        "Klopps Dortmund gegen Heynckes' Bayern: Pressing gegen Kontrolle, beide in voller St\u00e4rke.",
+                        "Wann Dortmund zum Pressen springt und wann es h\u00e4lt \u2014 was ist der Ausl\u00f6ser?",
+                        "Stopp vor einem Ballgewinn: Wurde das Pressing durch eine schlechte Annahme, einen R\u00fcckpass oder die Seitenlinie ausgel\u00f6st?",
+                        "Pr\u00fcfe die Pressing-Hitze: Wo hat Dortmund wirklich gewonnen, verglichen mit deiner Ausl\u00f6ser-Vorhersage?",
+                        "Beispiel: Ein Pressing ist eine Falle mit Ausl\u00f6ser \u2014 benenne den Ausl\u00f6ser laut, bevor der Stopp endet.",
                     };
                 case 22912L:
                     return new String[] {
-                        "Ein fr\xfcher Elfmeter, dann Spielverwaltung: Wie Klopps Liverpool ein Finale schloss.",
-                        "Wie Liverpool eine F\xfchrung verteidigt, ohne Tottenham das Spiel zu geben, das es will.",
-                        "Stopp vor einer Tottenham-Chance: Hat Liverpool sie nach au\xdfen gezwungen, oder brach Tottenham durch die Mitte?",
-                        "Pr\xfcfe die Schusskarte: Waren Tottenhams Chancen die Art, die Liverpool gern zugesteht?",
-                        "Beispiel: Eine F\xfchrung verteidigen hei\xdft w\xe4hlen, welche Chancen du zul\xe4sst \u2014 beurteile die Chancen, nicht nur die Zahl.",
+                        "Ein fr\u00fcher Elfmeter, dann Spielverwaltung: Wie Klopps Liverpool ein Finale schloss.",
+                        "Wie Liverpool eine F\u00fchrung verteidigt, ohne Tottenham das Spiel zu geben, das es will.",
+                        "Stopp vor einer Tottenham-Chance: Hat Liverpool sie nach au\u00dfen gezwungen, oder brach Tottenham durch die Mitte?",
+                        "Pr\u00fcfe die Schusskarte: Waren Tottenhams Chancen die Art, die Liverpool gern zugesteht?",
+                        "Beispiel: Eine F\u00fchrung verteidigen hei\u00dft w\u00e4hlen, welche Chancen du zul\u00e4sst \u2014 beurteile die Chancen, nicht nur die Zahl.",
                     };
                 case 18244L:
                     return new String[] {
                         "Ein Finale zweier Halbzeiten: Juventus presst, Real Madrid passt sich an und zieht davon.",
-                        "Was Real Madrid nach der Halbzeit \xe4ndert \u2014 Positionen, Tempo oder Risiko?",
-                        "Stopp vor einer Chance in der zweiten Halbzeit: Kommt die Gefahr aus Flanke, R\xfcckpass oder Konter?",
-                        "Pr\xfcfe die B\xe4nder: Wann kippte die Schusszahl, und passt das zu der \xc4nderung, die du gesehen hast?",
+                        "Was Real Madrid nach der Halbzeit \u00e4ndert \u2014 Positionen, Tempo oder Risiko?",
+                        "Stopp vor einer Chance in der zweiten Halbzeit: Kommt die Gefahr aus Flanke, R\u00fcckpass oder Konter?",
+                        "Pr\u00fcfe die B\u00e4nder: Wann kippte die Schusszahl, und passt das zu der \u00c4nderung, die du gesehen hast?",
                         "Beispiel: Halbzeit-Anpassungen zeigen sich in den Daten, bevor sie auf der Anzeigetafel stehen \u2014 finde die Minute, in der das Muster wechselt.",
                     };
                 default:
