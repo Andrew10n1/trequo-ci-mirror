@@ -138,7 +138,7 @@ final class StudyReaderStage {
     /** Whole-word wrapping only: no hyphenation, balanced lines (DE breaks 0). */
     private static void wholeWords(TextView view) {
         view.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);
-        view.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_BALANCED);
+        view.setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_BALANCED);
         view.setIncludeFontPadding(true);
     }
 
