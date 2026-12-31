@@ -1,0 +1,15 @@
+# Maestro clickable census smoke: every dock destination reachable + labelled.
+# Full 59/59 census is the instrumentation audit + advanced_proof_gate.py
+# clickable-census on audit-routes.txt; this flow is the device-tier smoke.
+appId: com.pitchcraft.coach
+---
+- launchApp
+- assertVisible: "Notebook"
+- assertVisible: "Game model"
+- takeScreenshot: census-home
+- tapOn: "Notebook"
+- takeScreenshot: census-notebook
+- back
+- tapOn: "Game model"
+- assertVisible: "Principles"
+- takeScreenshot: census-model

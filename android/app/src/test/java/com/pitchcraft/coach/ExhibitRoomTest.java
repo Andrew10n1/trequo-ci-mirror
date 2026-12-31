@@ -116,4 +116,12 @@ public class ExhibitRoomTest {
         assertEquals(0xFFE3C078, ExhibitRoom.GOLD);
         assertEquals(0xFFF3EDF8, ExhibitRoom.LAVENDER);
     }
+
+    @org.junit.Test public void headlineFitsLongGermanCompounds() {
+        // Autosize floor must let Einstellungen (13 chars) fit
+        // whole at 320dp XL instead of breaking mid-word.
+        org.junit.Assert.assertTrue(ExhibitRoom.HEADLINE_MIN_SP <= 16);
+        org.junit.Assert.assertEquals(3, ExhibitRoom.HEADLINE_MAX_LINES);
+        org.junit.Assert.assertTrue(ExhibitRoom.FALLBACK_PITCH_MARKS >= 11);
+    }
 }

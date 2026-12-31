@@ -224,4 +224,14 @@ public class MotionTokensTest {
                 stdMid > 0.85f && stdMid < 0.90f);
         System.out.println("MOTION-AUDIT easing-curves=6/6");
     }
+
+    @Test public void motionMovementGate() {
+        // Visible movement both halves, settled end: pass.
+        assertTrue(MotionTokens.motionMoves(0.05f, 0.03f, 0.001f));
+        // Frozen first half (stills-only motion): fail.
+        assertTrue(!MotionTokens.motionMoves(0.001f, 0.03f, 0.001f));
+        // Never settles: fail.
+        assertTrue(!MotionTokens.motionMoves(0.05f, 0.03f, 0.02f));
+        assertEquals(3, MotionTokens.MOTION_POSES);
+    }
 }

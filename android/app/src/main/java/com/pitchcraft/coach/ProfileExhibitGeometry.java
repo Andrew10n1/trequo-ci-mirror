@@ -100,10 +100,12 @@ final class ProfileExhibitGeometry {
     }
 
     /** Plaque label lines the room must reserve: long DE next
-     *  steps wrap at 320dp/XL. Estimated at ~8dp per char at
-     *  1.0x in the plaque text size, capped at the 2 lines the
-     *  plaque shows; the full label stays the spoken text.
-     *  Pure. */
+     *  steps wrap at 320dp/XL, and a revisit next step carries
+     *  a whole track title (unbounded). Profile20: the reserve
+     *  tells the truth -- up to 4 lines reserved, the artwork
+     *  gives the height back. The old 2-line cap contradicted
+     *  the unwrapped plaque (Profile19): a 3-line DE label
+     *  grew past its reserve into the floor/dock. Pure. */
     static int plaqueLines(int labelChars, int widthDp,
             float fontScale) {
         if (labelChars <= 0 || widthDp <= 96) return 1;
@@ -111,7 +113,7 @@ final class ProfileExhibitGeometry {
         int charsPerLine = Math.max(8,
                 Math.round((widthDp - 96) / (8f * scale)));
         int lines = (labelChars + charsPerLine - 1) / charsPerLine;
-        return Math.max(1, Math.min(2, lines));
+        return Math.max(1, Math.min(4, lines));
     }
 
     /** Plaque row height for the reserved lines: 64dp floor,
@@ -184,6 +186,32 @@ final class ProfileExhibitGeometry {
         return roomDp - FRAME_TOP_DP
                 - frameHeightDp(roomDp, widthDp, fontScale)
                 - TITLE_BLOCK_DP - xlReserveDp(fontScale);
+    }
+
+    /** A bundled photograph is usable only when it decodes to
+     *  a real plate: missing (0), undecodable and stub-asset
+     *  bitmaps (mirror tier) must never hang as a framed void.
+     *  Pure. */
+    static boolean artworkUsable(int widthPx, int heightPx) {
+        return widthPx >= 64 && heightPx >= 64;
+    }
+
+    /** Fallback painting horizon: quiet upper plate, pitch
+     *  plane below. Pure. */
+    static final float PAINTING_HORIZON = 0.38f;
+
+    /** Fallback painting line-work: lavender, never gold --
+     *  gold stays spent once, on the plaque arrow. Pure. */
+    static final int PAINTING_LINE = 0xFFB896FF;
+
+    /** Fallback painting ground: the room's deep violet. Pure. */
+    static final int PAINTING_GROUND = 0xFF201438;
+
+    /** Invitation headline cap by room width: 34sp at 411dp,
+     *  30sp at 320dp so the DE invitation stays two whole
+     *  lines, never a dock-sliced third. Pure. */
+    static int invitationHeadlineSp(int widthDp) {
+        return widthDp > 0 && widthDp < 360 ? 30 : 34;
     }
 
     /** Artwork share of the room height. Pure. */

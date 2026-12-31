@@ -1,0 +1,16 @@
+# AppVeyor free OSS: unlimited public projects, 1 concurrent job, 60min cap, 1GB cache.
+# Mirror repo ONLY (stripped). Parent: GitHub OAuth signup, add trequo-ci-mirror, no card.
+image: Ubuntu2204
+environment:
+  JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
+cache:
+  - ~/.gradle/caches
+  - ~/.gradle/wrapper
+build_script:
+  - java -version
+  - cd android && ./gradlew :app:compileDebugJavaWithJavac :app:lintDebug --no-daemon
+test_script:
+  - cd android && ./gradlew :app:testDebugUnitTest -PtrequoTestForks=2 --no-daemon
+artifacts:
+  - path: android/app/build/reports
+    name: reports

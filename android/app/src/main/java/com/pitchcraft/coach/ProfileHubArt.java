@@ -23,6 +23,10 @@ import java.util.Locale;
  * invented, opening a lesson counts for nothing; no bars, no
  * legend, no gold, no slab/card, no green.
  *
+ * Profile20 (2026-12-31): the dead cockpit helpers under
+ * Progress (wrap/clip/rowCaption, EN-only, ellipsising) are
+ * deleted -- the plaque rows above never called them, only
+ * a test pinned them. Family ellipsize sites: 0.
  * Profile12 (2026-12-30): the three evidence chips under the
  * mission-map radar join the same index grammar (see
  * ProfileDeepExhibit). EvidenceIndex below replaces the boxed
@@ -147,34 +151,6 @@ final class ProfileHubArt {
     // only entry point, so a tools constructor would need invented data.
     @android.annotation.SuppressLint("ViewConstructor")
     static final class Progress extends LinearLayout {
-        static final int NAME_MAX_LINES = 3;
-
-        static android.text.StaticLayout wrap(String value,
-                android.text.TextPaint paint, int width, int maxLines) {
-            return android.text.StaticLayout.Builder
-                    .obtain(value, 0, value.length(), paint, width)
-                    .setMaxLines(maxLines)
-                    .setEllipsize(android.text.TextUtils.TruncateAt.END)
-                    .build();
-        }
-
-        static String rowName(ProfileEvidence.Track t, int index) {
-            return t.name == null || t.name.trim().isEmpty()
-                    ? "Track " + (index + 1) : t.name;
-        }
-
-        static String rowCaption(ProfileEvidence.Track t) {
-            return t.quizzed + " of " + t.lessons + " quizzed";
-        }
-
-        static String clip(String value, android.graphics.Paint paint, float maxWidth) {
-            if (paint.measureText(value) <= maxWidth) return value;
-            String ellipsis = "\u2026";
-            int end = value.length();
-            while (end > 0 && paint.measureText(value.substring(0, end) + ellipsis) > maxWidth) end--;
-            return value.substring(0, end).trim() + ellipsis;
-        }
-
         Progress(Context c, ProfileEvidence.Summary s) {
             this(c, s, false);
         }

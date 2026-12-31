@@ -117,12 +117,24 @@ final class CreateHub {
         // context; this is its door, not a second builder.
         LinearLayout door = CreateStudiosUi.plate(a, false); // gold once: hero primary above
         door.setTag("create-problem-door");
+        // Iteration 19: the problem door hangs its work --
+        // blocked lane, one open lane -- beside its wall
+        // label, the catalogue grammar of rooms 01/03.
+        LinearLayout doorHead = CreateStudiosUi.row(a);
+        doorHead.setGravity(Gravity.CENTER_VERTICAL);
+        doorHead.addView(catalogue("create-catalogue-problem",
+                "problem"));
+        LinearLayout doorCopy = a.column(a);
         TextView doorTitle = a.text(a.getString(R.string.deep_home_plan_from_problem), PremiumUi.TITLE_SP,
                 MainActivity.NAVY, true);
         doorTitle.setTypeface(EditorialUi.display(a));
+        doorTitle.setSingleLine(false);
+        doorTitle.setEllipsize(null);
+        doorTitle.setHyphenationFrequency(
+                android.text.Layout.HYPHENATION_FREQUENCY_NONE);
         doorTitle.setImportantForAccessibility(
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        door.addView(doorTitle);
+        doorCopy.addView(doorTitle);
         String brief = SignatureLoop.briefLine(
                 SignatureChips.rememberedBand(a),
                 SignatureChips.rememberedSquad(a),
@@ -131,7 +143,10 @@ final class CreateHub {
                 a.getString(R.string.create_hub_door_ready, brief));
         doorReady.setImportantForAccessibility(
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        door.addView(doorReady);
+        doorCopy.addView(doorReady);
+        doorHead.addView(doorCopy,
+                new LinearLayout.LayoutParams(0, -2, 1));
+        door.addView(doorHead);
         // Lane D de-text: the door is headline, one brief line, one pill.
         // The distinction paragraph folds behind one quiet 48dp row instead
         // of sitting as a text block between the brief and the action.
@@ -152,6 +167,7 @@ final class CreateHub {
         doorWhy.setOnClickListener(v -> {
             boolean show = doorDistinction.getVisibility() != View.VISIBLE;
             doorDistinction.setVisibility(show ? View.VISIBLE : View.GONE);
+            if (show) settleDetail(doorDistinction);
             doorWhy.setText(show ? R.string.lint_a_create_why_door_open : R.string.lint_a_create_why_door_closed);
             doorWhy.setContentDescription(show ? doorWhy.getContext().getString(R.string.cd_hide_why_this_door) : doorWhy.getContext().getString(R.string.cd_show_why_this_door));
         });
@@ -207,6 +223,72 @@ final class CreateHub {
         }
     }
 
+    /** One catalogue painting at the family size (iteration
+     *  19): problem door, week load/days, routines and the
+     *  closing plaque join rooms 01/03 -- no text-only plaque
+     *  left in the hub. Decorative, never a target; the plaque
+     *  beside it keeps its one spoken stop. */
+    private CreateBentoView.CataloguePainting catalogue(
+            String tag, String kind) {
+        return catalogue(tag, kind, null);
+    }
+
+    private CreateBentoView.CataloguePainting catalogue(
+            String tag, String kind, float[] values) {
+        CreateBentoView.CataloguePainting painting =
+                new CreateBentoView.CataloguePainting(a, kind, values);
+        painting.setTag(tag);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                PremiumUi.dp(a, CreateBentoView.CATALOGUE_W_DP),
+                PremiumUi.dp(a, CreateBentoView.CATALOGUE_H_DP));
+        lp.setMarginEnd(PremiumUi.dp(a, 16));
+        painting.setLayoutParams(lp);
+        return painting;
+    }
+
+    /** Pure: folded detail settles open in 180ms (iteration
+     *  19, search17 room grammar); closing and reduced
+     *  motion rest at once, never a dim captured frame. */
+    static long gallerySettleMs(boolean opening,
+                                boolean reducedMotion) {
+        return opening && !reducedMotion ? 180L : 0L;
+    }
+
+    /** Settle one newly opened detail plaque, forced to rest
+     *  by a posted fallback so a cancelled animator can never
+     *  leave it dim or offset. */
+    private void settleDetail(View detail) {
+        long ms = gallerySettleMs(true, TrequoTheme.reduceMotion(a));
+        detail.animate().cancel();
+        if (ms == 0L) {
+            detail.setAlpha(1f);
+            detail.setTranslationY(0f);
+            return;
+        }
+        detail.setAlpha(0.55f);
+        detail.setTranslationY(PremiumUi.dp(a, 8));
+        detail.animate().alpha(1f).translationY(0f)
+                .setDuration(ms).start();
+        detail.postDelayed(() -> {
+            detail.animate().cancel();
+            detail.setAlpha(1f);
+            detail.setTranslationY(0f);
+        }, ms + 40L);
+    }
+
+    /** Day painting kind from the builder's own focus. */
+    private static String weekKind(
+            PeriodisationWeekBuilder.Focus focus) {
+        switch (focus) {
+            case STRENGTH_DUEL: return "strength";
+            case ENDURANCE_GAME: return "endurance";
+            case SPEED_TACTICAL: return "speed";
+            case ACTIVATION: return "activation";
+            case MATCH: return "matchday";
+            default: return "recovery";
+        }
+    }
+
     /**
      * Teaching week + set-piece shelf as exhibit plaques
      * (whole-family redesign 2026-12-30). Replaces the shared
@@ -239,7 +321,22 @@ final class CreateHub {
         loadLine.setSingleLine(false);
         loadLine.setHyphenationFrequency(
                 android.text.Layout.HYPHENATION_FREQUENCY_NONE);
-        load.addView(loadLine);
+        // Iteration 19: the load plaque hangs the week's own
+        // load bars (builder day loads, peak-normalised)
+        // beside its statement -- data as a framed work,
+        // never a decorative curve or a cockpit chart.
+        int[] dayLoads = new int[w.days().size()];
+        for (int di = 0; di < dayLoads.length; di++) {
+            dayLoads[di] = w.days().get(di).loadUnits();
+        }
+        LinearLayout loadHead = CreateStudiosUi.row(a);
+        loadHead.setGravity(Gravity.CENTER_VERTICAL);
+        loadHead.addView(catalogue("create-catalogue-weekload",
+                "weekload",
+                CreateBentoView.normalizeLoadBars(dayLoads)));
+        loadHead.addView(loadLine,
+                new LinearLayout.LayoutParams(0, -2, 1));
+        load.addView(loadHead);
         // Iteration 16: load, model honesty and trade-off are
         // one plaque, not three stacked plates/captions -- the
         // week head reads as one framed statement, then the
@@ -282,7 +379,8 @@ final class CreateHub {
             // builder and thrown away, leaving code + English
             // enum + "12u" over empty room. Every field now
             // stands on the plaque, EN+DE, load in words.
-            p.addView(plaqueLine(dayIndex, code, weekFocus(d.focus()),
+            p.addView(plaqueLine(dayIndex, code, weekKind(d.focus()),
+                    weekFocus(d.focus()),
                     a.getResources().getQuantityString(R.plurals.create_week_load_units,
                             d.loadUnits(), d.loadUnits(), d.intensityCapPercent()),
                     a.getString(WEEK_CUE[dayIndex]),
@@ -308,18 +406,33 @@ final class CreateHub {
         for (SetPieceRoutines.Routine r : SetPieceRoutines.library()) {
             LinearLayout routine = CreateStudiosUi.plate(a, false);
             routine.setTag("create-routine-" + (++i));
+            // Iteration 19: each routine hangs its set-piece
+            // work -- near-post arc, edge second ball, hybrid
+            // -- beside its wall label, numeral kept in copy.
             LinearLayout head = CreateStudiosUi.row(a);
-            TextView n = CreateStudiosUi.label(a,
-                    CreateStudiosUi.numeral(i - 1), TrequoTheme.TEXT_MUTED);
-            head.addView(n, new LinearLayout.LayoutParams(
-                    PremiumUi.dp(a, 52), -2));
+            head.setGravity(Gravity.CENTER_VERTICAL);
+            String routineKind = r.id()
+                    == SetPieceRoutines.RoutineId.NEAR_POST_FLICK
+                    ? "nearpost" : r.id()
+                    == SetPieceRoutines.RoutineId.EDGE_SECOND_BALL
+                    ? "edgeball" : "hybrid";
+            head.addView(catalogue(
+                    "create-catalogue-routine-" + routineKind,
+                    routineKind));
+            LinearLayout routineCopy = a.column(a);
+            routineCopy.addView(CreateStudiosUi.label(a,
+                    CreateStudiosUi.numeral(i - 1),
+                    TrequoTheme.TEXT_MUTED));
             TextView name = a.text(routineText(r, 0), PremiumUi.TITLE_SP,
                     MainActivity.NAVY, true);
             name.setTypeface(EditorialUi.display(a));
             name.setSingleLine(false);
+            name.setEllipsize(null);
             name.setHyphenationFrequency(
                     android.text.Layout.HYPHENATION_FREQUENCY_NONE);
-            head.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
+            routineCopy.addView(name);
+            head.addView(routineCopy,
+                    new LinearLayout.LayoutParams(0, -2, 1));
             routine.addView(head);
             // Detail folds (iteration 15): cue/trigger/counter/
             // basis stand whole one tap away and in the spoken
@@ -360,15 +473,28 @@ final class CreateHub {
         // no click, gold spent once on that primary.
         LinearLayout closing = CreateStudiosUi.plate(a, false);
         closing.setTag("create-closing-plaque");
+        // Iteration 19: the closing plaque hangs the loop
+        // back to the session beside its words -- the last
+        // text-only plaque in the room joins the gallery.
+        LinearLayout closingHead = CreateStudiosUi.row(a);
+        closingHead.setGravity(Gravity.CENTER_VERTICAL);
+        closingHead.addView(catalogue("create-catalogue-closing",
+                "closing"));
+        LinearLayout closingCopy = a.column(a);
         TextView closingTitle = a.text(
                 a.getString(R.string.create_closing_title),
                 PremiumUi.TITLE_SP, MainActivity.NAVY, true);
         closingTitle.setTypeface(EditorialUi.display(a));
         closingTitle.setSingleLine(false);
         closingTitle.setEllipsize(null);
-        closing.addView(closingTitle);
-        closing.addView(CreateStudiosUi.caption(a,
+        closingTitle.setHyphenationFrequency(
+                android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+        closingCopy.addView(closingTitle);
+        closingCopy.addView(CreateStudiosUi.caption(a,
                 a.getString(R.string.create_closing_caption)));
+        closingHead.addView(closingCopy,
+                new LinearLayout.LayoutParams(0, -2, 1));
+        closing.addView(closingHead);
         closing.setContentDescription(
                 a.getString(R.string.create_closing_title) + ". "
                         + a.getString(R.string.create_closing_caption));
@@ -454,6 +580,7 @@ final class CreateHub {
                     || details.get(0).getVisibility() != View.VISIBLE;
             for (View d : details) {
                 d.setVisibility(show ? View.VISIBLE : View.GONE);
+                if (show) settleDetail(d);
             }
             row.setText(show ? hideId : showId);
             row.setContentDescription(a.getString(show ? hideId : showId));
@@ -461,14 +588,22 @@ final class CreateHub {
         return row;
     }
 
-    private View plaqueLine(int index, String code, String focus, String load,
+    private View plaqueLine(int index, String code, String kind,
+                            String focus, String load,
                             String cue, String commit, List<View> detailSink) {
-        LinearLayout row = a.column(a);
+        // Iteration 19: each day hangs its focus work beside
+        // its wall label -- duel, long game, sprint, rising
+        // arc, match centre, recovery page -- so the week
+        // reads as a gallery, not six text plaques.
+        LinearLayout row = CreateStudiosUi.row(a);
         row.setTag("create-plaque-surface");
+        row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(0, PremiumUi.dp(a, TrequoTokens.SPACE_ROW_DP),
                 0, PremiumUi.dp(a, TrequoTokens.SPACE_ROW_DP));
         row.setMinimumHeight(PremiumUi.dp(a, 56));
-        row.addView(CreateStudiosUi.label(a,
+        row.addView(catalogue("create-catalogue-week-" + index, kind));
+        LinearLayout copy = a.column(a);
+        copy.addView(CreateStudiosUi.label(a,
                 CreateStudiosUi.numeral(index) + " · " + code,
                 TrequoTheme.TEXT_MUTED));
         TextView f = a.text(focus, PremiumUi.TITLE_SP,
@@ -476,7 +611,9 @@ final class CreateHub {
         f.setTypeface(EditorialUi.display(a));
         f.setSingleLine(false);
         f.setEllipsize(null);
-        row.addView(f);
+        f.setHyphenationFrequency(
+                android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+        copy.addView(f);
         LinearLayout detail = a.column(a);
         detail.setTag("create-week-detail");
         detail.addView(CreateStudiosUi.caption(a, load));
@@ -484,7 +621,8 @@ final class CreateHub {
         detail.addView(CreateStudiosUi.caption(a, commit));
         detail.setVisibility(View.GONE);
         detailSink.add(detail);
-        row.addView(detail);
+        copy.addView(detail);
+        row.addView(copy, new LinearLayout.LayoutParams(0, -2, 1));
         row.setContentDescription(code + ". " + focus + ". " + load
                 + ". " + cue + " " + commit);
         hideChildren(row);

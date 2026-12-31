@@ -93,33 +93,19 @@ public class ProfileHubArtTest {
         assertEquals("Track 0", ProfileHubArt.Progress.rowName(s.tracks.get(0), 0));
         ProfileEvidence.Track blank = new ProfileEvidence.Track();
         assertEquals("Track 4", ProfileHubArt.Progress.rowName(blank, 3));
-        // quizzed of lessons: 6 of 10 in the first sample track, 9 of 19 in the fourth
-        assertEquals("6 of 10 quizzed", ProfileHubArt.Progress.rowCaption(s.tracks.get(0)));
-        assertEquals("9 of 19 quizzed", ProfileHubArt.Progress.rowCaption(s.tracks.get(3)));
-        // the content description keeps the full counts, including proficient and assessed practice
+        // Profile20: EN-only rowCaption deleted with the dead
+        // cockpit helpers; the spoken line keeps full counts.
         assertTrue(ProfileEvidence.trackLine(s.tracks.get(0)).contains("3 proficient or higher"));
     }
 
-    @Test public void longNameIsEllipsizedNotCut() {
-        android.graphics.Paint p = new android.graphics.Paint();
-        p.setTextSize(40f);
-        String clipped = ProfileHubArt.Progress.clip("A very long track name that cannot fit on one line", p, 200f);
-        assertTrue(clipped.endsWith("\u2026"));
-        assertTrue(p.measureText(clipped) <= 200f);
-        assertEquals("Short", ProfileHubArt.Progress.clip("Short", p, 200f));
-    }
-
-    @Test public void wholeLongNameWrapsToSeveralLinesNotOneEllipsis() {
-        android.text.TextPaint p = new android.text.TextPaint();
-        p.setTextSize(40f);
-        String name = "Football intelligence and tactical theory";
-        android.text.StaticLayout one = ProfileHubArt.Progress.wrap(name, p, 100000, ProfileHubArt.Progress.NAME_MAX_LINES);
-        android.text.StaticLayout narrow = ProfileHubArt.Progress.wrap(name, p, 400, ProfileHubArt.Progress.NAME_MAX_LINES);
-        assertEquals(1, one.getLineCount());
-        assertTrue("name must wrap onto more lines", narrow.getLineCount() >= 2);
-        assertTrue(narrow.getHeight() > one.getHeight());
-        // three lines at most, and the full text is still present when it fits within them
-        assertTrue(narrow.getLineCount() <= ProfileHubArt.Progress.NAME_MAX_LINES);
-        assertTrue(narrow.getText().toString().startsWith("Football"));
+    @Test public void profile20NoEllipsisGrammarInFamily() {
+        // Dead wrap/clip helpers deleted: long track names
+        // render whole in plaque rows (rendersLongNames*),
+        // never ellipsised to a caption; evidence line whole
+        // EN+DE.
+        assertTrue(ProfileDeepExhibit.trackLine(6, 10, 0, 0, false)
+                .contains("6 of 10 quizzed"));
+        assertTrue(ProfileDeepExhibit.trackLine(6, 10, 0, 0, true)
+                .contains("6 von 10"));
     }
 }

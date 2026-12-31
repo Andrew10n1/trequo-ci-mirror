@@ -139,6 +139,27 @@ final class MotionTokens {
     static final float PARALLAX_MID = 1.0f;
     static final float PARALLAX_BG = 0.5f;
 
+    // ---- Movement gate (2026-12-31 root-cause fix) ----
+    // Motion existed as tokens/poses but no gate proved visible
+    // movement, so stills judged "motion does not move" for ten
+    // trains. Every family entrance/transition must now pass:
+    // capture poses at t=0 / mid / end on exact head, mean abs
+    // frame diff start->mid and mid->end both above floor, end
+    // state settled (diff end->end+200ms below settle ceiling),
+    // no frame blank/void at any pose.
+    static final float MOTION_DIFF_FLOOR = 0.012f;
+    static final float MOTION_SETTLE_CEILING = 0.004f;
+    static final int MOTION_POSES = 3;
+    static final int MOTION_SETTLE_PROBE_MS = 200;
+
+    /** Pure gate verdict for captured pose diffs. */
+    static boolean motionMoves(float diffStartMid, float diffMidEnd,
+                               float diffSettle) {
+        return diffStartMid >= MOTION_DIFF_FLOOR
+                && diffMidEnd >= MOTION_DIFF_FLOOR
+                && diffSettle <= MOTION_SETTLE_CEILING;
+    }
+
     private MotionTokens() {}
 
     static float clamp01(float t) { return Math.max(0f, Math.min(1f, t)); }

@@ -121,8 +121,8 @@ final class MockHome {
     // Pinterest restraint (2026-12-26): photo IS the screen, ONE layer --
     // near-true colour (10% desat, no wash, lift 1.06), steep scrim clear
     // over subject (~0.19 at 25%H, was ~0.51), >=0.65 type band (lavender
-    // 4.5:1 over #201438), no CinematicBleed on Home. Gold = pill + current
-    // ring; poster meta lavender, titles sans. Rationale: redesign-hero.
+    // 4.5:1 over #201438), no CinematicBleed on Home. Gold once:
+    // the hero frame hairline only (redesign20).
     static final float HERO_DESAT = 0.10f, HERO_LIFT = 1.06f;
     static final float[] HOME_SCRIM_POS = {0f, .14f, .28f, .36f, .52f, .70f, .85f, 1f};
     static final float[] HOME_SCRIM_ALPHA = {.28f, .10f, .02f, .02f, .04f, .10f, .22f, .38f}; // Exhibit 2026-12-29: framed artwork clear, type sits on room floor not photo
@@ -553,10 +553,23 @@ final class MockHome {
         // invented copy, no fake kicker time) and the taller
         // block closes the hero void from below instead of
         // leaving headline and plaque floating apart.
-        String caption = lead != null && lead.title != null
+        // Redesign20: no invented topic over an empty
+        // plan; the visible caption is budgeted to the
+        // 25-word ceiling, full title spoken below.
+        boolean germanHero = AppLanguage.german(a);
+        String fullTitle = lead != null && lead.title != null
                 && !lead.title.isEmpty()
-                ? localRowTitle(a, lead)
-                : a.getString(R.string.hero_home_orbit_topic_1);
+                ? localRowTitle(a, lead) : "";
+        String plaqueLabel = fullTitle.isEmpty()
+                ? HomeExhibit.heroAbsencePlaque(germanHero,
+                        DailySession.budgetMin(
+                                new StoreKeyValue(a.store)))
+                : a.getString(R.string.lint_a_home_start_session,
+                        DailySession.budgetMin(
+                                new StoreKeyValue(a.store)));
+        String caption = HomeExhibit.heroCaption(fullTitle,
+                a.getString(R.string.hero_home_headline),
+                plaqueLabel, germanHero);
         TextView plateCaption = HomeExhibit.plateCaption(a,
                 caption, widthDp, fontScale);
         LinearLayout.LayoutParams capLp = MockUi.lp(-1, -2);
@@ -569,16 +582,15 @@ final class MockHome {
         // Hero plaque door from the one factory
         // (redesign13): hairline + top-hung plaque words,
         // no slab, no arrow, gold once on the frame.
-        // Words above fold: headline 3 + plaque ~4 + dock
-        // ~5, under 25 EN+DE, existing localised string.
+        // Redesign20: visible words <=25 by construction
+        // (heroCaption budget, dock reserved); the plaque
+        // speaks the full title and is never disabled --
+        // an empty plan opens the session room honestly.
         LinearLayout go = HomeExhibit.heroPlaque(a,
-                a.getString(R.string.lint_a_home_start_session,
-                        minutes),
-                plaqueLines,
-                a.getString(R.string.lint_a_home_start_session,
-                        minutes),
+                plaqueLabel, plaqueLines,
+                HomeExhibit.heroPlaqueCd(plaqueLabel,
+                        fullTitle),
                 start);
-        go.setEnabled(plan != null && !plan.isEmpty());
         cover.addView(block, MockUi.fl(-1, -2, Gravity.BOTTOM));
 
         // Hero world: 100% of display height (Qatar photo/cloud
@@ -599,7 +611,12 @@ final class MockHome {
                 ? heroPhoto(a, prevArt) : null;
         HeroTopicSwap.Stack stack = HeroTopicSwap.stack(a, cover, outgoing, swap);
         stack.mask.setTag("home-hero-mask");
+        // Redesign20: one named motion pose per state
+        // (settled/swap/empty) on the headline block for
+        // capture diffs; stack/mask tags kept for harness.
         stack.root.setTag("home-hero-stack");
+        block.setTag(HomeExhibit.heroPose(
+                plan != null && !plan.isEmpty(), swap));
         // Hero occupies 0..100%H full width: height is coverDp alone
         // (adding the status inset double-counted it), top margin
         // cancels the body pad so no page-ground strip sits above
@@ -627,7 +644,7 @@ final class MockHome {
         stack.root.addView(go, gp);
         // No orbit rail (owner 2026-12-27: tiny right rail, dead
         // photo): the hero is one focal crop, huge quiet headline,
-        // one gold CTA. Topic choice lives on the poster rail
+        // one plaque door. Topic choice lives on the poster rail
         // below, whole above the reserved dock band.
         a.pilot.heroSwapTopic("home", topicKey, photoName, stack, null);
 
@@ -837,7 +854,7 @@ final class MockHome {
         // (~90-97dp) -- it orphan-wrapped "MIN" or clipped at
         // the viewport edge on the sliced third card. Two short
         // lavender mono lines fit at every width, never ellipsised
-        // (gold stays on the pill + current orbit ring only)
+        // (gold once: hero frame hairline only)
         // (LargerTextScanTest CI983; full meta + title stay on
         // the TalkBack description below).
         float fontScale = a.getResources().getConfiguration().fontScale;

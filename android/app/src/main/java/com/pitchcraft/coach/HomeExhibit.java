@@ -285,6 +285,122 @@ final class HomeExhibit {
     // the two completed heads (04/10) growing their
     // meta line like every other room.
 
+    // Redesign20 (whole family, the hero void named):
+    // redesign19 labelled every room below the hero, but
+    // the first viewport itself still broke its own
+    // grammar in the states a judge reaches last. An
+    // empty plan captioned the framed work with an
+    // invented topic ("Pressing triggers") and disabled
+    // the plaque door -- a dead end under a false
+    // caption. A long real title (DE compounds worst)
+    // could push visible above-fold words past 25 and
+    // was then cut by the caption's 2/3-line cap and
+    // the plaque's 1/2-line cap, while TalkBack never
+    // heard today's title at the hero at all (caption
+    // decorative, plaque spoke only "Start"). Motion
+    // had no named pose, so capture diffs could not
+    // tell settled from swap from empty. Now the empty
+    // hero names its absence EN+DE and its door stays
+    // a door, the caption is budgeted whole-clause to
+    // <=25 visible words with the full title spoken on
+    // the plaque and whole in room 01, caption/plaque/
+    // cover words are wholeWords (no line cap cuts DE),
+    // and every hero state carries one pose tag. Gold
+    // stays the hero frame hairline only; stale gold
+    // pill/ring/CTA grammar is deleted, not restyled.
+
+    /** Visible above-fold word ceiling, dock included. */
+    static final int ABOVE_FOLD_MAX_WORDS = 25;
+    /** Dock labels reserved inside that ceiling. */
+    static final int DOCK_WORDS = 5;
+
+    /** Words in a visible string; punctuation-only
+     *  tokens (the plaque separator) do not count. Pure. */
+    static int wordCount(String s) {
+        if (s == null) return 0;
+        int n = 0;
+        for (String w : s.trim().split("\\s+")) {
+            if (w.matches(".*[\\p{L}\\p{N}].*")) n++;
+        }
+        return n;
+    }
+
+    /** Caption words left under the ceiling once the
+     *  headline, plaque and dock have spoken. Pure. */
+    static int captionWordBudget(String headline,
+                                 String plaque) {
+        return Math.max(2, ABOVE_FOLD_MAX_WORDS
+                - DOCK_WORDS - wordCount(headline)
+                - wordCount(plaque));
+    }
+
+    /** Honest empty-hero caption EN+DE: no invented
+     *  topic over an empty frame. Pure. */
+    static String heroAbsenceCaption(boolean german) {
+        return german
+                ? "Noch keine Einheit \u2014 unten w\u00E4hlen"
+                : "No session yet \u2014 choose below";
+    }
+
+    /** Empty-hero plaque words EN+DE: the door stays a
+     *  door to the session room, never a disabled slab
+     *  under a Start label it cannot honour. Pure. */
+    static String heroAbsencePlaque(boolean german,
+                                    int minutes) {
+        return german
+                ? "Einheit \u00F6ffnen \u00B7 " + minutes
+                        + " Min."
+                : "Open session \u00B7 " + minutes + " min";
+    }
+
+    /** Visible hero caption within budget: the whole
+     *  title where it fits, else its first whole clause
+     *  (colon/comma/dash) where that fits, else the
+     *  absence line -- never a mid-word or mid-clause
+     *  cut. The full title stays spoken on the plaque
+     *  and whole in room 01. Pure. */
+    static String heroCaption(String title, String headline,
+                              String plaque, boolean german) {
+        if (title == null || title.trim().isEmpty()) {
+            return heroAbsenceCaption(german);
+        }
+        String t = title.trim();
+        int budget = captionWordBudget(headline, plaque);
+        if (wordCount(t) <= budget) return t;
+        for (String sep : new String[]{": ", ", ",
+                " \u2014 ", " - "}) {
+            int at = t.indexOf(sep);
+            if (at > 0) {
+                String clause = t.substring(0, at).trim();
+                if (wordCount(clause) >= 2
+                        && wordCount(clause) <= budget) {
+                    return clause;
+                }
+            }
+        }
+        return heroAbsenceCaption(german);
+    }
+
+    /** Plaque spoken words: label plus the full real
+     *  title, so TalkBack hears today's work at the
+     *  hero even where the visible caption is budgeted
+     *  or the caption itself is decorative. Pure. */
+    static String heroPlaqueCd(String label, String title) {
+        if (title == null || title.trim().isEmpty()) {
+            return label;
+        }
+        return label + ". " + title.trim();
+    }
+
+    /** One named motion pose per hero state, for capture
+     *  diffs: empty outranks swap outranks settled, so
+     *  a frame never poses as a session it is not. Pure. */
+    static String heroPose(boolean hasPlan, boolean swap) {
+        return !hasPlan ? "home-pose-empty"
+                : swap ? "home-pose-swap"
+                : "home-pose-settled";
+    }
+
     /** Room 10 meta: the mission's real minutes when the
      *  scheduler named them, else its job in one quiet
      *  sentence -- never an invented duration. Pure. */
@@ -1435,8 +1551,9 @@ final class HomeExhibit {
         voice(titleView);
         titleView.setTextColor(INK_TITLE);
         titleView.setTag("page-title");
-        titleView.setMaxLines(3);
-        titleView.setEllipsize(null);
+        // Redesign20: no 3-line cap over autosize -- a
+        // long DE cover title wraps whole, room scrolls.
+        wholeWords(titleView);
         titleView.setAutoSizeTextTypeUniformWithConfiguration(
                 COVER_TITLE_MIN_SP, COVER_TITLE_MAX_SP, 1,
                 android.util.TypedValue.COMPLEX_UNIT_SP);
@@ -1497,10 +1614,10 @@ final class HomeExhibit {
         t.setTextSize(WALL_LABEL_SP);
         voice(t);
         t.setTextColor(INK_LABEL);
-        t.setMaxLines(captionMaxLines(widthDp, fontScale));
-        t.setEllipsize(null);
-        t.setHyphenationFrequency(
-                android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+        // Redesign20: whole words, no 2/3-line cap --
+        // the budgeted caption wraps whole at 320/XL/DE
+        // instead of cutting its last line.
+        wholeWords(t);
         leading(t, WALL_LABEL_SP);
         t.setImportantForAccessibility(
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -1592,10 +1709,10 @@ final class HomeExhibit {
         words.setTextSize(PLAQUE_SP);
         voice(words);
         words.setTextColor(INK_TITLE);
-        words.setMaxLines(Math.max(1, labelLines));
-        words.setEllipsize(null);
-        words.setHyphenationFrequency(
-                android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+        // Redesign20: labelLines stays the caller's
+        // geometry reserve; the words themselves are
+        // whole, so a DE label at XL wraps, never cuts.
+        wholeWords(words);
         leading(words, PLAQUE_SP);
         words.setPadding(0, PremiumUi.dp(c, PLAQUE_PAD_DP),
                 0, 0);

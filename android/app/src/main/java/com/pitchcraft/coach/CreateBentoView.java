@@ -594,6 +594,21 @@ final class CreateBentoView {
         return t;
     }
 
+    /** Pure: week load bars normalised to the week's own
+     *  peak (iteration 19) -- the load painting draws the
+     *  builder's real day loads, never a decorative curve.
+     *  Zero/empty weeks draw flat, never divide by zero. */
+    static float[] normalizeLoadBars(int[] loads) {
+        if (loads == null) return new float[0];
+        int peak = 0;
+        for (int load : loads) peak = Math.max(peak, load);
+        float[] out = new float[loads.length];
+        for (int i = 0; i < loads.length; i++) {
+            out[i] = peak == 0 ? 0f : loads[i] / (float) peak;
+        }
+        return out;
+    }
+
     /**
      * One catalogue work (iteration 18): a small framed native
      * painting per tool/reference door, drawn from the tool's
@@ -607,6 +622,7 @@ final class CreateBentoView {
      */
     static final class CataloguePainting extends View {
         private final String kind;
+        private final float[] values;
         private final android.graphics.Paint p =
                 new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
         private final android.graphics.Path path =
@@ -619,8 +635,14 @@ final class CreateBentoView {
         }
 
         CataloguePainting(android.content.Context c, String kind) {
+            this(c, kind, null);
+        }
+
+        CataloguePainting(android.content.Context c, String kind,
+                           float[] values) {
             super(c);
             this.kind = kind;
+            this.values = values;
             setImportantForAccessibility(
                     IMPORTANT_FOR_ACCESSIBILITY_NO);
             setClickable(false);
@@ -758,6 +780,147 @@ final class CreateBentoView {
                         c.drawLine(w * 0.34f, y, w * 0.82f, y, p);
                     }
                     disc(c, w * 0.18f, h * 0.38f, 3f * u, true, u);
+                    break;
+                }
+                case "problem": { // blocked lane, one open lane
+                    c.drawRect(l, t, r, b, p);
+                    disc(c, w * 0.30f, h * 0.50f, 4f * u, true, u);
+                    disc(c, w * 0.52f, h * 0.38f, 4f * u, false, u);
+                    disc(c, w * 0.52f, h * 0.62f, 4f * u, false, u);
+                    c.drawLine(w * 0.46f, h * 0.32f, w * 0.58f,
+                            h * 0.44f, p);
+                    c.drawLine(w * 0.58f, h * 0.32f, w * 0.46f,
+                            h * 0.44f, p);
+                    arrow(c, w * 0.34f, h * 0.66f, w * 0.80f,
+                            h * 0.78f, u);
+                    disc(c, w * 0.84f, h * 0.50f, 4f * u, false, u);
+                    break;
+                }
+                case "weekload": { // the week's real load bars
+                    c.drawLine(l, b, r, b, p);
+                    float[] bars = values == null || values.length == 0
+                            ? new float[]{0.3f, 0.8f, 0.5f, 1f,
+                                    0.4f, 0.2f} : values;
+                    float slot = (r - l) / bars.length;
+                    for (int i = 0; i < bars.length; i++) {
+                        float bh = (b - t) * Math.max(0.06f,
+                                Math.min(1f, bars[i]));
+                        c.drawRect(l + slot * i + slot * 0.18f,
+                                b - bh, l + slot * (i + 1)
+                                        - slot * 0.18f, b, p);
+                    }
+                    break;
+                }
+                case "strength": { // duel: two discs, one ball
+                    c.drawLine(w / 2f, t, w / 2f, b, p);
+                    disc(c, w * 0.36f, h * 0.50f, 7f * u, true, u);
+                    disc(c, w * 0.64f, h * 0.50f, 7f * u, false, u);
+                    disc(c, w / 2f, h * 0.50f, 3f * u, true, u);
+                    break;
+                }
+                case "endurance": { // long game: full pitch runs
+                    c.drawRect(l, t, r, b, p);
+                    c.drawLine(w / 2f, t, w / 2f, b, p);
+                    arrow(c, w * 0.18f, h * 0.72f, w * 0.82f,
+                            h * 0.72f, u);
+                    arrow(c, w * 0.82f, h * 0.36f, w * 0.18f,
+                            h * 0.36f, u);
+                    break;
+                }
+                case "speed": { // sprint lines into space
+                    for (int i = 0; i < 3; i++) {
+                        float y = h * (0.32f + 0.18f * i);
+                        c.drawLine(l, y, w * (0.52f + 0.10f * i),
+                                y, p);
+                    }
+                    arrow(c, w * 0.58f, h * 0.68f, w * 0.86f,
+                            h * 0.30f, u);
+                    disc(c, w * 0.88f, h * 0.26f, 3.5f * u,
+                            true, u);
+                    break;
+                }
+                case "activation": { // rising arc, light discs
+                    arcRect.set(l, h * 0.10f, r, h * 1.05f);
+                    c.drawArc(arcRect, 200f, 140f, false, p);
+                    disc(c, w * 0.30f, h * 0.72f, 3.5f * u,
+                            false, u);
+                    disc(c, w * 0.50f, h * 0.58f, 3.5f * u,
+                            false, u);
+                    disc(c, w * 0.70f, h * 0.72f, 3.5f * u,
+                            true, u);
+                    break;
+                }
+                case "matchday": { // centre circle, both blocks
+                    c.drawRect(l, t, r, b, p);
+                    c.drawLine(w / 2f, t, w / 2f, b, p);
+                    c.drawCircle(w / 2f, h / 2f,
+                            Math.min(w, h) * 0.18f, p);
+                    disc(c, w * 0.24f, h * 0.38f, 3.5f * u,
+                            true, u);
+                    disc(c, w * 0.24f, h * 0.62f, 3.5f * u,
+                            true, u);
+                    disc(c, w * 0.76f, h * 0.38f, 3.5f * u,
+                            false, u);
+                    disc(c, w * 0.76f, h * 0.62f, 3.5f * u,
+                            false, u);
+                    break;
+                }
+                case "recovery": { // low bars, review page
+                    c.drawRect(l, t, r, b, p);
+                    c.drawLine(w * 0.26f, t, w * 0.26f, b, p);
+                    for (int i = 1; i <= 2; i++) {
+                        float y = t + (b - t) * i / 3f;
+                        c.drawLine(w * 0.34f, y, w * 0.66f, y, p);
+                    }
+                    disc(c, w * 0.80f, h * 0.66f, 4f * u,
+                            false, u);
+                    break;
+                }
+                case "nearpost": { // corner arc to the near post
+                    c.drawRect(w * 0.55f, t, r, b, p);
+                    c.drawLine(w * 0.55f, h * 0.34f, r,
+                            h * 0.34f, p);
+                    arcRect.set(l, h * 0.06f, w * 0.92f,
+                            h * 0.94f);
+                    c.drawArc(arcRect, 300f, 80f, false, p);
+                    disc(c, w * 0.66f, h * 0.30f, 4f * u,
+                            true, u);
+                    disc(c, w * 0.18f, h * 0.82f, 3.5f * u,
+                            false, u);
+                    break;
+                }
+                case "edgeball": { // second ball at the box edge
+                    c.drawRect(w * 0.45f, t, r, b, p);
+                    c.drawLine(w * 0.45f, h * 0.30f, r,
+                            h * 0.30f, p);
+                    disc(c, w * 0.72f, h * 0.52f, 4f * u,
+                            false, u);
+                    arrow(c, w * 0.66f, h * 0.46f, w * 0.30f,
+                            h * 0.78f, u);
+                    disc(c, w * 0.24f, h * 0.82f, 4f * u,
+                            true, u);
+                    break;
+                }
+                case "hybrid": { // near-post run + edge ball
+                    c.drawRect(w * 0.50f, t, r, b, p);
+                    arcRect.set(l, h * 0.06f, w * 0.88f,
+                            h * 0.94f);
+                    c.drawArc(arcRect, 300f, 70f, false, p);
+                    disc(c, w * 0.62f, h * 0.32f, 4f * u,
+                            true, u);
+                    disc(c, w * 0.30f, h * 0.80f, 4f * u,
+                            false, u);
+                    arrow(c, w * 0.36f, h * 0.74f, w * 0.58f,
+                            h * 0.52f, u);
+                    break;
+                }
+                case "closing": { // loop back to the session
+                    arcRect.set(w * 0.22f, h * 0.14f,
+                            w * 0.78f, h * 0.86f);
+                    c.drawArc(arcRect, 40f, 300f, false, p);
+                    arrow(c, w * 0.72f, h * 0.24f, w * 0.84f,
+                            h * 0.38f, u);
+                    disc(c, w / 2f, h / 2f, 4f * u, true, u);
                     break;
                 }
                 default: { // constraint: pitch box, narrowed band

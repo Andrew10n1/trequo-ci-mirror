@@ -1,0 +1,12 @@
+# Codecov free: public unlimited uploads/users; private 250 uploads/mo 1 user. Mirror only.
+codecov:
+  require_ci_to_pass: false
+coverage:
+  status:
+    project:
+      default: {target: auto, threshold: 1%}
+    patch:
+      default: {target: auto, threshold: 1%}
+comment:
+  layout: "reach,diff,flags,tree"
+  behavior: default

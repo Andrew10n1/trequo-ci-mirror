@@ -1,0 +1,18 @@
+// Macrobenchmark + Baseline Profile source (advanced proof 2026-12-31).
+// Wiring (integrator, train72+ proof slot): create android/benchmark module
+// (com.android.test, targetProjectPath ":app"), deps
+// androidx.benchmark:benchmark-macro-junit4:1.3.4 + profileinstaller,
+// move this file in as StartupBenchmark.kt, generate baseline profile with
+// ./gradlew :app:generateBaselineProfile, gate on Perfetto trace:
+// startup median + frame jank budget enforced by
+// scripts/advanced_proof_gate.py perf-anr on the exported logcat/trace text.
+// package com.pitchcraft.benchmark
+// @RunWith(AndroidJUnit4::class)
+// class StartupBenchmark {
+//   @get:Rule val rule = MacrobenchmarkRule()
+//   @Test fun startup() = rule.measureRepeated(
+//     packageName = "com.pitchcraft.coach",
+//     metrics = listOf(StartupTimingMetric(), FrameTimingMetric()),
+//     iterations = 5, startupMode = StartupMode.COLD) {
+//     pressHome(); startActivityAndWait() }
+// }

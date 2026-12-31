@@ -29,7 +29,13 @@ import java.util.List;
  * caption honesty line, no ellipsised plaque/invitation/
  * index value, no same-colour seam void. Plates are
  * italic plaque lines, index value stands under its
- * title as a wall label, gold still once (plaque arrow). */
+ * title as a wall label, gold still once (plaque arrow).
+ * Profile20 (2026-12-31): the work hangs even when the
+ * photograph cannot -- missing/undecodable/stub artwork
+ * hangs a native violet painting in the same frame and
+ * reflection, never a framed void; the plaque reserve
+ * tells the truth for 3-4 line DE revisit labels, so
+ * the label never grows into the floor or dock. */
 final class MockProfile {
     private MockProfile() {
     }
@@ -91,18 +97,40 @@ final class MockProfile {
         float fontScale = a.getResources().getConfiguration().fontScale;
         int frameHeightDp = ProfileExhibitGeometry.frameHeightDp(
                 roomDp, widthDp, fontScale, next.length());
-        MockUi.Photo reflection = MockUi.photo(a, "club_iniesta", W)
-                .focus(0.49f, 0.38f).grade(ART_DESAT, MockUi.alpha(W.bg, 0.34f)).lift(1.02f)
-                .scrim(new int[]{MockUi.alpha(W.bg, 0.97f),
-                        MockUi.alpha(W.bg, 0.30f)},
-                        new float[]{0f, 1f});
-        MockUi.Photo ph = MockUi.photo(a, "club_iniesta", W)
-                .focus(0.49f, 0.38f).grade(ART_DESAT, MockUi.alpha(W.bg, 0.34f)).lift(1.02f)
-                .scrim(new int[]{
-                        MockUi.alpha(W.bg, 0.16f),
-                        MockUi.alpha(W.bg, 0f),
-                        MockUi.alpha(W.bg, 0.26f)},
-                        new float[]{0f, 0.4f, 1f});
+        // The work hangs even when the photograph cannot
+        // (Profile20): MockUi.Photo draws only its ground
+        // colour when the drawable is missing/undecodable,
+        // and stub assets decode to a plate-less bitmap --
+        // either way the gold frame hung a void. A usable
+        // photograph hangs as before; anything else hangs
+        // the native painting in the same frame, same tag,
+        // same reflection. Honest art, never claiming to
+        // be the photograph; no gold, no words.
+        int artRes = MockUi.photoRes(a, "club_iniesta");
+        android.graphics.Bitmap artBmp = artRes == 0 ? null
+                : MockUi.bitmap(a, artRes);
+        boolean hasArt = artBmp != null
+                && ProfileExhibitGeometry.artworkUsable(
+                        artBmp.getWidth(), artBmp.getHeight());
+        View reflection;
+        View ph;
+        if (hasArt) {
+            reflection = MockUi.photo(a, "club_iniesta", W)
+                    .focus(0.49f, 0.38f).grade(ART_DESAT, MockUi.alpha(W.bg, 0.34f)).lift(1.02f)
+                    .scrim(new int[]{MockUi.alpha(W.bg, 0.97f),
+                            MockUi.alpha(W.bg, 0.30f)},
+                            new float[]{0f, 1f});
+            ph = MockUi.photo(a, "club_iniesta", W)
+                    .focus(0.49f, 0.38f).grade(ART_DESAT, MockUi.alpha(W.bg, 0.34f)).lift(1.02f)
+                    .scrim(new int[]{
+                            MockUi.alpha(W.bg, 0.16f),
+                            MockUi.alpha(W.bg, 0f),
+                            MockUi.alpha(W.bg, 0.26f)},
+                            new float[]{0f, 0.4f, 1f});
+        } else {
+            reflection = new Painting(a);
+            ph = new Painting(a);
+        }
         ph.setTag("profile-artwork");
         // Framed work is scenery: TalkBack starts at the plate,
         // never on an unlabelled photo stop.
@@ -319,14 +347,23 @@ final class MockProfile {
         LinearLayout box = MockUi.col(a);
         box.setPadding(PremiumUi.dp(a, 24), PremiumUi.dp(a, 8), PremiumUi.dp(a, 24), PremiumUi.dp(a, 4));
         boolean german = AppLanguage.german(a);
-        TextView h = MockUi.disp(a, german ? "Ein Quiz. Erste F\u00E4higkeit." : "One quiz. First skill.", 34, W.fg);
+        TextView h = MockUi.disp(a, german ? "Ein Quiz. Erste F\u00E4higkeit." : "One quiz. First skill.",
+                ProfileExhibitGeometry.invitationHeadlineSp(
+                        HeroState.windowWidthDp(a)), W.fg);
         h.setTypeface(TrequoType.headlineUpright(a));
         h.setLetterSpacing(0f);
         heading(h);
         box.addView(h);
         // No body paragraph: honesty line below hero carries it;
         // invitation is headline + one quiet plaque door.
-        TextView go = MockUi.sans(a, german ? "Lektion starten" : "Start lesson", 15, W.fg, true);
+        // Plaque door, not a sans button row: italic plaque
+        // line with a quiet lavender arrow (gold spent once,
+        // above); spoken text stays the plain door name.
+        TextView go = EditorialUi.italic(a,
+                (german ? "Lektion starten" : "Start lesson")
+                        + " \u2192", 16, W.fg);
+        go.setContentDescription(
+                german ? "Lektion starten" : "Start lesson");
         // Quiet hairline row: gold is spent once, on the room
         // plaque arrow above; this below-fold door stays lavender.
         TrequoButtons.styleAction(go, TrequoButtons.Kind.PRIMARY,
@@ -403,6 +440,89 @@ final class MockProfile {
 
     /** Artwork desaturation: duotone violet (see geometry). Pure. */
     static final float ART_DESAT = ProfileExhibitGeometry.ART_DESAT;
+
+    /** Native fallback painting (Profile20): flat deep-violet
+     *  ground, violet pitch plane in perspective, lavender
+     *  line-work (touchlines, halfway, centre ellipse, far
+     *  box, floodlight arcs). No gold, no words, decorative
+     *  for TalkBack. Fraction geometry, so 411/320/XL/DE all
+     *  hang the same work; the reflection mount flips it. */
+    static final class Painting extends View {
+        private final android.graphics.Paint line =
+                new android.graphics.Paint(
+                        android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Paint plane =
+                new android.graphics.Paint(
+                        android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Path path =
+                new android.graphics.Path();
+        private final android.graphics.RectF oval =
+                new android.graphics.RectF();
+
+        Painting(android.content.Context c) {
+            super(c);
+            line.setStyle(android.graphics.Paint.Style.STROKE);
+            line.setColor(ProfileExhibitGeometry.PAINTING_LINE);
+            plane.setStyle(android.graphics.Paint.Style.FILL);
+            plane.setColor(MockUi.alpha(
+                    ProfileExhibitGeometry.PAINTING_LINE, 0.14f));
+            setImportantForAccessibility(
+                    IMPORTANT_FOR_ACCESSIBILITY_NO);
+        }
+
+        @Override protected void onDraw(
+                android.graphics.Canvas canvas) {
+            float w = getWidth(), h = getHeight();
+            if (w <= 0 || h <= 0) return;
+            canvas.drawColor(
+                    ProfileExhibitGeometry.PAINTING_GROUND);
+            float horizon = h
+                    * ProfileExhibitGeometry.PAINTING_HORIZON;
+            float inset = w * 0.16f;
+            // Pitch plane in perspective.
+            path.reset();
+            path.moveTo(inset, horizon);
+            path.lineTo(w - inset, horizon);
+            path.lineTo(w * 0.96f, h * 0.94f);
+            path.lineTo(w * 0.04f, h * 0.94f);
+            path.close();
+            canvas.drawPath(path, plane);
+            line.setStrokeWidth(Math.max(1.5f, w * 0.004f));
+            canvas.drawPath(path, line);
+            // Halfway line + centre ellipse.
+            float midY = horizon + (h * 0.94f - horizon) * 0.52f;
+            float midInset = inset
+                    + (w * 0.04f - inset) * 0.52f;
+            canvas.drawLine(midInset, midY, w - midInset, midY,
+                    line);
+            oval.set(w * 0.36f, midY - h * 0.055f,
+                    w * 0.64f, midY + h * 0.055f);
+            canvas.drawOval(oval, line);
+            // Far box under the horizon.
+            float boxY = horizon + (h * 0.94f - horizon) * 0.20f;
+            float boxInset = inset
+                    + (w * 0.04f - inset) * 0.20f;
+            canvas.drawLine(w * 0.34f, horizon, w * 0.30f, boxY,
+                    line);
+            canvas.drawLine(w * 0.66f, horizon, w * 0.70f, boxY,
+                    line);
+            canvas.drawLine(w * 0.30f, boxY, w * 0.70f, boxY,
+                    line);
+            // Floodlight arcs in the quiet upper plate.
+            line.setAlpha(120);
+            oval.set(w * 0.08f, h * 0.04f, w * 0.52f,
+                    horizon + h * 0.10f);
+            canvas.drawArc(oval, 200f, 110f, false, line);
+            oval.set(w * 0.48f, h * 0.04f, w * 0.92f,
+                    horizon + h * 0.10f);
+            canvas.drawArc(oval, 230f, 110f, false, line);
+            line.setAlpha(255);
+            // Touchline hint: boxInset keeps the far edge
+            // honest at narrow widths.
+            canvas.drawLine(boxInset, boxY, w - boxInset, boxY,
+                    line);
+        }
+    }
 
     /** TalkBack heading semantics where the platform has them
      *  (API 28+); older platforms keep plain traversal order. */

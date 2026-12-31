@@ -1,0 +1,20 @@
+# Maestro chain walk: notes -> principles -> game model -> Game Lab -> feedback.
+# Run on emulator/free device: maestro test tools/maestro/chain-notes-gamelab.yaml
+appId: com.pitchcraft.coach
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Notebook"
+- tapOn: "Notebook"
+- assertVisible: ".*[Nn]ote.*"
+- takeScreenshot: chain-01-notebook
+- back
+- assertVisible: "Game model"
+- tapOn: "Game model"
+- assertVisible: "Principles"
+- takeScreenshot: chain-02-model-principles
+- assertVisible: ".*Game Lab.*|.*Simulation.*|.*Stress.*"
+- takeScreenshot: chain-03-gamelab
+- back
+- assertVisible: ".*[Ff]eedback.*|.*[Dd]ebrief.*"
+- takeScreenshot: chain-04-feedback

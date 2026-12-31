@@ -698,6 +698,29 @@ class HangHardeningTest(unittest.TestCase):
         self.assertIn("default=10 * 1024 * 1024", subset)
         self.assertIn("starved by byte cap", subset)
 
+    def test_visible_motion_capture_gate(self):
+        # 2026-12-31: Sengi zeroes animation scales, so motion was
+        # invisible/unjudged. Check14 restores scale 1 in-check,
+        # frame-diff asserts, restores 0; CI re-asserts pulled PNGs.
+        def read(*parts):
+            with open(os.path.join(ROOT, *parts)) as f:
+                return f.read()
+        connected = read("android", "app", "src", "androidTest", "java",
+                         "com", "pitchcraft", "coach",
+                         "TrequoVideoInstrumentation.java")
+        self.assertIn("motionCaptureSequence", connected)
+        self.assertIn("final int total = 14;", connected)
+        self.assertIn("AUDIT-MOTION", connected)
+        for seq in ("exhibit-reveal", "board-step", "session-phase",
+                    "dock-shrink", "reduced-exhibit"):
+            self.assertIn(seq, connected)
+        gate = read("scripts", "motion_frame_diff.py")
+        self.assertIn("MIN_MID_DIFF", gate)
+        self.assertIn("MAX_REDUCED_DIFF", gate)
+        sengi = read(".github", "workflows", "trequo-sengi.yml")
+        self.assertIn("scripts/motion_frame_diff.py", sengi)
+        self.assertIn("AUDIT-MOTION", sengi)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -673,4 +673,73 @@ public class CreateExhibitRedesignTest {
                             .contains("."));
         }
     }
+
+    @Test
+    public void weekGalleryHangsEveryPlaque() {
+        // Iteration 19: no text-only plaque left in the hub --
+        // problem door, week load (real builder bars), six
+        // day focuses, three routines and the closing loop
+        // each hang a framed work beside their wall label.
+        float[] bars = CreateBentoView.normalizeLoadBars(
+                new int[]{10, 40, 20});
+        assertEquals(3, bars.length);
+        assertEquals(0.25f, bars[0], 0.001f);
+        assertEquals(1f, bars[1], 0.001f);
+        assertEquals(0.5f, bars[2], 0.001f);
+        assertEquals(0, CreateBentoView.normalizeLoadBars(
+                new int[0]).length);
+        assertEquals(0f, CreateBentoView.normalizeLoadBars(
+                new int[]{0, 0})[1], 0.001f);
+        // Motion: detail settles open only, rest otherwise.
+        assertEquals(180L, CreateHub.gallerySettleMs(true, false));
+        assertEquals(0L, CreateHub.gallerySettleMs(false, false));
+        assertEquals(0L, CreateHub.gallerySettleMs(true, true));
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("create");
+        String[] tags = {"create-catalogue-problem",
+                "create-catalogue-weekload",
+                "create-catalogue-week-0", "create-catalogue-week-1",
+                "create-catalogue-week-2", "create-catalogue-week-3",
+                "create-catalogue-week-4", "create-catalogue-week-5",
+                "create-catalogue-routine-nearpost",
+                "create-catalogue-routine-edgeball",
+                "create-catalogue-routine-hybrid",
+                "create-catalogue-closing"};
+        for (String tag : tags) {
+            View painting = a.body.findViewWithTag(tag);
+            assertTrue(tag + " present", painting != null);
+            assertTrue(tag + " decorative",
+                    painting.getImportantForAccessibility()
+                            == View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                            || painting.getImportantForAccessibility()
+                            == View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            assertTrue(tag + " not a target",
+                    !painting.isClickable() && !painting.isFocusable());
+            assertEquals(tag + " width", PremiumUi.dp(a, 84),
+                    painting.getLayoutParams().width);
+            assertEquals(tag + " height", PremiumUi.dp(a, 56),
+                    painting.getLayoutParams().height);
+        }
+        // Plaques still speak once; disclosure opens detail
+        // whole (settle forced to rest, never dim at capture).
+        View door = a.body.findViewWithTag("create-problem-door");
+        assertTrue("door present", door != null);
+        View closing = a.body.findViewWithTag(
+                "create-closing-plaque");
+        assertTrue("closing spoken",
+                String.valueOf(closing.getContentDescription())
+                        .contains("."));
+        View toggle = a.body.findViewWithTag(
+                "create-week-detail-toggle");
+        assertTrue("week toggle present", toggle != null);
+        toggle.performClick();
+        int visibleDetail = 0;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            if ("create-week-detail".equals(v.getTag())
+                    && v.getVisibility() == View.VISIBLE) {
+                visibleDetail++;
+            }
+        }
+        assertEquals("all day detail opens", 6, visibleDetail);
+    }
 }

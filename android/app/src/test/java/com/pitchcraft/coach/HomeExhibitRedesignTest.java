@@ -579,4 +579,83 @@ public class HomeExhibitRedesignTest {
         assertEquals(15, HomeExhibit.ROOM_COUNT);
         assertEquals(0, HomeExhibit.PLAQUE_RADIUS_DP);
     }
+
+    @Test public void redesign20HeroVoidNamedPins() {
+        // Word ceiling: separator tokens never count,
+        // dock reserved, budget floors at a clause.
+        assertEquals(25, HomeExhibit.ABOVE_FOLD_MAX_WORDS);
+        assertEquals(3, HomeExhibit.wordCount(
+                "See the game."));
+        assertEquals(3, HomeExhibit.wordCount(
+                "Start \u00B7 20 min"));
+        assertEquals(0, HomeExhibit.wordCount(null));
+        int budget = HomeExhibit.captionWordBudget(
+                "See the game.", "Start \u00B7 20 min");
+        assertEquals(14, budget);
+        assertTrue(3 + budget + 3
+                + HomeExhibit.DOCK_WORDS <= 25);
+        // Whole title fits whole EN+DE.
+        assertEquals("Pressing triggers",
+                HomeExhibit.heroCaption("Pressing triggers",
+                        "See the game.", "Start \u00B7 20 min",
+                        false));
+        assertEquals("Pressing-Ausl\u00F6ser erkennen",
+                HomeExhibit.heroCaption(
+                        "Pressing-Ausl\u00F6ser erkennen",
+                        "Sieh das Spiel.",
+                        "Starten \u00B7 20 Min.", true));
+        // Over budget: first whole clause, never a cut.
+        String longTitle = "Pressing triggers: when the"
+                + " full back receives facing his own goal"
+                + " under pressure from the winger";
+        assertEquals("Pressing triggers",
+                HomeExhibit.heroCaption(longTitle,
+                        "See the game.", "Start \u00B7 20 min",
+                        false));
+        // No clause fits: honest absence, EN+DE, and an
+        // empty title never invents a topic.
+        String noClause = "one two three four five six"
+                + " seven eight nine ten eleven twelve"
+                + " thirteen fourteen fifteen sixteen";
+        assertEquals(HomeExhibit.heroAbsenceCaption(false),
+                HomeExhibit.heroCaption(noClause,
+                        "See the game.", "Start \u00B7 20 min",
+                        false));
+        assertTrue(HomeExhibit.heroCaption("", "Sieh das"
+                + " Spiel.", "Starten \u00B7 20 Min.", true)
+                .startsWith("Noch keine Einheit"));
+        assertTrue(HomeExhibit.heroCaption(null,
+                "See the game.", "Start \u00B7 20 min", false)
+                .startsWith("No session yet"));
+        // Every visible caption stays inside the ceiling.
+        for (String title : new String[]{"Pressing"
+                + " triggers", longTitle, noClause, ""}) {
+            String cap = HomeExhibit.heroCaption(title,
+                    "See the game.", "Start \u00B7 20 min",
+                    false);
+            assertTrue(3 + HomeExhibit.wordCount(cap) + 3
+                    + HomeExhibit.DOCK_WORDS <= 25);
+        }
+        // Empty plaque is a door with honest words EN+DE;
+        // spoken plaque carries the full real title.
+        assertTrue(HomeExhibit.heroAbsencePlaque(false, 20)
+                .startsWith("Open session"));
+        assertTrue(HomeExhibit.heroAbsencePlaque(true, 20)
+                .contains("\u00F6ffnen"));
+        assertEquals("Start \u00B7 20 min. " + longTitle,
+                HomeExhibit.heroPlaqueCd(
+                        "Start \u00B7 20 min", longTitle));
+        assertEquals("Open session \u00B7 20 min",
+                HomeExhibit.heroPlaqueCd(
+                        "Open session \u00B7 20 min", ""));
+        // One named pose per state, empty outranks swap.
+        assertEquals("home-pose-empty",
+                HomeExhibit.heroPose(false, true));
+        assertEquals("home-pose-swap",
+                HomeExhibit.heroPose(true, true));
+        assertEquals("home-pose-settled",
+                HomeExhibit.heroPose(true, false));
+        assertEquals(15, HomeExhibit.ROOM_COUNT);
+        assertEquals(0, HomeExhibit.PLAQUE_RADIUS_DP);
+    }
 }

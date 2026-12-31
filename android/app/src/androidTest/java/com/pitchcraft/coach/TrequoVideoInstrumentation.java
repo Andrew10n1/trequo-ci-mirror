@@ -401,11 +401,98 @@ public class TrequoVideoInstrumentation extends Instrumentation {
         return union.toString();
     }
 
+
+    // --- Visible-motion capture (2026-12-31 root-cause fix) ---
+    // Sengi zeroes all animation scales before the shards, so
+    // SessionMotion's reduced-motion gate showed every end state at
+    // once: motion existed in source but no emulator frame could
+    // ever show it in progress, and stills/geometry tests cannot
+    // prove pacing. Check14 restores scale 1 inside the check only,
+    // captures frame sequences, asserts sampled mean-abs-diff
+    // (mid frame genuinely in progress, not a jump cut), restores
+    // scale 0, and captures a reduced-motion sequence that must be
+    // still. scripts/motion_frame_diff.py re-asserts the same
+    // contract on the pulled PNGs in CI.
+    private void setAnimScales(String v) throws Exception {
+        for (String k : new String[]{"window_animation_scale",
+                "transition_animation_scale", "animator_duration_scale"}) {
+            android.os.ParcelFileDescriptor fd = getUiAutomation()
+                    .executeShellCommand("settings put global " + k + " " + v);
+            if (fd != null) fd.close();
+        }
+        SystemClock.sleep(300);
+    }
+
+    private int[] sampleFrame(String name) {
+        Bitmap bmp = getUiAutomation().takeScreenshot();
+        if (bmp == null) infra("motion capture screenshot null " + name);
+        try {
+            File dir = target.getExternalFilesDir("screenshots");
+            if (dir != null) {
+                dir.mkdirs();
+                try (FileOutputStream o = new FileOutputStream(
+                        new File(dir, name + ".png"))) {
+                    bmp.compress(Bitmap.CompressFormat.PNG, 100, o);
+                } catch (Throwable ignored) { }
+            }
+            int step = 16, w = bmp.getWidth(), h = bmp.getHeight();
+            int[] px = new int[((w + step - 1) / step) * ((h + step - 1) / step)];
+            int i = 0;
+            for (int y = 0; y < h; y += step)
+                for (int x = 0; x < w; x += step) {
+                    int c = bmp.getPixel(x, y);
+                    px[i++] = (android.graphics.Color.red(c) * 3
+                            + android.graphics.Color.green(c) * 6
+                            + android.graphics.Color.blue(c)) / 10;
+                }
+            return px;
+        } finally { bmp.recycle(); }
+    }
+
+    private double frameDiff(int[] a, int[] b) {
+        if (a.length != b.length) infra("motion frame size mismatch");
+        long sum = 0;
+        for (int i = 0; i < a.length; i++) sum += Math.abs(a[i] - b[i]);
+        return (double) sum / a.length;
+    }
+
+    /** Capture 5 frames at 0/120/300/700/1200ms after trigger. */
+    private int[][] captureSeq(String seq, Runnable trigger) {
+        int[] at = {0, 120, 300, 700, 1200};
+        int[][] frames = new int[at.length][];
+        trigger.run();
+        long start = SystemClock.uptimeMillis();
+        for (int i = 0; i < at.length; i++) {
+            long wait = start + at[i] - SystemClock.uptimeMillis();
+            if (wait > 0) SystemClock.sleep(wait);
+            frames[i] = sampleFrame("motion-" + seq + "-" + at[i] + "ms");
+        }
+        return frames;
+    }
+
+    private void assertMotionSeq(String seq, int[][] f, boolean reduced) {
+        double fm = frameDiff(f[0], f[2]);
+        double ml = frameDiff(f[2], f[4]);
+        double fl = frameDiff(f[0], f[4]);
+        logFlip("AUDIT-MOTION seq=" + seq + " reduced=" + reduced
+                + " firstMid=" + fm + " midLast=" + ml + " firstLast=" + fl);
+        if (reduced) {
+            if (fm > 0.5 || ml > 0.5)
+                fail("reduced motion still moving seq=" + seq
+                        + " firstMid=" + fm + " midLast=" + ml);
+        } else {
+            if (fl < 2.0) fail("motion frozen seq=" + seq + " firstLast=" + fl);
+            if (fm < 0.5 || ml < 0.5)
+                fail("motion jump-cut (scale-0 behaviour?) seq=" + seq
+                        + " firstMid=" + fm + " midLast=" + ml);
+        }
+    }
+
     @Override public void onStart() {
         super.onStart();
         target = getTargetContext();
         final Activity[] holder = new Activity[1];
-        final int total = 13;
+        final int total = 14;
         test(1, total, "clipOpensAndReportsDuration", () -> {
             Uri uri = copyClip();
             Intent i = new Intent(target, VideoPlayerActivity.class).setData(uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -743,6 +830,54 @@ public class TrequoVideoInstrumentation extends Instrumentation {
                         + " order=" + order);
                 if (trav[0] == 0) fail("traversal route " + route + " has no focusable nodes");
                 shot(a, "audit-traversal-" + route);
+            }
+        });
+
+        // Visible motion on the emulator, frame-diff asserted (see
+        // helpers above). Runs shard1 (n>=10); scale restored to 0
+        // in finally so no other check sees animation timing.
+        test(14, total, "motionCaptureSequence", () -> {
+            Activity a = main[0];
+            if (a == null) infra("no main activity (device/process lost)");
+            java.lang.reflect.Method show = MainActivity.class
+                    .getDeclaredMethod("showPage", String.class);
+            show.setAccessible(true);
+            java.util.function.Consumer<String> go = route ->
+                    runOnMainSync(() -> {
+                        try { show.invoke(a, route); }
+                        catch (Throwable e) { throw new RuntimeException(e); }
+                    });
+            try {
+                setAnimScales("1");
+                go.accept("home"); SystemClock.sleep(1500);
+                assertMotionSeq("exhibit-reveal",
+                        captureSeq("exhibit-reveal", () -> go.accept("learn")), false);
+                SystemClock.sleep(600);
+                assertMotionSeq("board-step",
+                        captureSeq("board-step", () -> go.accept("boardpro")), false);
+                SystemClock.sleep(600);
+                assertMotionSeq("session-phase",
+                        captureSeq("session-phase", () -> go.accept("session")), false);
+                go.accept("home"); SystemClock.sleep(1500);
+                assertMotionSeq("dock-shrink", captureSeq("dock-shrink", () -> {
+                    int w = a.getWindow().getDecorView().getWidth();
+                    int h = a.getWindow().getDecorView().getHeight();
+                    long t = SystemClock.uptimeMillis();
+                    sendPointerSync(MotionEvent.obtain(t, t,
+                            MotionEvent.ACTION_DOWN, w / 2f, h * 0.75f, 0));
+                    for (int i = 1; i <= 5; i++)
+                        sendPointerSync(MotionEvent.obtain(t, t + i * 40L,
+                                MotionEvent.ACTION_MOVE, w / 2f,
+                                h * (0.75f - 0.08f * i), 0));
+                    sendPointerSync(MotionEvent.obtain(t, t + 240,
+                            MotionEvent.ACTION_UP, w / 2f, h * 0.35f, 0));
+                }), false);
+                setAnimScales("0");
+                go.accept("home"); SystemClock.sleep(900);
+                assertMotionSeq("reduced-exhibit",
+                        captureSeq("reduced-exhibit", () -> go.accept("learn")), true);
+            } finally {
+                setAnimScales("0");
             }
         });
         try { if (holder[0] != null) runOnMainSync(() -> holder[0].finish()); } catch (Throwable ignored) { }

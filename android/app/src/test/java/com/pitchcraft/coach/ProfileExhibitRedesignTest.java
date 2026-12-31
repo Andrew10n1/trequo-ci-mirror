@@ -105,6 +105,43 @@ public class ProfileExhibitRedesignTest {
         assertTrue(ProfileExhibitGeometry.INDEX_ROW_DP >= 48);
     }
 
+    @Test public void profile20WorkHangsAndReserveTellsTruth() {
+        // Framed void 0: missing/stub plates are unusable and
+        // hang the painting; a real plate hangs as photograph.
+        assertTrue(!ProfileExhibitGeometry.artworkUsable(0, 0));
+        assertTrue(!ProfileExhibitGeometry.artworkUsable(1, 1));
+        assertTrue(!ProfileExhibitGeometry.artworkUsable(63, 400));
+        assertTrue(ProfileExhibitGeometry.artworkUsable(64, 64));
+        assertTrue(ProfileExhibitGeometry.artworkUsable(800, 1000));
+        // Painting: quiet horizon, lavender line, never gold.
+        assertTrue(ProfileExhibitGeometry.PAINTING_HORIZON >= 0.34f);
+        assertTrue(ProfileExhibitGeometry.PAINTING_HORIZON <= 0.42f);
+        assertEquals(0xFFB896FF,
+                ProfileExhibitGeometry.PAINTING_LINE);
+        assertTrue(ProfileExhibitGeometry.PAINTING_LINE
+                != 0xFFE3C078);
+        assertEquals(0xFF201438,
+                ProfileExhibitGeometry.PAINTING_GROUND);
+        // DE revisit label with a whole track title: reserve
+        // grows past the old 2-line cap, artwork gives back,
+        // floor void stays bounded (dock slice 0).
+        assertEquals(3, ProfileExhibitGeometry.plaqueLines(
+                62, 320, 1.3f));
+        assertTrue(ProfileExhibitGeometry.plaqueRowDp(62, 320, 1.3f)
+                > ProfileExhibitGeometry.plaqueRowDp(38, 320, 1.3f));
+        assertTrue(ProfileExhibitGeometry.frameHeightDp(
+                592, 320, 1.3f, 62)
+                < ProfileExhibitGeometry.frameHeightDp(
+                        592, 320, 1.3f, 38));
+        assertTrue(ProfileExhibitGeometry.frameHeightDp(
+                592, 320, 1.3f, 62) >= 144);
+        // Invitation headline: narrow room steps down.
+        assertEquals(30, ProfileExhibitGeometry
+                .invitationHeadlineSp(320));
+        assertEquals(34, ProfileExhibitGeometry
+                .invitationHeadlineSp(411));
+    }
+
     @Test public void artworkDuotoneNotLoud() {
         assertTrue(ProfileExhibitGeometry.ART_DESAT >= 0.8f);
         assertTrue(ProfileExhibitGeometry.ART_DESAT <= 1f);

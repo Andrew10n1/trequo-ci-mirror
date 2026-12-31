@@ -488,4 +488,18 @@ public class HubSmokeProfileTest {
         }
         assertTrue("index values present: " + values, values >= 1);
     }
+
+    @Test public void profile20ArtworkHangsNeverVoid() {
+        // Photograph or painting, the frame always hangs a
+        // work: tag present, scenery for TalkBack (plate is
+        // the first stop), in the room.
+        MainActivity a = profile();
+        View art = a.body.findViewWithTag("profile-artwork");
+        HubSmokeSupport.nonNull("profile-artwork", art);
+        assertTrue("artwork is a TalkBack stop",
+                art.getImportantForAccessibility()
+                        == View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        HubSmokeSupport.nonNull("profile-room",
+                a.body.findViewWithTag("profile-room"));
+    }
 }
