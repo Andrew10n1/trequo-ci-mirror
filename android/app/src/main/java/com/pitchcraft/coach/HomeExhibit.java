@@ -1014,15 +1014,6 @@ final class HomeExhibit {
                 : (expanded ? "expanded" : "collapsed"));
     }
 
-    /** Plate caption lines by width/text size: two where
-     *  they hold the whole session title, three at 320dp
-     *  or XL so a long DE title is never cut. Pure. */
-    static int captionMaxLines(int widthDp, float fontScale) {
-        return (widthDp > 0 && widthDp < 360)
-                || fontScale > 1.15f
-                ? CAPTION_MAX_LINES + 1 : CAPTION_MAX_LINES;
-    }
-
     /** Load-cell width at a phone width: three equal cells
      *  inside the 20dp page edge. Pure, pinned by test. */
     static int loadCellWidthDp(int widthDp) {
