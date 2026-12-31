@@ -28,6 +28,14 @@ import org.json.JSONObject;
  * scenes. Motion: the rail fades in with the player (handled by the
  * host); the current numeral's underline draws itself — no per-frame
  * animation here, the scene animation above carries the motion.
+ *
+ * Lesson21 whole-family Exhibit redesign (scene transport, with
+ * SceneTimelineControls): numerals are 64dp exhibit targets on the
+ * room ground, current in cream and the rest muted over hairlines,
+ * gold 0 here (gold once stays on the reader way-on), whole-word
+ * wrapping only so DE scene words never break mid-word, entrance
+ * motion rises and settles to the exact rest pose. Numerals,
+ * captions, logged magnets and destinations are unchanged.
  */
 // Programmatic-only view (this app inflates no XML layouts); the required-data constructor is the
 // only entry point, so a tools constructor would need invented data.
@@ -36,6 +44,7 @@ final class SceneRail extends LinearLayout {
     interface Select { void open(int index); }
 
     static final int MAX_PER_ROW = 7;
+    static final int MIN_TARGET_DP = 64;
 
     /** Even rows: 8 scenes become 4 + 4, not 7 + 1. */
     static int perRow(int n) { int rows = (n + MAX_PER_ROW - 1) / MAX_PER_ROW; return rows <= 1 ? Math.max(1, n) : (n + rows - 1) / rows; }
@@ -72,7 +81,9 @@ final class SceneRail extends LinearLayout {
             t.setTextSize(TrequoTheme.TEXT_BODY);
             t.setTypeface(TrequoType.headlineUpright(c));
             t.setGravity(Gravity.CENTER);
-            t.setMinHeight(Math.round(56 * d));
+            t.setMinHeight(Math.round(MIN_TARGET_DP * d));
+            t.setMinimumHeight(Math.round(MIN_TARGET_DP * d));
+            SceneTimelineControls.wholeWords(t);
             t.setMinWidth(Math.round(48 * d));
             boolean on = i == current;
             // Exhibit rail (Lesson9): current scene in cream over
@@ -117,6 +128,7 @@ final class SceneRail extends LinearLayout {
             cell.addView(magnet, mp);
             cell.setContentDescription(t.getContentDescription());
             row.addView(cell, new LayoutParams(0, -2, 1f));
+            SceneTimelineControls.entrance(cell, Math.min(i, 6) * 40L);
         }
         if (row != null) for (int k = row.getChildCount(); k < perRow; k++) row.addView(new View(c), new LayoutParams(0, 1, 1f));
     }

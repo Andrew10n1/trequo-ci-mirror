@@ -266,6 +266,55 @@ public class AnalysisConfidenceTest {
         assertLabel(line, "unstable");
     }
 
+    @Test
+    public void calibrationExcludesUnusablePairsNeverClampsOrCoerces() {
+        // 1.5 / -0.2 used to clamp to 1.0 / 0.0 and score as certain
+        // forecasts; NaN / infinite pairs vanished uncounted; int
+        // outcomes 2 / -1 used to coerce to a goal. All are unusable:
+        // excluded, counted and stated EN+DE, like the JS
+        // calibrationCheck dropped count. Boundaries 0.0 / 1.0 stay.
+        AnalysisConfidence.Calibration c = AnalysisConfidence.calibration(
+                new double[]{0.9, 1.5, -0.2, Double.NaN,
+                        Double.POSITIVE_INFINITY, 0.0, 1.0},
+                new boolean[]{true, true, false, false, true, false, true}, 10);
+        assertEquals(3, c.n);
+        assertEquals(4, c.excluded);
+        // Only (0.9,1), (0.0,0), (1.0,1) score: (0.01 + 0 + 0) / 3.
+        assertEquals(0.01 / 3.0, c.brier, 1e-9);
+        assertEquals(2.0 / 3.0, c.baseRate, 1e-9);
+        String en = c.reading("Shot xG calibration", false);
+        assertTrue(en, en.contains("4 pair(s) were unusable"));
+        assertTrue(en, en.contains("never clamped to 0 or 1"));
+        String de = c.reading("Shot xG calibration", true);
+        assertTrue(de, de.contains("4 Paar(e) waren unverwertbar"));
+        assertTrue(de, de.contains("nie auf 0 oder 1 geklemmt"));
+
+        AnalysisConfidence.Calibration ints = AnalysisConfidence.calibration(
+                new double[]{0.5, 0.5, 0.5, 0.5},
+                new int[]{1, 2, -1, 0}, 10);
+        assertEquals(2, ints.n);
+        assertEquals(2, ints.excluded);
+        assertEquals(0.25, ints.brier, 1e-9);
+
+        // Nothing usable: undefined, and the reading still states why.
+        AnalysisConfidence.Calibration none = AnalysisConfidence.calibration(
+                new double[]{1.5, -0.2}, new boolean[]{true, false}, 10);
+        assertFalse(none.defined());
+        assertEquals(0, none.n);
+        assertEquals(2, none.excluded);
+        assertTrue(Double.isNaN(none.brier));
+        assertTrue(none.reading("Shot xG calibration", false)
+                .contains("2 pair(s) were unusable"));
+        assertTrue(none.reading("Shot xG calibration", true)
+                .contains("2 Paar(e) waren unverwertbar"));
+
+        // Mismatched sides score nothing and count the longer side.
+        AnalysisConfidence.Calibration mismatch = AnalysisConfidence.calibration(
+                new double[]{0.5}, new boolean[]{true, false}, 10);
+        assertFalse(mismatch.defined());
+        assertEquals(2, mismatch.excluded);
+    }
+
     // ---------------------------------------------------------- interpretation
 
     @Test

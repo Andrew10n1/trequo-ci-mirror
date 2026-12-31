@@ -145,6 +145,31 @@ public class LearnCatalogueGermanStringsTest {
             R.string.learn_catalogue_mission_credit_suffix,
             R.string.learn_catalogue_mission_saved_gone,
             R.string.learn_catalogue_mission_saved_source,
+            // German residual5: article viewer chrome + generated feed
+            // text. Pressing/Feed are German loanwords identical to EN,
+            // so they are pinned below instead of joining not-equals.
+            R.string.learn_catalogue_article_back,
+            R.string.learn_catalogue_article_open_browser,
+            R.string.learn_catalogue_article_done_reading,
+            R.string.learn_catalogue_article_cant_read,
+            R.string.learn_catalogue_feed_age_today,
+            R.string.learn_catalogue_feed_age_just_now,
+            R.string.learn_catalogue_feed_tag_build_up,
+            R.string.learn_catalogue_feed_tag_defending,
+            R.string.learn_catalogue_feed_tag_transitions,
+            R.string.learn_catalogue_feed_tag_set_pieces,
+            R.string.learn_catalogue_feed_tag_goalkeeping,
+            R.string.learn_catalogue_feed_tag_analysis,
+            R.string.learn_catalogue_feed_tag_session_design,
+            R.string.learn_catalogue_feed_tag_leadership,
+            R.string.learn_catalogue_feed_tag_youth_development,
+            R.string.learn_catalogue_feed_tag_match_management,
+            R.string.learn_catalogue_feed_tag_recruitment,
+            R.string.learn_catalogue_feed_tag_general,
+            R.string.learn_catalogue_feed_axis_observation,
+            R.string.learn_catalogue_feed_axis_interpretation,
+            R.string.learn_catalogue_feed_axis_falsification,
+            R.string.learn_catalogue_feed_axis_principle,
     };
 
     @Test public void catalogueStringsResolveInBothLanguages() {
@@ -326,5 +351,37 @@ public class LearnCatalogueGermanStringsTest {
                 .startsWith("Worked example (not from this article):"));
         assertTrue(de.getString(R.string.learn_catalogue_mission_worked_example)
                 .startsWith("Beispiel (nicht aus diesem Artikel):"));
+
+        // German residual5 article viewer + generated feed text, EN
+        // pinned byte-identical to the old hardcoded literals.
+        assertEquals("Back", en.getString(R.string.learn_catalogue_article_back));
+        assertEquals("Zur\u00fcck", de.getString(R.string.learn_catalogue_article_back));
+        assertEquals("Open in browser",
+                en.getString(R.string.learn_catalogue_article_open_browser));
+        assertEquals("Im Browser \u00f6ffnen",
+                de.getString(R.string.learn_catalogue_article_open_browser));
+        assertEquals("Done reading \u2014 extract the principle",
+                en.getString(R.string.learn_catalogue_article_done_reading));
+        assertTrue(de.getString(R.string.learn_catalogue_article_done_reading)
+                .startsWith("Fertig gelesen"));
+        assertEquals("Can\'t read this \u2014 skip, no penalty",
+                en.getString(R.string.learn_catalogue_article_cant_read));
+        assertEquals("pressing", en.getString(R.string.learn_catalogue_feed_tag_pressing));
+        assertEquals("Pressing", de.getString(R.string.learn_catalogue_feed_tag_pressing));
+        assertEquals("Feed", de.getString(R.string.learn_catalogue_feed_reason_fallback));
+        assertEquals("2h ago", en.getString(R.string.learn_catalogue_feed_age_hours, 2));
+        assertEquals("vor 2 Std.", de.getString(R.string.learn_catalogue_feed_age_hours, 2));
+        assertEquals("For your pressing work",
+                en.getString(R.string.learn_catalogue_feed_reason_for_your_work, "pressing"));
+        assertEquals("F\u00fcr deine Pressing-Arbeit",
+                de.getString(R.string.learn_catalogue_feed_reason_for_your_work, "Pressing"));
+        assertEquals("Exercises falsification \u00b7 analysis",
+                en.getString(R.string.learn_catalogue_feed_reason_exercises,
+                        "falsification", "analysis"));
+        assertEquals("Trainiert Falsifikation \u00b7 Analyse",
+                de.getString(R.string.learn_catalogue_feed_reason_exercises,
+                        "Falsifikation", "Analyse"));
+        assertTrue(de.getString(R.string.learn_catalogue_mission_open_from_list)
+                .contains("Fertig gelesen"));
     }
 }

@@ -234,8 +234,16 @@ final class MockCoach {
         final int frameHeightDp = CoachKExhibitGeometry.frameHeightDp(
                 roomDp, roomWidthDp, fontScale, themeChars,
                 questionChars, optionRowsDp, verdictReserveDp);
-        room.setPadding(PremiumUi.dp(a, 24), top + PremiumUi.dp(a, 12),
-                PremiumUi.dp(a, 24), PremiumUi.dp(a, 8));
+        // Coachk26: hero on the family measure -- 24dp
+        // wall side, row air over the head, stage gap
+        // at the foot; no hero-only literals.
+        room.setPadding(PremiumUi.dp(a,
+                        CoachKExhibitGeometry.WALL_SIDE_DP),
+                top + PremiumUi.dp(a,
+                        CoachKExhibitGeometry.ROW_AIR_DP),
+                PremiumUi.dp(a,
+                        CoachKExhibitGeometry.WALL_SIDE_DP),
+                PremiumUi.dp(a, CoachKScreen.STAGE_GAP_DP));
 
         // Head row: the room label only. The right side stays empty
         // under the shell search/TQ chrome (96dp reserve); the
@@ -265,7 +273,8 @@ final class MockCoach {
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         frame.addView(photo, MockUi.fl(-1, -1));
         LinearLayout.LayoutParams fp = MockUi.lp(-1, PremiumUi.dp(a, frameHeightDp));
-        fp.topMargin = PremiumUi.dp(a, 12);
+        fp.topMargin = PremiumUi.dp(a,
+                CoachKExhibitGeometry.ROW_AIR_DP);
         room.addView(frame, fp);
 
         final LinearLayout cardHost = MockUi.col(a);
@@ -307,7 +316,8 @@ final class MockCoach {
             counter.setTag("coach-counter");
             counter.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
             counter.setSingleLine(true);
-            counter.setPadding(PremiumUi.dp(a, 16), 0, 0, 0);
+            counter.setPadding(PremiumUi.dp(a,
+                    CoachKExhibitGeometry.ROW_INSET_DP), 0, 0, 0);
             counter.setText(heroCounter(idx[0], qs.size()));
             counter.setMinHeight(PremiumUi.dp(a,
                     CoachKExhibitGeometry.TOUCH_DP));
@@ -377,7 +387,7 @@ final class MockCoach {
 
     private static LinearLayout.LayoutParams askLp(Activity a) {
         LinearLayout.LayoutParams l = MockUi.lp(-1, PremiumUi.dp(a, ASK_ROW_DP));
-        l.topMargin = PremiumUi.dp(a, 24);
+        l.topMargin = PremiumUi.dp(a, CoachKScreen.STAGE_AIR_DP);
         return l;
     }
 
@@ -464,7 +474,10 @@ final class MockCoach {
                             HeroState.windowWidthDp(a), emptyScale),
                     MockUi.alpha(W.fg, 0.85f), false);
             programme.setTag("coach-empty-programme");
-            block.addView(programme, withTop(a, 12));
+            programme.setLineSpacing(0,
+                    CoachKExhibitGeometry.WALL_LEADING);
+            block.addView(programme, withTop(a,
+                    CoachKExhibitGeometry.ROW_AIR_DP));
             return block;
         }
         String id = s.optString("id");
@@ -493,7 +506,7 @@ final class MockCoach {
         LinearLayout panel = MockUi.col(a);
         panel.setTag("coach-options");
         LinearLayout.LayoutParams pp = MockUi.lp(-1, -2);
-        pp.topMargin = PremiumUi.dp(a, 24);
+        pp.topMargin = PremiumUi.dp(a, CoachKScreen.STAGE_AIR_DP);
         block.addView(panel, pp);
 
         final TextView defend = MockUi.sans(a,
@@ -514,6 +527,11 @@ final class MockCoach {
                         HeroState.windowWidthDp(a), fontScale),
                 MockUi.alpha(W.fg, 0.7f), false);
         fb.setTag("coach-feedback");
+        // Coachk26: the verdict is reading voice, at
+        // the passage/quote leading; the geometry
+        // reserve pays for every line of it.
+        fb.setLineSpacing(0,
+                CoachKExhibitGeometry.READING_LEADING);
         // Reserved verdict block: fixed lines + min height so
         // the room geometry is honest before and after a tap;
         // full why/cost in the live region (coachk3).
@@ -539,7 +557,17 @@ final class MockCoach {
                     : o.optString("t");
             LinearLayout row = MockUi.row(a);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(PremiumUi.dp(a, 8), PremiumUi.dp(a, 16), PremiumUi.dp(a, 4), PremiumUi.dp(a, 16));
+            // Coachk26: answer rows on the plaque
+            // measure (14 inset, 12 air both sides),
+            // lining up with entrance/room/viva rows.
+            row.setPadding(PremiumUi.dp(a,
+                            CoachKExhibitGeometry.ROW_INSET_DP),
+                    PremiumUi.dp(a,
+                            CoachKExhibitGeometry.ROW_AIR_DP),
+                    PremiumUi.dp(a,
+                            CoachKExhibitGeometry.ROW_INSET_DP),
+                    PremiumUi.dp(a,
+                            CoachKExhibitGeometry.ROW_AIR_DP));
             row.setMinimumHeight(PremiumUi.dp(a,
                     CoachKExhibitGeometry.optionRowDp(
                             labelText.length(),
@@ -549,7 +577,8 @@ final class MockCoach {
                     CoachKExhibitGeometry.steppedSp(12,
                             HeroState.windowWidthDp(a), fontScale),
                     MockUi.alpha(W.fg, 0.55f));
-            row.addView(b, MockUi.lp(PremiumUi.dp(a, 24), -2));
+            row.addView(b, MockUi.lp(PremiumUi.dp(a,
+                    CoachKExhibitGeometry.INDEX_COL_DP), -2));
             TextView label = MockUi.sans(a, labelText,
                     CoachKExhibitGeometry.steppedSp(OPTION_LABEL_SP,
                             HeroState.windowWidthDp(a), fontScale), W.fg, false);
@@ -557,6 +586,8 @@ final class MockCoach {
             // plaque, every line; the content description
             // still carries the full label for TalkBack.
             label.setEllipsize(null);
+            label.setLineSpacing(0,
+                    CoachKExhibitGeometry.WALL_LEADING);
             row.addView(label, new LinearLayout.LayoutParams(0, -2, 1f));
             final int rowIndex = i;
             row.setClickable(true);
@@ -600,9 +631,19 @@ final class MockCoach {
             rows.add(row);
             panel.addView(row, MockUi.lp(-1, -2));
         }
-        panel.addView(fb, withTop(a, 14));
+        panel.addView(fb, withTop(a,
+                CoachKExhibitGeometry.ROW_AIR_DP));
         if (onDecide != null) {
-            defend.setPadding(0, PremiumUi.dp(a, 12), 0, PremiumUi.dp(a, 4));
+            defend.setPadding(PremiumUi.dp(a,
+                            CoachKExhibitGeometry.ROW_INSET_DP),
+                    PremiumUi.dp(a,
+                            CoachKExhibitGeometry.ROW_AIR_DP),
+                    PremiumUi.dp(a,
+                            CoachKExhibitGeometry.ROW_INSET_DP),
+                    PremiumUi.dp(a,
+                            CoachKExhibitGeometry.ROW_AIR_DP));
+            defend.setLineSpacing(0,
+                    CoachKExhibitGeometry.WALL_LEADING);
             defend.setGravity(Gravity.CENTER_VERTICAL);
             defend.setMinHeight(PremiumUi.dp(a,
                     CoachKExhibitGeometry.TOUCH_DP));
@@ -615,7 +656,8 @@ final class MockCoach {
             defend.setFocusable(defendActs(false, true));
             TrequoA11y.buttonRole(defend);
             defend.setOnClickListener(v -> onDecide.run());
-            panel.addView(defend, withTop(a, 4));
+            panel.addView(defend, withTop(a,
+                    CoachKScreen.LABEL_GAP_DP));
         }
         return block;
     }
@@ -632,11 +674,21 @@ final class MockCoach {
         FrameLayout bar = new FrameLayout(a);
         bar.setTag("coach-ask-bar");
         bar.setBackground(rowGround(a, 0));
-        bar.setPadding(PremiumUi.dp(a, 2), 0, PremiumUi.dp(a, 8), 0);
+        // Coachk26: ask row on the plaque measure;
+        // its label edge lines up with the answers.
+        bar.setPadding(PremiumUi.dp(a,
+                        CoachKExhibitGeometry.ROW_INSET_DP),
+                PremiumUi.dp(a,
+                        CoachKExhibitGeometry.ROW_AIR_DP),
+                PremiumUi.dp(a,
+                        CoachKExhibitGeometry.ROW_INSET_DP),
+                PremiumUi.dp(a,
+                        CoachKExhibitGeometry.ROW_AIR_DP));
         TextView t = MockUi.sans(a, askBarLabel(german, ready),
                 CoachKExhibitGeometry.steppedSp(16, HeroState.windowWidthDp(a),
                         a.getResources().getConfiguration().fontScale),
                 MockUi.alpha(W.fg, 0.85f), false);
+        t.setLineSpacing(0, CoachKExhibitGeometry.WALL_LEADING);
         bar.addView(t, MockUi.fl(-2, -2, Gravity.CENTER_VERTICAL | Gravity.START));
         TextView arrow = MockUi.sans(a, "\u2192",
                 CoachKExhibitGeometry.steppedSp(20,

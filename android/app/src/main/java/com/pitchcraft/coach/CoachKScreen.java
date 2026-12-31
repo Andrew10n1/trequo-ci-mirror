@@ -789,8 +789,12 @@ final class CoachKScreen {
      *  and rows ended at 8 while the suggestion ended at
      *  14), entry spacing over a hung entry, and the one
      *  touch floor every field/row already stood at. */
-    static final int WALL_SIDE_DP = 24;
-    static final int ROW_INSET_DP = 14;
+    // Coachk26: one measure -- the hero rows stand on
+    // the same pins as these rooms and the viva.
+    static final int WALL_SIDE_DP =
+            CoachKExhibitGeometry.WALL_SIDE_DP;
+    static final int ROW_INSET_DP =
+            CoachKExhibitGeometry.ROW_INSET_DP;
     static final int ENTRY_TOP_DP = 16;
     // Coachk25: one 64dp hand -- every plaque row and
     // field in the rooms and the viva stands at the
@@ -817,7 +821,8 @@ final class CoachKScreen {
     static final int EXHIBIT_GAP_DP = 12;
     static final int STAGE_AIR_DP = 24;
     static final int STAGE_GAP_DP = 8;
-    static final int ROW_AIR_DP = 12;
+    static final int ROW_AIR_DP =
+            CoachKExhibitGeometry.ROW_AIR_DP;
     static final int ITEM_GAP_DP = 8;
     static final int LABEL_GAP_DP = 4;
     static final int BLOCK_TOP_DP = 8;
@@ -827,8 +832,10 @@ final class CoachKScreen {
      *  read (reply passage, remembered quote) breathe at
      *  1.45; wall paragraphs at 1.35 -- never font-default
      *  beside a set leading on the same wall. Pure pins. */
-    static final float READING_LEADING = 1.45f;
-    static final float WALL_LEADING = 1.35f;
+    static final float READING_LEADING =
+            CoachKExhibitGeometry.READING_LEADING;
+    static final float WALL_LEADING =
+            CoachKExhibitGeometry.WALL_LEADING;
 
     /** Wall paragraph at the family's wall leading. */
     private TextView wallText(TextView view) {
@@ -1128,6 +1135,9 @@ final class CoachKScreen {
 
     static EditText plaqueField(Activity a, EditText field) {
         field.setBackground(plaqueGround(a, false, false));
+        // Coachk26: typed words at the wall leading,
+        // like every other plaque voice in the family.
+        field.setLineSpacing(0, WALL_LEADING);
         field.setTextColor(TrequoTheme.TEXT);
         field.setHintTextColor(MUTED); // placeholder only
         field.setPadding(PremiumUi.dp(a, ROW_INSET_DP),
@@ -1154,6 +1164,9 @@ final class CoachKScreen {
 
     static Button plaqueButton(Activity a, Button button, boolean primary) {
         button.setBackground(plaqueGround(a, primary, false));
+        // Coachk26: a wrapped DE row breathes at the
+        // wall leading, never font-default beside it.
+        button.setLineSpacing(0, WALL_LEADING);
         // Coachk23: a resting row looks rested -- disabled
         // plaque rows take secondary ink, never live ink
         // over a dead tap.
@@ -1578,6 +1591,7 @@ final class CoachKScreen {
             TextView suggestion = EditorialUi.italic(a, "“" + context.suggestedQuestion + "”",
                     TrequoTheme.TEXT_BODY, TrequoTheme.TEXT);
             suggestion.setTag("coach-suggestion");
+            suggestion.setLineSpacing(0, WALL_LEADING);
             suggestion.setPadding(PremiumUi.dp(a, ROW_INSET_DP),
                     PremiumUi.dp(a, ROW_AIR_DP),
                     PremiumUi.dp(a, ROW_INSET_DP),

@@ -1641,7 +1641,7 @@ final class LearnHub {
             java.util.List<FeedCuration.Item> ranked = FeedCuration.rank(
                     FeedCuration.dedup(FeedCuration.fromJsonArray(items)),
                     new FeedCuration.Context(weakAxis, activeTrack),
-                    System.currentTimeMillis());
+                    System.currentTimeMillis(), feedLabels());
             LinearLayout rankedHead = a.column(a);
             rankedHead.addView(PremiumUi.kicker(a, a.getString(R.string.learn_catalogue_feed_ranked_kicker)));
             TextView rankedSub = TrequoUi.text(a, a.getString(R.string.learn_catalogue_feed_ranked_sub, ranked.size()),
@@ -1663,7 +1663,7 @@ final class LearnHub {
                 String badge = (read ? a.getString(R.string.learn_catalogue_feed_read_badge) : "") + (saved ? a.getString(R.string.learn_catalogue_feed_saved_badge) : "");
                 a.addCardButton(("cvv".equals(item.sourceId) ? "▶ " : "") + item.title,
                         badge + item.reason
-                                + (item.tags.isEmpty() ? "" : "  ·  " + LearnHubLessonText.joinTags(item.tags)),
+                                + (item.tags.isEmpty() ? "" : "  ·  " + LearnHubLessonText.joinTags(feedTagLabels(item.tags))),
                         () -> startMission(item));
                 if (!item.summary.isEmpty()) a.addDisclosure(a.body, a.getString(R.string.learn_catalogue_feed_quick_read), a.profile.clip(item.summary, 300));
                 a.addButtonExplicit(saved ? a.getString(R.string.learn_catalogue_feed_saved_remove) : a.getString(R.string.learn_catalogue_feed_save_reading_room), false, () -> {
@@ -1763,6 +1763,60 @@ final class LearnHub {
         return a.getString(R.string.learn_catalogue_mission_note_application);
     }
 
+    /* German residual5: display names for the feed's generated text.
+       Tag/axis ids stay internal (keyword matching, stored competency);
+       only what the reader sees resolves from string resources. */
+    private String feedTagLabel(String tagId) {
+        switch (tagId == null ? "" : tagId) {
+            case "pressing": return a.getString(R.string.learn_catalogue_feed_tag_pressing);
+            case "build-up": return a.getString(R.string.learn_catalogue_feed_tag_build_up);
+            case "defending": return a.getString(R.string.learn_catalogue_feed_tag_defending);
+            case "transitions": return a.getString(R.string.learn_catalogue_feed_tag_transitions);
+            case "set pieces": return a.getString(R.string.learn_catalogue_feed_tag_set_pieces);
+            case "goalkeeping": return a.getString(R.string.learn_catalogue_feed_tag_goalkeeping);
+            case "analysis": return a.getString(R.string.learn_catalogue_feed_tag_analysis);
+            case "session design": return a.getString(R.string.learn_catalogue_feed_tag_session_design);
+            case "leadership": return a.getString(R.string.learn_catalogue_feed_tag_leadership);
+            case "youth development": return a.getString(R.string.learn_catalogue_feed_tag_youth_development);
+            case "match management": return a.getString(R.string.learn_catalogue_feed_tag_match_management);
+            case "recruitment": return a.getString(R.string.learn_catalogue_feed_tag_recruitment);
+            case "general": return a.getString(R.string.learn_catalogue_feed_tag_general);
+            default: return tagId == null ? "" : tagId;
+        }
+    }
+
+    private java.util.List<String> feedTagLabels(java.util.List<String> tagIds) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (String tagId : tagIds) out.add(feedTagLabel(tagId));
+        return out;
+    }
+
+    private FeedCuration.Labels feedLabels() {
+        java.util.Map<String, String> tags = new java.util.HashMap<>();
+        for (String tagId : new String[] {"pressing", "build-up", "defending",
+                "transitions", "set pieces", "goalkeeping", "analysis",
+                "session design", "leadership", "youth development",
+                "match management", "recruitment", "general"}) {
+            tags.put(tagId, feedTagLabel(tagId));
+        }
+        java.util.Map<String, String> axes = new java.util.HashMap<>();
+        axes.put("observation", a.getString(R.string.learn_catalogue_feed_axis_observation));
+        axes.put("interpretation", a.getString(R.string.learn_catalogue_feed_axis_interpretation));
+        axes.put("falsification", a.getString(R.string.learn_catalogue_feed_axis_falsification));
+        axes.put("principle", a.getString(R.string.learn_catalogue_feed_axis_principle));
+        return new FeedCuration.Labels(
+                a.getString(R.string.learn_catalogue_feed_age_today),
+                a.getString(R.string.learn_catalogue_feed_age_just_now),
+                a.getString(R.string.learn_catalogue_feed_age_minutes),
+                a.getString(R.string.learn_catalogue_feed_age_hours),
+                a.getString(R.string.learn_catalogue_feed_age_days),
+                a.getString(R.string.learn_catalogue_feed_reason_for_your_work),
+                a.getString(R.string.learn_catalogue_feed_reason_exercises),
+                a.getString(R.string.learn_catalogue_feed_reason_fallback),
+                AppLanguage.german(a) ? Locale.GERMAN : Locale.UK,
+                tags, axes);
+    }
+
     private void startMission(final FeedCuration.Item item) {
         KeyValueStore kv = new StoreKeyValue(a.store);
         int stage = ArticleMission.stageFor(ArticleMission.completedCount(kv));
@@ -1772,7 +1826,7 @@ final class LearnHub {
         a.addCallout(missionStageName(stage).toUpperCase(java.util.Locale.ROOT),
                 item.title + "\n" + item.reason
                         + (item.tags.isEmpty() ? "" : "\n" + a.getString(
-                                R.string.learn_catalogue_mission_competency, item.tags.get(0))));
+                                R.string.learn_catalogue_mission_competency, feedTagLabel(item.tags.get(0)))));
         if (!item.summary.isEmpty()) a.addText(a.profile.clip(item.summary, 300));
         if (stage == ArticleMission.STAGE_GUIDED) {
             a.addDisclosure(a.body, a.getString(R.string.learn_catalogue_mission_worked_title),
@@ -1805,7 +1859,7 @@ final class LearnHub {
                             + "\n" + a.getString(R.string.learn_catalogue_mission_your_prediction,
                                     ArticleMission.str(pending, "prediction"))
                             + "\n" + a.getString(R.string.learn_catalogue_mission_competency,
-                                    ArticleMission.str(pending, "competency")));
+                                    feedTagLabel(ArticleMission.str(pending, "competency"))));
             if (stage == ArticleMission.STAGE_GUIDED) {
                 a.addDisclosure(a.body, a.getString(R.string.learn_catalogue_mission_worked_title),
                         a.getString(R.string.learn_catalogue_mission_worked_example));
@@ -1839,11 +1893,12 @@ final class LearnHub {
                     msg.append("\n• ").append(missionRubricNote(noteKey));
                 }
                 msg.append(a.getString(R.string.learn_catalogue_mission_filed,
-                        ArticleMission.str(filed, "competency")));
+                        feedTagLabel(ArticleMission.str(filed, "competency"))));
                 feedback.setText(msg.toString());
                 a.addDisclosure(a.body, a.getString(R.string.learn_catalogue_mission_coachk_title),
                         ArticleMission.coachKPrompt(
                                 a.getString(R.string.learn_catalogue_mission_coachk_prompt),
+                                feedTagLabel(ArticleMission.str(pending, "competency")),
                                 pending, ex, ap));
                 a.addButtonExplicit(a.getString(R.string.learn_catalogue_mission_back_feed_button), false, () -> renderFeed(false));
             });
@@ -1862,7 +1917,7 @@ final class LearnHub {
             a.addSectionTitle(a.getString(R.string.learn_catalogue_mission_resurface_title));
             a.addText(a.getString(R.string.learn_catalogue_mission_resurface_question,
                     ArticleMission.str(due, "title"),
-                    ArticleMission.str(due, "competency")));
+                    feedTagLabel(ArticleMission.str(due, "competency"))));
             final EditText recall = a.edit(a.getString(R.string.learn_catalogue_mission_recall_hint));
             recall.setMinLines(2);
             a.body.addView(recall);
@@ -1883,7 +1938,7 @@ final class LearnHub {
             for (int i = evidence.length() - 1; i >= 0 && i >= evidence.length() - 5; i--) {
                 JSONObject e = evidence.optJSONObject(i);
                 if (e == null) continue;
-                sb.append("• ").append(ArticleMission.str(e, "competency"))
+                sb.append("• ").append(feedTagLabel(ArticleMission.str(e, "competency")))
                   .append(" — ").append(ArticleMission.str(e, "extraction"))
                   .append(a.getString(R.string.learn_catalogue_mission_evidence_rubric,
                           e.optInt("rubricTotal", 0)));

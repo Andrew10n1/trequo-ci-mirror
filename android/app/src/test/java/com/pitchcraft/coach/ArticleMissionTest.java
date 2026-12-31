@@ -112,9 +112,10 @@ public class ArticleMissionTest {
                 "Challenge my article extraction. Article: \"%1$s\" (competency: %2$s). "
                         + "I have not given you the article text — judge only my reasoning.\n"
                         + "My prediction was: %3$s\nThe principle in my words: %4$s\n"
-                        + "How I would apply it: %5$s",
+                        + "How I would apply it: %5$s", "pressing",
                 ArticleMission.pending(store), "my extraction", "my application");
         assertTrue(prompt.contains("my extraction"));
+        assertTrue(prompt.contains("(competency: pressing)"));
         assertTrue(prompt.contains("judge only my reasoning"));
         assertFalse(prompt.contains("Feed summary only."));
     }

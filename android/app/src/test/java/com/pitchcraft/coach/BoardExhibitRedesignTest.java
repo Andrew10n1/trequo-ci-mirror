@@ -838,14 +838,15 @@ public class BoardExhibitRedesignTest {
                             || phaseFade.getVisibility()
                                     != View.VISIBLE);
         }
-        // Step to the middle: both directions live, plain
-        // spoken names; then to the start: Previous and
-        // Restart read dead with their reasons.
+        // Step to the middle: both directions live and
+        // name their destination phase (board26); then
+        // to the start: Previous and Restart read dead
+        // with their reasons.
         prev.performClick();
         assertEquals(1, board.activePhase());
         assertTrue("prev live mid-sequence", prev.isEnabled());
         assertTrue("next live mid-sequence", next.isEnabled());
-        assertEquals("Previous phase",
+        assertEquals("Previous phase, Phase 1 of 3",
                 String.valueOf(prev.getContentDescription()));
         prev.performClick();
         assertEquals(0, board.activePhase());
@@ -1441,6 +1442,66 @@ public class BoardExhibitRedesignTest {
                                 .toString()
                                 .contains("ausgew"));
         board.stopPlayback();
+    }
+
+    @Test public void phaseDoorwaysNameDestination() {
+        // Board26: caption/kicker/strip name the pose
+        // on the wall (board24/25), but the controls
+        // that leave or edit it spoke only a direction
+        // or a bare count. Previous/Next/Restart name
+        // their destination phase (coach name included),
+        // + Phase names the phase it creates, and the
+        // boundary reasons still close the name.
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("board");
+        PitchBoardView board = null;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            if (v instanceof PitchBoardView) {
+                board = (PitchBoardView) v;
+            }
+        }
+        HubSmokeSupport.nonNull("board", board);
+        while (board.phaseCount() < 3) {
+            HubSmokeSupport.nonNull("add phase",
+                    findText(a, "+ Phase")).performClick();
+        }
+        // Adding phases lands on the last one; name it
+        // so Next must speak the coach name, not only
+        // the count.
+        assertEquals(2, board.activePhase());
+        board.renamePhase("Pressing trap");
+        TextView prev = HubSmokeSupport.nonNull("prev",
+                findText(a, "Previous phase"));
+        TextView next = HubSmokeSupport.nonNull("next",
+                findText(a, "Next phase"));
+        TextView restart = HubSmokeSupport.nonNull("restart",
+                findText(a, "Restart"));
+        TextView add = HubSmokeSupport.nonNull("add",
+                findText(a, "+ Phase"));
+        assertEquals("Previous phase, Phase 2 of 3",
+                String.valueOf(prev.getContentDescription()));
+        assertTrue("next dead names reason, no destination",
+                String.valueOf(next.getContentDescription())
+                        .endsWith(", last phase"));
+        assertTrue("restart names first phase",
+                String.valueOf(restart.getContentDescription())
+                        .endsWith(", Phase 1 of 3"));
+        assertTrue("add names the phase it creates",
+                String.valueOf(add.getContentDescription())
+                        .endsWith(", Phase 4 of 4"));
+        // Step back: Next now names the named phase it
+        // returns to; gold stays off every doorway.
+        prev.performClick();
+        assertEquals(1, board.activePhase());
+        TextView nextBack = HubSmokeSupport.nonNull("next",
+                findText(a, "Next phase"));
+        assertEquals("Next phase, Phase 3 of 3"
+                        + " \u00b7 Pressing trap",
+                String.valueOf(
+                        nextBack.getContentDescription()));
+        assertNotEquals("doorway never gold",
+                PremiumUi.MARK_GOLD,
+                nextBack.getCurrentTextColor());
     }
 
     private static java.util.List<TextView> phaseCells(

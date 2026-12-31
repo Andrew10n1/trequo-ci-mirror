@@ -42,7 +42,18 @@ class TalkBackWalkP1ProofTest(unittest.TestCase):
                   # probe preserves before any retoggle.
                   "public android.app.UiAutomation getUiAutomation()",
                   "preboundProbe","via=am-prebound",
-                  "AUDIT-TALKBACK-PREBOUND where=onStart"):
+                  "AUDIT-TALKBACK-PREBOUND where=onStart",
+                  # Redfix86: Pixel Launcher ANR was the active
+                  # window through traversal prep, motion and
+                  # chain TalkBack (focusable=3 ANR nodes), and
+                  # the dock-shrink injected swipe targeted that
+                  # system window -> injection uid failure. The
+                  # sweep must run before each of those checks
+                  # and immediately before the injected swipe.
+                  'clearSystemDialogs("traversal-prep")',
+                  'clearSystemDialogs("motion")',
+                  'clearSystemDialogs("motion-dock")',
+                  'clearSystemDialogs("chain-talkback")'):
             self.assertIn(m, src)
         sh = read("scripts/talkback-emulator.sh")
         for m in ("enabled_accessibility_services","com.google.android.marvin.talkback",
@@ -74,4 +85,18 @@ class TalkBackWalkP1ProofTest(unittest.TestCase):
         # Bound parse must not count the Enabled line: the
         # terminator rule clears b before the match rule.
         self.assertIn("Enabled services:", pre)
+        # Redfix86: unlabelled chip rails are not focus stops.
+        # A fitting HorizontalScrollView is not scrollable, so
+        # focusWalk's pure-scroll exemption cannot save it
+        # (train86 modelstudio). Every chip/card rail factory
+        # must drop input focus like RoutePills/pageScroll.
+        for rel in ("android/app/src/main/java/com/pitchcraft/coach/ProToolUi.java",
+                    "android/app/src/main/java/com/pitchcraft/coach/EditorialUi.java",
+                    "android/app/src/main/java/com/pitchcraft/coach/SignatureChips.java",
+                    "android/app/src/main/java/com/pitchcraft/coach/ReviewUi.java",
+                    "android/app/src/main/java/com/pitchcraft/coach/StudyLogScreen.java"):
+            rail = read(rel)
+            self.assertIn("HorizontalScrollView", rail)
+            self.assertIn("setFocusable(false)", rail, rel)
+            self.assertIn("setFocusableInTouchMode(false)", rail, rel)
 if __name__ == "__main__": unittest.main()

@@ -657,6 +657,11 @@ final class EditorialUi {
     static HorizontalScrollView rail(Context context) {
         HorizontalScrollView scroll = new HorizontalScrollView(context);
         scroll.setHorizontalScrollBarEnabled(false);
+        // Not a focus stop (redfix86): unlabelled rail, cards are
+        // the stops; a fitting rail is not scrollable and would
+        // fail the TalkBack walk as unlabelled focusable.
+        scroll.setFocusable(false);
+        scroll.setFocusableInTouchMode(false);
         scroll.setClipToPadding(false);
         scroll.setPadding(0, 0, PremiumUi.dp(context, 20), 0);
         return scroll;

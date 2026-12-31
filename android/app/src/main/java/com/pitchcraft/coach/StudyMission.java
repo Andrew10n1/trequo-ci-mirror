@@ -111,10 +111,72 @@ final class StudyMission {
                     : (authoredNote == null ? "" : authoredNote.trim());
         }
 
-        String revealLabel() {
-            return REVEAL_LINKED_DATA.equals(revealKind())
+        String revealLabel() { return revealLabel(false); }
+
+        // matchlab25: display words only. Stored id, title,
+        // codes, evidence and grading values never change
+        // with language; caller/clip source text is labelled
+        // untranslated in DE instead of implied translated.
+        String revealLabel(boolean german) {
+            if (!german) return REVEAL_LINKED_DATA.equals(revealKind())
                     ? "What the linked data says happened next"
                     : "Authored coaching note — not a claim about this video";
+            return REVEAL_LINKED_DATA.equals(revealKind())
+                    ? "Was die verknüpften Daten als Nächstes zeigen"
+                    : "Verfasste Trainernotiz — keine Aussage zu diesem Video";
+        }
+
+        String displayTitle(boolean german) {
+            if (!german) return title;
+            if ("rest-defence".equals(id)) return "Ihre Restverteidigung verfolgen";
+            if ("Study mission".equals(title)) return "Studienmission";
+            return title;
+        }
+
+        String displayPurpose(boolean german) {
+            if (german && "rest-defence".equals(id)) {
+                return "Sage voraus, was geschieht, wenn der Außenverteidiger "
+                        + "einrückt: Wer deckt den Raum, den er verlässt, und was "
+                        + "bricht zuerst, wenn der Ball verloren geht?";
+            }
+            return purpose;
+        }
+
+        String displayModelAnswer(boolean german) {
+            if (!german) return modelAnswer;
+            if ("rest-defence".equals(id)) {
+                return "Modell: Phase = in Ballbesitz, Auslöser = Außenverteidiger "
+                        + "rückt ein, Ergebnis = Neuaufbau / Ball halten, wenn der "
+                        + "freie Mann hält; geht der Ball ohne Deckung verloren, "
+                        + "kodiere Defensivumschalten und nenne, wer restverteidigt hat.";
+            }
+            if (id != null && id.startsWith("seed-")) {
+                return "Modell: Nenne zuerst die Phase, dann den Auslöser, den du "
+                        + "gesehen hast, dann ob deine Vorhersage die nächsten "
+                        + "fünf Sekunden überstanden hat.";
+            }
+            return modelAnswer;
+        }
+
+        String displayRevealText(boolean german) {
+            if (!german || REVEAL_LINKED_DATA.equals(revealKind())) {
+                return revealText();
+            }
+            if ("rest-defence".equals(id)) {
+                return "Prüfe die beiden Innenverteidiger und den defensiven "
+                        + "Mittelfeldspieler: Eine gute Restverteidigung hält einen "
+                        + "freien Mann hinter dem Ball und schließt die ferne Seite. "
+                        + "Sind beide Außenverteidiger vor dem Ball ohne Deckung, "
+                        + "greift der Konter den Raum an, den sie verlassen haben — "
+                        + "das ist der Moment zum Kodieren.";
+            }
+            if (id != null && id.startsWith("seed-")) {
+                return "Aus der Zweckzeile des Clips verfasst. Keine Ereignisdaten "
+                        + "sind mit diesem Videomoment verknüpft; vergleiche deine "
+                        + "Vorhersage mit dem, was du beim Fortsetzen wirklich siehst "
+                        + "— die Notiz sagt nicht, was geschehen ist.";
+            }
+            return revealText();
         }
     }
 
@@ -174,10 +236,22 @@ final class StudyMission {
         return STAGE_GUIDED;
     }
 
-    static String stageLabel(String stage) {
-        if (STAGE_UNAIDED.equals(stage)) return "Stage 3 · Unaided";
-        if (STAGE_TRY.equals(stage)) return "Stage 2 · Try your own";
-        return "Stage 1 · Guided";
+    static String stageLabel(String stage) { return stageLabel(stage, false); }
+
+    static String stageLabel(String stage, boolean german) {
+        if (!german) {
+            if (STAGE_UNAIDED.equals(stage)) return "Stage 3 · Unaided";
+            if (STAGE_TRY.equals(stage)) return "Stage 2 · Try your own";
+            return "Stage 1 · Guided";
+        }
+        if (STAGE_UNAIDED.equals(stage)) return "Stufe 3 · Allein";
+        if (STAGE_TRY.equals(stage)) return "Stufe 2 · Selbst versuchen";
+        return "Stufe 1 · Geführt";
+    }
+
+    /** DE-only honesty caption for caller/clip/linked source lines. */
+    static String sourceCaption(boolean german) {
+        return german ? "Quellentext in Originalsprache, nicht übersetzt." : "";
     }
 
     /**
@@ -185,6 +259,19 @@ final class StudyMission {
      * the mission's phase, try asks it short, unaided asks only for a prediction.
      */
     static String promptFor(Mission mission, String stage) {
+        return promptFor(mission, stage, false);
+    }
+
+    static String promptFor(Mission mission, String stage, boolean german) {
+        if (german) {
+            if (STAGE_UNAIDED.equals(stage)) {
+                return "Sage voraus, was als Nächstes geschieht, dann kodiere es.";
+            }
+            if (STAGE_TRY.equals(stage)) {
+                return "Beobachte die Form, sage voraus und kodiere den Moment.";
+            }
+            return "Beobachte Phase und Auslöser. Sage voraus, bevor du fortsetzt.";
+        }
         if (STAGE_UNAIDED.equals(stage)) return "Predict what happens next, then code it.";
         String question = ClipGuided.guidedQuestion(mission == null ? "" : mission.phase);
         if (STAGE_TRY.equals(stage)) {
@@ -288,7 +375,12 @@ final class StudyMission {
     }
 
     /** Rubric line for the reveal: the ClipGuided challenge line for the coded phase. */
-    static String rubricLine(String phaseCode) {
+    static String rubricLine(String phaseCode) { return rubricLine(phaseCode, false); }
+
+    static String rubricLine(String phaseCode, boolean german) {
+        if (german) {
+            return "Bewertung: Nenne Phase, Auslöser und was sich danach verändert hat.";
+        }
         ClipGuided.Challenge c = null;
         if (ClipGuided.PHASE_DEFENSIVE_TRANSITION.equals(phaseCode)
                 || ClipGuided.PHASE_OUT_OF_POSSESSION.equals(phaseCode)) {
@@ -378,25 +470,56 @@ final class StudyMission {
 
     /** Competency tag per coded phase — reading the game, in the phase's own terms. */
     static String competencyFor(String phaseCode) {
-        if (ClipGuided.PHASE_SET_PIECE.equals(phaseCode)) return "Set-piece reading";
+        return competencyFor(phaseCode, false);
+    }
+
+    /** Display form; evidence storage keeps the EN tag above. */
+    static String competencyFor(String phaseCode, boolean german) {
+        if (ClipGuided.PHASE_SET_PIECE.equals(phaseCode)) {
+            return german ? "Standardsituationen lesen" : "Set-piece reading";
+        }
         if (ClipGuided.PHASE_ATTACKING_TRANSITION.equals(phaseCode)
                 || ClipGuided.PHASE_DEFENSIVE_TRANSITION.equals(phaseCode)) {
-            return "Transition reading";
+            return german ? "Umschaltmomente lesen" : "Transition reading";
         }
-        if (ClipGuided.PHASE_OUT_OF_POSSESSION.equals(phaseCode)) return "Defensive reading";
-        return "Reading the game";
+        if (ClipGuided.PHASE_OUT_OF_POSSESSION.equals(phaseCode)) {
+            return german ? "Defensiv lesen" : "Defensive reading";
+        }
+        return german ? "Spiel lesen" : "Reading the game";
+    }
+
+    /** Stored EN competency tag in display words; storage unchanged. */
+    static String competencyLabel(String stored, boolean german) {
+        if (!german || stored == null) return stored == null ? "" : stored;
+        switch (stored) {
+            case "Set-piece reading": return "Standardsituationen lesen";
+            case "Transition reading": return "Umschaltmomente lesen";
+            case "Defensive reading": return "Defensiv lesen";
+            case "Reading the game": return "Spiel lesen";
+            default: return stored;
+        }
     }
 
     /** Latest evidence as a one-line proof for the profile, "" when none is filed. */
     static String latestProofLine(KeyValueStore store) {
+        return latestProofLine(store, false);
+    }
+
+    static String latestProofLine(KeyValueStore store, boolean german) {
         List<JSONObject> all = evidence(store);
         if (all.isEmpty()) return "";
         JSONObject o = all.get(all.size() - 1);
         String title = str(o, "title");
-        String competency = str(o, "competency");
-        return (title.isEmpty() ? "Study mission" : title)
+        String competency = competencyLabel(str(o, "competency"), german);
+        if (german && "Track their rest defence".equals(title)) {
+            title = "Ihre Restverteidigung verfolgen";
+        }
+        if (german && "Study mission".equals(title)) title = "Studienmission";
+        return (title.isEmpty() ? (german ? "Studienmission" : "Study mission") : title)
                 + (competency.isEmpty() ? "" : " · " + competency)
-                + " · " + all.size() + (all.size() == 1 ? " coded moment" : " coded moments");
+                + " · " + all.size() + (german
+                        ? (all.size() == 1 ? " kodierter Moment" : " kodierte Momente")
+                        : (all.size() == 1 ? " coded moment" : " coded moments"));
     }
 
     static long latestEvidenceAt(KeyValueStore store) {
@@ -439,6 +562,16 @@ final class StudyMission {
     }
 
     static String dailySlotLabel(KeyValueStore store, String dateString) {
+        return dailySlotLabel(store, dateString, false);
+    }
+
+    static String dailySlotLabel(KeyValueStore store, String dateString,
+                                 boolean german) {
+        if (german) {
+            return missionDueToday(store, dateString)
+                    ? "Studienmission · Profispiel voraussagen und kodieren"
+                    : "Studienmission heute abgeschlossen";
+        }
         return missionDueToday(store, dateString)
                 ? "Study mission · predict and code a pro match"
                 : "Study mission done today";

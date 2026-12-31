@@ -23,6 +23,33 @@ public class FeedCurationTest {
 
     private static final long NOW = 1797076800000L; // 12 Dec 2026, 12:00 UTC
 
+    // German residual5: generated feed text takes caller-supplied labels;
+    // EN labels reproduce the old hardcoded wording byte-identical.
+    private static FeedCuration.Labels enLabels() {
+        java.util.Map<String, String> tags = new java.util.HashMap<>();
+        for (String id : new String[] {"pressing", "build-up", "defending",
+                "transitions", "set pieces", "goalkeeping", "analysis",
+                "session design", "leadership", "youth development",
+                "match management", "recruitment", "general"}) tags.put(id, id);
+        java.util.Map<String, String> axes = new java.util.HashMap<>();
+        for (String id : new String[] {"observation", "interpretation",
+                "falsification", "principle"}) axes.put(id, id);
+        return new FeedCuration.Labels("today", "just now", "%1$dm ago",
+                "%1$dh ago", "%1$dd ago", "For your %1$s work",
+                "Exercises %1$s \u00b7 %2$s", "Feed", java.util.Locale.UK, tags, axes);
+    }
+
+    private static FeedCuration.Labels deLabels() {
+        java.util.Map<String, String> tags = new java.util.HashMap<>();
+        tags.put("pressing", "Pressing");
+        tags.put("analysis", "Analyse");
+        java.util.Map<String, String> axes = new java.util.HashMap<>();
+        axes.put("falsification", "Falsifikation");
+        return new FeedCuration.Labels("heute", "gerade eben", "vor %1$d Min.",
+                "vor %1$d Std.", "vor %1$d T.", "F\u00fcr deine %1$s-Arbeit",
+                "Trainiert %1$s \u00b7 %2$s", "Feed", java.util.Locale.GERMAN, tags, axes);
+    }
+
     private static FeedCuration.Item item(String title, String link, String sourceId,
                                           String summary, long dateMs) {
         List<String> tags = FeedCuration.tagsFor(title, summary);
@@ -43,10 +70,10 @@ public class FeedCurationTest {
     }
 
     @Test public void ageLabelsAreHonest() {
-        assertEquals("just now", FeedCuration.ageLabel(NOW - 60000, NOW));
-        assertEquals("2h ago", FeedCuration.ageLabel(NOW - 2 * 3600000L, NOW));
-        assertEquals("3d ago", FeedCuration.ageLabel(NOW - 3 * 86400000L, NOW));
-        assertEquals("", FeedCuration.ageLabel(0, NOW));
+        assertEquals("just now", FeedCuration.ageLabel(NOW - 60000, NOW, enLabels()));
+        assertEquals("2h ago", FeedCuration.ageLabel(NOW - 2 * 3600000L, NOW, enLabels()));
+        assertEquals("3d ago", FeedCuration.ageLabel(NOW - 3 * 86400000L, NOW, enLabels()));
+        assertEquals("", FeedCuration.ageLabel(0, NOW, enLabels()));
     }
 
     @Test public void tagsComeFromLiteralKeywords() {
@@ -97,7 +124,7 @@ public class FeedCurationTest {
                 "who moves where", NOW - 3600000L);
         List<FeedCuration.Item> ranked = FeedCuration.rank(
                 Arrays.asList(gossip, pressing),
-                new FeedCuration.Context("principle", "pressing track"), NOW);
+                new FeedCuration.Context("principle", "pressing track"), NOW, enLabels());
         assertEquals(pressing.title, ranked.get(0).title);
         assertTrue(ranked.get(0).reason.contains("For your pressing work"));
         assertTrue(ranked.get(0).reason.contains("2h ago"));
@@ -108,7 +135,7 @@ public class FeedCurationTest {
     @Test public void rankWithoutContextClaimsNoMatch() {
         FeedCuration.Item a = item("Pressing traps", "https://x.example/a", "cv", "", NOW);
         List<FeedCuration.Item> ranked = FeedCuration.rank(
-                Arrays.asList(a), FeedCuration.Context.none(), NOW);
+                Arrays.asList(a), FeedCuration.Context.none(), NOW, enLabels());
         assertFalse(ranked.get(0).reason.contains("For your"));
         assertFalse(ranked.get(0).reason.contains("Exercises"));
     }
@@ -117,8 +144,22 @@ public class FeedCurationTest {
         FeedCuration.Item a = item("Opposition analysis with data",
                 "https://x.example/a", "gdn", "expected goals", NOW);
         List<FeedCuration.Item> ranked = FeedCuration.rank(
-                Arrays.asList(a), new FeedCuration.Context("falsification", ""), NOW);
+                Arrays.asList(a), new FeedCuration.Context("falsification", ""), NOW, enLabels());
         assertTrue(ranked.get(0).reason.contains("Exercises falsification"));
+    }
+
+
+    @Test public void germanLabelsGenerateGermanReasonAndAge() {
+        assertEquals("gerade eben", FeedCuration.ageLabel(NOW - 60000, NOW, deLabels()));
+        assertEquals("vor 2 Std.", FeedCuration.ageLabel(NOW - 2 * 3600000L, NOW, deLabels()));
+        FeedCuration.Item a = item("Opposition analysis with data",
+                "https://x.example/a", "gdn", "expected goals", NOW - 3600000L);
+        List<FeedCuration.Item> ranked = FeedCuration.rank(
+                Arrays.asList(a), new FeedCuration.Context("falsification", ""),
+                NOW, deLabels());
+        assertTrue(ranked.get(0).reason.contains("Trainiert Falsifikation"));
+        assertTrue(ranked.get(0).reason.contains("Analyse"));
+        assertFalse(ranked.get(0).reason.contains("Exercises"));
     }
 
     @Test public void jsonBridgeGuardsJsonNull() throws Exception {

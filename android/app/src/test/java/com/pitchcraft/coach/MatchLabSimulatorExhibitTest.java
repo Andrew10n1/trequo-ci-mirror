@@ -1612,4 +1612,61 @@ public class MatchLabSimulatorExhibitTest {
                 room.getMeasuredHeight() > 0);
         assertPlaqueGrammar(room, "overlay-below-pitch-320xl-de");
     }
+
+    @Test public void studyVideoMissionWordsWhole() {
+        // matchlab25: study-video mission room DE whole
+        // below the player, chain/uncertainty/capability
+        // above figures, gold nowhere added, stored coded
+        // values unchanged in both languages.
+        for (boolean german : new boolean[]{false, true}) {
+            Context c = RuntimeEnvironment.getApplication();
+            LinearLayout room = MatchLabExhibit.plaque(c);
+            room.addView(MatchLabExhibit.chainStrip(c, german));
+            room.addView(MatchLabExhibit.uncertaintyPlaque(c, german, null));
+            room.addView(MatchLabExhibit.capabilityPlaque(c, german));
+            StudyMission.Mission m = StudyMission.defaultMission(0);
+            room.addView(MatchLabExhibit.dataRow(c,
+                    StudyMission.stageLabel(
+                            StudyMission.STAGE_GUIDED, german),
+                    m.displayTitle(german)));
+            assertPlaqueGrammar(room, "study-video-mission-chain");
+            String prompt = StudyMission.promptFor(m,
+                    StudyMission.STAGE_GUIDED, german);
+            assertTrue("prompt <=25 words",
+                    prompt.trim().split("\\s+").length <= 25);
+            if (german) {
+                assertTrue("DE reveal honest",
+                        m.revealLabel(true).contains("keine Aussage"));
+                assertTrue("DE rubric whole",
+                        StudyMission.rubricLine("", true)
+                                .contains("Bewertung"));
+            } else {
+                assertEquals("Track their rest defence",
+                        m.displayTitle(false));
+            }
+        }
+        assertEquals("Chance created", StudyMission.OUTCOMES[0]);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp", fontScale = 2.0f)
+    public void studyVideoMissionSurvives320XlDe() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout room = MatchLabExhibit.plaque(c);
+        room.addView(MatchLabExhibit.chainStrip(c, true));
+        room.addView(MatchLabExhibit.uncertaintyPlaque(c, true, null));
+        room.addView(MatchLabExhibit.capabilityPlaque(c, true));
+        StudyMission.Mission m = StudyMission.defaultMission(0);
+        room.addView(MatchLabExhibit.dataRow(c,
+                m.displayTitle(true), m.displayPurpose(true)));
+        room.measure(View.MeasureSpec.makeMeasureSpec(
+                        Math.round(320 * c.getResources()
+                                .getDisplayMetrics().density),
+                        View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0,
+                        View.MeasureSpec.UNSPECIFIED));
+        assertTrue("320XL DE study-video mission room has height",
+                room.getMeasuredHeight() > 0);
+        assertPlaqueGrammar(room, "study-video-mission-320xl-de");
+    }
 }

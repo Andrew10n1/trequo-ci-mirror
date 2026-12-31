@@ -178,6 +178,10 @@ final class ReviewUi {
     static HorizontalScrollView chipRow(Activity a, LinearLayout parent, String[] labels, int selected, java.util.function.IntConsumer onPick) {
         HorizontalScrollView hs = new HorizontalScrollView(a);
         hs.setHorizontalScrollBarEnabled(false);
+        // Not a focus stop (redfix86): unlabelled rail, chips are
+        // the stops (see ProToolUi.hscroll).
+        hs.setFocusable(false);
+        hs.setFocusableInTouchMode(false);
         LinearLayout row = new LinearLayout(a);
         row.setOrientation(LinearLayout.HORIZONTAL);
         Button sel = null;

@@ -140,4 +140,43 @@ public class StudyMissionTest {
         assertTrue(StudyMission.fileCoachKChallenge(store, challenge));
         assertEquals(challenge, StudyMission.pendingCoachKChallenge(store));
     }
+
+    @Test public void germanDisplayWordsWholeStoredValuesUnchanged() {
+        // matchlab25: DE whole mission display, EN byte-
+        // identical, stored codes/competency stay EN.
+        StudyMission.Mission m = StudyMission.defaultMission(0);
+        assertEquals("Stage 1 \u00b7 Guided",
+                StudyMission.stageLabel(StudyMission.STAGE_GUIDED, false));
+        assertTrue(StudyMission.stageLabel(
+                StudyMission.STAGE_GUIDED, true).contains("Gef\u00fchrt"));
+        assertTrue(StudyMission.promptFor(m,
+                StudyMission.STAGE_UNAIDED, true).contains("Sage voraus"));
+        assertEquals("Predict what happens next, then code it.",
+                StudyMission.promptFor(m, StudyMission.STAGE_UNAIDED, false));
+        assertTrue(m.displayTitle(true).contains("Restverteidigung"));
+        assertEquals(m.title, m.displayTitle(false));
+        assertTrue(m.displayPurpose(true).contains("Au\u00dfenverteidiger"));
+        assertTrue(m.displayModelAnswer(true).contains("Modell:"));
+        assertTrue(m.displayRevealText(true).contains("Innenverteidiger"));
+        assertTrue(m.revealLabel(true).contains("keine Aussage"));
+        assertTrue(m.revealLabel(false).contains("not a claim"));
+        assertTrue(StudyMission.rubricLine("", true).contains("Bewertung"));
+        assertTrue(StudyMission.sourceCaption(false).isEmpty());
+        assertTrue(StudyMission.sourceCaption(true)
+                .contains("Originalsprache"));
+        KeyValueStore store = mapStore();
+        StudyMission.Run run = new StudyMission.Run(m, 0);
+        run.phaseCode = StudyMission.PHASES[2];
+        run.prediction = StudyMission.OUTCOMES[0];
+        assertTrue(StudyMission.fileEvidence(
+                store, "abc123XYZ_-", m, run, 1_700_000_000_000L));
+        assertTrue(StudyMission.latestProofLine(store, false)
+                .contains("Transition reading"));
+        assertTrue(StudyMission.latestProofLine(store, true)
+                .contains("Umschaltmomente lesen"));
+        assertTrue(StudyMission.latestProofLine(store, true)
+                .contains("1 kodierter Moment"));
+        assertEquals("Transition reading",
+                StudyMission.competencyFor(run.phaseCode));
+    }
 }

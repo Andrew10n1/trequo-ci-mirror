@@ -162,10 +162,12 @@ final class ArticleMission {
         The article body is not included (the app never had it). */
     /** Template args: %1$s title, %2$s competency, %3$s prediction,
         %4$s extraction, %5$s application (strings_learn_catalogue.xml). */
-    static String coachKPrompt(String template, JSONObject mission,
+    static String coachKPrompt(String template, String competencyLabel, JSONObject mission,
                                String extraction, String application) {
         String title = mission == null ? "" : str(mission, "title");
-        String competency = mission == null ? "general" : str(mission, "competency");
+        // Display label supplied by the caller: the stored competency is an
+        // internal tag id and must not leak into the localised prompt raw.
+        String competency = nz(competencyLabel);
         return String.format(Locale.ROOT, nz(template), title, competency,
                 mission == null ? "" : str(mission, "prediction"),
                 nz(extraction).trim(), nz(application).trim());

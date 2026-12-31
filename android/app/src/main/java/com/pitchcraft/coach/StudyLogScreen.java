@@ -133,6 +133,10 @@ final class StudyLogScreen {
     private void paintChips() {
         HorizontalScrollView scroll = new HorizontalScrollView(a);
         scroll.setHorizontalScrollBarEnabled(false);
+        // Not a focus stop (redfix86): unlabelled rail, chips are
+        // the stops (see ProToolUi.hscroll).
+        scroll.setFocusable(false);
+        scroll.setFocusableInTouchMode(false);
         chipRow = column(a);
         chipRow.setOrientation(LinearLayout.HORIZONTAL);
         scroll.addView(chipRow);

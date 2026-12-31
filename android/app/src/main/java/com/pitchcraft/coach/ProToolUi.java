@@ -185,6 +185,16 @@ final class ProToolUi {
     static HorizontalScrollView hscroll(Context c, View content) {
         HorizontalScrollView h = new HorizontalScrollView(c);
         h.setHorizontalScrollBarEnabled(false);
+        // Not a TalkBack/keyboard stop (redfix86): the rail is
+        // unlabelled and its chips are the stops. When the chips
+        // fit the width the container is not scrollable, so the
+        // focusWalk pure-scroll exemption does not apply and it
+        // failed as unlabelled focusable (train86 modelstudio
+        // HorizontalScrollView bounds=Rect(53, 259 - 1027, 385)).
+        // Same rule as RoutePills and the shell pageScroll;
+        // touch scroll and a11y scroll actions are unaffected.
+        h.setFocusable(false);
+        h.setFocusableInTouchMode(false);
         h.addView(content);
         return h;
     }

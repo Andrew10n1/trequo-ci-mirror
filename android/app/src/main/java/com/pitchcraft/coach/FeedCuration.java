@@ -67,6 +67,41 @@ final class FeedCuration {
         static Context none() { return new Context("", ""); }
     }
 
+    /** Display labels for every generated string (age, reason line, tag and
+        weak-axis names), supplied by the caller from string resources so a
+        Deutsch reader never meets silent English under the translated feed.
+        Tag/axis ids stay internal (matching, stored competency); only their
+        display names are localised. Templates use %1$s/%1$d format args. */
+    static final class Labels {
+        final String today, justNow, minutesAgo, hoursAgo, daysAgo;
+        final String forYourWork, exercises, feedFallback;
+        final java.util.Locale dateLocale;
+        final Map<String, String> tagNames, axisNames;
+
+        Labels(String today, String justNow, String minutesAgo, String hoursAgo,
+               String daysAgo, String forYourWork, String exercises, String feedFallback,
+               java.util.Locale dateLocale,
+               Map<String, String> tagNames, Map<String, String> axisNames) {
+            this.today = nz(today); this.justNow = nz(justNow);
+            this.minutesAgo = nz(minutesAgo); this.hoursAgo = nz(hoursAgo);
+            this.daysAgo = nz(daysAgo); this.forYourWork = nz(forYourWork);
+            this.exercises = nz(exercises); this.feedFallback = nz(feedFallback);
+            this.dateLocale = dateLocale == null ? Locale.UK : dateLocale;
+            this.tagNames = tagNames == null ? Collections.<String, String>emptyMap() : tagNames;
+            this.axisNames = axisNames == null ? Collections.<String, String>emptyMap() : axisNames;
+        }
+
+        String tag(String id) {
+            String name = tagNames.get(nz(id));
+            return name == null ? nz(id) : name;
+        }
+
+        String axis(String id) {
+            String name = axisNames.get(nz(id));
+            return name == null ? nz(id) : name;
+        }
+    }
+
     private static String nz(String s) { return s == null ? "" : s; }
 
     // ---- dates -----------------------------------------------------------------------
@@ -105,18 +140,18 @@ final class FeedCuration {
     }
 
     /** "just now" / "2h ago" / "3d ago" / "12 Dec" style age, or "" when undated. */
-    static String ageLabel(long dateMs, long nowMs) {
+    static String ageLabel(long dateMs, long nowMs, Labels labels) {
         if (dateMs <= 0) return "";
         long diff = nowMs - dateMs;
-        if (diff < 0) return "today";           // feed clock slightly ahead; don't claim future
+        if (diff < 0) return labels.today;           // feed clock slightly ahead; don't claim future
         long minutes = diff / 60000L;
-        if (minutes < 2) return "just now";
-        if (minutes < 60) return minutes + "m ago";
+        if (minutes < 2) return labels.justNow;
+        if (minutes < 60) return String.format(Locale.ROOT, labels.minutesAgo, minutes);
         long hours = minutes / 60;
-        if (hours < 24) return hours + "h ago";
+        if (hours < 24) return String.format(Locale.ROOT, labels.hoursAgo, hours);
         long days = hours / 24;
-        if (days < 7) return days + "d ago";
-        return new SimpleDateFormat("d MMM", Locale.UK).format(new java.util.Date(dateMs));
+        if (days < 7) return String.format(Locale.ROOT, labels.daysAgo, days);
+        return new SimpleDateFormat("d MMM", labels.dateLocale).format(new java.util.Date(dateMs));
     }
 
     // ---- topic -> competency tags -----------------------------------------------------
@@ -246,7 +281,7 @@ final class FeedCuration {
      * + active-track keyword/tag match (12). Ties break newest first, then title.
      * Fills {@link Item#score} and {@link Item#reason}; returns a new sorted list.
      */
-    static List<Item> rank(List<Item> items, Context ctx, long nowMs) {
+    static List<Item> rank(List<Item> items, Context ctx, long nowMs, Labels labels) {
         List<Item> out = new ArrayList<>();
         if (items != null) out.addAll(items);
         Context context = ctx == null ? Context.none() : ctx;
@@ -266,7 +301,7 @@ final class FeedCuration {
                     + (weakMatch.isEmpty() ? 0 : 12)
                     + (trackMatch.isEmpty() ? 0 : 12);
             item.score = score;
-            item.reason = reasonLine(item, weakMatch, trackMatch, context, nowMs);
+            item.reason = reasonLine(item, weakMatch, trackMatch, context, nowMs, labels);
         }
         Collections.sort(out, new Comparator<Item>() {
             @Override public int compare(Item x, Item y) {
@@ -303,18 +338,19 @@ final class FeedCuration {
 
     /** Explainable reason: only claims matches that actually scored. Always ends with
         source + age so provenance is visible even with no learner context. */
-    static String reasonLine(Item item, String weakMatch, String trackMatch, Context ctx, long nowMs) {
+    static String reasonLine(Item item, String weakMatch, String trackMatch, Context ctx, long nowMs, Labels labels) {
         StringBuilder sb = new StringBuilder();
         if (!nz(trackMatch).isEmpty()) {
-            sb.append("For your ").append(trackMatch).append(" work");
+            sb.append(String.format(Locale.ROOT, labels.forYourWork, labels.tag(trackMatch)));
         } else if (!nz(weakMatch).isEmpty()) {
-            sb.append("Exercises ").append(ctx.weakAxis).append(" · ").append(weakMatch);
+            sb.append(String.format(Locale.ROOT, labels.exercises,
+                    labels.axis(ctx.weakAxis), labels.tag(weakMatch)));
         } else if (!item.tags.isEmpty()) {
-            sb.append(item.tags.get(0));
+            sb.append(labels.tag(item.tags.get(0)));
         }
         if (sb.length() > 0) sb.append(" · ");
-        sb.append(item.source.isEmpty() ? "Feed" : item.source);
-        String age = ageLabel(item.dateMs, nowMs);
+        sb.append(item.source.isEmpty() ? labels.feedFallback : item.source);
+        String age = ageLabel(item.dateMs, nowMs, labels);
         if (!age.isEmpty()) sb.append(" · ").append(age);
         return sb.toString();
     }

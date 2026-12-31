@@ -577,6 +577,16 @@ final class TacticalBoardScreen {
     private void renamePhase() {
         EditText name = a.edit(a.getString(R.string.coaching_board_rename_phase));
         name.setText(board.phaseName());
+        // Board26: rename edits the active phase, which
+        // a sequence or glide may not be showing -- the
+        // field names its phase (EN/DE, phaseSpoken) so
+        // the sheet never renames a pose off the wall
+        // in silence. Title/words/layout unmoved.
+        name.setContentDescription(
+                a.getString(R.string.coaching_board_rename_phase)
+                        + ", " + phaseSpoken(Math.max(0, Math.min(
+                                board.phaseCount() - 1,
+                                board.activePhase()))));
         ActivityStage.formSheet(a,
                 a.getString(R.string.coaching_board_rename_phase), name,
                 a.getString(R.string.coaching_save), () -> {
@@ -591,9 +601,17 @@ final class TacticalBoardScreen {
             a.toast(a.getString(R.string.coaching_board_gif_needs_phase));
             return;
         }
+        // Board26: the destructive sheet names the
+        // phase it deletes first (active phase, EN/DE
+        // phaseSpoken) -- it used to ask about a bare
+        // count while caption/kicker/strip named a
+        // shown pose the delete would not touch.
         ActivityStage.confirmSheetDestructive(a,
                 a.getString(R.string.coaching_board_delete_phase),
-                a.getResources().getQuantityString(
+                phaseSpoken(Math.max(0, Math.min(
+                        board.phaseCount() - 1,
+                        board.activePhase()))) + ". "
+                        + a.getResources().getQuantityString(
                         R.plurals.coaching_board_replace_body,
                         board.phaseCount(), board.phaseCount()),
                 a.getString(R.string.coaching_delete),
@@ -1302,7 +1320,18 @@ final class TacticalBoardScreen {
         // same grammar, not as a bare glyph after it.
         BoardExhibit.indexCell(addPhase, false, 19);
         timeline.addView(addPhase);
-        timeline.getChildAt(timeline.getChildCount() - 1).setContentDescription(timeline.getChildAt(timeline.getChildCount() - 1).getContext().getString(R.string.cd_add_phase));
+        // Board26: the add cell names the phase it
+        // creates and lands on (count+1 of count+1,
+        // EN/DE) -- every other cell in the strip
+        // already speaks its phase; the doorway to a
+        // new one was the silent exception.
+        int born = board.phaseCount() + 1;
+        addPhase.setContentDescription(
+                addPhase.getContext().getString(
+                        R.string.cd_add_phase)
+                        + ", Phase " + born
+                        + (AppLanguage.german(a)
+                                ? " von " : " of ") + born);
         // Selected phase stays in frame (board18): adding
         // or stepping to a late phase left the strip at
         // its start, so no selected cell was visible while
@@ -1515,11 +1544,26 @@ final class TacticalBoardScreen {
         boolean multi = count > 1;
         boolean canPrev = multi && pos > 0.01f;
         boolean canNext = multi && pos < count - 1 - 0.01f;
+        // Board26: every transport doorway names its
+        // destination phase (EN/DE phaseSpoken, coach
+        // name included) from the same origin stepPhase
+        // steps from -- glide destination mid-travel,
+        // nearest shown pose otherwise. Caption, kicker
+        // and strip named the pose on the wall
+        // (board24/25); the controls that leave it
+        // spoke only a direction. Boundary reasons and
+        // visible words unchanged; no gold, no layout.
+        int from = Math.max(0, Math.min(count - 1,
+                board.isGliding() ? board.glideTarget()
+                        : Math.round(board.playbackPosition())));
         BoardExhibit.stateEnabled(prevPhaseButton, canPrev);
         prevPhaseButton.setContentDescription(
                 BoardExhibit.word(a, "Previous phase",
                         "Vorherige Phase")
-                        + (multi && !canPrev
+                        + (canPrev
+                                ? ", " + phaseSpoken(Math.max(
+                                        0, from - 1))
+                                : multi
                                 ? BoardExhibit.word(a,
                                         ", first phase",
                                         ", erste Phase") : ""));
@@ -1527,7 +1571,10 @@ final class TacticalBoardScreen {
         nextPhaseButton.setContentDescription(
                 BoardExhibit.word(a, "Next phase",
                         "N\u00e4chste Phase")
-                        + (multi && !canNext
+                        + (canNext
+                                ? ", " + phaseSpoken(Math.min(
+                                        count - 1, from + 1))
+                                : multi
                                 ? BoardExhibit.word(a,
                                         ", last phase",
                                         ", letzte Phase") : ""));
@@ -1538,7 +1585,9 @@ final class TacticalBoardScreen {
                 BoardExhibit.word(a,
                         "Restart playback from the first phase",
                         "Wiedergabe ab der ersten Phase neu starten")
-                        + (multi && !canRestart
+                        + (canRestart
+                                ? ", " + phaseSpoken(0)
+                                : multi
                                 ? BoardExhibit.word(a,
                                         ", already at the first phase",
                                         ", bereits bei der ersten Phase")

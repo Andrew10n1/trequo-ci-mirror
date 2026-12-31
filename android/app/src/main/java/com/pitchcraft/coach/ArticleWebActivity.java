@@ -2,7 +2,7 @@ package com.pitchcraft.coach;
 
 /* In-app viewer for publisher pages and YouTube videos from the coaching feed.
    Shows the publisher's own page (no scraping, no paywall bypass, no stored copy),
-   with the source host in the header and "Open in browser" always available.
+   with the source host in the header and the open-in-browser action always available.
    HTTPS only. If the page or the embed cannot load, the feed summary stays visible above. */
 
 import android.app.Activity;
@@ -118,16 +118,16 @@ public class ArticleWebActivity extends Activity {
         }
         // Audit 4 Dec 2026: these were stock Android buttons — grey, boxed, touching
         // each other with no gap — the only off-brand chrome in the articles zone. Back
-        // is a muted text link (the app-wide back pattern); "Open in browser" is the
+        // is a muted text link (the app-wide back pattern); open-in-browser is the
         // quiet secondary treatment.
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(-1, -2);
         rowParams.topMargin = PremiumUi.dp(this, 8);
         row.setLayoutParams(rowParams);
-        android.widget.TextView back = BroadcastUi.HeroDiscipline.backButton(this, "Back",
+        android.widget.TextView back = BroadcastUi.HeroDiscipline.backButton(this, getString(R.string.learn_catalogue_article_back),
                 () -> TrequoTheme.finishScreen(this));
-        Button ext = TrequoUi.actionButton(new Button(this), "Open in browser", false,
+        Button ext = TrequoUi.actionButton(new Button(this), getString(R.string.learn_catalogue_article_open_browser), false,
                 TrequoTheme.TEXT, () -> {
             String cur = web != null ? web.getUrl() : null;
             String target = cur != null && CoachingFeed.safeArticleLink(cur) && vid == null ? cur : url;
@@ -147,13 +147,13 @@ public class ArticleWebActivity extends Activity {
             LinearLayout missionRow = new LinearLayout(this);
             missionRow.setGravity(Gravity.CENTER_VERTICAL);
             Button done = TrequoUi.actionButton(new Button(this),
-                    "Done reading — extract the principle", false, TrequoTheme.TEXT, () -> {
+                    getString(R.string.learn_catalogue_article_done_reading), false, TrequoTheme.TEXT, () -> {
                 ArticleMission.markReturned(new StoreKeyValue(new PitchCraftStore(this)), url);
                 ArticleMission.setState(new StoreKeyValue(new PitchCraftStore(this)), url, "read", true);
                 TrequoTheme.finishScreen(this);
             });
             Button skip = TrequoUi.actionButton(new Button(this),
-                    "Can't read this — skip, no penalty", false, TrequoTheme.TEXT_MUTED, () -> {
+                    getString(R.string.learn_catalogue_article_cant_read), false, TrequoTheme.TEXT_MUTED, () -> {
                 ArticleMission.skip(new StoreKeyValue(new PitchCraftStore(this)), url);
                 TrequoTheme.finishScreen(this);
             });

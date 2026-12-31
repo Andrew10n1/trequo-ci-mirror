@@ -426,6 +426,11 @@ final class AnalysisConfidence {
     /** Whether probabilities meant what they said, on the cases scored. */
     static final class Calibration {
         final int n;
+        /** Pairs dropped as unusable (probability outside [0,1] or
+         *  non-finite, or an int outcome other than 0/1): counted here and
+         *  stated in the reading, never clamped to 0 or 1 and never
+         *  coerced into an outcome. Recorded 0.0 and 1.0 stay usable. */
+        final int excluded;
         final int bins;
         final double brier;
         final double ece;
@@ -435,7 +440,13 @@ final class AnalysisConfidence {
         final double brierSkill;
 
         Calibration(int n, int bins, double brier, double ece, double baseRate, double brierSkill) {
+            this(n, 0, bins, brier, ece, baseRate, brierSkill);
+        }
+
+        Calibration(int n, int excluded, int bins, double brier, double ece,
+                    double baseRate, double brierSkill) {
             this.n = n;
+            this.excluded = excluded;
             this.bins = bins;
             this.brier = brier;
             this.ece = ece;
@@ -454,14 +465,23 @@ final class AnalysisConfidence {
         String reading(String label, boolean german) {
             String name = label == null || label.isEmpty()
                     ? AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_CALIBRATION_LABEL) : label;
+            String excludedNote = excluded == 0 ? "" : german
+                    ? " " + excluded + " Paar(e) waren unverwertbar "
+                            + "(Wahrscheinlichkeit au\u00dferhalb [0,1] oder nicht "
+                            + "endlich, oder Ergebnis nicht 0/1), als unbekannt "
+                            + "ausgeschlossen, nie auf 0 oder 1 geklemmt."
+                    : " " + excluded + " pair(s) were unusable (probability "
+                            + "outside [0,1] or non-finite, or outcome not 0/1), "
+                            + "excluded as unknown, never clamped to 0 or 1.";
             if (!defined()) {
-                return AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_CALIBRATION_NONE, name);
+                return AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_CALIBRATION_NONE, name)
+                        + excludedNote;
             }
             String skill = Double.isNaN(brierSkill)
                     ? ""
                     : " " + AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_BRIER_SKILL, fmt(brierSkill, german));
             return AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_CALIBRATION, name, fmt(brier, german), fmt(ece, german),
-                    bins, n, percent(baseRate, german), skill);
+                    bins, n, percent(baseRate, german), skill) + excludedNote;
         }
     }
 
@@ -471,7 +491,7 @@ final class AnalysisConfidence {
     }
 
     static double brier(double[] probabilities, int[] outcomes) {
-        return calibration(probabilities, toBoolean(outcomes), 10).brier;
+        return calibration(probabilities, outcomes, 10).brier;
     }
 
     /**
@@ -484,16 +504,35 @@ final class AnalysisConfidence {
     }
 
     static double expectedCalibrationError(double[] probabilities, int[] outcomes, int bins) {
-        return calibration(probabilities, toBoolean(outcomes), bins).ece;
+        return calibration(probabilities, outcomes, bins).ece;
     }
 
     static Calibration calibration(double[] probabilities, boolean[] outcomes, int bins) {
+        if (outcomes == null) return calibrationCore(probabilities, null, bins);
+        int[] y = new int[outcomes.length];
+        for (int i = 0; i < outcomes.length; i++) y[i] = outcomes[i] ? 1 : 0;
+        return calibrationCore(probabilities, y, bins);
+    }
+
+    /** Int outcomes are usable only as exactly 0 or 1; any other value
+     *  (2, -1, ...) excludes its pair, it is never coerced to a goal. */
+    static Calibration calibration(double[] probabilities, int[] outcomes, int bins) {
+        return calibrationCore(probabilities, outcomes, bins);
+    }
+
+    private static Calibration calibrationCore(double[] probabilities, int[] outcomes, int bins) {
         int binCount = bins <= 0 ? 10 : Math.min(50, bins);
         if (probabilities == null || outcomes == null
                 || probabilities.length != outcomes.length || probabilities.length == 0) {
-            return new Calibration(0, binCount, Double.NaN, Double.NaN, Double.NaN, Double.NaN);
+            // Mismatched or missing sides score nothing: every pair on the
+            // longer side is unusable, stated, never silently paired up.
+            int excluded = Math.max(probabilities == null ? 0 : probabilities.length,
+                    outcomes == null ? 0 : outcomes.length);
+            return new Calibration(0, excluded, binCount,
+                    Double.NaN, Double.NaN, Double.NaN, Double.NaN);
         }
         int n = 0;
+        int excluded = 0;
         int goals = 0;
         double squaredError = 0.0;
         double[] binProbSum = new double[binCount];
@@ -501,9 +540,11 @@ final class AnalysisConfidence {
         int[] binOutcomes = new int[binCount];
         for (int i = 0; i < probabilities.length; i++) {
             double p = probabilities[i];
-            if (Double.isNaN(p) || Double.isInfinite(p)) continue;
-            p = clamp01(p);
-            int y = outcomes[i] ? 1 : 0;
+            int y = outcomes[i];
+            if (!Double.isFinite(p) || p < 0.0 || p > 1.0 || (y != 0 && y != 1)) {
+                excluded++;
+                continue;
+            }
             n++;
             goals += y;
             squaredError += (p - y) * (p - y);
@@ -513,7 +554,8 @@ final class AnalysisConfidence {
             binOutcomes[bin] += y;
         }
         if (n == 0) {
-            return new Calibration(0, binCount, Double.NaN, Double.NaN, Double.NaN, Double.NaN);
+            return new Calibration(0, excluded, binCount,
+                    Double.NaN, Double.NaN, Double.NaN, Double.NaN);
         }
         double brier = squaredError / n;
         double baseRate = (double) goals / n;
@@ -526,14 +568,7 @@ final class AnalysisConfidence {
         }
         double reference = baseRate * (1.0 - baseRate);
         double skill = reference > 0.0 ? 1.0 - brier / reference : Double.NaN;
-        return new Calibration(n, binCount, brier, ece, baseRate, skill);
-    }
-
-    private static boolean[] toBoolean(int[] outcomes) {
-        if (outcomes == null) return null;
-        boolean[] out = new boolean[outcomes.length];
-        for (int i = 0; i < outcomes.length; i++) out[i] = outcomes[i] != 0;
-        return out;
+        return new Calibration(n, excluded, binCount, brier, ece, baseRate, skill);
     }
 
     // ----------------------------------------------------------- interpretation

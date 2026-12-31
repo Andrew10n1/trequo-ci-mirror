@@ -130,4 +130,45 @@ public class SceneTimelineControlsTest {
         button(root, "Replay");
         assertNotNull(seek(root));
     }
+
+    @Test public void transportLabelsWholeEnDeAndTargets64() throws Exception {
+        // Lesson21 exhibit transport: labels EN+DE, at most two
+        // whole words each, six visible words in total (cap 25),
+        // 64dp floor on every transport and rail target.
+        for (String key : new String[] {"play", "pause", "replay",
+                "start", "end", "showStart", "showEnd", "speed"}) {
+            for (boolean german : new boolean[] {false, true}) {
+                String label = SceneTimelineControls.labelFor(key, german);
+                assertFalse(label.trim().isEmpty());
+                assertTrue(key + " whole words: " + label,
+                        label.trim().split("\\s+").length <= 2);
+                assertFalse(SceneTimelineControls
+                        .descriptionFor(key, german).trim().isEmpty());
+            }
+        }
+        assertEquals("Speed", SceneTimelineControls.labelFor("speed", false));
+        assertEquals("Tempo", SceneTimelineControls.labelFor("speed", true));
+        assertEquals("Wiederholen",
+                SceneTimelineControls.labelFor("replay", true));
+        assertTrue(SceneTimelineControls.VISIBLE_WORDS <= 25);
+        assertEquals(64, SceneTimelineControls.MIN_TARGET_DP);
+        assertEquals(64, SceneRail.MIN_TARGET_DP);
+        android.content.Context c = Robolectric.buildActivity(MainActivity.class).create().get();
+        ActivityLoadHelper.awaitCurriculum((MainActivity) c);
+        SceneTimelineControls controls = new SceneTimelineControls(c, make(c, scene(true)));
+        java.util.List<View> all = new java.util.ArrayList<>(); collect(controls, all);
+        int buttons = 0;
+        for (View v : all) {
+            if (v instanceof Button) {
+                buttons++;
+                assertTrue("64dp target",
+                        v.getMinimumHeight() >= PremiumUi.dp(c, 64));
+            }
+            if (v instanceof SeekBar) {
+                assertTrue("64dp scrub",
+                        v.getLayoutParams().height >= PremiumUi.dp(c, 64));
+            }
+        }
+        assertEquals(5, buttons);
+    }
 }

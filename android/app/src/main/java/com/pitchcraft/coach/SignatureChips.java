@@ -54,6 +54,10 @@ final class SignatureChips {
 
         HorizontalScrollView scroll = new HorizontalScrollView(c);
         scroll.setHorizontalScrollBarEnabled(false);
+        // Not a focus stop (redfix86): unlabelled rail, chips are
+        // the stops (see ProToolUi.hscroll).
+        scroll.setFocusable(false);
+        scroll.setFocusableInTouchMode(false);
         LinearLayout chips = new LinearLayout(c);
         chips.setOrientation(LinearLayout.HORIZONTAL);
         chips.setTag("signature-chips-row");

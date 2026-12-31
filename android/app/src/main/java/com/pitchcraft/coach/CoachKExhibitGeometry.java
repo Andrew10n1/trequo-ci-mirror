@@ -30,6 +30,34 @@ final class CoachKExhibitGeometry {
      *  48 (counter/defend), 56 (plaque rows/fields/ask)
      *  and 60/64 (answers) in the same room. Pure. */
     static final int TOUCH_DP = 64;
+    /** One measure for the whole family (coachk26): the
+     *  rooms and viva hung at a 24dp wall side with 14dp
+     *  plaque-row insets and 12dp row air, while the hero
+     *  answers stood at 8/4, the ask row at 2/8 and the
+     *  defend row flush -- three measures in one gallery,
+     *  so no label edge ever lined up down the wall.
+     *  Every row in hero, entrance, rooms and viva now
+     *  stands on these pins. Pure. */
+    static final int WALL_SIDE_DP = 24;
+    static final int ROW_INSET_DP = 14;
+    static final int ROW_AIR_DP = 12;
+    /** Answer index column (A/B/C) inside the row inset. */
+    static final int INDEX_COL_DP = 24;
+    /** Everything an answer label cannot use: both wall
+     *  sides, both row insets and the index column, so
+     *  whole-word line counts measure the real row. */
+    static final int OPTION_INSET_DP = 2 * WALL_SIDE_DP
+            + 2 * ROW_INSET_DP + INDEX_COL_DP;
+    /** Two leadings for the whole family (coachk26):
+     *  wall/plaque words breathe at 1.35 and the words
+     *  the viewer came to read (verdict, reply passage,
+     *  remembered quote) at 1.45 -- the hero rows and
+     *  verdict ran font-default beside the rooms' set
+     *  leadings, so the same voice changed rhythm at
+     *  the hero threshold. Display heads keep their
+     *  tight serif leading everywhere. Pure. */
+    static final float WALL_LEADING = 1.35f;
+    static final float READING_LEADING = 1.45f;
     /** Caption plaque (theme + counter action), reserved
      *  at the touch floor so the counter never borrows
      *  height from the frame or the question. Pure. */
@@ -41,7 +69,7 @@ final class CoachKExhibitGeometry {
      *  selecting an answer shoved the ask row down and the
      *  room jumped. Both are now reserved before the frame
      *  is sized, so selection never moves the room. Pure. */
-    static final int FEEDBACK_DP = 131;
+    static final int FEEDBACK_DP = 139;
     /** Defend-in-writing plaque row at the touch floor,
      *  reserved INVISIBLE until an answer is picked, so
      *  choosing an answer still moves nothing. Pure. */
@@ -51,8 +79,9 @@ final class CoachKExhibitGeometry {
     static final int FEEDBACK_LINES = 3;
     /** Ask plaque row at the touch floor + its top
      *  margin (24). The frame, never the dock, pays for
-     *  the taller hand: at 411x823 1.0x the work hangs
-     *  129dp and the ask row still ends whole at the
+     *  the taller hand and the reading leading
+     *  (coachk26): at 411x823 1.0x the work hangs
+     *  121dp and the ask row still ends whole at the
      *  room foot; at 411 XL the frame holds its 104dp
      *  floor, choices stay whole, and the ask row is
      *  the scroll cue, as on a short room. Pure. */
@@ -122,7 +151,8 @@ final class CoachKExhibitGeometry {
      *  choices. Pure. */
     static int feedbackTextDp(float fontScale) {
         float f = Math.max(0.85f, Math.min(1.6f, fontScale));
-        return Math.round(FEEDBACK_LINES * 14f * f * 1.25f) + 14;
+        return Math.round(FEEDBACK_LINES * 14f * f
+                * READING_LEADING) + 14;
     }
 
     /** Verdict text + defend row, reserved whole. Pure. */
@@ -192,9 +222,10 @@ final class CoachKExhibitGeometry {
             float fontScale) {
         int sp = steppedSp(16, widthDp, fontScale);
         int lines = wholeLines(labelChars, widthDp, sp,
-                fontScale, 84);
+                fontScale, OPTION_INSET_DP);
         float f = Math.max(0.85f, Math.min(2f, fontScale));
-        int whole = Math.round(lines * sp * f * 1.25f) + 32;
+        int whole = Math.round(lines * sp * f * WALL_LEADING)
+                + 2 * ROW_AIR_DP;
         return Math.max(plaqueRowDp(fontScale), whole);
     }
 
@@ -206,7 +237,8 @@ final class CoachKExhibitGeometry {
         int lines = wholeLines(verdictChars, widthDp, sp,
                 fontScale, 48);
         float f = Math.max(0.85f, Math.min(2f, fontScale));
-        int whole = Math.round(lines * sp * f * 1.25f) + 14;
+        int whole = Math.round(lines * sp * f
+                * READING_LEADING) + 14;
         return Math.max(feedbackTextDp(fontScale), whole);
     }
 
@@ -232,7 +264,7 @@ final class CoachKExhibitGeometry {
     }
 
     /** Framed-work height from the room (viewport minus dock).
-     *  411x823: 129dp work, ask whole above dock, and the
+     *  411x823: 121dp work, ask whole above dock, and the
      *  verdict/defend block already inside the room so a tap
      *  moves nothing. 320x572:
      *  104dp floor, choices A-C whole, ask is scroll cue.

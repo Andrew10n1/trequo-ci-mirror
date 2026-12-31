@@ -1949,6 +1949,16 @@ public class TrequoVideoInstrumentation extends Instrumentation {
             java.lang.reflect.Method show = MainActivity.class
                     .getDeclaredMethod("showPage", String.class);
             show.setAccessible(true);
+            // System-dialog hygiene (redfix86): train86 traversal
+            // prep read the Pixel Launcher ANR dialog as the root
+            // on all four routes (focusable=3, order=Pixel Launcher
+            // isn't responding > Close app > Wait), so the prep
+            // measured the system dialog, not the app, and the
+            // ANR was still the active window when check14
+            // injected its dock swipe. Clear first (Wait-only,
+            // force-stop wedged launcher on emulator, 2s stable);
+            // every traversal assert afterwards is unchanged.
+            clearSystemDialogs("traversal-prep");
             for (String route : new String[]{"home", "boardpro", "coach", "matchsim"}) {
                 runOnMainSync(() -> {
                     try { show.invoke(a, route); } catch (Throwable e) { throw new RuntimeException(e); }
@@ -1988,6 +1998,22 @@ public class TrequoVideoInstrumentation extends Instrumentation {
                         catch (Throwable e) { throw new RuntimeException(e); }
                     });
             try {
+                // ANR window gate (redfix86): train86 motion failed
+                // at the dock-shrink swipe with "Targeted input
+                // event injection ... was not directed at a window
+                // owned by uid 10192" -- the Pixel Launcher ANR
+                // dialog (root on every traversal-prep route just
+                // before, TalkBack now bound for the whole
+                // instrumentation since redfix85) was the active
+                // window, so the injected pointer targeted a
+                // system window, not the app. The three route
+                // sequences before it only navigate by reflection
+                // and screenshot, so they passed under the dialog.
+                // Clear system dialogs before the sequences and
+                // again immediately before the one injected swipe;
+                // no frame-diff floor or assert is changed, and a
+                // returning ANR still fails naming itself.
+                clearSystemDialogs("motion");
                 setAnimScales("1");
                 go.accept("home"); SystemClock.sleep(1500);
                 warmRoute(go, "learn", "home");
@@ -2002,6 +2028,7 @@ public class TrequoVideoInstrumentation extends Instrumentation {
                 assertMotionSeq("session-phase",
                         captureSeq("session-phase", () -> go.accept("session")), false);
                 go.accept("home"); SystemClock.sleep(1500);
+                clearSystemDialogs("motion-dock");
                 assertMotionSeq("dock-shrink", captureSeq("dock-shrink", () -> {
                     int w = a.getWindow().getDecorView().getWidth();
                     int h = a.getWindow().getDecorView().getHeight();
@@ -2245,7 +2272,12 @@ public class TrequoVideoInstrumentation extends Instrumentation {
 
                 // 7. TalkBack traversal on the four chain routes:
                 // real accessibility tree, focusable order + named
-                // unlabelled nodes logged per route.
+                // unlabelled nodes logged per route. Clear system
+                // dialogs first (redfix86): train86 read the Pixel
+                // Launcher ANR dialog (focusable=3) on all four
+                // chain routes, a vacuous pass measuring the
+                // system window instead of the chain routes.
+                clearSystemDialogs("chain-talkback");
                 for (String route : new String[]{"notebook", "model", "gamelab", "feedback"}) {
                     goB.accept(route);
                     android.view.accessibility.AccessibilityNodeInfo root =
