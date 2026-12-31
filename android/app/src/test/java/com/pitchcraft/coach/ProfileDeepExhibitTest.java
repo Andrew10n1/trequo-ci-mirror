@@ -481,15 +481,21 @@ public class ProfileDeepExhibitTest {
                 ProfileDeepExhibit.disclosureSummary("", false));
         assertEquals("Noch nichts gespeichert",
                 ProfileDeepExhibit.disclosureSummary(null, true));
+        // Profile21: summary reads whole at every length,
+        // caption wraps -- no 90-char ellipsis cut, the
+        // family's last truncation site.
         StringBuilder longLine = new StringBuilder();
         for (int i = 0; i < 30; i++) longLine.append("evidence ");
-        String cut = ProfileDeepExhibit.disclosureSummary(
+        String whole = ProfileDeepExhibit.disclosureSummary(
                 longLine.toString(), false);
-        assertTrue("summary capped: " + cut.length(),
-                cut.length() <= ProfileDeepExhibit
-                        .DISCLOSURE_SUMMARY_MAX + 1);
-        assertTrue("word-boundary ellipsis", cut.endsWith("\u2026")
-                && !cut.endsWith(" \u2026"));
+        assertEquals(longLine.toString().trim(), whole);
+        assertFalse(whole.contains("\u2026"));
+        // Plate caps step down at XL, unchanged at 1.0x.
+        assertEquals(30, ProfileDeepExhibit.plateTitleSp(411, false, 1f));
+        assertEquals(25, ProfileDeepExhibit.plateTitleSp(411, false, 1.3f));
+        assertEquals(21, ProfileDeepExhibit.plateTitleSp(320, false, 1.3f));
+        assertEquals(20, ProfileDeepExhibit.plateTitleSp(411, true, 1.3f));
+        assertEquals(18, ProfileDeepExhibit.plateTitleSp(320, true, 1.3f));
         assertArrayEquals(
                 new String[]{"First\nStage: x", "Second"},
                 ProfileDeepExhibit.disclosureParagraphs(

@@ -786,6 +786,13 @@ final class CreateHub {
         heroContent.addView(PremiumUi.kicker(a, a.getString(R.string.create_hub_training_feature)));
         TextView headline = a.text(title, PremiumUi.DISPLAY_SP, MainActivity.NAVY, true);
         headline.setTypeface(EditorialUi.display(a));
+        // German session titles wrap whole, never mid-word
+        // (iteration 20): the cover headline was the one
+        // Create headline without the no-hyphenation rule.
+        headline.setSingleLine(false);
+        headline.setEllipsize(null);
+        headline.setHyphenationFrequency(
+                android.text.Layout.HYPHENATION_FREQUENCY_NONE);
         headline.setLineSpacing(0, .95f);
         headline.setPadding(0, PremiumUi.dp(a, 8), 0, PremiumUi.dp(a, 4));
         heroContent.addView(headline);
@@ -873,8 +880,14 @@ final class CreateHub {
             // the route label and the ladder below.
             LinearLayout emptyPlaque = CreateStudiosUi.plate(a, false);
             emptyPlaque.setTag("create-session-empty");
-            emptyPlaque.addView(CreateStudiosUi.caption(a,
-                    a.getString(R.string.create_session_empty_next)));
+            LinearLayout emptyRow = CreateStudiosUi.row(a);
+            emptyRow.setGravity(Gravity.TOP);
+            emptyRow.addView(catalogue("create-detail-session-empty",
+                    "gap"));
+            emptyRow.addView(CreateStudiosUi.caption(a,
+                    a.getString(R.string.create_session_empty_next)),
+                    new LinearLayout.LayoutParams(0, -2, 1));
+            emptyPlaque.addView(emptyRow);
             emptyPlaque.setFocusable(true);
             emptyPlaque.setContentDescription(
                     a.getString(R.string.create_session_empty_next));
@@ -912,21 +925,27 @@ final class CreateHub {
             LinearLayout chapter = CreateStudiosUi.plate(a, open);
             LinearLayout head = CreateStudiosUi.row(a);
             head.setGravity(Gravity.TOP);
-            TextView numeral = a.text(CreateStudiosUi.numeral(i), PremiumUi.NUMERAL_SP,
-                    open ? MainActivity.NAVY : TrequoTheme.TEXT_MUTED, true);
-            numeral.setTypeface(EditorialUi.display(a));
-            numeral.setIncludeFontPadding(false);
-            head.addView(numeral, new LinearLayout.LayoutParams(PremiumUi.dp(a, 64), -2));
+            // Detail gallery (iteration 20): the open chapter
+            // hangs its own work where the bare giant numeral
+            // stood; numeral joins the label line, words whole.
+            head.addView(catalogue("create-detail-chapter",
+                    CreateBentoView.detailKind(
+                            block.optString("name"),
+                            block.optString("focus"),
+                            linked != null ? linked.cat : null)));
             LinearLayout copy = a.column(a);
-            copy.setPadding(PremiumUi.dp(a, 6), 0, 0, 0);
-            copy.addView(CreateStudiosUi.label(a, linked != null
+            copy.addView(CreateStudiosUi.label(a,
+                    CreateStudiosUi.numeral(i) + " \u00b7 "
+                    + (linked != null
                     ? a.getString(R.string.create_hub_from_cat, starts[i], linked.cat)
-                    : a.getString(R.string.create_hub_from_chapter, starts[i]),
+                    : a.getString(R.string.create_hub_from_chapter, starts[i])),
                     TrequoTheme.TEXT_MUTED));
             TextView nameView = a.text(block.optString("name"), PremiumUi.TITLE_SP, MainActivity.NAVY, true);
             nameView.setTypeface(EditorialUi.display(a));
             nameView.setSingleLine(false);
             nameView.setEllipsize(null);
+            nameView.setHyphenationFrequency(
+                    android.text.Layout.HYPHENATION_FREQUENCY_NONE);
             copy.addView(nameView);
             // Minutes + open state in words under the name
             // (iteration 9): the giant right-hand numeral was

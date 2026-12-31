@@ -73,9 +73,12 @@ final class ProfileHub {
                 PremiumUi.dp(a, ProfileDeepExhibit.NUMERAL_WIDTH_DP), -2));
         int widthDp = Math.round(a.getResources().getDisplayMetrics().widthPixels
                 / a.getResources().getDisplayMetrics().density);
+        float plateScale = a.getResources().getConfiguration().fontScale;
+        int titleSp = ProfileDeepExhibit.plateTitleSp(
+                widthDp, subPlate, plateScale);
         TextView title = TrequoUi.text(a, label,
-                ProfileDeepExhibit.plateTitleSp(widthDp, subPlate), TrequoTheme.TEXT, true);
-        ExhibitRoom.exhibitHeadline(title, ProfileDeepExhibit.plateTitleSp(widthDp, subPlate));
+                titleSp, TrequoTheme.TEXT, true);
+        ExhibitRoom.exhibitHeadline(title, titleSp);
         title.setTag("profile-deep-plate-title");
         TrequoA11y.heading(title);
         row.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
@@ -195,10 +198,25 @@ final class ProfileHub {
             boolean open = content != null
                     && content.getVisibility() != View.VISIBLE;
             if (content != null) {
+                content.animate().cancel();
                 content.setVisibility(open ? View.VISIBLE : View.GONE);
                 if (open) {
+                    // Profile21: the room rises into place --
+                    // movement with the fade, ease-out, end
+                    // state exact so stills judge unmoved.
                     content.setAlpha(0f);
-                    content.animate().alpha(1f).setDuration(180).start();
+                    content.setTranslationY(PremiumUi.dp(a,
+                            ProfileExhibitGeometry.DRAWER_RISE_DP));
+                    content.animate().alpha(1f).translationY(0f)
+                            .setDuration(ProfileExhibitGeometry
+                                    .DRAWER_SETTLE_MS)
+                            .setInterpolator(
+                                    new android.view.animation
+                                            .DecelerateInterpolator())
+                            .start();
+                } else {
+                    content.setAlpha(1f);
+                    content.setTranslationY(0f);
                 }
             }
             caption.setText(ProfileDeepExhibit

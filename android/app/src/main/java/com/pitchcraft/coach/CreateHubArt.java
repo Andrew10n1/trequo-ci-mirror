@@ -183,17 +183,39 @@ final class CreateHubArt {
                     c.getString(R.string.create_lead_label), TrequoTheme.TEXT_MUTED);
             addView(label);
             if (n == 0) {
+                // Empty plan hangs the empty frame (iteration
+                // 20): a void with words was the hero-void
+                // failure in miniature.
+                LinearLayout emptyRow = new LinearLayout(c);
+                emptyRow.setOrientation(HORIZONTAL);
+                emptyRow.setGravity(Gravity.TOP);
+                emptyRow.setPadding(0, Math.round(10 * d), 0,
+                        Math.round(14 * d));
+                CreateBentoView.CataloguePainting painting =
+                        new CreateBentoView.CataloguePainting(c, "gap");
+                painting.setTag("create-detail-lead-empty");
+                LayoutParams paintLp = new LayoutParams(
+                        PremiumUi.dp(c, CreateBentoView.CATALOGUE_W_DP),
+                        PremiumUi.dp(c, CreateBentoView.CATALOGUE_H_DP));
+                paintLp.setMarginEnd(Math.round(16 * d));
+                emptyRow.addView(painting, paintLp);
+                LinearLayout emptyCopy = new LinearLayout(c);
+                emptyCopy.setOrientation(VERTICAL);
                 TextView empty = TrequoUi.text(c, c.getString(R.string.create_lead_empty), TrequoTheme.TEXT_DISPLAY, TrequoTheme.TEXT, true);
                 empty.setEllipsize(null);
+                empty.setSingleLine(false);
+                empty.setHyphenationFrequency(
+                        android.text.Layout.HYPHENATION_FREQUENCY_NONE);
                 empty.setTypeface(TrequoType.display(c));
                 empty.setIncludeFontPadding(false);
-                empty.setPadding(0, Math.round(10 * d), 0, 0);
-                addView(empty);
+                emptyCopy.addView(empty);
                 TextView hint = TrequoUi.text(c, c.getString(R.string.create_lead_hint),
                         TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false);
                 hint.setEllipsize(null);
-                hint.setPadding(0, Math.round(6 * d), 0, Math.round(14 * d));
-                addView(hint);
+                hint.setPadding(0, Math.round(6 * d), 0, 0);
+                emptyCopy.addView(hint);
+                emptyRow.addView(emptyCopy, new LayoutParams(0, -2, 1));
+                addView(emptyRow);
             } else {
                 // Total over its unit (iteration 9): the unit
                 // squeezed beside the giant numeral at 320dp.
@@ -229,10 +251,29 @@ final class CreateHubArt {
                 row.setTag(ROW_TAG);
                 row.setGravity(Gravity.CENTER_VERTICAL);
                 row.setMinimumHeight(Math.round(56 * d)); // plaque floor, was 44dp
+                // Detail gallery (iteration 20): plan rows
+                // hang each block's own work over its numeral,
+                // the hub catalogue grammar in room 02.
+                LinearLayout idxCol = new LinearLayout(c);
+                idxCol.setOrientation(VERTICAL);
+                CreateBentoView.CataloguePainting painting =
+                        new CreateBentoView.CataloguePainting(c,
+                                CreateBentoView.detailKind(
+                                        b.optString("name"),
+                                        b.optString("focus")));
+                painting.setTag("create-detail-lead-" + i);
+                idxCol.addView(painting, new LayoutParams(
+                        PremiumUi.dp(c, CreateBentoView.CATALOGUE_W_DP),
+                        PremiumUi.dp(c, CreateBentoView.CATALOGUE_H_DP)));
                 TextView idx = TrequoUi.text(c, String.format(Locale.ROOT, "%02d", i + 1), 18, TrequoTheme.TEXT_MUTED, true);
                 idx.setTypeface(TrequoType.display(c));
                 idx.setIncludeFontPadding(false);
-                row.addView(idx, new LayoutParams(Math.round(36 * d), -2));
+                idx.setPadding(0, Math.round(4 * d), 0, 0);
+                idxCol.addView(idx);
+                LayoutParams idxLp = new LayoutParams(
+                        PremiumUi.dp(c, CreateBentoView.CATALOGUE_W_DP), -2);
+                idxLp.setMarginEnd(Math.round(16 * d));
+                row.addView(idxCol, idxLp);
                 String name = b.optString("name").trim();
                 TextView nm = TrequoUi.text(c, name.isEmpty()
                                 ? c.getString(R.string.create_lead_block_fallback, i + 1) : name,
@@ -241,6 +282,9 @@ final class CreateHubArt {
                 // Wrap whole: a long German block name at 320dp/XL
                 // is the plan, not a truncation candidate.
                 nm.setEllipsize(null);
+                nm.setSingleLine(false);
+                nm.setHyphenationFrequency(
+                        android.text.Layout.HYPHENATION_FREQUENCY_NONE);
                 // Name over its minutes (iteration 8): the
                 // right-hand minutes column squeezed long
                 // German block names at 320dp/XL.

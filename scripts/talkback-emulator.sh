@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Real TalkBack emulator walk driver (P1 fix-all 2026-12-31).
+# Enables the real TalkBack service on a free emulator, runs the
+# 59/59-route focus walk + dialog trap (checks 16/17), then
+# restores the previous accessibility settings. No owner device,
+# no owner testing: emulator only, Muse verifies.
+# Usage: scripts/talkback-emulator.sh [apk] [test-apk]
+#   Defaults to the debug APK + androidTest APK from Gradle output.
+set -euo pipefail
+PKG=com.pitchcraft.coach
+RUNNER=$PKG/com.pitchcraft.coach.TrequoVideoInstrumentation
+APK=${1:-android/app/build/outputs/apk/debug/app-debug.apk}
+TEST_APK=${2:-android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk}
+TB=com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService
+
+adb wait-for-device
+# TalkBack must exist on the image (google_apis images ship it);
+# fail closed with the exact missing piece, never fake the walk.
+if ! adb shell pm list packages | grep -q com.google.android.marvin.talkback; then
+  echo "FAIL: TalkBack package absent on this emulator image;" >&2
+  echo "use a google_apis system image (mirror/Sengi emulator job)." >&2
+  exit 2
+fi
+PREV_SERVICES=$(adb shell settings get secure enabled_accessibility_services | tr -d '\r')
+PREV_ENABLED=$(adb shell settings get secure accessibility_enabled | tr -d '\r')
+restore() {
+  if [ "$PREV_SERVICES" = "null" ] || [ -z "$PREV_SERVICES" ]; then
+    adb shell settings put secure enabled_accessibility_services "" || true
+  else
+    adb shell settings put secure enabled_accessibility_services "$PREV_SERVICES" || true
+  fi
+  adb shell settings put secure accessibility_enabled "${PREV_ENABLED/null/0}" || true
+}
+trap restore EXIT
+
+adb install -r "$APK"
+adb install -r "$TEST_APK"
+adb shell settings put secure enabled_accessibility_services "$TB"
+adb shell settings put secure accessibility_enabled 1
+# Give the service time to bind before the walk asserts it.
+for i in $(seq 1 30); do
+  if adb shell dumpsys accessibility | grep -q "TalkBackService"; then break; fi
+  sleep 1
+done
+adb shell dumpsys accessibility | grep -q "TalkBackService" || {
+  echo "FAIL: TalkBack service did not bind within 30s" >&2; exit 2; }
+
+for shard in 0 1; do
+  echo "== TalkBack walk shard $shard (routes $([ $shard = 0 ] && echo 0-29 || echo 30-58)) =="
+  adb shell am instrument -w -r \
+    -e trequoShard "$shard" -e trequoTalkBack 1 \
+    "$RUNNER" | tee "/tmp/talkback-shard$shard.log"
+  grep -q "AUDIT-TALKBACK-WALK done shard=$shard" "/tmp/talkback-shard$shard.log" || {
+    echo "FAIL: shard $shard walk did not complete 59/59 union leg" >&2; exit 1; }
+done
+grep -q "AUDIT-TALKBACK-DIALOG done" /tmp/talkback-shard1.log || {
+  echo "FAIL: dialog focus trap check did not complete" >&2; exit 1; }
+echo "PASS talkback-emulator: 59/59 routes focus order/labels + dialog trap, service restored"

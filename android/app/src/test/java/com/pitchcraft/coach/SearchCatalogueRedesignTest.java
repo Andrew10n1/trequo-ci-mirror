@@ -2475,4 +2475,149 @@ public class SearchCatalogueRedesignTest {
         assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
         AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
     }
+
+    /** Search lit-plate redesign (2026-12-31, base 03f965e4):
+        every plate was a transparent frame on the page ground
+        (cover hero text in a void) and only the entry title
+        broke balanced, so DE display serif could break
+        mid-word. Pins the pooled-light plate and the
+        whole-word display rule; frames judged same train. */
+    @Test public void litPlateRules() {
+        assertEquals(PremiumUi.RAISED,
+                GlobalSearchScreen.PLATE_LIGHT_TOP);
+        assertEquals(PremiumUi.PAGE_GROUND,
+                GlobalSearchScreen.PLATE_LIGHT_BOTTOM);
+        assertEquals(2, GlobalSearchScreen.plateLightColors().length);
+        assertEquals(PremiumUi.RAISED,
+                GlobalSearchScreen.plateLightColors()[0]);
+        assertEquals(PremiumUi.PAGE_GROUND,
+                GlobalSearchScreen.plateLightColors()[1]);
+        assertTrue("light pools, never flat void",
+                GlobalSearchScreen.PLATE_LIGHT_TOP
+                        != GlobalSearchScreen.PLATE_LIGHT_BOTTOM);
+        assertEquals(android.graphics.text.LineBreaker
+                        .BREAK_STRATEGY_BALANCED,
+                GlobalSearchScreen.displayBreakStrategy());
+        assertEquals(android.text.Layout
+                        .HYPHENATION_FREQUENCY_NONE,
+                GlobalSearchScreen.displayHyphenation());
+        assertEquals(56, GlobalSearchScreen.GOLD_RULE_DP);
+        assertEquals(180L, GlobalSearchScreen.roomSettleMs(false, false));
+    }
+
+    private static boolean wholeWord(View view) {
+        if (!(view instanceof TextView)) return false;
+        TextView text = (TextView) view;
+        return text.getBreakStrategy()
+                        == GlobalSearchScreen.displayBreakStrategy()
+                && text.getHyphenationFrequency()
+                        == GlobalSearchScreen.displayHyphenation();
+    }
+
+    private static boolean litPlate(View view) {
+        return view != null && view.getBackground()
+                instanceof android.graphics.drawable.GradientDrawable;
+    }
+
+    /** Render assertions (411): cover plate lit and settling
+        with movement, headline/concept/room/entry/question/
+        option/verdict serif whole-word, featured plate lit,
+        gold once. */
+    @Test public void litPlateRenders411() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        View headFrame = a.body.findViewWithTag("search-head-frame");
+        assertTrue("cover plate lit, not void", litPlate(headFrame));
+        assertTrue("cover settles from settle floor",
+                headFrame.getAlpha() >= 0.55f);
+        assertTrue("cover movement within rise",
+                headFrame.getTranslationY()
+                        <= PremiumUi.dp(a,
+                                GlobalSearchScreen.ROOM_RISE_DP) + 1);
+        assertTrue("headline whole-word",
+                wholeWord(a.body.findViewWithTag("search-headline")));
+        assertTrue("lead concept whole-word", wholeWord(
+                a.body.findViewWithTag("search-concept-featured")));
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        field.setText("pressing");
+        ShadowLooper.idleMainLooper();
+        assertTrue("room title whole-word", wholeWord(
+                a.body.findViewWithTag("search-group-title")));
+        assertTrue("entry title whole-word", wholeWord(
+                a.body.findViewWithTag("search-entry-title")));
+        assertTrue("featured plate lit", litPlate(
+                a.body.findViewWithTag("search-entry-featured")));
+        for (View prove : tagged(a, "search-action-prove")) {
+            prove.performClick();
+            ShadowLooper.idleMainLooper();
+            if (a.body.findViewWithTag("search-prove-frame") != null) break;
+        }
+        assertTrue("question plate lit", litPlate(
+                a.body.findViewWithTag("search-prove-frame")));
+        assertTrue("question whole-word", wholeWord(
+                a.body.findViewWithTag("search-prove-question")));
+        List<View> options = tagged(a, "search-prove-option");
+        assertFalse("prove options render", options.isEmpty());
+        assertTrue("option whole-word", wholeWord(
+                ((LinearLayout) options.get(0)).getChildAt(0)));
+        options.get(0).performClick();
+        ShadowLooper.idleMainLooper();
+        assertTrue("verdict plate lit", litPlate(
+                a.body.findViewWithTag("search-verdict-frame")));
+        assertTrue("verdict whole-word", wholeWord(
+                a.body.findViewWithTag("search-verdict")));
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (320dp/XL): lit cover, whole-word
+        headline at two lines max, concept index starts whole,
+        gold once. */
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void litPlateRenders320Xl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        assertTrue("cover plate lit narrow", litPlate(
+                a.body.findViewWithTag("search-head-frame")));
+        TextView headline = (TextView) a.body
+                .findViewWithTag("search-headline");
+        assertTrue("headline whole-word narrow", wholeWord(headline));
+        assertEquals(2, headline.getMaxLines());
+        assertTrue(tagged(a, "search-concept-row").size() >= 3);
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (DE 320dp): German headline whole,
+        never mid-word, lit cover, concept index settled,
+        gold once, never silent English. */
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void litPlateRendersDe320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        for (int i = 0; i < 100
+                && tagged(a, "search-concept-row").size() < 3; i++) {
+            ShadowLooper.idleMainLooper();
+            Thread.sleep(100);
+        }
+        assertTrue("DE 320 concept index settled",
+                tagged(a, "search-concept-row").size() >= 3);
+        assertTrue("DE cover plate lit", litPlate(
+                a.body.findViewWithTag("search-head-frame")));
+        TextView headline = (TextView) a.body
+                .findViewWithTag("search-headline");
+        assertEquals("Finde es. Beweise es.",
+                headline.getText().toString());
+        assertTrue("DE headline whole-word", wholeWord(headline));
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+    }
 }

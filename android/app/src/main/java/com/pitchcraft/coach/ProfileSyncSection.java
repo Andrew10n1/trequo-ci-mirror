@@ -77,7 +77,8 @@ final class ProfileSyncSection {
         int widthDp = Math.round(
                 a.getResources().getDisplayMetrics().widthPixels
                         / a.getResources().getDisplayMetrics().density);
-        int titleSp = ProfileDeepExhibit.plateTitleSp(widthDp, true);
+        int titleSp = ProfileDeepExhibit.plateTitleSp(widthDp, true,
+                a.getResources().getConfiguration().fontScale);
         TextView title = TrequoUi.text(a,
                 ProfileDeepExhibit.plateLabel(key, german()),
                 titleSp, TrequoTheme.TEXT, true);

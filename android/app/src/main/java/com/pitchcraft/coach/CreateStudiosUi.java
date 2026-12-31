@@ -267,14 +267,38 @@ final class CreateStudiosUi {
         ruleLp.topMargin = PremiumUi.dp(c, TrequoTokens.SPACE_ROW_DP);
         ruleLp.bottomMargin = PremiumUi.dp(c, TrequoTokens.SPACE_ROW_DP);
         card.addView(rule, ruleLp);
+        // Detail gallery (iteration 20): the drill hangs the
+        // work its own category/name describes beside its
+        // title -- the card was numeral + text only while the
+        // hub hung paintings. Reason/why stay full-width
+        // below, whole; painting decorative, card speaks once.
+        LinearLayout head = row(c);
+        head.setGravity(Gravity.TOP);
+        CreateBentoView.CataloguePainting painting =
+                new CreateBentoView.CataloguePainting(c,
+                        CreateBentoView.detailKind(category, name));
+        painting.setTag("create-detail-drill");
+        LinearLayout.LayoutParams paintLp = new LinearLayout.LayoutParams(
+                PremiumUi.dp(c, CreateBentoView.CATALOGUE_W_DP),
+                PremiumUi.dp(c, CreateBentoView.CATALOGUE_H_DP));
+        paintLp.setMarginEnd(PremiumUi.dp(c, 16));
+        head.addView(painting, paintLp);
+        LinearLayout headCopy = new LinearLayout(c);
+        headCopy.setOrientation(LinearLayout.VERTICAL);
         TextView title = TrequoUi.text(c, name, PremiumUi.TITLE_SP, TrequoTheme.TEXT, true);
         title.setTypeface(EditorialUi.display(c));
-        card.addView(title);
+        title.setSingleLine(false);
+        title.setEllipsize(null);
+        title.setHyphenationFrequency(
+                android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+        headCopy.addView(title);
         if (meta != null && !meta.isEmpty()) {
             TextView m = label(c, meta, TrequoTheme.TEXT_MUTED);
             m.setPadding(0, PremiumUi.dp(c, 4), 0, PremiumUi.dp(c, 4));
-            card.addView(m);
+            headCopy.addView(m);
         }
+        head.addView(headCopy, new LinearLayout.LayoutParams(0, -2, 1f));
+        card.addView(head);
         // Reason and why both stand on the plaque, whole
         // (iteration 8): content hidden in the spoken text only
         // was a second, invisible genre -- sighted coaches never
@@ -425,12 +449,30 @@ final class CreateStudiosUi {
                     0, PremiumUi.dp(c, TrequoTokens.SPACE_TIGHT_DP));
             LinearLayout line = row(c);
             line.setGravity(Gravity.TOP);
-            TextView n = TrequoUi.text(c, numeral(i), PremiumUi.TITLE_SP,
-                    hot ? TrequoTheme.TEXT : TrequoTheme.TEXT_MUTED, true);
-            n.setTypeface(EditorialUi.display(c));
-            n.setIncludeFontPadding(false);
-            line.addView(n, new LinearLayout.LayoutParams(
-                    PremiumUi.dp(c, 52), -2));
+            // Detail gallery (iteration 20): every chapter
+            // hangs its own work (kind from its name/focus;
+            // gap/over hang the empty frame / crossing bars)
+            // where the bare numeral stood -- the route was
+            // the last text-only index in Create. Numeral
+            // moves into the state line below, words whole.
+            CreateBentoView.CataloguePainting painting =
+                    new CreateBentoView.CataloguePainting(c, isGap
+                            ? "gap" : isOver ? "over"
+                            : CreateBentoView.detailKind(
+                                    names != null && i < names.length
+                                            ? names[i] : null,
+                                    focus != null && i < focus.length
+                                            ? focus[i] : null));
+            painting.setTag("create-detail-route-"
+                    + (isGap ? "gap" : isOver ? "over" : i));
+            LinearLayout.LayoutParams paintLp =
+                    new LinearLayout.LayoutParams(
+                            PremiumUi.dp(c,
+                                    CreateBentoView.CATALOGUE_W_DP),
+                            PremiumUi.dp(c,
+                                    CreateBentoView.CATALOGUE_H_DP));
+            paintLp.setMarginEnd(PremiumUi.dp(c, 16));
+            line.addView(painting, paintLp);
             LinearLayout copy = new LinearLayout(c);
             copy.setOrientation(LinearLayout.VERTICAL);
             if (!isGap && !isOver && names != null && i < names.length
@@ -441,9 +483,12 @@ final class CreateStudiosUi {
                 nm.setTypeface(EditorialUi.display(c));
                 nm.setSingleLine(false);
                 nm.setEllipsize(null);
+                nm.setHyphenationFrequency(
+                        android.text.Layout.HYPHENATION_FREQUENCY_NONE);
                 copy.addView(nm);
             }
-            copy.addView(label(c, c.getString(isGap
+            copy.addView(label(c, numeral(i) + " \u00b7 "
+                    + c.getString(isGap
                             ? R.string.create_state_upcoming
                             : isOver ? R.string.create_state_over
                             : hot ? R.string.create_state_open
@@ -480,7 +525,8 @@ final class CreateStudiosUi {
             LinearLayout.LayoutParams trackLp =
                     new LinearLayout.LayoutParams(-1, -2);
             trackLp.topMargin = PremiumUi.dp(c, 8);
-            trackLp.leftMargin = PremiumUi.dp(c, 52);
+            trackLp.leftMargin = PremiumUi.dp(c,
+                    CreateBentoView.CATALOGUE_W_DP + 16);
             seg.addView(track, trackLp);
             seg.setContentDescription(isGap
                     ? c.getResources().getQuantityString(
@@ -563,6 +609,7 @@ final class CreateStudiosUi {
                 PremiumUi.TITLE_SP, TrequoTheme.TEXT, true);
         drawerTitle.setTypeface(EditorialUi.display(c));
         drawerTitle.setSingleLine(false);
+        drawerTitle.setEllipsize(null);
         drawerTitle.setHyphenationFrequency(
                 android.text.Layout.HYPHENATION_FREQUENCY_NONE);
         copy.addView(drawerTitle);
@@ -610,9 +657,25 @@ final class CreateStudiosUi {
             head.setContentDescription(drawerLabel(c, open[0], title, body.length)
                 + (oneLineSummary == null || oneLineSummary.isEmpty()
                         ? "" : ". " + oneLineSummary));
-            if (!TrequoTheme.reduceMotion(c)) {
-                bodyBox.setAlpha(0f);
-                bodyBox.animate().alpha(1f).setDuration(TrequoTheme.MOTION_SMALL_MS).start();
+            // Movement, not a fade alone (iteration 20): the
+            // drawer body rises 12dp into place and is forced
+            // to rest, so a captured frame never sits dim or
+            // offset; closing/reduced motion rest at once.
+            bodyBox.animate().cancel();
+            if (open[0] && !TrequoTheme.reduceMotion(c)) {
+                bodyBox.setAlpha(0.55f);
+                bodyBox.setTranslationY(PremiumUi.dp(c, 12));
+                bodyBox.animate().alpha(1f).translationY(0f)
+                        .setDuration(TrequoTheme.MOTION_SMALL_MS)
+                        .start();
+                bodyBox.postDelayed(() -> {
+                    bodyBox.animate().cancel();
+                    bodyBox.setAlpha(1f);
+                    bodyBox.setTranslationY(0f);
+                }, TrequoTheme.MOTION_SMALL_MS + 40L);
+            } else {
+                bodyBox.setAlpha(1f);
+                bodyBox.setTranslationY(0f);
             }
         });
         TrequoTheme.pressFeedback(head);

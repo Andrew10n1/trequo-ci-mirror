@@ -142,6 +142,52 @@ public class ProfileExhibitRedesignTest {
                 .invitationHeadlineSp(411));
     }
 
+    @Test public void profile21XlCapsStepDownAndRoomSettles() {
+        // 1.0x caps unchanged; XL caps step down so the
+        // effective size grows gently, DE headline one
+        // whole line inside its reserve at 320/411.
+        assertEquals(48, ProfileExhibitGeometry.headlineSp(320, 1f));
+        assertEquals(60, ProfileExhibitGeometry.headlineSp(411, 1f));
+        assertEquals(39, ProfileExhibitGeometry.headlineSp(320, 1.3f));
+        assertEquals(49, ProfileExhibitGeometry.headlineSp(411, 1.3f));
+        assertEquals(39, ProfileExhibitGeometry.headlineSp(320, 2f));
+        assertTrue(ProfileExhibitGeometry.headlineSp(320, 1.3f) * 1.3f
+                < 48 * 1.3f);
+        assertTrue(ProfileExhibitGeometry.headlineSp(320, 1.3f) * 1.3f
+                > 48f);
+        assertEquals(25, ProfileExhibitGeometry
+                .invitationHeadlineSp(320, 1.3f));
+        assertEquals(28, ProfileExhibitGeometry
+                .invitationHeadlineSp(411, 1.3f));
+        // Frame/void geometry at XL unchanged: reserve
+        // still tells the truth, dock slice 0.
+        assertEquals(72, ProfileExhibitGeometry.voidGapDp(592, 320, 1.3f));
+        assertTrue(ProfileExhibitGeometry.frameHeightDp(
+                592, 320, 1.3f, 62) >= 144);
+        // Drawer settle is movement: 16dp rise easing to
+        // exact 0, monotonic, never overshoots.
+        assertEquals(16f, ProfileExhibitGeometry.drawerOffsetDp(0f), 0.001f);
+        assertEquals(0f, ProfileExhibitGeometry.drawerOffsetDp(1f), 0.001f);
+        assertEquals(0f, ProfileExhibitGeometry.drawerOffsetDp(2f), 0.001f);
+        float prev = Float.MAX_VALUE;
+        for (float f = 0f; f <= 1.001f; f += 0.1f) {
+            float off = ProfileExhibitGeometry.drawerOffsetDp(f);
+            assertTrue(off >= 0f && off <= prev);
+            prev = off;
+        }
+        assertTrue(ProfileExhibitGeometry.DRAWER_SETTLE_MS >= 200);
+        assertTrue(ProfileExhibitGeometry.DRAWER_SETTLE_MS <= 400);
+        // Above-fold budget, worst DE revisit plaque +
+        // funded peek: one glance, <=25 words.
+        int words = ProfileExhibitGeometry.wordsAboveFold(
+                "Wiederhole Pressing und Gegenpressing im "
+                        + "letzten Drittel",
+                "Weg", "A \u00B7 Ungemessen");
+        assertTrue("words " + words, words <= ProfileExhibitGeometry
+                .ABOVE_FOLD_WORD_BUDGET);
+        assertEquals(25, ProfileExhibitGeometry.ABOVE_FOLD_WORD_BUDGET);
+    }
+
     @Test public void artworkDuotoneNotLoud() {
         assertTrue(ProfileExhibitGeometry.ART_DESAT >= 0.8f);
         assertTrue(ProfileExhibitGeometry.ART_DESAT <= 1f);

@@ -609,6 +609,50 @@ final class CreateBentoView {
         return out;
     }
 
+    /** Pure: detail painting kind from a chapter/drill's own
+     *  words (iteration 20), EN+DE. The session route, drill
+     *  cards, plan lead and open chapter were the last
+     *  text-only detail surfaces; each now hangs the work its
+     *  own name/focus/category describes -- never a generic
+     *  tile, never invented content. Unknown reads as the
+     *  session timeline, the family's default work. */
+    static String detailKind(String... texts) {
+        StringBuilder sb = new StringBuilder();
+        if (texts != null) {
+            for (String s : texts) {
+                if (s != null) sb.append(' ').append(s);
+            }
+        }
+        String t = sb.toString().toLowerCase(java.util.Locale.ROOT);
+        if (t.contains("press")) return "pressing";
+        if (t.contains("rondo") || t.contains("possession")
+                || t.contains("ballbesitz") || t.contains("pass"))
+            return "rondo";
+        if (t.contains("finish") || t.contains("abschluss")
+                || t.contains("shoot") || t.contains("torschuss"))
+            return "finishing";
+        if (t.contains("defend") || t.contains("verteidig")
+                || t.contains("abwehr")) return "defending";
+        if (t.contains("warm") || t.contains("aufw")
+                || t.contains("aktivier")) return "activation";
+        if (t.contains("sprint") || t.contains("speed")
+                || t.contains("schnell")) return "speed";
+        if (t.contains("strength") || t.contains("kraft")
+                || t.contains("zweikampf") || t.contains("duel"))
+            return "strength";
+        if (t.contains("transition") || t.contains("umschalt")
+                || t.contains("konter") || t.contains("counter"))
+            return "endurance";
+        if (t.contains("corner") || t.contains("ecke")
+                || t.contains("standard") || t.contains("set piece"))
+            return "nearpost";
+        if (t.contains("recover") || t.contains("regener")
+                || t.contains("auslaufen")) return "recovery";
+        if (t.contains("match") || t.contains("spiel"))
+            return "matchday";
+        return "session";
+    }
+
     /**
      * One catalogue work (iteration 18): a small framed native
      * painting per tool/reference door, drawn from the tool's
@@ -921,6 +965,73 @@ final class CreateBentoView {
                     arrow(c, w * 0.72f, h * 0.24f, w * 0.84f,
                             h * 0.38f, u);
                     disc(c, w / 2f, h / 2f, 4f * u, true, u);
+                    break;
+                }
+                case "pressing": { // three converge on the ball
+                    disc(c, w * 0.30f, h * 0.30f, 4f * u, true, u);
+                    disc(c, w * 0.30f, h * 0.70f, 4f * u, true, u);
+                    disc(c, w * 0.52f, h * 0.50f, 4f * u, true, u);
+                    disc(c, w * 0.74f, h * 0.50f, 4.5f * u, false, u);
+                    arrow(c, w * 0.36f, h * 0.34f, w * 0.66f,
+                            h * 0.46f, u);
+                    arrow(c, w * 0.36f, h * 0.66f, w * 0.66f,
+                            h * 0.54f, u);
+                    break;
+                }
+                case "rondo": { // square, corners keep, centre hunts
+                    c.drawRect(w * 0.24f, t, w * 0.76f, b, p);
+                    disc(c, w * 0.24f, t, 4f * u, true, u);
+                    disc(c, w * 0.76f, t, 4f * u, true, u);
+                    disc(c, w * 0.24f, b, 4f * u, true, u);
+                    disc(c, w * 0.76f, b, 4f * u, true, u);
+                    disc(c, w / 2f, h / 2f, 4f * u, false, u);
+                    c.drawLine(w * 0.24f, t, w * 0.76f, b, p);
+                    break;
+                }
+                case "finishing": { // goal frame, ball arrow in
+                    c.drawRect(w * 0.62f, h * 0.24f, r, h * 0.76f, p);
+                    c.drawLine(w * 0.62f, h * 0.24f, w * 0.74f,
+                            h * 0.36f, p);
+                    c.drawLine(w * 0.74f, h * 0.36f, w * 0.74f,
+                            h * 0.64f, p);
+                    c.drawLine(w * 0.74f, h * 0.64f, w * 0.62f,
+                            h * 0.76f, p);
+                    disc(c, w * 0.24f, h * 0.68f, 4f * u, false, u);
+                    arrow(c, w * 0.30f, h * 0.64f, w * 0.80f,
+                            h * 0.40f, u);
+                    break;
+                }
+                case "defending": { // back line holds, shield arc
+                    c.drawRect(l, t, r, b, p);
+                    for (int i = 0; i < 4; i++) {
+                        disc(c, w * (0.30f + 0.13f * i), h * 0.62f,
+                                4f * u, true, u);
+                    }
+                    arcRect.set(w * 0.20f, h * 0.18f, w * 0.80f,
+                            h * 0.86f);
+                    c.drawArc(arcRect, 200f, 140f, false, p);
+                    disc(c, w / 2f, h * 0.30f, 3.5f * u, false, u);
+                    break;
+                }
+                case "gap": { // unallocated: empty frame, one point
+                    c.drawLine(l, t, w * 0.38f, t, p);
+                    c.drawLine(w * 0.62f, t, r, t, p);
+                    c.drawLine(l, b, w * 0.38f, b, p);
+                    c.drawLine(w * 0.62f, b, r, b, p);
+                    c.drawLine(l, t, l, b, p);
+                    c.drawLine(r, t, r, b, p);
+                    disc(c, w / 2f, h / 2f, 3.5f * u, false, u);
+                    break;
+                }
+                case "over": { // bars crossing the target line
+                    c.drawLine(l, h * 0.34f, r, h * 0.34f, p);
+                    c.drawLine(l, b, r, b, p);
+                    float[] hs = {0.30f, 0.62f, 0.44f};
+                    for (int i = 0; i < hs.length; i++) {
+                        float x = w * (0.24f + 0.22f * i);
+                        c.drawRect(x, b - h * hs[i], x + w * 0.12f,
+                                b, p);
+                    }
                     break;
                 }
                 default: { // constraint: pitch box, narrowed band

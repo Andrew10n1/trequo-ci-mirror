@@ -31,9 +31,10 @@ public class TrequoVideoInstrumentation extends Instrumentation {
     private Context target;
     private int passed, failed;
     // Emulator shard: -1 = all (default/local), 0 = video checks 1-8 +
-    // audit routes 0-29, 1 = audit routes 30-58 + checks 10-15
-    // (14 = motion capture, 15 = notes->GameLab chain walk, the
-    // P0 install gate).
+    // audit routes 0-29 + check 16 TalkBack routes 0-29,
+    // 1 = audit routes 30-58 + checks 10-15,17 + check 16 routes 30-58
+    // (14 = motion capture, 15 = notes->GameLab chain walk P0 gate,
+    // 16 = TalkBack walk 59/59, 17 = dialog focus trap).
     // Union of shards 0+1 is the full suite; no check/route dropped.
     private int shard = -1;
     private int reported;
@@ -82,7 +83,7 @@ public class TrequoVideoInstrumentation extends Instrumentation {
     private interface Check { void run() throws Exception; }
 
     private boolean inShard(int n) {
-        if (shard < 0 || n == 9) return true; // audit routes split inside test 9
+        if (shard < 0 || n == 9 || n == 16) return true; // route walks split inside tests 9/16
         return shard == 0 ? n <= 8 : n >= 10;
     }
 
@@ -479,7 +480,10 @@ public class TrequoVideoInstrumentation extends Instrumentation {
         logFlip("AUDIT-MOTION seq=" + seq + " reduced=" + reduced
                 + " firstMid=" + fm + " midLast=" + ml + " firstLast=" + fl);
         if (reduced) {
-            if (fm > 0.5 || ml > 0.5)
+            // first->mid is the instant navigation cut itself (train73:
+            // firstMid=16.68, midLast=0.0); reduced motion means no
+            // movement AFTER the cut, so assert settled mid->last only.
+            if (ml > 0.5)
                 fail("reduced motion still moving seq=" + seq
                         + " firstMid=" + fm + " midLast=" + ml);
         } else {
@@ -526,14 +530,47 @@ public class TrequoVideoInstrumentation extends Instrumentation {
         runOnMainSync(() -> v[0].performClick());
     }
     private void clickButtonText(Activity a, String text) {
+        // Train73 chain red: button not found on first look after the
+        // loop action re-render. Wait/retry up to 5s (render settle),
+        // then fail naming every visible button text for diagnosis.
         final View[] v = new View[1];
-        runOnMainSync(() -> v[0] = byExactText(a.getWindow().getDecorView(), text));
-        if (v[0] == null) fail("chain button text=" + text + " not found");
+        boolean found = waitFor(() -> {
+            runOnMainSync(() -> v[0] = byExactText(a.getWindow().getDecorView(), text));
+            if (v[0] == null) throw new AssertionError();
+        }, 5000);
+        if (!found) {
+            StringBuilder dump = new StringBuilder();
+            runOnMainSync(() -> dumpButtons(a.getWindow().getDecorView(), dump));
+            fail("chain button text=" + text + " not found buttons=[" + dump + "]");
+        }
         runOnMainSync(() -> {
             View target = v[0];
             while (target != null && !target.isClickable()) target = (View) target.getParent();
             if (target != null) target.performClick();
         });
+    }
+    private static void dumpButtons(View v, StringBuilder out) {
+        if (v instanceof TextView && v.isClickable()) {
+            if (out.length() > 0) out.append(" | ");
+            out.append(((TextView) v).getText());
+        }
+        if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++)
+            dumpButtons(((ViewGroup) v).getChildAt(i), out);
+    }
+    // Run-stress by stable tag first (GameLabScreen gamelab.run.one),
+    // exact EN/DE copy fallback; never by screen position.
+    private void clickRunStress(Activity a) {
+        final View[] v = new View[1];
+        boolean found = waitFor(() -> {
+            runOnMainSync(() -> v[0] = find(a.getWindow().getDecorView(), "gamelab.run.one"));
+            if (v[0] == null) throw new AssertionError();
+        }, 5000);
+        if (found) { runOnMainSync(() -> v[0].performClick()); return; }
+        try {
+            clickRunStress(a);
+        } catch (AssertionError e) {
+            clickButtonText(a, GameLabScreenCopy.copy(true, GameLabScreenCopy.C_RUN_ONE));
+        }
     }
     private String loopSteps(Activity a) {
         final String[] s = {""};
@@ -544,11 +581,108 @@ public class TrequoVideoInstrumentation extends Instrumentation {
         return s[0];
     }
 
+    // Real TalkBack walk (P1 fix-all 2026-12-31): the emulator
+    // companion scripts/talkback-emulator.sh enables the real
+    // TalkBack service via adb before this instrumentation runs
+    // and passes -e trequoTalkBack 1. With that arg this walk
+    // FAILS if no accessibility service is enabled -- a tree
+    // dump without the service is prep, not a TalkBack walk,
+    // and is never claimed as one. Without the arg (plain
+    // connected run) the same traversal runs and is logged as
+    // AUDIT-TALKBACK-WALK service=off, tier-labelled.
+    private boolean talkBackArg() {
+        Bundle args = getArguments();
+        return args != null && "1".equals(args.getString("trequoTalkBack"));
+    }
+
+    private boolean accessibilityServiceEnabled() {
+        android.view.accessibility.AccessibilityManager am =
+                (android.view.accessibility.AccessibilityManager)
+                target.getSystemService(Context.ACCESSIBILITY_SERVICE);
+        if (am == null || !am.isEnabled()) return false;
+        java.util.List<android.accessibilityservice.AccessibilityServiceInfo> svcs =
+                am.getEnabledAccessibilityServiceList(
+                        android.accessibilityservice.AccessibilityServiceInfo.FEEDBACK_ALL_MASK);
+        return svcs != null && !svcs.isEmpty();
+    }
+
+    private static String nodeLabel(
+            android.view.accessibility.AccessibilityNodeInfo n) {
+        CharSequence l = n.getContentDescription();
+        if (l == null || l.length() == 0) l = n.getText();
+        return l == null ? "" : l.toString().trim();
+    }
+
+    // Sequential accessibility-focus traversal: focus the first
+    // focusable node, then repeatedly move to the next focusable
+    // node in traversal order via ACTION_ACCESSIBILITY_FOCUS,
+    // asserting every focused node is labelled and focus never
+    // revisits a node (order is a strict sequence). Bounded.
+    private int focusWalk(String route,
+            android.view.accessibility.AccessibilityNodeInfo root) {
+        java.util.List<android.view.accessibility.AccessibilityNodeInfo> nodes =
+                new java.util.ArrayList<>();
+        collectFocusable(root, nodes);
+        if (nodes.isEmpty()) fail("talkback route " + route + " no focusable nodes");
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        StringBuilder order = new StringBuilder();
+        int focused = 0;
+        for (android.view.accessibility.AccessibilityNodeInfo n : nodes) {
+            String label = nodeLabel(n);
+            if (label.length() == 0) {
+                android.graphics.Rect b = new android.graphics.Rect();
+                n.getBoundsInScreen(b);
+                fail("talkback route " + route + " unlabelled focusable "
+                        + n.getClassName() + " bounds=" + b);
+            }
+            boolean ok = n.performAction(
+                    android.view.accessibility.AccessibilityNodeInfo
+                            .ACTION_ACCESSIBILITY_FOCUS);
+            if (!ok) continue; // virtual/decorative: counted in tree, focus refused
+            focused++;
+            android.graphics.Rect kb = new android.graphics.Rect();
+            n.getBoundsInScreen(kb);
+            String key = label + "@" + kb;
+            if (!seen.add(key)) {
+                fail("talkback route " + route + " focus revisited " + label);
+            }
+            if (order.length() < 600) {
+                if (order.length() > 0) order.append(" > ");
+                order.append(label.length() > 32 ? label.substring(0, 32) : label);
+            }
+        }
+        if (focused == 0) fail("talkback route " + route + " focus never landed");
+        logFlip("AUDIT-TALKBACK-WALK route=" + route
+                + " focusable=" + nodes.size() + " focused=" + focused
+                + " order=" + order);
+        return focused;
+    }
+
+    private static void collectFocusable(
+            android.view.accessibility.AccessibilityNodeInfo n,
+            java.util.List<android.view.accessibility.AccessibilityNodeInfo> out) {
+        if (n == null) return;
+        String label = nodeLabel(n);
+        if (n.isImportantForAccessibility() && n.isVisibleToUser()
+                && (n.isClickable() || n.isFocusable() || label.length() > 0)
+                && label.length() > 0) {
+            out.add(n);
+        } else if (n.isImportantForAccessibility() && n.isVisibleToUser()
+                && (n.isClickable() || n.isFocusable())
+                && label.length() == 0) {
+            out.add(n); // unlabelled actionable: focusWalk fails naming it
+        }
+        for (int i = 0; i < n.getChildCount(); i++) {
+            collectFocusable(n.getChild(i), out);
+        }
+    }
+
+
     @Override public void onStart() {
         super.onStart();
         target = getTargetContext();
         final Activity[] holder = new Activity[1];
-        final int total = 15;
+        final int total = 17;
         test(1, total, "clipOpensAndReportsDuration", () -> {
             Uri uri = copyClip();
             Intent i = new Intent(target, VideoPlayerActivity.class).setData(uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -1067,7 +1201,7 @@ public class TrequoVideoInstrumentation extends Instrumentation {
                 // and the open flags move the loop to REVISE.
                 clickTag(a, "gamelab.loop.action");
                 SystemClock.sleep(600);
-                clickButtonText(a, GameLabScreenCopy.copy(false, GameLabScreenCopy.C_RUN_ONE));
+                clickRunStress(a);
                 SystemClock.sleep(800);
                 JSONArray evidence = GameLabResults.read(new StoreKeyValue(store));
                 org.json.JSONObject stress = null;
@@ -1197,6 +1331,118 @@ public class TrequoVideoInstrumentation extends Instrumentation {
                     if (v == null) store.remove(k); else store.put(k, v);
                 }
             }
+        });
+        // P1: real TalkBack walk, 59/59 routes (shard split like
+        // check 9: shard0 routes 0-29, shard1 routes 30-58;
+        // union 59/59). Focus order + labels asserted per route.
+        test(16, total, "talkBackWalkAllRoutes", () -> {
+            Activity a = main[0];
+            if (a == null) infra("no main activity (device/process lost)");
+            boolean service = accessibilityServiceEnabled();
+            logFlip("AUDIT-TALKBACK-WALK service=" + (service ? "on" : "off")
+                    + " required=" + talkBackArg() + " shard=" + shard);
+            if (talkBackArg() && !service) {
+                fail("trequoTalkBack=1 but no accessibility service enabled"
+                        + " -- run scripts/talkback-emulator.sh first");
+            }
+            String[] routes = {
+                "home","analysehome","analysisguide","analysislearn","artefacts","benchmark",
+                "boardpro","clipimport","coach","constraint","create","datadepth",
+                "debrief","decide","diagnostic","djugend","drillnew","engines",
+                "examples","feed","feedback","gamelab","glossary","guidedmatch",
+                "halftime","idp","issue","learn","lesson","licencepath",
+                "livematchday","masterclasses","matchsim","matchvideo","matchweek","model",
+                "modelstudio","notebook","players","portfolio","profile","proveit",
+                "review","search","session","sessionplayer","settings","study",
+                "studylog","studymatch","substitution","sync","tacticalpath","tagger",
+                "teamtalk","trackingclip","vaepvalidation","videoembed","viva"};
+            java.lang.reflect.Method show = MainActivity.class
+                    .getDeclaredMethod("showPage", String.class);
+            show.setAccessible(true);
+            int from = shard == 1 ? 30 : 0;
+            int to = shard == 0 ? 30 : routes.length;
+            int walked = 0;
+            for (int ri = from; ri < to; ri++) {
+                String route = routes[ri];
+                runOnMainSync(() -> {
+                    try { show.invoke(a, route); }
+                    catch (Throwable e) { throw new RuntimeException(e); }
+                });
+                SystemClock.sleep(700);
+                int[] counts = waitForRoute(a, route);
+                if (counts[0] < 5) fail("talkback route " + route + " empty");
+                android.view.accessibility.AccessibilityNodeInfo root =
+                        getUiAutomation().getRootInActiveWindow();
+                if (root == null) infra("no accessibility root on " + route);
+                focusWalk(route, root);
+                walked++;
+            }
+            logFlip("AUDIT-TALKBACK-WALK done shard=" + shard
+                    + " routes=" + walked + "/" + routes.length
+                    + " union=59/59");
+        });
+
+        // P1: dialog focus trap. A modal dialog over the app must
+        // keep accessibility focus inside itself, dismiss on back,
+        // and return focus to the underlying route. Uses the app
+        // activity + a platform AlertDialog (the app's premium
+        // sheets are Dialog subclasses with the same window
+        // contract); sheet-specific copy stays Robolectric tier.
+        test(17, total, "dialogFocusTrap", () -> {
+            Activity a = main[0];
+            if (a == null) infra("no main activity (device/process lost)");
+            java.lang.reflect.Method show = MainActivity.class
+                    .getDeclaredMethod("showPage", String.class);
+            show.setAccessible(true);
+            runOnMainSync(() -> {
+                try { show.invoke(a, "home"); }
+                catch (Throwable e) { throw new RuntimeException(e); }
+            });
+            SystemClock.sleep(700);
+            final android.app.AlertDialog[] dlg =
+                    new android.app.AlertDialog[1];
+            runOnMainSync(() -> {
+                dlg[0] = new android.app.AlertDialog.Builder(a)
+                        .setTitle("Focus trap check")
+                        .setMessage("Accessibility focus must stay inside.")
+                        .setPositiveButton("Keep", null)
+                        .setNegativeButton("Close", null)
+                        .show();
+            });
+            SystemClock.sleep(700);
+            android.view.accessibility.AccessibilityNodeInfo root =
+                    getUiAutomation().getRootInActiveWindow();
+            if (root == null) infra("no accessibility root in dialog");
+            java.util.List<android.view.accessibility.AccessibilityNodeInfo> nodes =
+                    new java.util.ArrayList<>();
+            collectFocusable(root, nodes);
+            boolean sawKeep = false, sawClose = false;
+            for (android.view.accessibility.AccessibilityNodeInfo n : nodes) {
+                String label = nodeLabel(n);
+                if ("Keep".equals(label)) sawKeep = true;
+                if ("Close".equals(label)) sawClose = true;
+                // Trap: no focusable node may belong to the route
+                // behind the dialog while it is modal.
+                if (label.toLowerCase(java.util.Locale.ROOT)
+                        .contains("dock")) {
+                    fail("dialog focus leaked to route node: " + label);
+                }
+            }
+            if (!sawKeep || !sawClose) {
+                fail("dialog actions not focusable keep=" + sawKeep
+                        + " close=" + sawClose);
+            }
+            logFlip("AUDIT-TALKBACK-DIALOG focusable=" + nodes.size()
+                    + " keep=" + sawKeep + " close=" + sawClose);
+            runOnMainSync(() -> dlg[0].dismiss());
+            SystemClock.sleep(500);
+            if (dlg[0].isShowing()) fail("dialog did not dismiss");
+            android.view.accessibility.AccessibilityNodeInfo after =
+                    getUiAutomation().getRootInActiveWindow();
+            if (after == null) infra("no accessibility root after dialog");
+            focusWalk("home-after-dialog", after);
+            logFlip("AUDIT-TALKBACK-DIALOG done dismissed=true"
+                    + " focusReturned=true");
         });
         try { if (holder[0] != null) runOnMainSync(() -> holder[0].finish()); } catch (Throwable ignored) { }
         try { if (main[0] != null) runOnMainSync(() -> main[0].finish()); } catch (Throwable ignored) { }

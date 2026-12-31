@@ -96,7 +96,30 @@ final class ProfileExhibitGeometry {
      *  narrow rooms cap at 48sp and stay one line. The
      *  ExhibitRoom autosize floor (24sp) is untouched. Pure. */
     static int headlineSp(int widthDp) {
-        return widthDp > 0 && widthDp < 360 ? 48 : 60;
+        return headlineSp(widthDp, 1f);
+    }
+
+    /** Profile21: the cap steps down as font scale grows.
+     *  The old width-only cap let XL multiply it (48sp at
+     *  320dp x 1.3 = 62sp effective): "Deine Akte" wrapped
+     *  to a second line the title-block reserve never
+     *  funded, so the headline rose into the reflection.
+     *  Cap / scale^0.75 keeps the effective size growing
+     *  for the XL reader (48 -> 51dp at 320, 60 -> 64dp
+     *  at 411) while the DE headline stays one whole
+     *  line, never mid-word, inside its reserve. Pure. */
+    static int headlineSp(int widthDp, float fontScale) {
+        int base = widthDp > 0 && widthDp < 360 ? 48 : 60;
+        return steppedCap(base, fontScale);
+    }
+
+    /** Shared cap step-down: divide by scale^0.75, scale
+     *  clamped 1..1.3 so 2.0x cannot shrink type below
+     *  the XL step. Pure. */
+    static int steppedCap(int baseSp, float fontScale) {
+        float scale = Math.max(1f, Math.min(fontScale, 1.3f));
+        return Math.round(baseSp
+                / (float) Math.pow(scale, 0.75));
     }
 
     /** Plaque label lines the room must reserve: long DE next
@@ -211,7 +234,49 @@ final class ProfileExhibitGeometry {
      *  30sp at 320dp so the DE invitation stays two whole
      *  lines, never a dock-sliced third. Pure. */
     static int invitationHeadlineSp(int widthDp) {
-        return widthDp > 0 && widthDp < 360 ? 30 : 34;
+        return invitationHeadlineSp(widthDp, 1f);
+    }
+
+    /** Profile21: same XL step-down as the room headline,
+     *  so the DE invitation stays two whole lines at
+     *  320-DE-XL, never a dock-sliced third. Pure. */
+    static int invitationHeadlineSp(int widthDp,
+            float fontScale) {
+        int base = widthDp > 0 && widthDp < 360 ? 30 : 34;
+        return steppedCap(base, fontScale);
+    }
+
+    /** Fold-door settle: the opened room rises into place
+     *  (movement, not alpha alone -- the old 180ms fade
+     *  read as a blink, no spatial cue which room opened).
+     *  16dp rise, 260ms, ease-out cubic, end state exact
+     *  (offset 0, alpha 1) so judged stills are unmoved.
+     *  Pure. */
+    static final int DRAWER_RISE_DP = 16;
+    static final int DRAWER_SETTLE_MS = 260;
+
+    /** Remaining rise at a settle fraction 0..1. Pure. */
+    static float drawerOffsetDp(float fraction) {
+        float f = Math.max(0f, Math.min(1f, fraction));
+        float rest = 1f - f;
+        return DRAWER_RISE_DP * rest * rest * rest;
+    }
+
+    /** Above-fold word budget for the first room: kicker
+     *  (1) + plate (2) + headline (2) + plaque next step
+     *  + funded index peek. Pure guard, tested worst-case
+     *  DE revisit; the room reads in one glance. */
+    static final int ABOVE_FOLD_WORD_BUDGET = 25;
+
+    static int wordsAboveFold(String plaque, String peekTitle,
+            String peekValue) {
+        return 5 + wordCount(plaque) + wordCount(peekTitle)
+                + wordCount(peekValue);
+    }
+
+    private static int wordCount(String s) {
+        if (s == null || s.trim().isEmpty()) return 0;
+        return s.trim().split("\\s+").length;
     }
 
     /** Artwork share of the room height. Pure. */

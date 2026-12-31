@@ -185,10 +185,27 @@ final class ProfileDeepExhibit {
      * instead of wrapping into the plaque rows below it.
      */
     static int plateTitleSp(int widthDp, boolean subPlate) {
+        return plateTitleSp(widthDp, subPlate, 1f);
+    }
+
+    /** Profile21: plate caps step down at XL like the
+     *  room headline. A width-only 26sp cap at 320-DE-XL
+     *  is 34sp effective: the trusted-sources plate title
+     *  wrapped and pushed its plaque rows down a line
+     *  the plate never reserved. Stepped cap keeps the
+     *  effective size growing (26 -> 28dp) while the DE
+     *  plate title stays whole, never mid-word. Pure. */
+    static int plateTitleSp(int widthDp, boolean subPlate,
+            float fontScale) {
         int cap = subPlate ? SUB_PLATE_TITLE_SP : PLATE_TITLE_SP;
         if (widthDp > 0 && widthDp < 360) cap -= 4;
-        // ExhibitRoom autosize floor is 24sp; cap never below it.
-        return Math.max(24, cap);
+        int stepped = ProfileExhibitGeometry.steppedCap(
+                cap, fontScale);
+        // At 1.0x the historic 24sp floor stands; at XL
+        // the stepped cap may pass below it (ExhibitRoom
+        // autosize floor is 16sp), else XL undoes the step.
+        int floor = fontScale > 1f ? 18 : 24;
+        return Math.max(floor, stepped);
     }
 
     /** EN/DE pair picker for Profile-owned copy. Pure. */
@@ -285,26 +302,18 @@ final class ProfileDeepExhibit {
                 + (s.isEmpty() ? "" : ". " + s);
     }
 
-    /** Plaque-disclosure summary cap: one italic line under
-     *  the serif title at 320dp, cut at a word boundary. */
-    static final int DISCLOSURE_SUMMARY_MAX = 90;
-
-    /** Plaque-disclosure summary: the record's own first
-     *  non-empty line, whole when short, cut at a word
-     *  boundary with an ellipsis when long; an empty record
-     *  says so in the room's language instead of inventing
-     *  a summary. Pure. */
+    /** Plaque-disclosure summary (Profile21): the record's
+     *  own first non-empty line, whole at every length --
+     *  the caption wraps under the serif title instead of
+     *  cutting at 90 chars with an ellipsis, the family's
+     *  last truncation site. An empty record says so in
+     *  the room's language instead of inventing a summary.
+     *  Pure. */
     static String disclosureSummary(String body, boolean german) {
         if (body != null) {
             for (String line : body.split("\\n")) {
                 String s = line.trim();
-                if (s.isEmpty()) continue;
-                if (s.length() <= DISCLOSURE_SUMMARY_MAX) return s;
-                int cut = s.lastIndexOf(' ', DISCLOSURE_SUMMARY_MAX);
-                if (cut < DISCLOSURE_SUMMARY_MAX / 2) {
-                    cut = DISCLOSURE_SUMMARY_MAX;
-                }
-                return s.substring(0, cut).trim() + "\u2026";
+                if (!s.isEmpty()) return s;
             }
         }
         return label("Nothing stored yet", "Noch nichts gespeichert",

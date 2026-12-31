@@ -35,7 +35,12 @@ import java.util.List;
  * hangs a native violet painting in the same frame and
  * reflection, never a framed void; the plaque reserve
  * tells the truth for 3-4 line DE revisit labels, so
- * the label never grows into the floor or dock. */
+ * the label never grows into the floor or dock.
+ * Profile21 (2026-12-31): headline caps step down at XL
+ * so the DE headline stays one whole line inside its
+ * reserve at 320/411; fold doors rise into place
+ * (movement, not alpha alone); disclosure summaries
+ * read whole, family ellipsis sites 1 -> 0. */
 final class MockProfile {
     private MockProfile() {
     }
@@ -155,7 +160,7 @@ final class MockProfile {
         name.setTag("profile-title-block");
         name.setPadding(PremiumUi.dp(a, 24), 0, PremiumUi.dp(a, 24),
                 PremiumUi.dp(a, 18));
-        int headlineSp = ProfileExhibitGeometry.headlineSp(widthDp);
+        int headlineSp = ProfileExhibitGeometry.headlineSp(widthDp, fontScale);
         TextView n = MockUi.disp(a, german ? "Deine Akte" : "Your file",
                 headlineSp, W.fg);
         ExhibitRoom.exhibitHeadline(n, headlineSp);
@@ -349,7 +354,9 @@ final class MockProfile {
         boolean german = AppLanguage.german(a);
         TextView h = MockUi.disp(a, german ? "Ein Quiz. Erste F\u00E4higkeit." : "One quiz. First skill.",
                 ProfileExhibitGeometry.invitationHeadlineSp(
-                        HeroState.windowWidthDp(a)), W.fg);
+                        HeroState.windowWidthDp(a),
+                        a.getResources().getConfiguration()
+                                .fontScale), W.fg);
         h.setTypeface(TrequoType.headlineUpright(a));
         h.setLetterSpacing(0f);
         heading(h);

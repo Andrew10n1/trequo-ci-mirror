@@ -401,6 +401,147 @@ final class HomeExhibit {
                 : "home-pose-settled";
     }
 
+    // Redesign21 (whole family, the hero measure): redesign20
+    // bounded hero WORDS but not hero LINES. The caption and
+    // plaque became wholeWords (no cap cuts DE), yet the block
+    // reserve still assumed a 1/2-line plaque at a fixed 24dp
+    // a line: at 320-DE/XL a real label wraps past the reserve
+    // and the bottom-anchored plaque grows UP over the caption,
+    // while a long caption grows the block up into the framed
+    // plate -- the void inverted into collision. The headline
+    // itself never took wholeWords, so hyphenation could break
+    // a DE compound mid-word. Now one measure model bounds all
+    // three: caption chosen inside a line budget, plaque reserve
+    // sized from its estimated lines at the real font scale,
+    // headline size capped so its longest word fits whole.
+    // Motion moves (swap/empty rise into place, settled holds),
+    // never alpha-to-blank. Gold stays the frame hairline only.
+
+    /** Caption line budget: two lines in the room, three
+     *  where narrow/XL type needs the third whole line. Pure. */
+    static int captionMaxLines(int widthDp, float fontScale) {
+        return (widthDp > 0 && widthDp < 360) || fontScale > 1.15f
+                ? 3 : 2;
+    }
+
+    /** Estimated wrapped lines at the serif's ~0.5em average
+     *  glyph (the loadCellSp/footerCaptionSp convention),
+     *  greedy whole-word wrap; a word wider than the measure
+     *  counts its full width, never a mid-word break. Pure. */
+    static int estimatedLines(String text, int measureDp,
+                              int sp, float fontScale) {
+        if (text == null || text.trim().isEmpty()) return 0;
+        float fs = fontScale <= 0f ? 1f : fontScale;
+        float glyph = Math.max(1f, 0.5f * sp * fs);
+        float measure = Math.max(glyph, measureDp);
+        int lines = 1;
+        float used = 0f;
+        for (String w : text.trim().split("\\s+")) {
+            float word = w.length() * glyph;
+            float need = used == 0f ? word : used + glyph + word;
+            if (need <= measure) {
+                used = need;
+            } else if (word <= measure) {
+                lines++;
+                used = word;
+            } else {
+                lines += (int) Math.ceil(word / measure)
+                        - (used == 0f ? 1 : 0);
+                used = word % measure;
+            }
+        }
+        return lines;
+    }
+
+    /** Caption inside BOTH budgets: <=25 visible words and
+     *  <=captionMaxLines at the caption measure (page edge
+     *  20dp each side + MEASURE_DP). Whole title, else first
+     *  whole clause, else honest absence. Pure. */
+    static String heroCaption(String title, String headline,
+                              String plaque, boolean german,
+                              int widthDp, float fontScale) {
+        if (title == null || title.trim().isEmpty()) {
+            return heroAbsenceCaption(german);
+        }
+        String t = title.trim();
+        int budget = captionWordBudget(headline, plaque);
+        int measure = Math.max(80, widthDp - 40 - MEASURE_DP);
+        int maxLines = captionMaxLines(widthDp, fontScale);
+        if (wordCount(t) <= budget && estimatedLines(t,
+                measure, WALL_LABEL_SP, fontScale) <= maxLines) {
+            return t;
+        }
+        for (String sep : new String[]{": ", ", ",
+                " \u2014 ", " - "}) {
+            int at = t.indexOf(sep);
+            if (at > 0) {
+                String clause = t.substring(0, at).trim();
+                if (wordCount(clause) >= 2
+                        && wordCount(clause) <= budget
+                        && estimatedLines(clause, measure,
+                                WALL_LABEL_SP, fontScale)
+                                <= maxLines) {
+                    return clause;
+                }
+            }
+        }
+        return heroAbsenceCaption(german);
+    }
+
+    /** Plaque lines the reserve must hold: the width rule
+     *  floored, the label's own estimated wrap at the plaque
+     *  measure honoured past it (320-DE/XL third line). Pure. */
+    static int plaqueReserveLines(String label, int widthDp,
+                                  float fontScale) {
+        int est = estimatedLines(label,
+                Math.max(80, widthDp - 40), PLAQUE_SP, fontScale);
+        return Math.max(plaqueLabelMaxLines(widthDp, fontScale),
+                Math.min(4, est));
+    }
+
+    /** One plaque line at the real font scale, leading
+     *  included -- the fixed 24dp under-reserved XL. Pure. */
+    static int plaqueLineDp(float fontScale) {
+        float fs = fontScale <= 0f ? 1f : fontScale;
+        return (int) Math.ceil((PLAQUE_SP
+                + leadingExtraDp(PLAQUE_SP)) * fs);
+    }
+
+    /** Block bottom reserve: plaque row + air + every extra
+     *  plaque line, so the caption can never be struck by
+     *  the plaque growing up and the dock never slices it.
+     *  Pure. */
+    static int heroBlockReserveDp(int plaqueLines,
+                                  float fontScale) {
+        return 22 + HERO_PLAQUE_MIN_DP + 18
+                + Math.max(0, plaqueLines - 1)
+                        * plaqueLineDp(fontScale);
+    }
+
+    /** Headline size capped so its longest word fits the
+     *  measure whole (DE compound, 320/XL): shrink the type,
+     *  never break the word; floor keeps it huge serif. Pure. */
+    static float headlineFitSp(String headline, int widthDp,
+                               float fontScale, float baseSp) {
+        if (headline == null || widthDp <= 0) return baseSp;
+        float fs = fontScale <= 0f ? 1f : fontScale;
+        int longest = 0;
+        for (String w : headline.trim().split("\\s+")) {
+            longest = Math.max(longest, w.length());
+        }
+        if (longest == 0) return baseSp;
+        float fit = (widthDp - 40) / (0.5f * longest * fs);
+        return Math.max(24f, Math.min(baseSp, fit));
+    }
+
+    /** Hero motion movement by pose: swap rises furthest,
+     *  empty settles in, settled holds still (no replay on
+     *  re-entry). Translation only, never alpha. Pure. */
+    static int heroMotionDp(String pose) {
+        return "home-pose-swap".equals(pose) ? 18
+                : "home-pose-empty".equals(pose) ? 10 : 0;
+    }
+
     /** Room 10 meta: the mission's real minutes when the
      *  scheduler named them, else its job in one quiet
      *  sentence -- never an invented duration. Pure. */

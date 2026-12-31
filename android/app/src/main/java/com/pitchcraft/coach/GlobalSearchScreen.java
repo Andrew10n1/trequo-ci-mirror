@@ -610,6 +610,42 @@ final class GlobalSearchScreen {
         return lit;
     }
 
+    /** The plate is lit, the serif breaks whole (search19):
+        every plate in the family (cover, state plaque, lead
+        concept, featured entry, prove question, verdict) was
+        a transparent frame on the page ground, so the cover
+        hero read as text in a void and a state plaque hung
+        on nothing; and only the entry title carried a
+        balanced break, so the DE cover headline, plaque
+        headline, room title, concept, question and verdict
+        could break mid-word or strand one word under the
+        exhibit line at 320dp/XL. One grammar every room:
+        plates pool light from the lifted violet at the top
+        (where the headline hangs) down to the page ground,
+        square corners and the hairline stroke unchanged,
+        gold still the one cover rule; every display serif
+        breaks balanced with hyphenation off, so a word is
+        never split and no orphan line hangs under a plate.
+        No height, word, handler, name or gold count changes,
+        so the dock, the <=25-word cover and TalkBack are
+        untouched. Pure, pinned. */
+    static final int PLATE_LIGHT_TOP = PremiumUi.RAISED;
+    static final int PLATE_LIGHT_BOTTOM = PremiumUi.PAGE_GROUND;
+
+    static int[] plateLightColors() {
+        return new int[] {PLATE_LIGHT_TOP, PLATE_LIGHT_BOTTOM};
+    }
+
+    /** Display serif break rule: balanced, never hyphenated. */
+    static int displayBreakStrategy() {
+        return android.graphics.text.LineBreaker
+                .BREAK_STRATEGY_BALANCED;
+    }
+
+    static int displayHyphenation() {
+        return android.text.Layout.HYPHENATION_FREQUENCY_NONE;
+    }
+
     /** Route as one line (search13): the three steps at full
         measure, joined by a dash, wrapping whole in DE at
         320dp/XL instead of three squeezed third-width columns.
@@ -1116,13 +1152,16 @@ final class GlobalSearchScreen {
         return rule;
     }
 
-    /** Four-sided hairline plate frame (search13): transparent
-        ground, square corners, one muted-lavender stroke. The
-        gold rule in the cover stays the screen's one gold. */
+    /** Four-sided hairline plate frame (search13), lit
+        (search19): light pooled from the lifted violet at
+        the top down to the page ground, square corners, one
+        muted-lavender stroke. The gold rule in the cover
+        stays the screen's one gold. */
     private GradientDrawable plateBackground() {
-        GradientDrawable plate = new GradientDrawable();
+        GradientDrawable plate = new GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                plateLightColors());
         plate.setShape(GradientDrawable.RECTANGLE);
-        plate.setColor(PremiumUi.TRANSPARENT);
         plate.setCornerRadius(0f);
         plate.setStroke(Math.max(1, PremiumUi.dp(a, PLATE_STROKE_DP)),
                 labelInk());
@@ -1143,6 +1182,18 @@ final class GlobalSearchScreen {
         label.setTextSize(labelSp(
                 a.getResources().getConfiguration().fontScale));
         return label;
+    }
+
+    /** One display-serif break rule for the whole family
+        (search19): balanced lines, hyphenation off, so the
+        DE headline and every plaque/room/concept/question/
+        verdict serif breaks between whole words, never
+        mid-word and never one stranded word. */
+    @android.annotation.SuppressLint("InlinedApi")
+    private TextView displayText(TextView text) {
+        text.setBreakStrategy(displayBreakStrategy());
+        text.setHyphenationFrequency(displayHyphenation());
+        return text;
     }
 
     private void framePlate(View plate) {
@@ -1270,6 +1321,7 @@ final class GlobalSearchScreen {
                         a.getResources().getConfiguration().fontScale),
                 TrequoTheme.TEXT);
         headline.setTag("search-headline");
+        displayText(headline);
         headline.setIncludeFontPadding(true);
         headline.setLineSpacing(0f, 0.95f);
         headline.setMaxLines(2);
@@ -1757,6 +1809,7 @@ final class GlobalSearchScreen {
                         a.getResources().getConfiguration().fontScale),
                 TrequoTheme.TEXT);
         head.setTag("search-plaque-headline");
+        displayText(head);
         head.setIncludeFontPadding(true);
         head.setLineSpacing(0f, 1.05f);
         head.setMaxLines(3);
@@ -1807,6 +1860,7 @@ final class GlobalSearchScreen {
         // guided and history rows pass no query and stay quiet.
         title.setText(litText(label, litQuery));
         title.setTypeface(TrequoType.headlineUpright(a));
+        displayText(title);
         title.setIncludeFontPadding(true);
         title.setLineSpacing(0f, 1.05f);
         title.setMaxLines(CONCEPT_MAX_LINES);
@@ -1916,6 +1970,7 @@ final class GlobalSearchScreen {
                 TrequoTheme.TEXT, false);
         header.setTag("search-group-title");
         header.setTypeface(TrequoType.headlineUpright(a));
+        displayText(header);
         header.setIncludeFontPadding(true);
         header.setLineSpacing(0f, 1.05f);
         // Long DE section names wrap whole to two lines; they are
@@ -2027,7 +2082,7 @@ final class GlobalSearchScreen {
         title.setLineSpacing(0f, 1.08f);
         title.setMaxLines(TITLE_MAX_LINES);
         title.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        title.setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_BALANCED);
+        displayText(title);
         title.setPadding(0, PremiumUi.dp(a, 2), 0, PremiumUi.dp(a, 2));
         content.addView(title, new LinearLayout.LayoutParams(-1, -2));
         // Quiet entries state their lock in words under the title
@@ -2274,6 +2329,7 @@ final class GlobalSearchScreen {
         entryTitle.setLineSpacing(0f, 1.1f);
         entryTitle.setPadding(0, PremiumUi.dp(a, 2), 0, 0);
         entryTitle.setText(litText(entry.title, query));
+        displayText(entryTitle);
         entryTitle.setContentDescription(entry.title);
         TextView clock = a.text(clockVisibleLabel(PROVE_SECONDS, german),
                 capped(TrequoTheme.TEXT_CAPTION, 16f),
@@ -2300,6 +2356,7 @@ final class GlobalSearchScreen {
         question.setIncludeFontPadding(true);
         question.setLineSpacing(0f, 1.12f);
         question.setTag("search-prove-question");
+        displayText(question);
         question.setPadding(0, PremiumUi.dp(a, 2), 0, PremiumUi.dp(a, 2));
         TrequoA11y.heading(question);
         questionFrame.addView(question, new LinearLayout.LayoutParams(-1, -2));
@@ -2324,6 +2381,7 @@ final class GlobalSearchScreen {
             TextView option = a.text(optionIndexLabel(i, check.options.get(i)),
                     capped(18f, 22f), TrequoTheme.TEXT, false);
             option.setTypeface(TrequoType.headlineUpright(a));
+            displayText(option);
             option.setIncludeFontPadding(true);
             option.setLineSpacing(0f, 1.15f);
             optionRow.addView(option, new LinearLayout.LayoutParams(-1, -2));
@@ -2460,6 +2518,7 @@ final class GlobalSearchScreen {
                         a.getResources().getConfiguration().fontScale),
                 TrequoTheme.TEXT);
         verdictView.setTag("search-verdict");
+        displayText(verdictView);
         verdictView.setIncludeFontPadding(true);
         TrequoA11y.heading(verdictView);
         verdictView.setPadding(0, PremiumUi.dp(a, 4), 0, PremiumUi.dp(a, 4));

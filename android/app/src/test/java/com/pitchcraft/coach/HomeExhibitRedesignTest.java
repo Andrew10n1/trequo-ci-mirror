@@ -658,4 +658,61 @@ public class HomeExhibitRedesignTest {
         assertEquals(15, HomeExhibit.ROOM_COUNT);
         assertEquals(0, HomeExhibit.PLAQUE_RADIUS_DP);
     }
+
+    @Test public void redesign21HeroMeasurePins() {
+        // Caption line budget: room 2, narrow/XL 3.
+        assertEquals(2, HomeExhibit.captionMaxLines(411, 1f));
+        assertEquals(3, HomeExhibit.captionMaxLines(320, 1f));
+        assertEquals(3, HomeExhibit.captionMaxLines(411, 1.3f));
+        // Estimator: whole-word wrap, long word counted whole.
+        assertEquals(1, HomeExhibit.estimatedLines(
+                "Pressing triggers", 300, 15, 1f));
+        assertTrue(HomeExhibit.estimatedLines(
+                "Pressing-Ausl\u00F6ser erkennen und nutzen",
+                200, 15, 1.3f) >= 2);
+        assertEquals(0, HomeExhibit.estimatedLines(
+                "", 300, 15, 1f));
+        // Long DE title inside word budget but past the line
+        // budget falls to its whole clause, never a cut.
+        String deLong = "Gemeinsames Pressing: die ganze"
+                + " Mannschaft schiebt geschlossen nach vorne"
+                + " und sichert den R\u00FCckraum ab";
+        String cap = HomeExhibit.heroCaption(deLong,
+                "Sieh das Spiel.", "Starten \u00B7 20 Min.",
+                true, 320, 1.3f);
+        assertTrue(HomeExhibit.estimatedLines(cap, 320 - 40
+                - HomeExhibit.MEASURE_DP,
+                HomeExhibit.WALL_LABEL_SP, 1.3f)
+                <= HomeExhibit.captionMaxLines(320, 1.3f));
+        assertTrue(3 + HomeExhibit.wordCount(cap) + 3
+                + HomeExhibit.DOCK_WORDS <= 25);
+        // Plaque reserve honours a third DE/XL line and the
+        // real XL line height, so caption/dock stay clear.
+        int lines = HomeExhibit.plaqueReserveLines(
+                "Einheit \u00F6ffnen \u00B7 20 Min.", 320, 1.3f);
+        assertTrue(lines >= 2);
+        assertTrue(HomeExhibit.plaqueLineDp(1.3f)
+                > HomeExhibit.plaqueLineDp(1f));
+        assertTrue(HomeExhibit.heroBlockReserveDp(3, 1.3f)
+                > HomeExhibit.heroBlockReserveDp(1, 1f));
+        assertEquals(22 + HomeExhibit.HERO_PLAQUE_MIN_DP + 18,
+                HomeExhibit.heroBlockReserveDp(1, 1f));
+        // DE headline: longest word fits whole at 320/XL,
+        // type shrinks instead of breaking the compound.
+        float sp = HomeExhibit.headlineFitSp(
+                "Spielverst\u00E4ndnis w\u00E4chst", 320, 1.3f, 52f);
+        assertTrue(sp < 52f && sp >= 24f);
+        assertTrue(0.5f * 15 * sp * 1.3f <= 320 - 40 + 1f);
+        assertEquals(52f, HomeExhibit.headlineFitSp(
+                "See the game.", 411, 1f, 52f), 0.01f);
+        // Motion movement by pose, settled holds.
+        assertEquals(18, HomeExhibit.heroMotionDp(
+                "home-pose-swap"));
+        assertEquals(10, HomeExhibit.heroMotionDp(
+                "home-pose-empty"));
+        assertEquals(0, HomeExhibit.heroMotionDp(
+                "home-pose-settled"));
+        assertEquals(15, HomeExhibit.ROOM_COUNT);
+        assertEquals(0, HomeExhibit.PLAQUE_RADIUS_DP);
+    }
 }

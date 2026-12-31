@@ -428,13 +428,15 @@ final class GameLabScreen {
         String[] titles = new String[GameLabEngine.SCENARIOS.size()];
         for (int i = 0; i < titles.length; i++) titles[i] = GameLabScenarioCopy.title(GameLabEngine.SCENARIOS.get(i), AnalysisConfidence.german());
         root.addView(spinner(titles, scenarioPick, p -> { if (p != scenarioPick) { scenarioPick = p; result = null; render(); } }));
-        root.addView(compactButton(GameLabScreenCopy.copy(german, GameLabScreenCopy.C_RUN_ONE), () -> {
+        Button runOne = compactButton(GameLabScreenCopy.copy(german, GameLabScreenCopy.C_RUN_ONE), () -> {
             result = GameLabEngine.run(model, GameLabEngine.SCENARIOS.get(scenarioPick));
             GameLabResults.recordStressTest(new StoreKeyValue(store), result, System.currentTimeMillis());
             saveResult(result);
             allResults = null;
             render();
-        }));
+        });
+        runOne.setTag("gamelab.run.one"); // chain-walk stable finder (train74)
+        root.addView(runOne);
         JSONObject stored = GameLabEngine.parseResults(store.get(GameLabEngine.RESULTS_KEY, "{}"));
         int covered = GameLabEngine.countStatus(stored, "covered");
         int partial = GameLabEngine.countStatus(stored, "partial");

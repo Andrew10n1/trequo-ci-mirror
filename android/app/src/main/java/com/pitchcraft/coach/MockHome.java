@@ -513,17 +513,26 @@ final class MockHome {
         // Redesign4: at 320/XL the plaque label wraps to two
         // whole lines (below); reserve the second line here so
         // the grown plaque never strikes the headline.
+        // Redesign21: reserve sized below from the real
+        // plaque label's estimated lines at this font scale
+        // (a fixed 1/2-line, 24dp reserve let 320-DE/XL
+        // labels grow up over the caption). Padding set
+        // once the label exists, before the block is added.
         int plaqueLines = HomeExhibit.plaqueLabelMaxLines(
                 widthDp, fontScale);
-        block.setPadding(PremiumUi.dp(a, 20), 0, PremiumUi.dp(a, 20),
-                PremiumUi.dp(a, 22 + HOME_PLAQUE_ROW_DP + 18
-                        + (plaqueLines - 1) * 24));
         // No kicker view (redesign12): the fake-time kicker
         // sat GONE in the block since redesign5 -- dead
         // grammar in the first viewport. The plate caption
         // under the headline names today's work instead.
-        TextView title = MockUi.disp(a, a.getString(R.string.hero_home_headline),
-                headlineSp(widthDp, fontScale), W.fg);
+        String headline = a.getString(R.string.hero_home_headline);
+        TextView title = MockUi.disp(a, headline,
+                HomeExhibit.headlineFitSp(headline, widthDp,
+                        fontScale,
+                        headlineSp(widthDp, fontScale)), W.fg);
+        // Redesign21: headline takes the one text-integrity
+        // rule too -- no hyphenation mid-word break on a DE
+        // compound at 320/XL, no cap, no ellipsis.
+        HomeExhibit.wholeWords(title);
         // Exhibit grammar: huge serif title bottom-left (owner
         // museum ref 2026-12-29); sizing unchanged so the line
         // stays complete at 411/320/XL/320-DE, never ellipsised.
@@ -568,8 +577,14 @@ final class MockHome {
                         DailySession.budgetMin(
                                 new StoreKeyValue(a.store)));
         String caption = HomeExhibit.heroCaption(fullTitle,
-                a.getString(R.string.hero_home_headline),
-                plaqueLabel, germanHero);
+                headline, plaqueLabel, germanHero,
+                widthDp, fontScale);
+        plaqueLines = HomeExhibit.plaqueReserveLines(
+                plaqueLabel, widthDp, fontScale);
+        block.setPadding(PremiumUi.dp(a, 20), 0,
+                PremiumUi.dp(a, 20), PremiumUi.dp(a,
+                        HomeExhibit.heroBlockReserveDp(
+                                plaqueLines, fontScale)));
         TextView plateCaption = HomeExhibit.plateCaption(a,
                 caption, widthDp, fontScale);
         LinearLayout.LayoutParams capLp = MockUi.lp(-1, -2);
@@ -615,8 +630,21 @@ final class MockHome {
         // (settled/swap/empty) on the headline block for
         // capture diffs; stack/mask tags kept for harness.
         stack.root.setTag("home-hero-stack");
-        block.setTag(HomeExhibit.heroPose(
-                plan != null && !plan.isEmpty(), swap));
+        String pose = HomeExhibit.heroPose(
+                plan != null && !plan.isEmpty(), swap);
+        block.setTag(pose);
+        // Redesign21 motion movement: swap/empty headline
+        // block rises into its settled place (translation
+        // only, alpha never blanks a capture frame, plaque
+        // and dock pixel-fixed); settled holds still.
+        int motionDp = HomeExhibit.heroMotionDp(pose);
+        if (motionDp > 0 && !TrequoTheme.reduceMotion(a)) {
+            block.setTranslationY(-PremiumUi.dp(a, motionDp));
+            block.animate().translationY(0f)
+                    .setDuration(
+                            TrequoTheme.MOTION_MOVE_ENTER_MS)
+                    .start();
+        }
         // Hero occupies 0..100%H full width: height is coverDp alone
         // (adding the status inset double-counted it), top margin
         // cancels the body pad so no page-ground strip sits above

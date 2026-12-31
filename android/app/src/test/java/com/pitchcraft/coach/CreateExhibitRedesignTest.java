@@ -742,4 +742,79 @@ public class CreateExhibitRedesignTest {
         }
         assertEquals("all day detail opens", 6, visibleDetail);
     }
+
+    @Test
+    public void detailGalleryHangsEveryDetailSurface() throws Exception {
+        assertEquals("pressing", CreateBentoView.detailKind(
+                "Pressingausl\u00f6ser", null));
+        assertEquals("rondo", CreateBentoView.detailKind(
+                "Ballbesitz", "Passrhythmus"));
+        assertEquals("finishing", CreateBentoView.detailKind(
+                "Torabschluss", null));
+        assertEquals("defending", CreateBentoView.detailKind(
+                "Verteidigen im Block", null));
+        assertEquals("activation", CreateBentoView.detailKind(
+                "Aufw\u00e4rmen mit Ball", null));
+        assertEquals("session", CreateBentoView.detailKind(
+                null, "  "));
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout route = CreateStudiosUi.routeBar(c,
+                new int[]{15, 20}, 0, 50, at -> { },
+                new String[]{"Aufw\u00e4rmen", "Rondo"},
+                new String[]{"Passrhythmus", "Pressing"});
+        for (String tag : new String[]{"create-detail-route-0",
+                "create-detail-route-1", "create-detail-route-gap"}) {
+            View painting = route.findViewWithTag(tag);
+            assertTrue(tag + " present", painting != null);
+            assertTrue(tag + " decorative",
+                    painting.getImportantForAccessibility()
+                            == View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                            || painting.getImportantForAccessibility()
+                            == View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            assertTrue(tag + " not a target",
+                    !painting.isClickable() && !painting.isFocusable());
+            assertEquals(tag + " width", PremiumUi.dp(c, 84),
+                    painting.getLayoutParams().width);
+            assertEquals(tag + " height", PremiumUi.dp(c, 56),
+                    painting.getLayoutParams().height);
+        }
+        LinearLayout first = (LinearLayout) route.getChildAt(1);
+        LinearLayout copy = (LinearLayout) ((LinearLayout)
+                first.getChildAt(0)).getChildAt(1);
+        assertTrue("numeral in state line",
+                ((TextView) copy.getChildAt(1)).getText().toString()
+                        .startsWith("01"));
+        assertEquals("DE name no hyphenation",
+                android.text.Layout.HYPHENATION_FREQUENCY_NONE,
+                ((TextView) copy.getChildAt(0))
+                        .getHyphenationFrequency());
+        LinearLayout drill = CreateStudiosUi.drillCard(c, 0,
+                "Defending", "Block halten", "15 min",
+                "Reason.", "Why whole.");
+        View drillPainting = drill.findViewWithTag(
+                "create-detail-drill");
+        assertTrue("drill painting", drillPainting != null);
+        assertEquals(PremiumUi.dp(c, 84),
+                drillPainting.getLayoutParams().width);
+        JSONArray blocks = new JSONArray(
+                "[{\"name\":\"Rondo\",\"minutes\":15,"
+                + "\"focus\":\"Pressing\"}]");
+        CreateHubArt.Focal focal = new CreateHubArt.Focal(
+                c, blocks, null);
+        assertTrue("lead painting",
+                focal.findViewWithTag("create-detail-lead-0") != null);
+        CreateHubArt.Focal empty = new CreateHubArt.Focal(
+                c, new JSONArray(), null);
+        assertTrue("empty lead painting",
+                empty.findViewWithTag(
+                        "create-detail-lead-empty") != null);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("session");
+        assertTrue("session route painting",
+                a.body.findViewWithTag("create-detail-route-0")
+                        != null
+                        || a.body.findViewWithTag(
+                                "create-detail-session-empty")
+                                != null);
+    }
 }
