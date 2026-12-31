@@ -781,7 +781,8 @@ public class HomeExhibitRedesignTest {
         // never captioned as no session (EN+DE, both
         // overloads); absence words only for no title.
         String longEn = "one two three four five six"
-                + " seven eight nine ten eleven twelve"\n                + " thirteen fourteen fifteen sixteen";
+                + " seven eight nine ten eleven twelve"
+                + " thirteen fourteen fifteen sixteen";
         assertEquals("", HomeExhibit.heroCaption(longEn,
                 "See the game.", "Start \u00B7 20 min",
                 false));
