@@ -32,14 +32,26 @@ adb shell appops set --uid com.google.android.marvin.talkback POST_NOTIFICATION 
 adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS || true
 adb shell appops set --uid "$PKG" POST_NOTIFICATION allow || true
 
-APK=$(ls android/app/build/outputs/apk/debug/*.apk 2>/dev/null | head -1)
+# Deterministic APK: the exact debug output path, never a
+# glob head-1 pick; a missing APK or a failed install is a
+# loud failure, never swallowed (checker holes 2026-12-31).
+APK="android/app/build/outputs/apk/debug/app-debug.apk"
 echo "apk=$APK" >> "$LOG"
-if [ -n "$APK" ]; then adb install -r "$APK" >> "$LOG" 2>&1 || true; fi
+if [ ! -f "$APK" ]; then
+  echo "home-motion: FAIL APK not found at $APK" >&2; cat "$LOG"; exit 1
+fi
+if ! adb install -r "$APK" >> "$LOG" 2>&1; then
+  echo "home-motion: FAIL adb install failed (see $LOG)" >&2; cat "$LOG"; exit 1
+fi
 adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS || true
 
 dump_ui() {
+  # Remove BOTH copies first: a stale device /sdcard/ui.xml
+  # must never be pulled as a fresh dump (false foreground).
   rm -f home-motion-ui.xml
+  adb shell rm -f /sdcard/ui.xml >/dev/null 2>&1 || return 1
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || return 1
+  adb shell test -s /sdcard/ui.xml || return 1
   adb pull /sdcard/ui.xml home-motion-ui.xml >/dev/null 2>&1 || return 1
   [ -s home-motion-ui.xml ]
 }
@@ -100,6 +112,18 @@ if [ "$FG_OK" != 1 ]; then
   exit 1
 fi
 echo "home-motion: foreground proven by UI dump package=$PKG" | tee -a "$LOG"
+# Populated-Home gate: degraded Home (stub curriculum) must
+# not pass as Home motion. The dump that proved foreground
+# must show the Start door and no degraded retry/headline.
+if grep -qE 'TRY AGAIN|Content unavailable|ERNEUT VERSUCHEN' home-motion-ui.xml; then
+  echo "home-motion: FAIL degraded Home (content unavailable) - populated Home not proven" >&2
+  cat "$LOG"; exit 1
+fi
+if ! grep -qiE 'start' home-motion-ui.xml; then
+  echo "home-motion: FAIL no Start door in UI dump - populated Home not proven" >&2
+  cat "$LOG"; exit 1
+fi
+echo "home-motion: populated Home proven by UI dump (Start door, no degraded state)" | tee -a "$LOG"
 
 adb shell screenrecord --time-limit 20 --bit-rate 8000000 /sdcard/home-motion.mp4 &
 REC=$!
@@ -129,4 +153,33 @@ if ! adb pull /sdcard/home-motion.mp4 "$OUT"; then
   echo "home-motion: FAIL pull of recording failed" >&2; cat "$LOG"; exit 1
 fi
 test -s "$OUT" || { echo "home-motion: FAIL recording empty" >&2; exit 1; }
-echo "home-motion recorded: $OUT $(stat -c%s "$OUT") bytes, app foreground before+during+after"
+# Validate the recording itself, not just its size: a real
+# video stream with frames and duration (ffprobe where the
+# runner provides it; absence is named, never silent).
+if command -v ffprobe >/dev/null 2>&1; then
+  PROBE=$(ffprobe -v error -select_streams v:0 \
+    -show_entries stream=codec_name,width,height,nb_frames \
+    -show_entries format=duration \
+    -of default=noprint_wrappers=1 "$OUT" 2>&1) || {
+    echo "home-motion: FAIL ffprobe rejected $OUT" >&2; echo "$PROBE"; exit 1; }
+  echo "$PROBE" >> "$LOG"
+  echo "$PROBE" | grep -q "codec_name=" || {
+    echo "home-motion: FAIL no video stream in $OUT" >&2; exit 1; }
+  W=$(echo "$PROBE" | sed -n 's/^width=//p' | head -1)
+  H=$(echo "$PROBE" | sed -n 's/^height=//p' | head -1)
+  [ "${W:-0}" -ge 720 ] && [ "${H:-0}" -ge 720 ] || {
+    echo "home-motion: FAIL recording dimensions ${W}x${H}" >&2; exit 1; }
+  DUR=$(echo "$PROBE" | sed -n 's/^duration=//p' | head -1)
+  awk "BEGIN{exit !($DUR >= 5)}" || {
+    echo "home-motion: FAIL recording too short: ${DUR}s" >&2; exit 1; }
+else
+  echo "home-motion: FAIL ffprobe unavailable - recording cannot be validated" >&2
+  cat "$LOG"; exit 1
+fi
+# Verified post-record foreground re-check with a FRESH dump
+# (dump_ui removes the device copy first), after the pull.
+if ! app_foreground; then
+  echo "home-motion: FAIL app not foreground at post-record re-check" >&2
+  cat "$LOG"; exit 1
+fi
+echo "home-motion recorded: $OUT $(stat -c%s "$OUT") bytes, app foreground before+during+after+post-record"
