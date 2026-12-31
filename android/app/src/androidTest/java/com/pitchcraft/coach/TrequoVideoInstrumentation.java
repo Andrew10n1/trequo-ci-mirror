@@ -37,6 +37,7 @@ public class TrequoVideoInstrumentation extends Instrumentation {
     // 16 = TalkBack walk 59/59, 17 = dialog focus trap).
     // Union of shards 0+1 is the full suite; no check/route dropped.
     private int shard = -1;
+    private boolean talkBackRequested;
     private int reported;
     private String auditReport = "";
     private final StringBuilder flipEvidence = new StringBuilder();
@@ -77,6 +78,8 @@ public class TrequoVideoInstrumentation extends Instrumentation {
                 shard = (parsed == 0 || parsed == 1) ? parsed : -1;
             } catch (NumberFormatException e) { shard = -1; }
         }
+        talkBackRequested = arguments != null
+                && "1".equals(arguments.getString("trequoTalkBack"));
         start();
     }
 
@@ -590,10 +593,7 @@ public class TrequoVideoInstrumentation extends Instrumentation {
     // and is never claimed as one. Without the arg (plain
     // connected run) the same traversal runs and is logged as
     // AUDIT-TALKBACK-WALK service=off, tier-labelled.
-    private boolean talkBackArg() {
-        Bundle args = getArguments();
-        return args != null && "1".equals(args.getString("trequoTalkBack"));
-    }
+    private boolean talkBackArg() { return talkBackRequested; }
 
     private boolean accessibilityServiceEnabled() {
         android.view.accessibility.AccessibilityManager am =
