@@ -671,11 +671,15 @@ final class MockHome {
         // (heroCaption budget, dock reserved); the plaque
         // speaks the full title and is never disabled --
         // an empty plan opens the session room honestly.
-        LinearLayout go = HomeExhibit.heroPlaque(a,
-                plaqueLabel, plaqueLines,
-                HomeExhibit.heroPlaqueCd(plaqueLabel,
-                        fullTitle),
-                start);
+        // No filled/wide button anywhere (Andrew 2026-12-31):
+        // the Start door is the shared no-fill action row --
+        // words on a gold line, glass ball mark, no fill
+        // behind the words or the row. Same label, same
+        // spoken words, same start action as the plaque.
+        ActionRowView go = ActionRowView.create(a,
+                plaqueLabel, ActionRowView.Mark.BALL, start);
+        go.setContentDescription(
+                HomeExhibit.heroPlaqueCd(plaqueLabel, fullTitle));
         go.setTag("home-start");
         cover.addView(block, MockUi.fl(-1, -2, Gravity.BOTTOM));
 
@@ -741,39 +745,10 @@ final class MockHome {
         // No settled occluder/dome (owner: dome shape removed;
         // refs carry headline low on calm scrim, nothing slicing
         // type). CTA pixel-fixed at the hero foot.
-        // Layout v3: one focal pill door (reference CTA),
-        // neighbour plate peeking at the right edge.
-        // Gold stays once on the hero frame hairline.
-        if (go.getChildCount() > 0) {
-            go.getChildAt(0).setVisibility(View.GONE);
-        }
-        android.graphics.drawable.GradientDrawable pill =
-                new android.graphics.drawable.GradientDrawable();
-        pill.setColor(ExhibitRoom.LAVENDER);
-        pill.setCornerRadius(PremiumUi.dp(a, 26));
-        go.setBackground(pill);
-        go.setPadding(PremiumUi.dp(a, 28),
-                PremiumUi.dp(a, 6), PremiumUi.dp(a, 28),
-                PremiumUi.dp(a, 6));
-        for (int i = 0; i < go.getChildCount(); i++) {
-            View child = go.getChildAt(i);
-            if (child instanceof android.widget.LinearLayout) {
-                android.widget.LinearLayout row =
-                        (android.widget.LinearLayout) child;
-                for (int j = 0; j < row.getChildCount(); j++) {
-                    View w = row.getChildAt(j);
-                    if (w instanceof android.widget.TextView) {
-                        ((android.widget.TextView) w)
-                                .setTextColor(ExhibitRoom.GROUND);
-                        ((android.widget.TextView) w)
-                                .setTextSize(12);
-                        ((android.widget.TextView) w)
-                                .setLetterSpacing(0.12f);
-                    }
-                }
-            }
-        }
-        FrameLayout.LayoutParams gp = MockUi.fl(-2, -2,
+        // No-fill action row at the hero foot (Andrew
+        // 2026-12-31): full-width row, words left, ball mark
+        // right, nothing filled behind either.
+        FrameLayout.LayoutParams gp = MockUi.fl(-1, -2,
                 Gravity.BOTTOM | Gravity.START);
         gp.setMargins(PremiumUi.dp(a, 20), 0, PremiumUi.dp(a, 20),
                 PremiumUi.dp(a, 22));
@@ -903,19 +878,25 @@ final class MockHome {
         if (it == null || !HomeExhibit.titled(it.title))
             return "";
         String rawTitle = HomeExhibit.cleanWords(it.title);
-        if (!AppLanguage.german(a)) return rawTitle;
-        if (it.lessonId != null && !it.lessonId.isEmpty() && a.curriculum != null) {
-            org.json.JSONObject full = a.curriculum.lesson(it.lessonId);
-            if (full != null) {
-                full = LessonTranslations.overlay(full,
-                        TranslationAssets.load(a, "translations/djugend.json")
-                                .optJSONObject("lessons"),
-                        it.lessonId, LessonTranslations.DE);
-                String local = HomeExhibit.cleanWords(
-                        full.optString("title", ""));
-                if (!local.isEmpty()) return local;
+        // Raw lesson titles are not reliably English (foundation
+        // titles are German), so both languages go through the
+        // curated-title overlay: default English must never show
+        // a German subtitle under an English headline
+        // (checker fault 2026-12-31). Falls back to the raw
+        // title only when no curated side exists.
+        if (it.lessonId != null && !it.lessonId.isEmpty()) {
+            String local = HomeExhibit.cleanWords(
+                    TrackTranslations.lessonTitle(a, it.lessonId,
+                            rawTitle));
+            // Only a curated title (different from the raw
+            // fallback) wins here; an uncurated title falls
+            // through to the mission-label map / raw below,
+            // never silently claimed as translated.
+            if (!local.isEmpty() && !local.equals(rawTitle)) {
+                return local;
             }
         }
+        if (!AppLanguage.german(a)) return rawTitle;
         switch (rawTitle) {
             case "Pressing analysis": return "Pressing-Analyse";
             case "Set-piece analysis": return "Standard-Analyse";

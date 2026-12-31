@@ -110,6 +110,13 @@ final class CurriculumRepository {
         return sharedRoot != null;
     }
 
+    /** Test-only: wrap a synthetic curriculum root (stub-tier
+        Home tests where the bundled asset is stripped). Never
+        publishes to the shared parse. */
+    static CurriculumRepository forTest(JSONObject root) {
+        return new CurriculumRepository(root);
+    }
+
     CurriculumRepository(Context context) throws IOException, JSONException {
         long start = android.os.SystemClock.elapsedRealtime();
         /* Fast path (parse-stall fix, 13 Dec 2026): the asset is immutable per install, so once

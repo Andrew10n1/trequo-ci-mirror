@@ -24,10 +24,17 @@ import org.robolectric.annotation.Config;
 public class StartResumeWordingTest {
     @Test public void freshUserSeesStartOnHomeAndLearn() {
         MainActivity a = HubSmokeSupport.boot();
+        ActivityLoadHelper.ensurePopulatedCurriculum(a);
         HubSmokeSupport.tapNav(a, "Home");
         View homeArrow = a.body.findViewWithTag("home-start");
         assertNotNull(homeArrow);
-        assertTrue(HubSmokeSupport.desc(homeArrow).contains("Start your first lesson"));
+        // Start wording superseded: the no-fill action row
+        // (Andrew 2026-12-31) speaks "Start \u00B7 N min. <lesson>"
+        // (heroPlaqueCd), not the retired arrow's
+        // "Start your first lesson".
+        assertTrue("Start CD shape: " + HubSmokeSupport.desc(homeArrow),
+                HubSmokeSupport.desc(homeArrow).matches(
+                        "Start \\u00B7 \\d+ min\\. .+"));
         assertNull(HubSmokeSupport.descStarting(a.body, "Keep learning:"));
         HubSmokeSupport.tapNav(a, "Learn");
         assertTrue(HubSmokeSupport.hasText(a.body, "Up next"));
@@ -38,6 +45,7 @@ public class StartResumeWordingTest {
         // Lane T2 (4 Dec 2026): the round arrow CTA is gold on purple — accent fill,
         // dark on-accent arrow. Wording and tag are unchanged (pinned above).
         MainActivity a = HubSmokeSupport.boot();
+        ActivityLoadHelper.ensurePopulatedCurriculum(a);
         HubSmokeSupport.tapNav(a, "Home");
         View homeArrow = a.body.findViewWithTag("home-start");
         assertNotNull(homeArrow);
@@ -57,14 +65,15 @@ public class StartResumeWordingTest {
     }
 
                         @Test public void homeTaglineIsSerifColophon() {
-        // Audit fix, round 2 (4 Dec 2026): the motto closes the issue as an italic
+        // Default English (Andrew): EN caption, italic
         // serif colophon, not a bold chrome label.
         MainActivity a = HubSmokeSupport.boot();
+        ActivityLoadHelper.ensurePopulatedCurriculum(a);
         HubSmokeSupport.tapNav(a, "Home");
         android.widget.TextView tagline = null;
         for (View v : collect(a.body)) {
             if (v instanceof android.widget.TextView
-                    && "Disziplin schafft Freiheit".contentEquals(((android.widget.TextView) v).getText())) {
+                    && "Discipline creates freedom".contentEquals(((android.widget.TextView) v).getText())) {
                 tagline = (android.widget.TextView) v;
             }
         }

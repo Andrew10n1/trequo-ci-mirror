@@ -69,6 +69,7 @@ public class HomeCtaTest {
 
     @Test public void maskedCoverIsFirstAndIssueLineIsTheRealDate() {
         MainActivity a = ActivityLoadHelper.setupLoadedActivity();
+        ActivityLoadHelper.ensurePopulatedCurriculum(a);
         a.showPage("home");
         assertTrue("Home must render the issue", a.body.getChildCount() > 0);
         // The issue opens on the MockHome cover inside its Qatar mask
@@ -80,7 +81,11 @@ public class HomeCtaTest {
         assertNotNull("the Qatar mask wraps the session cover",
                 tagged(a, "home-hero-mask"));
         assertNotNull("the session cover sits inside the mask", tagged(a, "home-session-cover"));
-        assertNotNull("the masthead block is on the issue", tagged(a, "home-masthead"));
+        // No home-masthead block: redesign13 removed it, the
+        // shell header is the one masthead; the issue line
+        // below is the dated masthead line that remains.
+        assertNull("masthead block retired (redesign13)",
+                tagged(a, "home-masthead"));
         View issueLine = tagged(a, "home-issue-line");
         assertNotNull("the issue carries a real-date issue line", issueLine);
         // 20/20 sentence-case labels: date as formatted, not tracked caps.
@@ -94,6 +99,7 @@ public class HomeCtaTest {
 
             @Test public void ctaIsOneTapAndAFullTouchTarget() {
         MainActivity a = ActivityLoadHelper.setupLoadedActivity();
+        ActivityLoadHelper.ensurePopulatedCurriculum(a);
         a.showPage("home");
         View start = tagged(a, "home-start");
         assertNotNull("the cover-story action must exist", start);
@@ -114,6 +120,7 @@ public class HomeCtaTest {
 
             @Test public void editorsNoteSlotIsReservedForLaneE() {
         MainActivity a = ActivityLoadHelper.setupLoadedActivity();
+        ActivityLoadHelper.ensurePopulatedCurriculum(a);
         a.showPage("home");
         assertNotNull("Coach K appears on Home as the editor's daily note slot",
                 tagged(a, "home-editors-note"));
@@ -121,6 +128,7 @@ public class HomeCtaTest {
 
     @Test public void secondaryEntriesStayReachableFromTheFooter() {
         MainActivity a = ActivityLoadHelper.setupLoadedActivity();
+        ActivityLoadHelper.ensurePopulatedCurriculum(a);
         a.showPage("home");
         View footer = tagged(a, "home-footer");
         assertNotNull("the quiet footer stays on the issue", footer);
@@ -157,33 +165,53 @@ public class HomeCtaTest {
                     && java.util.Arrays.asList("Plan", "Profile",
                             "Settings", "D-Jugend").contains(
                             ((TextView) v).getText().toString())) {
-                assertTrue("footer caption one line, never wrapped",
-                        ((TextView) v).getMaxLines() == 1);
+                // Redesign22 supersedes the one-line pin:
+                // captions wrap whole (DE compound at
+                // 320/XL), never clipped/ellipsised.
+                assertTrue("footer caption whole, never ellipsised",
+                        ((TextView) v).getEllipsize() == null);
             }
         }
     }
 
     @Test public void noGhostReflectionNoSecondHeroClosingGraded() {
         MainActivity a = ActivityLoadHelper.setupLoadedActivity();
+        ActivityLoadHelper.ensurePopulatedCurriculum(a);
         a.showPage("home");
         assertNull("no flipped reflection ghost on Home",
                 tagged(a, "home-exhibit-reflection"));
         
-        boolean closingGraded = false;
         for (View v : views(a.body)) {
             if (v instanceof ImageView
                     && "photo-duotone".equals(String.valueOf(v.getTag()))) {
                 assertSame("every Home photo carries the duotone grade",
                         PaintQuality.duotoneFilter(),
                         ((ImageView) v).getColorFilter());
-                closingGraded = true;
             }
         }
-        assertTrue("closing photo graded, never raw green", closingGraded);
+        // Closing plate specifically (not any graded photo):
+        // present => its own photo graded; absent => omitted
+        // whole where no bitmap exists (stub tier), never an
+        // empty rectangle (2026-12-31).
+        View closingPlate = tagged(a, "home-closing-plate");
+        if (closingPlate != null) {
+            boolean closingGraded = false;
+            for (View v : views(closingPlate)) {
+                if (v instanceof ImageView
+                        && "photo-duotone".equals(
+                                String.valueOf(v.getTag()))) {
+                    assertSame(PaintQuality.duotoneFilter(),
+                            ((ImageView) v).getColorFilter());
+                    closingGraded = true;
+                }
+            }
+            assertTrue("closing plate photo graded", closingGraded);
+        }
     }
 
     @Test public void redesign4IndexGrammarNoPitchNoDuplicateStops() {
         MainActivity a = ActivityLoadHelper.setupLoadedActivity();
+        ActivityLoadHelper.ensurePopulatedCurriculum(a);
         a.showPage("home");
         // Route-on-a-pitch graphic and score-bug grammar gone:
         // the numbered route index carries the detail visibly.
@@ -195,10 +223,21 @@ public class HomeCtaTest {
         View footer = tagged(a, "home-footer");
         assertNotNull(footer);
         assertTrue(((ViewGroup) footer).getChildCount() >= 3);
-        for (int i = 1; i < 3; i++) {
-            assertEquals(2, ((ViewGroup) ((ViewGroup) footer)
-                    .getChildAt(i)).getChildCount());
+        // Closing index is two rows of two cells; locate the
+        // rows by shape (closing plate/caption sit above them
+        // since redesign17, so fixed child indices are stale).
+        int indexRows = 0;
+        for (int i = 0; i < ((ViewGroup) footer).getChildCount(); i++) {
+            View child = ((ViewGroup) footer).getChildAt(i);
+            if (child instanceof android.widget.LinearLayout
+                    && ((ViewGroup) child).getChildCount() == 2
+                    && ((ViewGroup) child).getChildAt(0)
+                            instanceof ViewGroup) {
+                indexRows++;
+            }
         }
+        assertEquals("closing index: two rows of two cells",
+                2, indexRows);
         // Numbered rooms (redesign6): at least eight room
         // heads on Home (01 session, 04 club, 05 problem,
         // 06 route, 07 editors, 08 issue, 13 Coach K,

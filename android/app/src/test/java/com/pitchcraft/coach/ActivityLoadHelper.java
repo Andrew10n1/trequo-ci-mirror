@@ -33,6 +33,43 @@ final class ActivityLoadHelper {
         Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(250));
     }
 
+    /**
+     * Stub-tier Home tests: where the bundled curriculum asset is
+     * stripped (mirror), Home renders its degraded state and
+     * populated-Home assertions can never run. Inject a minimal
+     * synthetic curriculum (one track, three lessons) so the
+     * populated Home is what is tested. No-op when the real
+     * curriculum is present. Fixture only; no assertion changes.
+     */
+    static void ensurePopulatedCurriculum(MainActivity a) {
+        if (a.curriculum != null && a.curriculum.lessonCount() > 0) return;
+        try {
+            org.json.JSONArray lessons = new org.json.JSONArray();
+            org.json.JSONObject byId = new org.json.JSONObject();
+            String[][] rows = {
+                    {"f-01", "What a coach really does"},
+                    {"f-02", "Seeing the game"},
+                    {"f-03", "First principles"}};
+            for (String[] row : rows) {
+                lessons.put(new org.json.JSONObject()
+                        .put("id", row[0]).put("name", row[1]));
+                byId.put(row[0], new org.json.JSONObject()
+                        .put("title", row[1])
+                        .put("scenes", new org.json.JSONArray())
+                        .put("quiz", new org.json.JSONArray()));
+            }
+            org.json.JSONObject track = new org.json.JSONObject()
+                    .put("id", "t1").put("name", "Foundation")
+                    .put("lessons", lessons);
+            a.curriculum = CurriculumRepository.forTest(
+                    new org.json.JSONObject()
+                            .put("tracks", new org.json.JSONArray().put(track))
+                            .put("lessons", byId));
+        } catch (Exception e) {
+            throw new AssertionError("synthetic curriculum fixture", e);
+        }
+    }
+
     /** The common case: build the activity, wait for its curriculum, return it ready to navigate. */
     static MainActivity setupLoadedActivity() {
         MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get();

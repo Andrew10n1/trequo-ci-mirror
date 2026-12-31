@@ -2396,41 +2396,16 @@ final class HomeExhibit {
         return t;
     }
 
-    /** The one focal door: lavender pill, ink caps,
-     *  52dp target. No gold (tick already spent). */
-    static TextView homePillDoor(Context c, String label,
-                                 String cd, Runnable action) {
-        TextView t = new TextView(c);
-        t.setText(visibleWords(label));
-        t.setTextSize(12);
-        t.setLetterSpacing(0.14f);
-        t.setTextColor(ExhibitRoom.GROUND);
-        t.setGravity(Gravity.CENTER);
-        t.setMinHeight(PremiumUi.dp(c, 48));
-        t.setMinimumHeight(PremiumUi.dp(c, 48));
-        t.setPadding(PremiumUi.dp(c, 30),
-                PremiumUi.dp(c, 8), PremiumUi.dp(c, 30),
-                PremiumUi.dp(c, 8));
-        GradientDrawable pill = new GradientDrawable();
-        pill.setColor(ExhibitRoom.LAVENDER);
-        pill.setCornerRadius(PremiumUi.dp(c, 26));
-        t.setBackground(pill);
-        wholeWords(t);
-        if (visibleDoor(label, cd, action)) {
-            t.setClickable(true);
-            TrequoA11y.buttonRole(t);
-            t.setFocusable(true);
-            t.setContentDescription(cleanWords(cd));
-            t.setOnClickListener(v -> action.run());
-            TrequoTheme.pressFeedback(t);
-        }
-        return t;
-    }
+    // homePillDoor deleted 2026-12-31: dead factory for a
+    // filled lavender pill; no filled/wide buttons anywhere
+    // (Andrew). The one action is ActionRowView.
 
     /** Neighbour peek: the next plate cropped by the
-     *  right edge (4-6% of width visible) with a caps
-     *  label inward of it. Decorative spatial cue;
-     *  the pill is the one door. */
+     *  right edge (only ~22dp visible). Decorative spatial
+     *  cue, hidden from accessibility. No visible
+     *  NEXT/LEARN word: it clipped at the frame edge and
+     *  sat low-contrast over the photo (checker fault
+     *  2026-12-31); the plate slice alone is the cue. */
     static FrameLayout neighbourPeek(Context c, String label,
                                      int widthDp) {
         FrameLayout peek = new FrameLayout(c);
@@ -2441,21 +2416,8 @@ final class HomeExhibit {
         FrameLayout.LayoutParams plateLp = new FrameLayout.LayoutParams(
                 PremiumUi.dp(c, 220), PremiumUi.dp(c, 150),
                 Gravity.TOP | Gravity.END);
-        // Only ~22dp of the plate stays on screen.
         plateLp.rightMargin = -PremiumUi.dp(c, 198);
         peek.addView(plate, plateLp);
-        TextView t = new TextView(c);
-        t.setText(visibleWords(label));
-        t.setTextSize(HOME_EYEBROW_SP);
-        t.setLetterSpacing(0.18f);
-        t.setTextColor(INK_LABEL);
-        wholeWords(t);
-        FrameLayout.LayoutParams labelLp =
-                new FrameLayout.LayoutParams(-2, -2,
-                        Gravity.TOP | Gravity.END);
-        labelLp.rightMargin = PremiumUi.dp(c, 28);
-        labelLp.topMargin = PremiumUi.dp(c, 58);
-        peek.addView(t, labelLp);
         return peek;
     }
 

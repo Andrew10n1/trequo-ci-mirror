@@ -720,7 +720,7 @@ final class HomeHub {
         LinearLayout block = a.column(a);
         boolean de = "de".equals(Locale.getDefault().getLanguage());
         block.addView(HomeExhibit.roomHead(a, "05",
-                de ? "Zuletzt gearbeitet" : "Recently worked on",
+                de ? "Zuletzt gearbeitet" : "Recent work",
                 HomeExhibit.roomMeta(de, 5)));
         if (bestLabel == null) {
             // Statement ink by role (redesign12); one
@@ -820,12 +820,20 @@ final class HomeHub {
                 -1, PremiumUi.dp(a, HomeExhibit
                         .closingPlateHeightDp(closingWidthDp)));
         cp.topMargin = PremiumUi.dp(a, HomeExhibit.BLOCK_GAP_DP);
-        grid.addView(plate, cp);
+        // Never hang an empty rectangle (checker fault
+        // 2026-12-31): where the supplied closing photo has
+        // no bitmap (stub tier), the plate is omitted whole
+        // and the caption + closing index carry the room.
+        if (MockUi.bitmap(a, R.drawable.hero_heute) != null) {
+            grid.addView(plate, cp);
+        }
         // Plate caption under the closing work in the
         // copy column, in the frame language.
         TextView tagline = HomeExhibit.wallLabel(a,
                 HomeExhibit.closingCaption(german));
         tagline.setTag("home-plate-caption");
+        // Italic serif colophon under the closing work.
+        tagline.setTypeface(EditorialUi.italic(a));
         tagline.setGravity(HomeExhibit.hangGravity());
         tagline.setPadding(PremiumUi.dp(a,
                         HomeExhibit.COPY_COL_DP),
