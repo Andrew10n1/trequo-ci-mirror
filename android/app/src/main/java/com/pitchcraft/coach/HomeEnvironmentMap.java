@@ -191,7 +191,8 @@ final class HomeEnvironmentMap {
         customDoorParams.topMargin = PremiumUi.dp(a,
                 HomeExhibit.COPY_GAP_DP);
         a.body.addView(HomeExhibit.plaqueAction(a,
-                a.getString(R.string.coaching_custom_load),
+                german ? "Eigene Belastung \u00FCbernehmen"
+                        : "Set custom load",
                 () -> {
                     try {
                         int mins = Integer.parseInt(customLoad

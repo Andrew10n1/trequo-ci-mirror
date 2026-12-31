@@ -122,12 +122,15 @@ jobs:
           script: |
             SERIAL=emulator-5554 SHARD=${{ matrix.shard }} bash scripts/talkback-preenable.sh
             cd android && bash -c './gradlew connectedDebugAndroidTest -PtrequoEmulatorAbi -Pandroid.testInstrumentationRunnerArguments.trequoShard=${{ matrix.shard }} 2>&1 | tee ../emulator-shard${{ matrix.shard }}.log; test ${PIPESTATUS[0]} -eq 0'
+            if [ "${{ matrix.shard }}" = "1" ]; then bash ../scripts/home-motion-record.sh ../home-motion.mp4; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: emulator-shard${{ matrix.shard }}-${{ github.sha }}
           path: |
             emulator-shard${{ matrix.shard }}.log
+            home-motion.mp4
+            home-motion-ui.xml
             android/app/build/outputs/androidTest-results
             android/app/build/reports/androidTests
           retention-days: 7

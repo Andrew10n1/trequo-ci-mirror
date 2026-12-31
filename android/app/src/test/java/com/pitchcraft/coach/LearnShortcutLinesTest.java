@@ -32,7 +32,7 @@ public class LearnShortcutLinesTest {
         boolean journeyFound = false;
         boolean masteryFound = false;
         for (View v : HubSmokeSupport.all(a.body)) {
-            if ("home-journey".equals(v.getTag())) journeyFound = true;
+            if ("home-next-step".equals(v.getTag())) journeyFound = true;
             CharSequence d = v.getContentDescription();
             if (d != null && d.toString().contains("lessons mastered")) masteryFound = true;
         }

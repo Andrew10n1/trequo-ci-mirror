@@ -211,20 +211,16 @@ final class HomeHub {
                 : a.hasLessonActivity() ? R.string.hero_home_start_cover_story
                 : R.string.hero_home_start_first_lesson);
 
-        // Round-5 mockup Home: graded cover, one action, a rail of posters. The classic issue sections follow below.
+        // Rooms v5 (2026-12-31): six rooms, one today door.
+        // 01 session (hero plaque is the only session door),
+        // 02 next step + load once, 03 problem, 04 evidence,
+        // 05 recent, 06 footer. Duplicate cover/issue/editors/
+        // session-stage doors deleted; conditional content
+        // folds into its parent room, numbers never hole.
         MockHome.add(a, plan, () -> a.showPage("sessionplayer"));
-        addFirstUseRoute();
-        // Below the fold: the course cover story, the session route and the classic issue sections.
-        cover(next, nextTrack, nextName, position, trackSize, after, resume);
-        sessionStage(next, nextName, after, afterId, activeCycle, decisionNote, decisionDue,
-                clips, mastered, total, resume, startLabel, plan);
-        editorsNote(next, nextName, mastered, total);
-        dailyIssue(plan);
-        addDiagnosticEntry(a.hasLessonActivity());
-        addMissionEntry();
+        addNextStepRoom(plan);
+        problemDoor();
         evidence();
-        addFollowThemesPicker();
-        addEditorsNoteSlot();
         recentWork();
         footer();
         // Closing inscription moved under the closing plate
@@ -243,7 +239,96 @@ final class HomeHub {
      * below the fold. Here it stays until the coach dismisses it;
      * picking a lane does not dismiss it (they may want a second).
      */
-    private void addFirstUseRoute() {
+    /** Room 02: the loop's next step, load control once,
+     *  why-this-session, issue caption link. First-use lanes,
+     *  diagnostic and mission fold in here without numbers. */
+    private void addNextStepRoom(List<DailySession.Item> plan) {
+        boolean german = "de".equals(Locale.getDefault().getLanguage());
+        LinearLayout room = a.column(a);
+        room.setTag("home-next-step");
+        room.addView(HomeExhibit.roomHead(a, "02",
+                german ? "N\u00E4chster Schritt" : "Next step",
+                german ? "Eine T\u00FCr, ein Plan" : "One door, one plan"));
+        addFirstUseRoute(room);
+        addLoadControl(room);
+        StringBuilder why = new StringBuilder();
+        if (!planLine.isEmpty()) why.append(planLine);
+        if (weekLine != null && !weekLine.isEmpty()) {
+            if (why.length() > 0) why.append("\n");
+            why.append(weekLine);
+        }
+        if (shapeLine != null && !shapeLine.isEmpty()) {
+            if (why.length() > 0) why.append("\n");
+            why.append(shapeLine);
+        }
+        if (why.length() > 0) {
+            room.addView(HomeExhibit.disclosure(a,
+                    german ? "Warum diese Einheit" : "Why this session",
+                    why.toString(), "home-plan-line", german));
+        }
+        addDiagnosticEntry(room, a.hasLessonActivity());
+        addMissionEntry(room);
+        String date = java.text.DateFormat.getDateInstance(
+                        java.text.DateFormat.FULL, Locale.getDefault())
+                .format(new java.util.Date());
+        TextView issueLine = HomeExhibit.wallLabel(a,
+                HomeExhibit.mastheadLine(
+                        a.getString(R.string.hero_home_daily_issue, date),
+                        a.getString(R.string.hero_home_eyebrow)));
+        issueLine.setTag("home-issue-line");
+        room.addView(issueLine);
+        TextView issue = HomeExhibit.wallLabel(a,
+                german ? "Die heutige Ausgabe \u2192" : "Today's issue \u2192");
+        issue.setTag("home-daily-issue-door");
+        issue.setContentDescription(german
+                ? "Die heutige Ausgabe \u00F6ffnen" : "Open today's issue");
+        issue.setClickable(true);
+        issue.setFocusable(true);
+        issue.setMinHeight(PremiumUi.dp(a, 48));
+        issue.setOnClickListener(v -> a.showPage("issue"));
+        LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(-1, -2);
+        ip.topMargin = PremiumUi.dp(a, HomeExhibit.COPY_GAP_DP);
+        room.addView(issue, ip);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+        p.topMargin = PremiumUi.dp(a, HomeExhibit.ROOM_GAP_DP);
+        a.body.addView(room, p);
+    }
+
+    /** Today's load, once, permanently in room 02 (was only
+     *  in the first-use route, gone after dismissal). */
+    private void addLoadControl(LinearLayout parent) {
+        TextView loadHead = HomeExhibit.wallLabel(a,
+                HomeExhibit.loadHeadLabel("de".equals(
+                        Locale.getDefault().getLanguage())));
+        loadHead.setTag("home-route-load-label");
+        LinearLayout.LayoutParams loadHeadLp =
+                new LinearLayout.LayoutParams(-1, -2);
+        loadHeadLp.topMargin = PremiumUi.dp(a,
+                HomeExhibit.BLOCK_GAP_DP);
+        parent.addView(loadHead, loadHeadLp);
+        LinearLayout loadRow = a.row(a);
+        for (int mins : new int[]{15, 25, 35}) {
+            final int load = mins;
+            boolean on = DailySession.budgetMin(new StoreKeyValue(a.store)) == load;
+            String loadLabel = a.getString(
+                    R.string.home_route_load_today, load)
+                    + (on ? ("de".equals(Locale.getDefault()
+                                    .getLanguage())
+                            ? " \u2014 heute" : " \u2014 today")
+                            : "");
+            TextView cell = HomeExhibit.plaqueCell(a, loadLabel,
+                    on, () -> {
+                        a.store.putInt(DailySession.KEY_BUDGET, load);
+                        a.toast(a.getResources().getQuantityString(
+                                R.plurals.home_route_load_toast, load, load));
+                        a.showPage("home");
+                    });
+            loadRow.addView(cell, new LinearLayout.LayoutParams(0, -2, 1));
+        }
+        parent.addView(loadRow);
+    }
+
+    private void addFirstUseRoute(LinearLayout parent) {
         if (!a.store.get("route.seen.v1", "").isEmpty()) return;
         // Route copy from resources EN+DE same commit: the
         // hardcoded English heading/four-lanes line was silent
@@ -252,9 +337,7 @@ final class HomeHub {
         // Room 02 (redesign5): numbered room head replaces the
         // generic section head + loose paragraph; the four-lanes
         // line becomes the room's quiet meta.
-        a.body.addView(HomeExhibit.roomHead(a, "02",
-                a.getString(R.string.home_route_title_start),
-                a.getString(R.string.home_route_four_lanes)));
+        parent.addView(HomeExhibit.wallLabel(a, a.getString(R.string.home_route_four_lanes)));
         boolean djRun = !a.store.get("djugend.run.v1", "").isEmpty();
         boolean boardSaved = a.store.getArray("board.scenarios").length() > 0;
         // Redesign4: the first-use route was the last pill strip
@@ -289,40 +372,8 @@ final class HomeHub {
                     lanes[i], nexts[i], true,
                     lanes[i] + ". " + nexts[i], door);
             lane.setTag("home-route-lane-" + i);
-            a.body.addView(lane);
+            parent.addView(lane);
         }
-        TextView loadHead = HomeExhibit.wallLabel(a,
-                HomeExhibit.loadHeadLabel("de".equals(
-                        Locale.getDefault().getLanguage())));
-        loadHead.setTag("home-route-load-label");
-        LinearLayout.LayoutParams loadHeadLp =
-                new LinearLayout.LayoutParams(-1, -2);
-        loadHeadLp.topMargin = PremiumUi.dp(a,
-                HomeExhibit.BLOCK_GAP_DP);
-        a.body.addView(loadHead, loadHeadLp);
-        LinearLayout loadRow = a.row(a);
-        for (int mins : new int[]{15, 25, 35}) {
-            final int load = mins;
-            boolean on = DailySession.budgetMin(new StoreKeyValue(a.store)) == load;
-            // Selected load spoken/visible as a word, not a
-            // filled-dot marker (dashboard grammar, redesign5);
-            // sized plaque cell (redesign12), EN+DE whole.
-            String loadLabel = a.getString(
-                    R.string.home_route_load_today, load)
-                    + (on ? ("de".equals(Locale.getDefault()
-                                    .getLanguage())
-                            ? " \u2014 heute" : " \u2014 today")
-                            : "");
-            TextView cell = HomeExhibit.plaqueCell(a, loadLabel,
-                    on, () -> {
-                        a.store.putInt(DailySession.KEY_BUDGET, load);
-                        a.toast(a.getResources().getQuantityString(
-                                R.plurals.home_route_load_toast, load, load));
-                        a.showPage("home");
-                    });
-            loadRow.addView(cell, new LinearLayout.LayoutParams(0, -2, 1));
-        }
-        a.body.addView(loadRow);
         TextView done = HomeExhibit.plaqueAction(a,
                 a.getString(R.string.home_route_dismiss), () -> {
             a.store.put("route.seen.v1", "1");
@@ -332,62 +383,7 @@ final class HomeHub {
                 a.getString(R.string.home_route_dismiss_cd));
         LinearLayout.LayoutParams dp = new LinearLayout.LayoutParams(-1, -2);
         dp.topMargin = PremiumUi.dp(a, HomeExhibit.COPY_GAP_DP);
-        a.body.addView(done, dp);
-    }
-
-    /** The cover: full-bleed real photo, masthead over it, lesson as headline. */
-    private void cover(JSONObject next, JSONObject nextTrack, String nextName,
-                       int position, int trackSize, String after, Runnable resume) {
-        String meta = next == null ? a.getResources().getQuantityString(
-                        R.plurals.hero_home_cover_lessons,
-                        a.curriculum.lessonCount(), a.curriculum.lessonCount())
-                : nextTrack == null ? position + "/" + trackSize
-                : a.getString(R.string.hero_home_cover_track,
-                        nextTrack.optInt("num"), position, trackSize);
-        String subtitle = after.isEmpty() ? ""
-                : a.getString(R.string.hero_home_cover_next, after);
-        a.body.setClipToPadding(false);
-        // Redesign3: no second hero. The framed work already
-        // opened the issue; repeating a full photo cover below
-        // the session index was catalogue grammar and a second
-        // raw-photo strip. The cover story is now an exhibit
-        // plaque index entry on the room ground: meta, serif
-        // headline in full, next line, one tap resumes. Tag,
-        // spoken words and click are unchanged.
-        LinearLayout cover = HomeExhibit.coverEntry(a, "03",
-                meta, nextName, subtitle,
-                meta + ". " + a.getString(
-                        R.string.hero_home_cover_cd,
-                        nextName, subtitle),
-                resume);
-        LinearLayout.LayoutParams coverLp =
-                new LinearLayout.LayoutParams(-1, -2);
-        coverLp.topMargin = PremiumUi.dp(a, HomeExhibit.ROOM_GAP_DP);
-        a.body.addView(cover, coverLp);
-        // Room 03 caption (redesign17): the issue date
-        // and eyebrow were an unnumbered magazine
-        // masthead between rooms 03 and 04, over a rule
-        // that drew itself in -- orphan grammar under a
-        // numbered gallery, duplicating room 08's issue
-        // line. One wall-label caption under the cover
-        // entry now, same words EN+DE, no second rule,
-        // no motion to reduce.
-        String date = java.text.DateFormat.getDateInstance(
-                        java.text.DateFormat.FULL, Locale.getDefault())
-                .format(new java.util.Date());
-        TextView caption = HomeExhibit.wallLabel(a,
-                HomeExhibit.mastheadLine(
-                        a.getString(R.string.hero_home_daily_issue,
-                                date),
-                        a.getString(R.string.hero_home_eyebrow)));
-        caption.setTag("home-issue-line");
-        LinearLayout.LayoutParams captionLp =
-                new LinearLayout.LayoutParams(-1, -2);
-        captionLp.topMargin = PremiumUi.dp(a,
-                HomeExhibit.COPY_GAP_DP);
-        a.body.addView(caption, captionLp);
-        ClubPhotoStrip.create(a, a.body);
-        problemDoor();
+        parent.addView(done, dp);
     }
 
     /**
@@ -400,10 +396,10 @@ final class HomeHub {
         door.setTag("home-problem-door");
         boolean germanDoor = "de".equals(
                 Locale.getDefault().getLanguage());
-        door.addView(HomeExhibit.roomHead(a, "05",
+        door.addView(HomeExhibit.roomHead(a, "03",
                 germanDoor ? "Aus einem Problem planen"
                         : "Plan from a problem",
-                HomeExhibit.roomMeta(germanDoor, 5)));
+                HomeExhibit.roomMeta(germanDoor, 3)));
         // No headline duplicating the plaque action below it
         // verbatim; the brief is the wall label, the plaque is
         // the door.
@@ -443,214 +439,6 @@ final class HomeHub {
         a.body.addView(door, lp);
     }
 
-    /** Today's session: numbered route index plaque. Redesign4
-     *  deletes the broadcast score-bug strip and the route-on-
-     *  a-pitch graphic (second board, cockpit grammar); the
-     *  rows themselves now carry their detail visibly instead
-     *  of hiding it in the TalkBack description only. */
-    private void sessionStage(JSONObject next, String nextName, String after, String afterId,
-                              JSONObject activeCycle, String decisionNote, int decisionDue,
-                              int clips, int mastered, int total, Runnable resume,
-                              String startLabel, List<DailySession.Item> plan) {
-        LinearLayout stage = a.column(a);
-        stage.setTag("home-journey");
-        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, -2);
-        sp.topMargin = PremiumUi.dp(a, HomeExhibit.ROOM_GAP_DP);
-        a.body.addView(stage, sp);
-
-        boolean german = "de".equals(Locale.getDefault().getLanguage());
-        int minutes = DailySession.budgetMin(new StoreKeyValue(a.store));
-        // Room 06 head: same numbered-room grammar as room 01;
-        // minutes/steps are the room meta, not a second line
-        // style under a one-off 28sp head.
-        stage.addView(HomeExhibit.roomHead(a, "06",
-                german ? "Heutige Einheit" : "Today's session",
-                minutes + (german ? " Min. \u00B7 " : " min \u00B7 ")
-                        + plan.size() + (german
-                                ? (plan.size() == 1 ? " Schritt" : " Schritte")
-                                : (plan.size() == 1 ? " step" : " steps"))));
-        StringBuilder why = new StringBuilder();
-        if (!planLine.isEmpty()) why.append(planLine);
-        if (weekLine != null && !weekLine.isEmpty()) {
-            if (why.length() > 0) why.append("\n");
-            why.append(weekLine);
-        }
-        if (shapeLine != null && !shapeLine.isEmpty()) {
-            if (why.length() > 0) why.append("\n");
-            why.append(shapeLine);
-        }
-        if (why.length() > 0) {
-            stage.addView(HomeExhibit.disclosure(a,
-                    german ? "Warum diese Einheit"
-                            : "Why this session",
-                    why.toString(), "home-plan-line", german));
-        }
-
-        List<View> nodes = new ArrayList<>();
-        LinearLayout rows = a.column(a);
-        nodes.add(row(rows, nodes.size() + 1, "learn", german ? "Lektion" : "Lesson",
-                (german ? "Lektion: " : "Lesson: ") + nextName, true, resume));
-        if (activeCycle != null) {
-            String problem = activeCycle.optString("problem");
-            String line = problem.isEmpty()
-                    ? (german ? "Dein Coaching-Zyklus geht weiter"
-                            : "Your coaching cycle continues")
-                    : (german ? "Coaching-Zyklus: " : "Coaching cycle: ")
-                            + a.profile.clip(problem, 60);
-            nodes.add(row(rows, nodes.size() + 1, "study", german ? "Spiel" : "Match",
-                    (german ? "Studie: " : "Study: ") + line, false,
-                    () -> a.showPage(a.analyse.workflowNextPage(activeCycle))));
-        } else if (clips > 0) {
-            nodes.add(row(rows, nodes.size() + 1, "study", german ? "Spiel" : "Match",
-                    (german ? "Studie: " : "Study: ") + clips + (german
-                            ? (clips == 1 ? " Clip in der Spielstudie"
-                                    : " Clips in der Spielstudie")
-                            : (clips == 1 ? " clip in Match Study"
-                                    : " clips in Match Study")), false,
-                    () -> a.showPage("study")));
-        }
-        nodes.add(row(rows, nodes.size() + 1, "decide", german ? "Entscheidung" : "Decision",
-                (german ? "Entscheiden: " : "Decide: ") + decisionNote,
-                decisionDue > 0, () -> a.showPage("decide")));
-        nodes.add(row(rows, nodes.size() + 1, "feedback", german ? "Nachbesprechung" : "Debrief",
-                german ? "R\u00FCckmeldung: " + mastered + " von " + total
-                                + " Lektionen gemeistert"
-                        : "Feedback: " + mastered + " of " + total
-                                + " lessons mastered", false,
-                () -> a.showPage("feedback")));
-        String tomorrowDesc = after.isEmpty()
-                ? (german ? "Morgen: \u00DCberblick" : "Tomorrow: overview")
-                : (german ? "Morgen: " : "Tomorrow: ") + after;
-        Runnable tomorrow = afterId.isEmpty() ? () -> a.showPage("learn") : () -> a.learn.openLesson(afterId);
-        nodes.add(row(rows, nodes.size() + 1, "learn", german ? "Morgen" : "Tomorrow", tomorrowDesc, false, tomorrow));
-
-        LinearLayout.LayoutParams rowsLp =
-                new LinearLayout.LayoutParams(-1, -2);
-        rowsLp.topMargin = PremiumUi.dp(a, HomeExhibit.COPY_GAP_DP);
-        stage.addView(rows, rowsLp);
-
-        // Exhibit plaque row, not the gold start circle: gold is
-        // the hero frame's once-per-viewport accent, and a filled
-        // circle under the route index was app chrome, not plaque
-        // grammar (whole-family redesign 2026-12-30).
-        TextView action = HomeExhibit.plaqueAction(a, startLabel, resume);
-        action.setTag("home-start");
-        action.setContentDescription(startLabel);
-        LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(-1, -2);
-        ap.topMargin = PremiumUi.dp(a, HomeExhibit.BLOCK_GAP_DP);
-        stage.addView(action, ap);
-
-        if (!TrequoTheme.reduceMotion(a)) {
-            for (int i = 0; i < nodes.size(); i++) {
-                View node = nodes.get(i);
-                node.setAlpha(0f);
-                node.setTranslationY(PremiumUi.dp(a, 10));
-                node.animate().alpha(1f).translationY(0f)
-                        .setStartDelay(i * TrequoTheme.MOTION_STAGGER_MS)
-                        .setDuration(TrequoTheme.MOTION_MOVE_ENTER_MS).start();
-            }
-        }
-    }
-
-    /** One route entry (room 06) from the one index-entry
-     *  factory (redesign13): same rule/numeral/hang as room
-     *  01, detail visible, no divider views, no arrow. */
-    private View row(LinearLayout parent, int number,
-                     String kind, String kicker,
-                     String description, boolean lit,
-                     Runnable action) {
-        LinearLayout row = HomeExhibit.indexEntry(a,
-                String.format(Locale.ROOT, "%02d", number),
-                kicker,
-                HomeExhibit.entryDetail(description, kicker),
-                lit, description, action);
-        parent.addView(row, new LinearLayout.LayoutParams(-1, -2));
-        return row;
-    }
-
-    private void editorsNote(JSONObject next, String nextName, int mastered, int total) {
-        LinearLayout note = a.column(a);
-        note.setTag("home-editorial-note");
-        boolean german = "de".equals(Locale.getDefault().getLanguage());
-        note.addView(HomeExhibit.roomHead(a, "07",
-                german ? "Von der Redaktion" : "From the editors",
-                mastered + (german ? " von " : " of ") + total
-                        + (german ? " Lektionen gemeistert"
-                                : " lessons mastered")));
-        String text = next == null
-                ? (german ? "Alle Lektionen gelesen. " : "All lessons read. ")
-                        + mastered + (german ? " von " : " of ") + total
-                        + (german ? " gemeistert." : " mastered.")
-                : "\u201C" + nextName + "\u201D \u2014 "
-                        + (german ? "der Schritt von heute."
-                                : "today's step.");
-        TextView body = HomeExhibit.statement(a, text);
-        body.setPadding(PremiumUi.dp(a,
-                HomeExhibit.COPY_COL_DP), PremiumUi.dp(a,
-                HomeExhibit.COPY_GAP_DP),
-                PremiumUi.dp(a, HomeExhibit.MEASURE_DP), 0);
-        note.addView(body);
-        // No evidence-dot strip (dashboard grammar): mastery
-        // is the room meta line above, in words with its
-        // denominator (redesign5).
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
-        p.topMargin = PremiumUi.dp(a, HomeExhibit.ROOM_GAP_DP);
-        a.body.addView(note, p);
-    }
-
-    private void dailyIssue(List<DailySession.Item> plan) {
-        DailyIssue issue = DailyIssueView.buildIssue(a, plan);
-        if (issue == null) return;
-        LinearLayout block = a.column(a);
-        block.setTag("home-daily-issue-entry");
-        boolean german = "de".equals(Locale.getDefault().getLanguage());
-        block.addView(HomeExhibit.roomHead(a, "08",
-                german ? "Die heutige Ausgabe" : "Today's issue",
-                (german ? "Nr. " : "No. ") + issue.issueNumber));
-        String headline = !issue.purposeHeadline.isEmpty() ? issue.purposeHeadline : issue.summaryLine;
-        if (!headline.isEmpty()) {
-            TextView statement = HomeExhibit.statement(a,
-                    headline);
-            statement.setPadding(PremiumUi.dp(a,
-                    HomeExhibit.COPY_COL_DP), PremiumUi.dp(a,
-                    HomeExhibit.COPY_GAP_DP),
-                    PremiumUi.dp(a, HomeExhibit.MEASURE_DP), 0);
-            block.addView(statement);
-        }
-        String resume = issue.resumeLine();
-        if (!resume.isEmpty()) {
-            block.addView(HomeExhibit.disclosure(a,
-                    german ? "Fortsetzen" : "Resume",
-                    resume, null, german));
-        }
-        String action = german
-                ? HomeExhibit.issueActionLabel(true,
-                        issue.isComplete(),
-                        issue.doneCount() > 0)
-                : issue.primaryActionLabel();
-        // Redesign15: the plaque is the door, not the whole
-        // room -- the Resume disclosure inside a clickable
-        // room was a nested TalkBack stop, and the room's
-        // spoken words hid the headline. Door words EN+DE,
-        // same destination and spoken issue line.
-        TextView door = HomeExhibit.plaqueAction(a, action,
-                () -> a.showPage("issue"));
-        door.setTag("home-daily-issue-door");
-        door.setContentDescription((german
-                ? "Die heutige Ausgabe Nr. "
-                : "Today's issue No. ")
-                + issue.issueNumber + ". " + action);
-        block.addView(door);
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
-        p.topMargin = PremiumUi.dp(a, HomeExhibit.ROOM_GAP_DP);
-        a.body.addView(block, p);
-    }
-
-    /** Room 11 evidence (redesign6): skill gain, focus,
-     *  axes and calibration were four unnumbered blocks
-     *  (focus even claimed room 09, the third 09 on Home).
-     *  One numbered room, shown only when real evidence
-     *  exists; every line keeps its data and tag. */
     private void evidence() {
         boolean german = "de".equals(
                 Locale.getDefault().getLanguage());
@@ -672,13 +460,13 @@ final class HomeHub {
         } catch (Exception ignored) {
             calibration = ""; // No calibration without a readable log.
         }
-        if (gainLine.isEmpty() && focusLine.isEmpty()
-                && axes == null && calibration.isEmpty()) return;
+        boolean noEvidence = gainLine.isEmpty() && focusLine.isEmpty()
+                && axes == null && calibration.isEmpty();
         LinearLayout room = a.column(a);
         room.setTag("home-evidence");
-        room.addView(HomeExhibit.roomHead(a, "11",
+        room.addView(HomeExhibit.roomHead(a, "04",
                 german ? "Belege" : "Evidence",
-                HomeExhibit.roomMeta(german, 11)));
+                HomeExhibit.roomMeta(german, 4)));
         if (!focusLine.isEmpty()) {
             TextView text = HomeExhibit.statement(a, focusLine);
             text.setTag("home-weakest-theme");
@@ -731,6 +519,23 @@ final class HomeHub {
             vp.topMargin = PremiumUi.dp(a, HomeExhibit.COPY_GAP_DP);
             room.addView(view, vp);
         }
+        if (noEvidence) {
+            TextView none = HomeExhibit.statement(a, german
+                    ? "Noch keine Belege gespeichert."
+                    : "No evidence saved yet.");
+            none.setPadding(PremiumUi.dp(a, HomeExhibit.COPY_COL_DP),
+                    PremiumUi.dp(a, HomeExhibit.COPY_GAP_DP),
+                    PremiumUi.dp(a, HomeExhibit.MEASURE_DP), 0);
+            room.addView(none);
+        }
+        MainActivity.ProgressSnapshot prog = a.snapshotProgress();
+        TextView mastery = HomeExhibit.wallLabel(a, prog.mastered
+                + (german ? " von " : " of ") + a.curriculum.lessonCount()
+                + (german ? " Lektionen gemeistert" : " lessons mastered"));
+        mastery.setContentDescription(mastery.getText());
+        room.addView(mastery);
+        addFollowThemesPicker(room);
+        addEditorsNoteSlot(room);
         LinearLayout.LayoutParams p =
                 new LinearLayout.LayoutParams(-1, -2);
         p.topMargin = PremiumUi.dp(a, HomeExhibit.ROOM_GAP_DP);
@@ -764,7 +569,7 @@ final class HomeHub {
 
     /** Engine lane (main d8a972dc): the theme chips are the only writer of InterestStore, which
         planToday reads as the interest weight — dropping this makes that weight permanently inert. */
-    private void addFollowThemesPicker() {
+    private void addFollowThemesPicker(LinearLayout parent) {
         try {
             StoreKeyValue store = new StoreKeyValue(a.store);
             LinearLayout block = a.column(a);
@@ -774,10 +579,7 @@ final class HomeHub {
             // Room 12 (redesign6 numbering): was silent-English caption +
             // unnumbered rows; now the numbered-room head and
             // numbered index rows, EN+DE, state as a word.
-            block.addView(HomeExhibit.roomHead(a, "12",
-                    german ? "Ein Thema folgen" : "Follow a theme",
-                    german ? "Deine Wahl gewichtet den heutigen Plan"
-                            : "Your pick weights today's plan"));
+            block.addView(HomeExhibit.wallLabel(a, german ? "Einem Thema folgen \u00B7 deine Wahl gewichtet den Plan" : "Follow a theme \u00B7 your pick weights today's plan"));
             int themeIndex = 0;
             for (String theme : ThemeTags.CANONICAL) {
                 boolean followed = InterestStore.follows(store, theme);
@@ -805,8 +607,8 @@ final class HomeHub {
                 block.addView(chip);
             }
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
-            p.topMargin = PremiumUi.dp(a, HomeExhibit.ROOM_GAP_DP);
-            a.body.addView(block, p);
+            p.topMargin = PremiumUi.dp(a, HomeExhibit.BLOCK_GAP_DP);
+            parent.addView(block, p);
         } catch (Exception ignored) {
             // No picker without a readable store; Home keeps working without it.
         }
@@ -816,16 +618,12 @@ final class HomeHub {
 
 
 
-    private void addEditorsNoteSlot() {
+    private void addEditorsNoteSlot(LinearLayout parent) {
         LinearLayout slot = a.column(a);
         slot.setTag("home-editors-note");
         // Room 13 (redesign6): the Coach K note was an
         // unnumbered block between rooms 12 and 14.
-        slot.addView(HomeExhibit.roomHead(a, "13",
-                "de".equals(Locale.getDefault().getLanguage())
-                        ? "Von Coach K" : "From Coach K",
-                HomeExhibit.roomMeta("de".equals(
-                        Locale.getDefault().getLanguage()), 13)));
+        slot.addView(HomeExhibit.wallLabel(a, "de".equals(Locale.getDefault().getLanguage()) ? "Von Coach K" : "From Coach K"));
         JSONArray scenarios = null;
         try {
             scenarios = new JSONObject(DecisionTrainerScreen.readAsset(a, "decision_scenarios.json")).optJSONArray("scenarios");
@@ -867,8 +665,8 @@ final class HomeHub {
                 },
                 coachConfigured, host));
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
-        p.topMargin = PremiumUi.dp(a, HomeExhibit.ROOM_GAP_DP);
-        a.body.addView(slot, p);
+        p.topMargin = PremiumUi.dp(a, HomeExhibit.BLOCK_GAP_DP);
+        parent.addView(slot, p);
     }
 
     private void recentWork() {
@@ -917,9 +715,9 @@ final class HomeHub {
         }
         LinearLayout block = a.column(a);
         boolean de = "de".equals(Locale.getDefault().getLanguage());
-        block.addView(HomeExhibit.roomHead(a, "14",
+        block.addView(HomeExhibit.roomHead(a, "05",
                 de ? "Zuletzt gearbeitet" : "Recently worked on",
-                HomeExhibit.roomMeta(de, 14)));
+                HomeExhibit.roomMeta(de, 5)));
         if (bestLabel == null) {
             // Statement ink by role (redesign12); one
             // statement hang (redesign17).
@@ -971,9 +769,9 @@ final class HomeHub {
         boolean german = "de".equals(Locale.getDefault().getLanguage());
         LinearLayout grid = a.column(a);
         grid.setTag("home-footer");
-        grid.addView(HomeExhibit.roomHead(a, "15",
+        grid.addView(HomeExhibit.roomHead(a, "06",
                 german ? "Weiter im Haus" : "Elsewhere in the house",
-                HomeExhibit.roomMeta(german, 15)));
+                HomeExhibit.roomMeta(german, 6)));
         // Closing framed work (train37 redfix): the plaque-on-ground
         // end-scroll read as void (rp-hero-home-end dominant 0.945);
         // one framed photograph closes the issue above the footer,
@@ -1193,7 +991,7 @@ final class HomeHub {
      * button opens the surface that produces the evidence. Nothing is offered
      * when no surface is spaced in, so the hub stays exactly as it was.
      */
-    private void addMissionEntry() {
+    private void addMissionEntry(LinearLayout parent) {
         try {
             MissionScheduler.Mission mission = missionToday;
             if (mission == null || mission.route == null || mission.route.isEmpty()) return;
@@ -1204,10 +1002,7 @@ final class HomeHub {
             // head -- the mission's real minutes (or its
             // job, when the scheduler named none) hang
             // under the title like every other room.
-            card.addView(HomeExhibit.roomHead(a, "10",
-                    german ? "Die heutige Mission" : "Today's mission",
-                    HomeExhibit.missionMeta(german,
-                            (int) Math.round(mission.minutes))));
+            card.addView(HomeExhibit.wallLabel(a, HomeExhibit.missionMeta(german, (int) Math.round(mission.minutes))));
             TextView title = HomeExhibit.indexTitle(a,
                     mission.title == null
                             || mission.title.isEmpty()
@@ -1240,14 +1035,14 @@ final class HomeHub {
             pp.topMargin = PremiumUi.dp(a, HomeExhibit.PLAQUE_PAD_DP);
             card.addView(button, pp);
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
-            p.topMargin = PremiumUi.dp(a, HomeExhibit.ROOM_GAP_DP);
-            a.body.addView(card, p);
+            p.topMargin = PremiumUi.dp(a, HomeExhibit.BLOCK_GAP_DP);
+            parent.addView(card, p);
         } catch (Exception ignored) {
             // The hub must render even when the schedule store is corrupt.
         }
     }
 
-    private void addDiagnosticEntry(boolean hasLessonActivity) {
+    private void addDiagnosticEntry(LinearLayout parent, boolean hasLessonActivity) {
         try {
             DiagnosticMission.Entry entry = DiagnosticMission.entryFor(
                     new StoreKeyValue(a.store), hasLessonActivity);
@@ -1280,8 +1075,9 @@ final class HomeHub {
                             : "About 10–15 minutes of guided reads so your first sessions "
                                     + "aim at your real weakness. ")
                             + DiagnosticMission.honestyLine(german);
-            card.addView(HomeExhibit.roomHead(a, "09",
-                    headline, kicker));
+            TextView kickerView = HomeExhibit.wallLabel(a, kicker);
+            card.addView(kickerView);
+            card.addView(HomeExhibit.statement(a, headline));
             // Headline is the room title now; the title view
             // below would duplicate it verbatim, so it is not
             // added (spoken words unchanged via the CTA CD).
@@ -1310,8 +1106,8 @@ final class HomeHub {
                 card.addView(skip, sp);
             }
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
-            p.topMargin = PremiumUi.dp(a, HomeExhibit.ROOM_GAP_DP);
-            a.body.addView(card, p);
+            p.topMargin = PremiumUi.dp(a, HomeExhibit.BLOCK_GAP_DP);
+            parent.addView(card, p);
         } catch (Exception ignored) {
             // The invitation must never break Home; the mission stays reachable
             // via showPage("diagnostic") regardless.

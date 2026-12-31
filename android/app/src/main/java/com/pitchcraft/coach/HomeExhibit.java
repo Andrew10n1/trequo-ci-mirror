@@ -65,7 +65,7 @@ final class HomeExhibit {
     // calibration, editors note), so the gallery numbering
     // lied about the walk. Conditional rooms stay closed
     // with their number unused; numbers never renumber.
-    static final int ROOM_COUNT = 15;
+    static final int ROOM_COUNT = 6;
     static final int WALL_LABEL_SP = 15;
     static final int STATEMENT_SP = 26;
     static final int ROOM_TITLE_SP = 30;
@@ -1071,23 +1071,16 @@ final class HomeExhibit {
             case 1: return german
                     ? "Keine Lektion wird gezeigt, solange die Inhalte fehlen"
                     : "No lesson is shown while the content is missing";
-            case 4: return german
-                    ? "Ein Ort nach dem anderen, mit Quelle"
-                    : "One place at a time, with its source";
-            case 5: return german
+            case 3: return german
                     ? "Eine Einheit aus deiner n\u00E4chsten Situation"
                     : "One session from your next situation";
-            case 10: return missionMeta(german, 0);
-            case 11: return german
+            case 4: return german
                     ? "Nur gespeicherte Belege, nichts Gesch\u00E4tztes"
                     : "Stored evidence only, nothing estimated";
-            case 13: return german
-                    ? "Aus deinen gespeicherten Belegen geschrieben"
-                    : "Written from your stored evidence";
-            case 14: return german
+            case 5: return german
                     ? "Deine letzte gespeicherte Arbeit"
                     : "Your most recent saved work";
-            case 15: return german
+            case 6: return german
                     ? "Profil, Planen, Einstellungen, D-Jugend"
                     : "Profile, Plan, Settings, D-Jugend";
             default: return "";

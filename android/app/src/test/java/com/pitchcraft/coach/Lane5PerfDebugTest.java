@@ -193,7 +193,7 @@ public class Lane5PerfDebugTest {
         // "home-journey"; ff540fcb moved the mastered-lessons assertion onto that card). The journey
         // card is only built on a loaded curriculum (HomeHub.renderHome's lessonCount()==0 guard).
         assertNotNull("Home rendered its journey card, so the render ran after the load",
-                a.body.findViewWithTag("home-journey"));
+                a.body.findViewWithTag("home-next-step"));
     }
 
     @Test public void navigationRequestedDuringLoadIsQueuedNotLost() {

@@ -75,11 +75,11 @@ public class HomeExhibitRedesignTest {
 
     @Test public void redesign6OneWallPins() {
         // Fifteen rooms, each number once, scroll order.
-        assertEquals(15, HomeExhibit.ROOM_COUNT);
+        assertEquals(6, HomeExhibit.ROOM_COUNT);
         assertEquals("01", HomeExhibit.roomNumeral(1));
-        assertEquals("09", HomeExhibit.roomNumeral(9));
-        assertEquals("15", HomeExhibit.roomNumeral(15));
-        assertEquals("15", HomeExhibit.roomNumeral(99));
+        assertEquals("06", HomeExhibit.roomNumeral(9));
+        assertEquals("06", HomeExhibit.roomNumeral(6));
+        assertEquals("06", HomeExhibit.roomNumeral(99));
         // One wall-label size, one statement size.
         assertEquals(15, HomeExhibit.WALL_LABEL_SP);
         assertEquals(26, HomeExhibit.STATEMENT_SP);
@@ -491,7 +491,7 @@ public class HomeExhibitRedesignTest {
                 .contains("Belastung"));
         // Entries keep the touch floor; rooms stay 15.
         assertTrue(HomeExhibit.INDEX_ENTRY_MIN_DP >= 64);
-        assertEquals(15, HomeExhibit.ROOM_COUNT);
+        assertEquals(6, HomeExhibit.ROOM_COUNT);
     }
 
     @Test public void redesign18EveryRoomLabelledPins() {
@@ -532,7 +532,7 @@ public class HomeExhibitRedesignTest {
         assertEquals(HomeExhibit.closingPlateHeightDp(411),
                 226);
         assertEquals(0, HomeExhibit.PLAQUE_RADIUS_DP);
-        assertEquals(15, HomeExhibit.ROOM_COUNT);
+        assertEquals(6, HomeExhibit.ROOM_COUNT);
     }
 
     @Test public void redesign19OneSpokenGalleryPins() {
@@ -576,7 +576,7 @@ public class HomeExhibitRedesignTest {
                 HomeExhibit.clubPosition(false, 99, 5));
         assertTrue(HomeExhibit.clubPosition(true, 1, 3)
                 .contains("2 von 3"));
-        assertEquals(15, HomeExhibit.ROOM_COUNT);
+        assertEquals(6, HomeExhibit.ROOM_COUNT);
         assertEquals(0, HomeExhibit.PLAQUE_RADIUS_DP);
     }
 
@@ -655,7 +655,7 @@ public class HomeExhibitRedesignTest {
                 HomeExhibit.heroPose(true, true));
         assertEquals("home-pose-settled",
                 HomeExhibit.heroPose(true, false));
-        assertEquals(15, HomeExhibit.ROOM_COUNT);
+        assertEquals(6, HomeExhibit.ROOM_COUNT);
         assertEquals(0, HomeExhibit.PLAQUE_RADIUS_DP);
     }
 
@@ -713,7 +713,7 @@ public class HomeExhibitRedesignTest {
                 "home-pose-empty"));
         assertEquals(6, HomeExhibit.heroMotionDp(
                 "home-pose-settled"));
-        assertEquals(15, HomeExhibit.ROOM_COUNT);
+        assertEquals(6, HomeExhibit.ROOM_COUNT);
         assertEquals(0, HomeExhibit.PLAQUE_RADIUS_DP);
     }
 
@@ -757,7 +757,7 @@ public class HomeExhibitRedesignTest {
         assertEquals("Gegenpressingausl\u00F6ser",
                 MockHome.orbitShortLabel(
                         "Gegenpressingausl\u00F6ser kompakt halten"));
-        assertEquals(15, HomeExhibit.ROOM_COUNT);
+        assertEquals(6, HomeExhibit.ROOM_COUNT);
         assertEquals(0, HomeExhibit.PLAQUE_RADIUS_DP);
     }
 
@@ -804,7 +804,7 @@ public class HomeExhibitRedesignTest {
         assertTrue(HomeExhibit.aboveFoldWords(
                 "See the game.", "",
                 "Start \u00B7 20 min") <= 25);
-        assertEquals(15, HomeExhibit.ROOM_COUNT);
+        assertEquals(6, HomeExhibit.ROOM_COUNT);
         assertEquals(0, HomeExhibit.PLAQUE_RADIUS_DP);
     }
 
@@ -846,7 +846,7 @@ public class HomeExhibitRedesignTest {
                 HomeExhibit.heroPose(false, true));
         assertTrue(HomeExhibit.heroMotionDp(
                 HomeExhibit.heroPose(false, false)) > 0);
-        assertEquals(15, HomeExhibit.ROOM_COUNT);
+        assertEquals(6, HomeExhibit.ROOM_COUNT);
         assertEquals(0, HomeExhibit.PLAQUE_RADIUS_DP);
     }
 
@@ -930,7 +930,7 @@ public class HomeExhibitRedesignTest {
         }
         assertFalse(HomeExhibit.sessionIndexMeta(
                 true, 12, 3, 5).contains("-"));
-        assertEquals(15, HomeExhibit.ROOM_COUNT);
+        assertEquals(6, HomeExhibit.ROOM_COUNT);
         assertEquals(0, HomeExhibit.PLAQUE_RADIUS_DP);
     }
 
@@ -1022,7 +1022,7 @@ public class HomeExhibitRedesignTest {
         }
         assertFalse(HomeExhibit.disclosureLabel(
                 "Belege", true, false).contains("-"));
-        assertEquals(15, HomeExhibit.ROOM_COUNT);
+        assertEquals(6, HomeExhibit.ROOM_COUNT);
         assertEquals(0, HomeExhibit.PLAQUE_RADIUS_DP);
     }
 
@@ -1097,7 +1097,7 @@ public class HomeExhibitRedesignTest {
         assertEquals("Pressing-Analyse",
                 MockHome.orbitShortLabel(
                         "  Pressing-Analyse   heute "));
-        assertEquals(15, HomeExhibit.ROOM_COUNT);
+        assertEquals(6, HomeExhibit.ROOM_COUNT);
         assertEquals(0, HomeExhibit.PLAQUE_RADIUS_DP);
     }
 
@@ -1191,7 +1191,7 @@ public class HomeExhibitRedesignTest {
             assertTrue(HomeExhibit.PLAQUE_MIN_DP >= 48);
             assertTrue(HomeExhibit.HERO_PLAQUE_MIN_DP >= 48);
         }
-        assertEquals(15, HomeExhibit.ROOM_COUNT);
+        assertEquals(6, HomeExhibit.ROOM_COUNT);
         assertEquals(0, HomeExhibit.PLAQUE_RADIUS_DP);
     }
 }

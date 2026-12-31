@@ -676,6 +676,7 @@ final class MockHome {
                 HomeExhibit.heroPlaqueCd(plaqueLabel,
                         fullTitle),
                 start);
+        go.setTag("home-start");
         cover.addView(block, MockUi.fl(-1, -2, Gravity.BOTTOM));
 
         // Hero world: 100% of display height (Qatar photo/cloud
