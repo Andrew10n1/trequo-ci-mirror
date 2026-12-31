@@ -130,6 +130,7 @@ jobs:
             emulator-shard${{ matrix.shard }}.log
             home-motion.mp4
             home-motion-ui.xml
+            home-motion-launch.log
             android/app/build/outputs/androidTest-results
             android/app/build/reports/androidTests
           retention-days: 7
