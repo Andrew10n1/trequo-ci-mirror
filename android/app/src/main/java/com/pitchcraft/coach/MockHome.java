@@ -766,7 +766,7 @@ final class MockHome {
         // named, not hidden under a capped count.
         float[] hungEst = new float[indexSteps];
         for (int i = 0; i < indexSteps; i++) {
-            hungEst[i] = titled.get(i).estMinutes;
+            hungEst[i] = (float) titled.get(i).estMinutes;
         }
         rows.addView(HomeExhibit.roomHead(a, "01",
                 germanIndex ? "Die Einheit" : "The session",
@@ -787,7 +787,7 @@ final class MockHome {
                 // Redesign25: a missing estimate is silent,
                 // never floored to an invented "1 min".
                 int rowMin = HomeExhibit.rowMinutes(
-                        it.estMinutes);
+                        (float) it.estMinutes);
                 String meta = rowMin > 0
                         ? rowMin + (germanIndex
                                 ? " Min." : " min")
