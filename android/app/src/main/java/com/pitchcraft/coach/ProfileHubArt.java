@@ -151,6 +151,10 @@ final class ProfileHubArt {
     // only entry point, so a tools constructor would need invented data.
     @android.annotation.SuppressLint("ViewConstructor")
     static final class Progress extends LinearLayout {
+        static String rowName(ProfileEvidence.Track t, int index) {
+            return ProfileDeepExhibit.trackRowName(t.name, index, false);
+        }
+
         Progress(Context c, ProfileEvidence.Summary s) {
             this(c, s, false);
         }

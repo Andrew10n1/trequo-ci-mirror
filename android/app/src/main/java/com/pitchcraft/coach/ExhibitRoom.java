@@ -520,7 +520,7 @@ final class ExhibitRoom extends View {
         // autosize floor 24sp x XL font scale could not fit one
         // word, so the breaker split it. Floor 16 + simple break
         // strategy lets the whole word shrink to fit, never split.
-        t.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_SIMPLE);
+        t.setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_SIMPLE);
         t.setAutoSizeTextTypeUniformWithConfiguration(HEADLINE_MIN_SP, maxSp, 1,
                 android.util.TypedValue.COMPLEX_UNIT_SP);
     }
