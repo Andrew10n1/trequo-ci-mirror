@@ -1998,9 +1998,10 @@ public final class MainActivity extends ShellWidgets {
         // fixed; only the reader-expand swap suppresses it.
         if (readerExpand.suppressTransitionOnce) {
             readerExpand.suppressTransitionOnce = false;
-            body.animate().cancel();
-            body.setAlpha(1f);
-            body.setTranslationY(0f);
+            // cancelSettle also supersedes a pending after-present
+            // arm (redfix81), which animate().cancel() alone
+            // could not stop from restarting the settle.
+            SessionMotion.cancelSettle(body);
         } else {
             PremiumShell.transitionIn(this, body, immersive, "lesson".equals(previous), navigatingBack);
         }

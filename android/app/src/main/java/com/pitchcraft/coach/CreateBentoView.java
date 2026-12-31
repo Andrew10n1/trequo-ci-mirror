@@ -771,6 +771,61 @@ final class CreateBentoView {
         return journeyStopKind(Math.max(0, index) % 4);
     }
 
+    /** Pure: writing/reading control work from the control's
+     *  own label (iteration 24) -- field plates, drawer heads
+     *  and disclosure rows were the last text-only controls
+     *  in Create while every plaque and choice hung its work.
+     *  Each control hangs the work its label names, EN+DE;
+     *  order matters (the focus field's DE label also names
+     *  the constraint, routine detail also says detail).
+     *  Unknown labels fall back to detailKind, never a
+     *  generic tile invented for the control. */
+    static String controlKind(String label) {
+        String t = label == null ? ""
+                : label.toLowerCase(java.util.Locale.ROOT);
+        if (t.contains("routine")) return "nearpost";
+        if (t.contains("focus") || t.contains("fokus"))
+            return "scanning";
+        if (t.contains("minutes") || t.contains("minuten")
+                || t.contains("load") || t.contains("belastung"))
+            return "weekload";
+        if (t.contains("objective") || t.contains("lernziel"))
+            return "finishing";
+        if (t.contains("organisation") || t.contains("players")
+                || t.contains("spieler") || t.contains("equipment")
+                || t.contains("material"))
+            return "free";
+        if (t.contains("constraint")
+                || t.contains("einschr\u00e4nkung"))
+            return "constrained";
+        if (t.contains("progression")) return "guided";
+        if (t.contains("success") || t.contains("erfolg"))
+            return "reveal";
+        if (t.contains("drill") || t.contains("\u00fcbung"))
+            return "library";
+        if (t.contains("principle") || t.contains("prinzip")
+                || t.contains("game model")
+                || t.contains("spielmodell"))
+            return "modelstudio";
+        if (t.contains("develop") || t.contains("entwickelt"))
+            return "closing";
+        if (t.contains("consistency")
+                || t.contains("konsistenz"))
+            return "rubric";
+        if (t.contains("example") || t.contains("beispiel"))
+            return "guided";
+        if (t.contains("prompt") || t.contains("baust\u00fctz")
+                || t.contains("sent") || t.contains("gesendet"))
+            return "coach";
+        if (t.contains("real here") || t.contains("echt ist"))
+            return "reveal";
+        if (t.contains("details")) return "session";
+        if (t.contains("name") || t.contains("title")
+                || t.contains("titel"))
+            return "notebook";
+        return detailKind(label);
+    }
+
     /** One catalogue work at the family size, tagged and
      *  decorative -- the single factory every Create room
      *  hangs from, so no room invents its own size/genre. */

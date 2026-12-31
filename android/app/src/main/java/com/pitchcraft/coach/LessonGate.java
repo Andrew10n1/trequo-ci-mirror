@@ -56,10 +56,16 @@ final class LessonGate {
         return blocker(item, prevInTrack, mastery) == null;
     }
 
-    /** Display name of a lesson: from {@code track} when listed there, else from its home track, else the id. */
+    /**
+     * Display name of a lesson: from {@code track} when listed there, else from its home
+     * track, else the id. The name follows the app language: stub names are one language
+     * only (English t1-t8, German t9-t12), so the home track is read through the
+     * TrackTranslations overlay, exactly as the catalogue rows are.
+     */
     static String nameOf(MainActivity a, JSONObject track, String id) {
         JSONObject home = track;
         if (!listed(home, id) && a.curriculum != null) home = a.curriculum.findTrackForLesson(id);
+        home = TrackTranslations.forView(a, home);
         JSONArray items = home == null ? null : home.optJSONArray("lessons");
         if (items != null) {
             for (int i = 0; i < items.length(); i++) {

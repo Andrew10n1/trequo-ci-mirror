@@ -1208,7 +1208,10 @@ final class LearnHub {
             JSONObject lesson = a.curriculum == null ? null : a.curriculum.lesson(id);
             if (lesson == null) continue;
             JSONObject track = trackOfLesson(id);
-            String title = lesson.optString("title", id);
+            // Revision buttons show the lesson title in the app language,
+            // not the raw primary title (English t1-t8, German t9-t12).
+            String title = TrackTranslations.lessonTitle(a, id,
+                    lesson.optString("title", id));
             String trackName = track == null ? "" : track.optString("name");
             TextView go = TrequoUi.secondaryButton(a, "\u21BB  " + title,
                     () -> openLesson(id));
@@ -1409,7 +1412,8 @@ final class LearnHub {
     private void addPersonalRoute() {
         JSONObject next = a.nextLesson();
         final String nextId = next == null ? "" : next.optString("id");
-        String nextTitle = next == null ? "" : next.optString("name", next.optString("title"));
+        String nextTitle = next == null ? "" : TrackTranslations.lessonTitle(a, nextId,
+                next.optString("name", next.optString("title")));
         final int[] titleRes = {R.string.personal_route_licence, R.string.personal_route_djugend,
                 R.string.personal_route_analysis, R.string.personal_route_tactics};
         final String[] why = {
@@ -3890,7 +3894,8 @@ final class LearnHub {
         if (next == null) return;
         final String id = next.optString("id");
         if (id.isEmpty() || id.equals(a.lessonId)) return;
-        String title = next.optString("name", next.optString("title"));
+        String title = TrackTranslations.lessonTitle(a, id,
+                next.optString("name", next.optString("title")));
         // The next lesson's title is its headline and stays in words; the "Next:" chrome is cut
         // and the forward arrow carries the action (icon-first).
         TextView go = TrequoUi.primaryButton(a, title + "  \u2192", () -> openLesson(id));

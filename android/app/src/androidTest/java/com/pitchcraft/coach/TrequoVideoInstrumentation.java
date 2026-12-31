@@ -491,10 +491,19 @@ public class TrequoVideoInstrumentation extends Instrumentation {
     private int[] samplePixels(Bitmap bmp) {
         int step = 16, w = bmp.getWidth(), h = bmp.getHeight();
         int[] px = new int[((w + step - 1) / step) * ((h + step - 1) / step)];
+        // Bulk read, identical grid/values (redfix81): per-pixel
+        // getPixel on the emulator slipped the nominal 160ms mid
+        // frame to actualMs=369 (train81 exhibit-reveal), so the
+        // sequence measured capture cost, not settle pacing. One
+        // getPixels into memory, then stride-sample the array;
+        // sampled points and luminance formula are unchanged, so
+        // the diff contract and floors are exactly as before.
+        int[] all = new int[w * h];
+        bmp.getPixels(all, 0, w, 0, 0, w, h);
         int i = 0;
         for (int y = 0; y < h; y += step)
             for (int x = 0; x < w; x += step) {
-                int c = bmp.getPixel(x, y);
+                int c = all[y * w + x];
                 px[i++] = (android.graphics.Color.red(c) * 3
                         + android.graphics.Color.green(c) * 6
                         + android.graphics.Color.blue(c)) / 10;
@@ -938,10 +947,45 @@ public class TrequoVideoInstrumentation extends Instrumentation {
                 + " unsuspend="
                 + shell("pm unsuspend --user 0"
                         + " com.google.android.marvin.talkback").trim());
+        // Provisioning gate (redfix81): train81 dumpsys read
+        // Enabled services={{TalkBackService}} yet Bound={}
+        // Binding={} Crashed={} for the full 30s in both checks
+        // -- AMS knew the service and never even tried to bind
+        // it. On a fresh google_apis AVD the user is not
+        // provisioned/setup-complete, and AMS does not bind
+        // enabled accessibility services for an unprovisioned
+        // user. Emulator-only harness hygiene (never on a real
+        // device): mark provisioned + setup-complete, wait for
+        // boot_completed, and log the readback before enabling.
+        if (isEmulator()) {
+            shell("settings put global device_provisioned 1");
+            shell("settings put secure user_setup_complete 1");
+            long bootEnd = SystemClock.uptimeMillis() + 15000;
+            String boot = "";
+            while (SystemClock.uptimeMillis() < bootEnd) {
+                boot = shell("getprop sys.boot_completed").trim();
+                if ("1".equals(boot)) break;
+                SystemClock.sleep(500);
+            }
+            logFlip("AUDIT-TALKBACK-ENABLE provisioned="
+                    + shell("settings get global device_provisioned").trim()
+                    + " userSetupComplete="
+                    + shell("settings get secure user_setup_complete").trim()
+                    + " bootCompleted=" + boot);
+        }
         clearSystemDialogs("pre-enable");
         String tb = discoverTalkBackComponent();
+        // pm enable needs the full class name: the discovered id
+        // is short form (pkg/.TalkBackService) and train81
+        // pmEnableComponent= came back empty. Expand for pm;
+        // the settings write keeps the discovered id verbatim.
+        String tbFull = tb;
+        int slash = tb.indexOf('/');
+        if (slash > 0 && tb.substring(slash + 1).startsWith("."))
+            tbFull = tb.substring(0, slash + 1) + tb.substring(0, slash)
+                    + tb.substring(slash + 1);
         logFlip("AUDIT-TALKBACK-ENABLE pmEnableComponent="
-                + shell("pm enable --user 0 " + tb).trim()
+                + shell("pm enable --user 0 " + tbFull).trim()
                 + " component=" + tb);
         writeTalkBackSettings(tb);
         logFlip("AUDIT-TALKBACK-ENABLE settings services="
@@ -1107,23 +1151,82 @@ public class TrequoVideoInstrumentation extends Instrumentation {
     // whole walk (train80) and the system busy enough that the
     // service bind races it. Bounded, logged, never a pass by
     // itself -- the walk asserts still run on the app root.
+    private boolean isEmulator() {
+        String fp = android.os.Build.FINGERPRINT == null ? ""
+                : android.os.Build.FINGERPRINT;
+        String model = android.os.Build.MODEL == null ? ""
+                : android.os.Build.MODEL;
+        return fp.contains("generic") || fp.contains("emulator")
+                || fp.contains("sdk_gphone") || model.contains("sdk")
+                || model.contains("Emulator");
+    }
+
+    // Wedged-launcher recovery (redfix81), emulator only: train81
+    // "Wait" dismissal worked every time (method=ancestor0, root
+    // back to com.pitchcraft.coach) and the Pixel Launcher ANR
+    // returned within seconds, in pre-enable, every bind-wait
+    // retoggle, the walk and the dialog check -- its main thread
+    // is wedged, so Wait only buys seconds. Force-stopping the
+    // launcher (never the app under test, never on a real
+    // device) lets the system restart it fresh; the ANR dialog
+    // dies with the process. Logged, bounded, and every walk
+    // assert afterwards is unchanged.
+    private void forceStopLauncher(String where) {
+        if (!isEmulator()) return;
+        logFlip("AUDIT-ANR-CLEAR where=" + where
+                + " forceStop=com.google.android.apps.nexuslauncher out="
+                + shell("am force-stop"
+                        + " com.google.android.apps.nexuslauncher").trim());
+        SystemClock.sleep(1000);
+    }
+
     private void clearSystemDialogs(String where) {
-        long end = SystemClock.uptimeMillis() + 8000;
+        // Dismiss AND wait for stability before enabling
+        // (redfix81): redfix80 returned on the first non-android
+        // root, but the ANR recurred seconds later during the
+        // bind wait/walk. Now the root must stay non-android
+        // continuously for 2s (20s budget); a second dismissal
+        // in one sweep means the launcher is wedged, so escalate
+        // to forceStopLauncher once and keep waiting. Returning
+        // ANR after the budget still fails the walk naming it.
+        long end = SystemClock.uptimeMillis() + 20000;
         int dismissed = 0;
+        boolean forceStopped = false;
+        long clearSince = -1;
+        String pkg = "null";
         while (true) {
             android.view.accessibility.AccessibilityNodeInfo root =
                     getUiAutomation().getRootInActiveWindow();
-            if (root != null && dismissed < 4
-                    && dismissAnrIfPresent(root)) {
+            if (root != null && dismissAnrIfPresent(root)) {
                 dismissed++;
-                continue;
+                clearSince = -1;
+                if (dismissed >= 2 && !forceStopped) {
+                    forceStopped = true;
+                    forceStopLauncher(where);
+                }
+                if (SystemClock.uptimeMillis() < end) continue;
+            } else {
+                pkg = root == null ? "null"
+                        : String.valueOf(root.getPackageName());
+                if (!"android".equals(pkg)) {
+                    if (clearSince < 0)
+                        clearSince = SystemClock.uptimeMillis();
+                    if (SystemClock.uptimeMillis() - clearSince >= 2000) {
+                        logFlip("AUDIT-ANR-CLEAR where=" + where
+                                + " dismissed=" + dismissed
+                                + " forceStopped=" + forceStopped
+                                + " stableMs=2000 rootPkg=" + pkg);
+                        return;
+                    }
+                } else {
+                    clearSince = -1;
+                }
             }
-            String pkg = root == null ? "null"
-                    : String.valueOf(root.getPackageName());
-            if (!"android".equals(pkg)
-                    || SystemClock.uptimeMillis() >= end) {
+            if (SystemClock.uptimeMillis() >= end) {
                 logFlip("AUDIT-ANR-CLEAR where=" + where
-                        + " dismissed=" + dismissed + " rootPkg=" + pkg);
+                        + " dismissed=" + dismissed
+                        + " forceStopped=" + forceStopped
+                        + " stableMs=0 rootPkg=" + pkg);
                 return;
             }
             SystemClock.sleep(300);
@@ -1146,7 +1249,12 @@ public class TrequoVideoInstrumentation extends Instrumentation {
                 // ANR dismissal is harness recovery, not route
                 // time: restart the 5s fresh-root budget per
                 // dismissal (capped) so the app window returns.
+                // Second dismissal = wedged launcher (redfix81):
+                // force-stop it (emulator only) instead of
+                // spending the cap on Wait clicks that only buy
+                // seconds. Cap and every assert unchanged.
                 anrDismissals++;
+                if (anrDismissals == 2) forceStopLauncher(route);
                 end = SystemClock.uptimeMillis() + 5000;
                 continue;
             }
@@ -2018,6 +2126,8 @@ public class TrequoVideoInstrumentation extends Instrumentation {
                 if (root == null) infra("no accessibility root in dialog");
                 if (dlgAnrDismissals < 3 && dismissAnrIfPresent(root)) {
                     dlgAnrDismissals++;
+                    if (dlgAnrDismissals == 2)
+                        forceStopLauncher("dialog");
                     dlgEnd = SystemClock.uptimeMillis() + 5000;
                     continue;
                 }

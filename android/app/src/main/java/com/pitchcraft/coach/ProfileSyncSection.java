@@ -237,6 +237,46 @@ final class ProfileSyncSection {
         return line;
     }
 
+    private int widthDp() {
+        return Math.round(a.getResources().getDisplayMetrics()
+                .widthPixels
+                / a.getResources().getDisplayMetrics().density);
+    }
+
+    private float fontScale() {
+        return a.getResources().getConfiguration().fontScale;
+    }
+
+    /** Plaque edit (profile25): a stored-record field under
+     *  a stepped serif label, hairline above, one spoken
+     *  label on the field itself -- the mounting ProfileHub
+     *  rooms took in Profile16, now family-wide. The shared
+     *  field is unchanged; callers keep read/write. */
+    private EditText addPlaqueEdit(LinearLayout parent,
+            String label, String hint) {
+        LinearLayout wrap = a.column(a);
+        wrap.setTag("profile-sync-plaque-edit");
+        wrap.addView(AnalyseHubArt.rule(a));
+        TextView head = TrequoUi.text(a, label,
+                ProfileDeepExhibit.doorTitleSp(
+                        ProfileDeepExhibit.PLAQUE_EDIT_LABEL_SP,
+                        widthDp(), fontScale()),
+                TrequoTheme.TEXT, true);
+        head.setTypeface(TrequoType.headline(a));
+        head.setPadding(0, PremiumUi.dp(a, 12), 0,
+                PremiumUi.dp(a, 4));
+        head.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        wrap.addView(head);
+        EditText field = a.edit(hint);
+        field.setContentDescription(label);
+        field.setMinimumHeight(PremiumUi.dp(a,
+                ProfileDeepExhibit.PLAQUE_EDIT_MIN_DP));
+        wrap.addView(field);
+        parent.addView(wrap);
+        return field;
+    }
+
     void render() {
         plate = ProfileDeepExhibit.FIRST_PLATE;
         a.body.addView(plaqueAction(
@@ -254,19 +294,19 @@ final class ProfileSyncSection {
                         "Use an HTTPS sync service you control. It must accept POST JSON {app, version, data} and return the backup as JSON to GET. Restoring replaces local data only after confirmation, saves an undo snapshot first, and asks again when the cloud copy is older than the last sync or this device has unsynced changes.",
                         "Nutze einen HTTPS-Sync-Dienst, den du kontrollierst. Er muss POST JSON {app, version, data} annehmen und die Sicherung per GET als JSON zur\u00FCckgeben. Wiederherstellen ersetzt lokale Daten nur nach Best\u00E4tigung, speichert vorher einen R\u00FCckg\u00E4ngig-Schnappschuss und fragt erneut, wenn die Cloud-Kopie \u00E4lter als die letzte Synchronisierung ist oder dieses Ger\u00E4t nicht synchronisierte \u00C4nderungen hat."))));
         a.body.addView(exhibitPlate("sync-connection"));
-        EditText endpoint = a.edit(lab("HTTPS sync endpoint URL",
+        EditText endpoint = addPlaqueEdit(a.body,
+                lab("Endpoint", "Endpunkt"), lab("HTTPS sync endpoint URL",
                 "HTTPS-Sync-Endpunkt-URL"));
         endpoint.setText(a.store.get("sync.endpoint", ""));
         endpoint.addTextChangedListener(new MainActivity.SimpleTextWatcher(value -> a.store.put("sync.endpoint", value.trim())));
-        EditText token = a.edit(lab("Bearer token (encrypted)",
+        EditText token = addPlaqueEdit(a.body,
+                lab("Token", "Token"), lab("Bearer token (encrypted)",
                 "Bearer-Token (verschl\u00FCsselt)"));
         token.setInputType(129);
         try { token.setText(a.secrets.get("sync.token")); }
         catch (Exception e) { a.body.addView(plaqueLine(lab(
                 "Stored sync credential could not be opened. Enter it again.",
                 "Gespeicherte Sync-Zugangsdaten konnten nicht ge\u00F6ffnet werden. Gib sie erneut ein."))); }
-        a.body.addView(endpoint);
-        a.body.addView(token);
         TextView status = TrequoA11y.liveRegion(plaqueLine(lab(
                 "Credentials are encrypted with Android Keystore and excluded from backups.",
                 "Zugangsdaten sind mit Android Keystore verschl\u00FCsselt und von Sicherungen ausgeschlossen.")));

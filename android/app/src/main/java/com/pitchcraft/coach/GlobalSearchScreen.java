@@ -105,6 +105,13 @@ final class GlobalSearchScreen {
     private int roomKind = -1;
     private int settleEpoch;
     private View lastSettled;
+    /** Focus landing owed by the next wall render (search23). */
+    private int pendingLanding = LAND_STAY;
+    private boolean pendingInputFocus;
+    private GlobalSearchIndex.Kind pendingThresholdKind;
+    private boolean landedSpecific;
+    private boolean roomInputFocus;
+    private View lastLanded;
 
     private GlobalSearchScreen(MainActivity activity) {
         this.a = activity;
@@ -503,6 +510,73 @@ final class GlobalSearchScreen {
         if (index <= 0) return 0L;
         return Math.min(STAGGER_MAX_MS, STAGGER_MS * index);
     }
+
+    /** Focus lands where the room lands (search23): the wall
+        settled whole (search22) but focus did not move with
+        it. focusRoomHeading only marked a heading screen-
+        reader-focusable and never requested accessibility
+        focus, so prove/verdict/locked/no-check opened with
+        TalkBack focus left on a destroyed exit; a concept or
+        history tap destroyed the tapped row and set the query
+        without landing on the writing line; show-more/fewer
+        destroyed its own threshold; back-to-results and the
+        error retry destroyed the tapped exit; indexing/error
+        plaques announced without a landing; and revealed
+        prove options stayed keyboard stops after they stopped
+        being buttons. One grammar whole family: every tap or
+        async arrival that replaces the wall lands focus on
+        the new room's first exhibit -- writing line for a
+        concept/clear, the recreated threshold for show-more,
+        the wall head for a return or async arrival, the room
+        heading for prove/verdict/state -- accessibility focus
+        always, input focus only when the destroyed stop held
+        it, so a touch never opens the keyboard or scrolls
+        the sighted wall. Typing never moves focus: the field
+        keeps it and results announce. Revealed options leave
+        the input order but stay reading stops carrying the
+        verdict in words. No word, height, handler, name,
+        padding or gold changes, so the <=25-word cover and
+        DE whole-word fit at 411/320/XL/320-DE are untouched.
+        Pure, pinned. */
+    static final int LAND_STAY = 0;
+    static final int LAND_FIELD = 1;
+    static final int LAND_THRESHOLD = 2;
+    static final int LAND_WALL_HEAD = 3;
+    static final int LAND_ROOM_HEAD = 4;
+    static final int ACTION_TYPING = 0;
+    static final int ACTION_CONCEPT = 1;
+    static final int ACTION_THRESHOLD = 2;
+    static final int ACTION_RETURN = 3;
+    static final int ACTION_ROOM = 4;
+    static final int ACTION_CLEAR = 5;
+
+    static int landingFor(int action) {
+        switch (action) {
+            case ACTION_CONCEPT:
+            case ACTION_CLEAR:
+                return LAND_FIELD;
+            case ACTION_THRESHOLD:
+                return LAND_THRESHOLD;
+            case ACTION_RETURN:
+                return LAND_WALL_HEAD;
+            case ACTION_ROOM:
+                return LAND_ROOM_HEAD;
+            default:
+                return LAND_STAY;
+        }
+    }
+
+    /** Input focus transfers only from a destroyed wall stop,
+        never from the writing line while typing. Pure. */
+    static boolean focusTransfers(boolean focusInsideWall,
+                                  boolean typing) {
+        return focusInsideWall && !typing;
+    }
+
+    /** Revealed options are reading stops, not input stops. */
+    static boolean optionInputStopAfterReveal() { return false; }
+
+    static boolean optionReadingStopAfterReveal() { return true; }
 
     /** Prove room spoken on entry: title, clock and option
         count, so the room change is heard before the first
@@ -1420,15 +1494,104 @@ final class GlobalSearchScreen {
         else restWall();
     }
 
-    /** TalkBack focus lands on the new room's heading
-        (search17) without stealing input focus or scrolling
-        the sighted wall: accessibility focus only, a no-op
-        when no screen reader is running. */
-    private void focusRoomHeading(View heading) {
-        if (heading == null) return;
-        if (android.os.Build.VERSION.SDK_INT >= 28) {
-            heading.setScreenReaderFocusable(true);
+    /** True while input focus sits on a stop inside the wall
+        that a re-render is about to destroy (search23). */
+    private boolean focusInsideWall() {
+        View focus = a.getCurrentFocus();
+        for (View v = focus; v != null; v = v.getParent() instanceof View
+                ? (View) v.getParent() : null) {
+            if (v == results) return true;
         }
+        return false;
+    }
+
+    private boolean lastLandedInsideWall() {
+        for (View v = lastLanded; v != null;
+                v = v.getParent() instanceof View
+                        ? (View) v.getParent() : null) {
+            if (v == results) return true;
+        }
+        return false;
+    }
+
+    /** First exhibit of the newly hung wall (search23): the
+        ledger step, else a state plaque headline, else the
+        first room title, else the closing line. */
+    private View landingTarget() {
+        if (results == null) return null;
+        View target = results.findViewWithTag("search-route-step");
+        if (target == null) {
+            target = results.findViewWithTag("search-plaque-headline");
+        }
+        if (target == null) {
+            target = results.findViewWithTag("search-group-title");
+        }
+        if (target == null) {
+            target = results.findViewWithTag("search-wall-end");
+        }
+        return target;
+    }
+
+    /** Land focus on the new room's first exhibit (search23):
+        accessibility focus is actually requested (marking a
+        heading screen-reader-focusable alone never moved
+        TalkBack focus), input focus follows only when the
+        destroyed stop held it, and a landed heading answers
+        the hand with the family's violet focus wash. A touch
+        user sees no keyboard, no scroll, no geometry change. */
+    private void landFocus(View target, boolean inputFocus) {
+        if (target == null) return;
+        lastLanded = target;
+        if (android.os.Build.VERSION.SDK_INT >= 28) {
+            target.setScreenReaderFocusable(true);
+        }
+        if (inputFocus) {
+            target.setFocusable(true);
+            if (!target.isClickable()) {
+                touchable(target);
+            }
+            target.requestFocus();
+        }
+        target.post(() -> {
+            android.view.accessibility.AccessibilityManager am =
+                    (android.view.accessibility.AccessibilityManager)
+                            a.getSystemService(
+                                    android.content.Context
+                                            .ACCESSIBILITY_SERVICE);
+            if (am != null && am.isEnabled()) {
+                target.performAccessibilityAction(
+                        AccessibilityNodeInfo
+                                .ACTION_ACCESSIBILITY_FOCUS, null);
+            }
+        });
+    }
+
+    /** TalkBack focus lands on the new room's heading
+        (search17, actually requested since search23) without
+        stealing input focus from a touch user. */
+    private void focusRoomHeading(View heading) {
+        landFocus(heading, roomInputFocus);
+        roomInputFocus = false;
+    }
+
+    /** Close a wall render (search23): a return, an async
+        arrival, or a render that destroyed the focused stop
+        lands on the wall head; typing in the field and a
+        specific landing (concept, threshold) never do. */
+    private void finishRender(boolean transfer, boolean specific,
+                              boolean a11yTransfer) {
+        boolean typing = field != null && field.isFocused();
+        boolean owed = pendingLanding == LAND_WALL_HEAD;
+        if (!typing && !specific && !landedSpecific
+                && (transfer || owed || a11yTransfer)) {
+            landFocus(landingTarget(), transfer);
+        }
+        if (pendingLanding == LAND_WALL_HEAD
+                || pendingLanding == LAND_THRESHOLD) {
+            pendingLanding = LAND_STAY;
+            pendingThresholdKind = null;
+        }
+        landedSpecific = false;
     }
 
     private void show() {
@@ -1572,7 +1735,7 @@ final class GlobalSearchScreen {
         clear.setVisibility(View.GONE);
         clear.setOnClickListener(v -> {
             field.setText("");
-            field.requestFocus();
+            landFocus(field, true);
         });
         // Writing line at full measure (search12): clear is an
         // exit under the line, never a side column narrowing the
@@ -1594,6 +1757,7 @@ final class GlobalSearchScreen {
         setRouteStep(0);
         a.body.addView(headFrame);
         settleRoom(headFrame);
+        landFocus(headline, false);
         results = a.column(a);
         results.setTag("search-results");
         // Closing reserve (search15): every state's last line
@@ -1629,6 +1793,10 @@ final class GlobalSearchScreen {
                         "Lektionen, Übungen, deine Notizen und Studienmatches — einmal gebaut, dann gespeichert."));
         results.addView(indexing);
         settleRoom(indexing);
+        if (field == null || !field.isFocused()) {
+            landFocus(indexing.findViewWithTag(
+                    "search-plaque-headline"), false);
+        }
         TrequoA11y.announce(results, stateAnnouncement(
                 ui("Indexing the catalogue", "Katalog wird indexiert"),
                 ui("Lessons, drills, your notes and study matches.",
@@ -1674,6 +1842,10 @@ final class GlobalSearchScreen {
                                             + "dein Fortschritt sind unverändert — versuch es erneut."));
                     results.addView(errorPlaque);
                     settleRoom(errorPlaque);
+                    if (field == null || !field.isFocused()) {
+                        landFocus(errorPlaque.findViewWithTag(
+                                "search-plaque-headline"), false);
+                    }
                     TrequoA11y.announce(results, stateAnnouncement(
                             ui("Search could not be indexed",
                                     "Suche konnte nicht indexiert werden"),
@@ -1686,7 +1858,11 @@ final class GlobalSearchScreen {
                     retryFrame.addView(frameRule("search-retry-frame-top"));
                     TextView retry = actionRow(
                             ui("Retry", "Erneut versuchen") + " \u2192",
-                            true, this::ensureIndex);
+                            true, () -> {
+                                boolean input = focusInsideWall();
+                                ensureIndex();
+                                landFocus(landingTarget(), input);
+                            });
                     retry.setTag("search-retry");
                     LinearLayout.LayoutParams retryParams =
                             new LinearLayout.LayoutParams(-1, -2);
@@ -1759,6 +1935,10 @@ final class GlobalSearchScreen {
     private void renderResults(String rawQuery) {
         stopCountdown();
         setRouteStep(0);
+        boolean transfer = focusTransfers(focusInsideWall(), false);
+        boolean specific = pendingLanding == LAND_FIELD
+                || pendingLanding == LAND_THRESHOLD;
+        boolean a11yTransfer = lastLandedInsideWall();
         results.removeAllViews();
         if (index == null) return;
         roomCounter = 0;
@@ -1766,12 +1946,14 @@ final class GlobalSearchScreen {
         if (query.isEmpty()) {
             renderGuided();
             hangWall(roomKind(true, true));
+            finishRender(transfer, specific, a11yTransfer);
             return;
         }
         List<GlobalSearchIndex.Hit> hits = index.search(query, 0);
         if (hits.isEmpty()) {
             renderEmpty(query);
             hangWall(roomKind(false, true));
+            finishRender(transfer, specific, a11yTransfer);
             return;
         }
         // No silent truncation (lane B P2): every kind shows its total
@@ -1811,6 +1993,7 @@ final class GlobalSearchScreen {
         // user typing a query hears nothing change. Polite, focus stays put.
         TrequoA11y.announce(results, resultsAnnouncement(hits.size(),
                 totals.size(), query, german));
+        finishRender(transfer, specific, a11yTransfer);
     }
 
     /** Ledger summary line over the rooms: one quiet counted
@@ -2076,9 +2259,14 @@ final class GlobalSearchScreen {
                         german)
                 : conceptDescription(index, total, label, german));
         row.setOnClickListener(v -> {
+            pendingLanding = landingFor(ACTION_CONCEPT);
+            pendingInputFocus = row.isFocused();
             field.setText(query);
             field.setSelection(query.length());
             recordSearch(query);
+            landFocus(field, pendingInputFocus);
+            pendingLanding = LAND_STAY;
+            pendingInputFocus = false;
         });
         col.addView(row);
         return col;
@@ -2093,6 +2281,9 @@ final class GlobalSearchScreen {
                 groupLabel(kind, german).toLowerCase(java.util.Locale.ROOT),
                 german);
         TextView more = actionRow(label + " \u2192", false, () -> {
+            pendingLanding = landingFor(ACTION_THRESHOLD);
+            pendingThresholdKind = kind;
+            pendingInputFocus = focusInsideWall();
             if (expanded) expandedKinds.remove(kind);
             else expandedKinds.add(kind);
             renderResults(query);
@@ -2123,6 +2314,12 @@ final class GlobalSearchScreen {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
         lp.topMargin = PremiumUi.dp(a, 4);
         results.addView(threshold, lp);
+        if (pendingLanding == LAND_THRESHOLD
+                && pendingThresholdKind == kind) {
+            landFocus(more, pendingInputFocus);
+            landedSpecific = true;
+            pendingInputFocus = false;
+        }
     }
 
     /** Quiet label ink (Coach K / Settings pattern): muted lavender, so the
@@ -2442,6 +2639,7 @@ final class GlobalSearchScreen {
 
     /** Stage 2 TRY OWN: unaided recall against the clock, from existing quiz data only. */
     private void proveIt(GlobalSearchIndex.Entry entry, String query) {
+        roomInputFocus = focusInsideWall();
         stopCountdown(); // a previous prove-it clock must not grade this one
         roomKind = ROOM_PROVE;
         restWall();
@@ -2631,6 +2829,7 @@ final class GlobalSearchScreen {
     private void reveal(GlobalSearchIndex.Entry entry, GlobalSearchIndex.Check check,
                         int choice, List<TextView> options,
                         List<View> optionRows, String query) {
+        roomInputFocus = focusInsideWall();
         stopCountdown();
         roomKind = ROOM_REVIEW;
         // Invalidate settle fallbacks posted before the reveal
@@ -2662,6 +2861,14 @@ final class GlobalSearchScreen {
             optionRow.setTranslationY(0f);
             optionRow.setEnabled(false);
             optionRow.setClickable(false);
+            // Reading stop, not an input stop (search23): the
+            // verdict stays swipe-readable in words, keyboard
+            // order never lands on a button that no longer acts.
+            optionRow.setFocusable(optionInputStopAfterReveal());
+            if (android.os.Build.VERSION.SDK_INT >= 28) {
+                optionRow.setScreenReaderFocusable(
+                        optionReadingStopAfterReveal());
+            }
             // State is mark + room ink, never green/pink, never a
             // tinted box: correct is cream, everything else muted,
             // and the TalkBack name carries the verdict in words.
@@ -2782,7 +2989,10 @@ final class GlobalSearchScreen {
         open.setMaxLines(LABEL_MAX_LINES);
         row.addView(open);
         TextView back = actionRow(visibleBackLabel(german), false,
-                () -> renderResults(query), true);
+                () -> {
+                    pendingLanding = landingFor(ACTION_RETURN);
+                    renderResults(query);
+                }, true);
         back.setTag("search-back-results");
         back.setSingleLine(false);
         back.setMaxLines(LABEL_MAX_LINES);

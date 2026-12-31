@@ -124,6 +124,96 @@ public class TrackTranslationsTest {
                 .optJSONObject(0).optString("name"));
     }
 
+    private static final String LESSONS_ROOT = "{\"lessons\":{"
+            + "\"f-01\":{\"primary\":\"EN\","
+            + "\"en\":{\"title\":\"What a coach really does\"},"
+            + "\"de\":{\"title\":\"Was ein Trainer wirklich tut\"},"
+            + "\"translationStatus\":{\"en\":\"source\",\"de\":\"curated\"}},"
+            + "\"f-02\":{\"primary\":\"DE\","
+            + "\"en\":{\"title\":\"Your coaching philosophy\"},"
+            + "\"de\":{\"title\":\"Deine Trainerphilosophie\"},"
+            + "\"translationStatus\":{\"en\":\"curated\",\"de\":\"source\"}},"
+            + "\"f-03\":{\"primary\":\"DE\","
+            + "\"en\":{\"title\":\"Catenaccio: the bolt\"},"
+            + "\"de\":{\"title\":\"Catenaccio: der Riegel\"},"
+            + "\"translationStatus\":{\"en\":\"curated\",\"de\":\"source\"}}"
+            + "}}";
+
+    private static JSONObject stubTrack() throws Exception {
+        // Shipped stub shape: English names on t1-t8, German on t9-t12,
+        // prerequisites riding on the stub untouched.
+        return track("{\"id\":\"t1\",\"name\":\"Football Intelligence\","
+                + "\"lessons\":[{\"id\":\"f-01\",\"name\":\"What a coach really does\"},"
+                + "{\"id\":\"f-03\",\"name\":\"Catenaccio: the bolt\","
+                + "\"prerequisites\":[\"f-01\"]}]}");
+    }
+
+    @Test
+    public void germanViewOverlaysLessonStubTitles() throws Exception {
+        JSONObject primary = stubTrack();
+        JSONObject shown = TrackTranslations.overlay(
+                primary, new JSONObject(LESSONS_ROOT), "DE");
+        JSONArray items = shown.optJSONArray("lessons");
+        assertEquals("Was ein Trainer wirklich tut",
+                items.optJSONObject(0).optString("name"));
+        // German-primary lesson with an English stub (63 shipped): the
+        // German source-side title wins even though DE is primary.
+        assertEquals("Catenaccio: der Riegel",
+                items.optJSONObject(1).optString("name"));
+        assertEquals("f-01", items.optJSONObject(1)
+                .optJSONArray("prerequisites").optString(0));
+        // The shared curriculum stub is never mutated.
+        assertEquals("What a coach really does",
+                primary.optJSONArray("lessons").optJSONObject(0).optString("name"));
+    }
+
+    @Test
+    public void englishViewOverlaysGermanStubTitlesAndKeepsEnglishStubs()
+            throws Exception {
+        JSONObject primary = track("{\"id\":\"t12\",\"lessons\":["
+                + "{\"id\":\"f-02\",\"name\":\"Deine Trainerphilosophie\"},"
+                + "{\"id\":\"f-01\",\"name\":\"What a coach really does\"}]}");
+        JSONObject shown = TrackTranslations.overlay(
+                primary, new JSONObject(LESSONS_ROOT), "EN");
+        JSONArray items = shown.optJSONArray("lessons");
+        assertEquals("Your coaching philosophy",
+                items.optJSONObject(0).optString("name"));
+        // Source side: the stub already is the English title, unchanged.
+        assertEquals("What a coach really does",
+                items.optJSONObject(1).optString("name"));
+    }
+
+    @Test
+    public void stubTitlesOverlayWithoutTrackMetadataEntry() throws Exception {
+        // No tracks{} entry at all: lesson titles still follow the view
+        // language, and a track with nothing to change keeps identity.
+        JSONObject shown = TrackTranslations.overlay(
+                stubTrack(), new JSONObject(LESSONS_ROOT), "DE");
+        assertEquals("Was ein Trainer wirklich tut", shown.optJSONArray("lessons")
+                .optJSONObject(0).optString("name"));
+        JSONObject unchanged = track("{\"id\":\"t12\",\"lessons\":["
+                + "{\"id\":\"f-02\",\"name\":\"Deine Trainerphilosophie\"}]}");
+        assertSame(unchanged, TrackTranslations.overlay(
+                unchanged, new JSONObject(LESSONS_ROOT), "DE"));
+    }
+
+    @Test
+    public void curatedTitleFallsBackOnSourceMissingAndBlank() throws Exception {
+        JSONObject lessons = new JSONObject(LESSONS_ROOT).optJSONObject("lessons");
+        // Source side of the primary language: its title is the
+        // primary text and wins over a stub in the other language.
+        assertEquals("What a coach really does",
+                LessonTranslations.curatedTitle(lessons, "f-01", "EN", "Stub"));
+        assertEquals("Deine Trainerphilosophie",
+                LessonTranslations.curatedTitle(lessons, "f-02", "DE", "Stub"));
+        assertEquals("Was ein Trainer wirklich tut",
+                LessonTranslations.curatedTitle(lessons, "f-01", "DE", "Stub"));
+        assertEquals("Stub", LessonTranslations.curatedTitle(
+                lessons, "unknown", "DE", "Stub"));
+        assertEquals("Stub", LessonTranslations.curatedTitle(
+                null, "f-01", "DE", "Stub"));
+    }
+
     @Test
     public void pairedLeafCountReadsTheShippedShape() throws Exception {
         // t1: name/phase/stage/purpose + 1 outcome + 1 chapter = 6;

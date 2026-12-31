@@ -35,6 +35,17 @@ trap restore EXIT
 
 adb install -r "$APK"
 adb install -r "$TEST_APK"
+# Provisioning gate (redfix81): AMS does not bind enabled
+# accessibility services for an unprovisioned user on a fresh
+# google_apis AVD (train81 Enabled={{TalkBackService}} Bound={}
+# Binding={} for 30s). Emulator-only script: mark provisioned +
+# setup-complete and wait for boot before enabling.
+adb shell settings put global device_provisioned 1
+adb shell settings put secure user_setup_complete 1
+for i in $(seq 1 30); do
+  [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break
+  sleep 1
+done
 adb shell pm enable --user 0 com.google.android.marvin.talkback || true
 adb shell cmd package install-existing --user 0 com.google.android.marvin.talkback || true
 adb shell pm enable --user 0 "$TB" || true

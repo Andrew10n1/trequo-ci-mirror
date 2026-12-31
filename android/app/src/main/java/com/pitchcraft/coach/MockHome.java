@@ -602,15 +602,20 @@ final class MockHome {
         // 25-word ceiling, full title spoken below.
         boolean germanHero = AppLanguage.german(a);
         String fullTitle = lead != null && lead.title != null
-                && !lead.title.isEmpty()
-                ? localRowTitle(a, lead) : "";
+                && !lead.title.trim().isEmpty()
+                ? localRowTitle(a, lead).trim() : "";
+        // Redesign25: the budget is read once, so hero
+        // plaque and room 01 can never disagree, and an
+        // unproven budget names the door without minutes
+        // instead of claiming "0 min" over real work.
+        int budgetMinutes = DailySession.budgetMin(
+                new StoreKeyValue(a.store));
         String plaqueLabel = fullTitle.isEmpty()
+                || budgetMinutes <= 0
                 ? HomeExhibit.heroAbsencePlaque(germanHero,
-                        DailySession.budgetMin(
-                                new StoreKeyValue(a.store)))
+                        budgetMinutes)
                 : a.getString(R.string.lint_a_home_start_session,
-                        DailySession.budgetMin(
-                                new StoreKeyValue(a.store)));
+                        budgetMinutes);
         String caption = HomeExhibit.heroCaption(fullTitle,
                 headline, plaqueLabel, germanHero,
                 widthDp, fontScale);
@@ -634,7 +639,6 @@ final class MockHome {
         capLp.rightMargin = PremiumUi.dp(a,
                 HomeExhibit.MEASURE_DP);
         block.addView(plateCaption, capLp);
-        int minutes = DailySession.budgetMin(new StoreKeyValue(a.store));
         // Hero plaque door from the one factory
         // (redesign13): hairline + top-hung plaque words,
         // no slab, no arrow, gold once on the frame.
@@ -756,10 +760,19 @@ final class MockHome {
         }
         int indexSteps = HomeExhibit.sessionRowCount(
                 titled.size());
+        // Redesign25: head minutes are the hung rows'
+        // own sum (never the whole budget over three
+        // rows) and titled steps past the third are
+        // named, not hidden under a capped count.
+        float[] hungEst = new float[indexSteps];
+        for (int i = 0; i < indexSteps; i++) {
+            hungEst[i] = titled.get(i).estMinutes;
+        }
         rows.addView(HomeExhibit.roomHead(a, "01",
                 germanIndex ? "Die Einheit" : "The session",
                 HomeExhibit.sessionIndexMeta(germanIndex,
-                        minutes, indexSteps)));
+                        HomeExhibit.hungMinutes(hungEst),
+                        indexSteps, titled.size())));
         if (indexSteps == 0) {
             rows.addView(HomeExhibit.absencePlate(a,
                     Math.max(0, widthDp - 40)));
@@ -771,9 +784,14 @@ final class MockHome {
                 DailySession.Item it = titled.get(i);
                 // Above-fold words <=25: minutes only visible;
                 // kind stays in the row's spoken description.
-                String meta = Math.max(1,
-                        Math.round(it.estMinutes))
-                        + (germanIndex ? " Min." : " min");
+                // Redesign25: a missing estimate is silent,
+                // never floored to an invented "1 min".
+                int rowMin = HomeExhibit.rowMinutes(
+                        it.estMinutes);
+                String meta = rowMin > 0
+                        ? rowMin + (germanIndex
+                                ? " Min." : " min")
+                        : "";
                 rows.addView(sessionRow(a, i, meta,
                         localRowTitle(a, it), start));
             }
@@ -850,7 +868,8 @@ final class MockHome {
         LinearLayout row = HomeExhibit.indexEntry(a,
                 String.format(java.util.Locale.US, "%02d",
                         index + 1),
-                title, meta, true, meta + ": " + title, start);
+                title, meta, true,
+                HomeExhibit.doorWords(meta, title), start);
         if (index == 0) {
             row.getChildAt(1).setTag("home-rail-poster-label");
         }
@@ -964,7 +983,15 @@ final class MockHome {
         float fontScale = a.getResources().getConfiguration().fontScale;
         float density = a.getResources().getDisplayMetrics().density;
         int widestDp = 0;
-        String[] metaParts = meta == null ? new String[0]
+        // Redesign25: blank meta hangs no empty label
+        // line, and an untitled poster names the
+        // absence whole EN+DE instead of a void label
+        // over a clickable plate speaking "null: null".
+        boolean germanPoster = AppLanguage.german(a);
+        String posterTitle = title == null ? ""
+                : title.trim();
+        String[] metaParts = meta == null
+                || meta.trim().isEmpty() ? new String[0]
                 : meta.split(" \u00B7 ", 2);
         for (String part : metaParts) {
             // Poster meta in the one label voice (redesign12):
@@ -979,7 +1006,11 @@ final class MockHome {
                     widestLineDp(mk, true, density));
             t.addView(mk);
         }
-        TextView ti = MockUi.disp(a, orbitShortLabel(title),
+        TextView ti = MockUi.disp(a,
+                posterTitle.isEmpty()
+                        ? HomeExhibit.sessionAbsenceLine(
+                                germanPoster)
+                        : orbitShortLabel(posterTitle),
                 HomeExhibit.INDEX_TITLE_SP, W.fg);
         ti.setTypeface(TrequoType.headlineUpright(a));
         // Large text: a third line and a card widened to the
@@ -996,11 +1027,18 @@ final class MockHome {
         tiLp.topMargin = PremiumUi.dp(a, 4);
         t.addView(ti, tiLp);
         f.addView(t, MockUi.fl(-1, -2, Gravity.TOP));
-        f.setClickable(true);
-        f.setFocusable(true);
-        TrequoA11y.buttonRole(f);
-        f.setContentDescription(meta + ": " + title);
-        f.setOnClickListener(v -> start.run());
+        // Redesign25: a poster is a door only where it
+        // is named and has somewhere to go.
+        String posterCd = HomeExhibit.doorWords(
+                meta, posterTitle);
+        if (HomeExhibit.namedDoor(posterCd, start)
+                && !posterTitle.isEmpty()) {
+            f.setClickable(true);
+            f.setFocusable(true);
+            TrequoA11y.buttonRole(f);
+            f.setContentDescription(posterCd);
+            f.setOnClickListener(v -> start.run());
+        }
         TrequoTheme.pressFeedback(f);
         // Minimum height, not fixed: titles grow the card at large font scales instead of clipping.
         f.setMinimumHeight(PremiumUi.dp(a, POSTER_H_DP));

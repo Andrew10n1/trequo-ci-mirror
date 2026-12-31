@@ -2955,4 +2955,161 @@ public class SearchCatalogueRedesignTest {
         assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
         AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
     }
+
+    /** Focus lands where the room lands (search23): landing
+        per action, transfer only from a destroyed wall stop,
+        revealed options reading-only. Pure. */
+    @Test public void focusLandingRules() {
+        assertEquals(GlobalSearchScreen.LAND_STAY,
+                GlobalSearchScreen.landingFor(
+                        GlobalSearchScreen.ACTION_TYPING));
+        assertEquals(GlobalSearchScreen.LAND_FIELD,
+                GlobalSearchScreen.landingFor(
+                        GlobalSearchScreen.ACTION_CONCEPT));
+        assertEquals(GlobalSearchScreen.LAND_FIELD,
+                GlobalSearchScreen.landingFor(
+                        GlobalSearchScreen.ACTION_CLEAR));
+        assertEquals(GlobalSearchScreen.LAND_THRESHOLD,
+                GlobalSearchScreen.landingFor(
+                        GlobalSearchScreen.ACTION_THRESHOLD));
+        assertEquals(GlobalSearchScreen.LAND_WALL_HEAD,
+                GlobalSearchScreen.landingFor(
+                        GlobalSearchScreen.ACTION_RETURN));
+        assertEquals(GlobalSearchScreen.LAND_ROOM_HEAD,
+                GlobalSearchScreen.landingFor(
+                        GlobalSearchScreen.ACTION_ROOM));
+        assertEquals(GlobalSearchScreen.LAND_STAY,
+                GlobalSearchScreen.landingFor(99));
+        assertTrue(GlobalSearchScreen.focusTransfers(true, false));
+        assertFalse("typing never moves focus",
+                GlobalSearchScreen.focusTransfers(true, true));
+        assertFalse(GlobalSearchScreen.focusTransfers(false, false));
+        assertFalse(GlobalSearchScreen.focusTransfers(false, true));
+        assertFalse("revealed option leaves input order",
+                GlobalSearchScreen.optionInputStopAfterReveal());
+        assertTrue("revealed option stays a reading stop",
+                GlobalSearchScreen.optionReadingStopAfterReveal());
+        assertEquals(56, GlobalSearchScreen.GOLD_RULE_DP);
+    }
+
+    /** Render assertions (411): cover headline is a landing,
+        a focused concept lands input focus on the writing
+        line, prove question and verdict are landings, a
+        revealed option is reading-only, back-to-results
+        lands on the wall head, gold once. */
+    @Test public void focusLandingRenders411() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        View headline = a.body.findViewWithTag("search-headline");
+        assertTrue("cover headline landing",
+                headline.isScreenReaderFocusable());
+        View concept = a.body.findViewWithTag("search-concept-row");
+        assertNotNull(concept);
+        concept.requestFocus();
+        assertTrue("concept holds input focus", concept.isFocused());
+        concept.performClick();
+        ShadowLooper.idleMainLooper();
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        assertTrue("concept lands on writing line", field.isFocused());
+        assertFalse(field.getText().toString().trim().isEmpty());
+        field.setText("pressing");
+        ShadowLooper.idleMainLooper();
+        for (View prove : tagged(a, "search-action-prove")) {
+            prove.performClick();
+            if (a.body.findViewWithTag("search-prove-frame") != null) break;
+            ShadowLooper.idleMainLooper();
+        }
+        View question = a.body.findViewWithTag("search-prove-question");
+        assertNotNull("prove question renders", question);
+        assertTrue("question landing",
+                question.isScreenReaderFocusable());
+        List<View> options = tagged(a, "search-prove-option");
+        assertFalse(options.isEmpty());
+        options.get(0).requestFocus();
+        options.get(0).performClick();
+        ShadowLooper.idleMainLooper();
+        View verdict = a.body.findViewWithTag("search-verdict");
+        assertNotNull(verdict);
+        assertTrue("verdict landing", verdict.isScreenReaderFocusable());
+        assertTrue("verdict takes input focus from option",
+                verdict.isFocused());
+        assertFalse("option leaves input order",
+                options.get(0).isFocusable());
+        assertFalse("option no longer clickable",
+                options.get(0).isClickable());
+        assertTrue("option stays reading stop",
+                options.get(0).isScreenReaderFocusable());
+        View back = a.body.findViewWithTag("search-back-results");
+        assertNotNull(back);
+        back.requestFocus();
+        back.performClick();
+        ShadowLooper.idleMainLooper();
+        View wallHead = a.body.findViewWithTag("search-route-step");
+        assertNotNull("results wall head renders", wallHead);
+        assertTrue("return lands on wall head", wallHead.isFocused());
+        assertTrue("wall head landing",
+                wallHead.isScreenReaderFocusable());
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (320dp/XL): concept index whole, a
+        touch concept tap never steals input focus or opens
+        the keyboard over the wall, gold once. */
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void focusLandingRenders320Xl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        assertTrue(tagged(a, "search-concept-row").size() >= 3);
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        field.clearFocus();
+        View concept = a.body.findViewWithTag("search-concept-row");
+        concept.clearFocus();
+        concept.performClick();
+        ShadowLooper.idleMainLooper();
+        assertFalse("touch concept never steals input focus",
+                field.isFocused());
+        assertFalse(field.getText().toString().trim().isEmpty());
+        assertTrue("headline landing narrow",
+                a.body.findViewWithTag("search-headline")
+                        .isScreenReaderFocusable());
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (DE 320dp): German headline whole
+        and a landing, concept sets the writing line, gold
+        once, never silent English. */
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void focusLandingRendersDe320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        for (int i = 0; i < 100
+                && tagged(a, "search-concept-row").size() < 3; i++) {
+            ShadowLooper.idleMainLooper();
+            Thread.sleep(100);
+        }
+        assertTrue("DE 320 concept index settled",
+                tagged(a, "search-concept-row").size() >= 3);
+        TextView headline = (TextView) a.body
+                .findViewWithTag("search-headline");
+        assertEquals("Finde es. Beweise es.",
+                headline.getText().toString());
+        assertTrue("DE headline landing",
+                headline.isScreenReaderFocusable());
+        a.body.findViewWithTag("search-concept-row").performClick();
+        ShadowLooper.idleMainLooper();
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        assertFalse(field.getText().toString().trim().isEmpty());
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+    }
 }

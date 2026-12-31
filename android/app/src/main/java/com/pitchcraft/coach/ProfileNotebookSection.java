@@ -204,6 +204,36 @@ final class ProfileNotebookSection {
         return room;
     }
 
+    /** Plaque edit (profile25): a stored-record field under
+     *  a stepped serif label, hairline above, one spoken
+     *  label on the field itself -- the mounting ProfileHub
+     *  rooms took in Profile16, now family-wide. The shared
+     *  field is unchanged; callers keep read/write/drafts. */
+    private EditText addPlaqueEdit(LinearLayout parent,
+            String label, String hint) {
+        LinearLayout wrap = a.column(a);
+        wrap.setTag("profile-notebook-plaque-edit");
+        wrap.addView(AnalyseHubArt.rule(a));
+        TextView head = TrequoUi.text(a, label,
+                ProfileDeepExhibit.doorTitleSp(
+                        ProfileDeepExhibit.PLAQUE_EDIT_LABEL_SP,
+                        widthDp(), fontScale()),
+                TrequoTheme.TEXT, true);
+        head.setTypeface(TrequoType.headline(a));
+        head.setPadding(0, PremiumUi.dp(a, 12), 0,
+                PremiumUi.dp(a, 4));
+        head.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        wrap.addView(head);
+        EditText field = a.edit(hint);
+        field.setContentDescription(label);
+        field.setMinimumHeight(PremiumUi.dp(a,
+                ProfileDeepExhibit.PLAQUE_EDIT_MIN_DP));
+        wrap.addView(field);
+        parent.addView(wrap);
+        return field;
+    }
+
     void render(String query) {
         plate = ProfileDeepExhibit.FIRST_PLATE;
         a.body.removeAllViews();
@@ -214,9 +244,10 @@ final class ProfileNotebookSection {
                             "Zur\u00FCck zu deiner Akte"),
                     () -> a.showPageBack("profile")));
         a.body.addView(exhibitPlate("notebook"));
-        EditText search = a.edit(a.getString(R.string.coaching_notebook_search));
+        EditText search = addPlaqueEdit(a.body,
+                lab("Search", "Suche"),
+                a.getString(R.string.coaching_notebook_search));
         search.setText(query);
-        a.body.addView(search);
         JSONArray existingNotes = a.store.getArray("notebook.entries");
         // New-note fold door: serif title, visible state word,
         // quiet glyph; open when the book is empty, as the old
@@ -312,12 +343,15 @@ final class ProfileNotebookSection {
         });
         a.body.addView(AnalyseHubArt.rule(a));
         a.body.addView(noteDoor);
-        EditText tags = a.edit(a.getString(R.string.coaching_notebook_tags));
-        EditText text = a.edit(a.getString(R.string.coaching_notebook_text));
+        EditText tags = addPlaqueEdit(noteContent,
+                lab("Tags", "Schlagw\u00F6rter"),
+                a.getString(R.string.coaching_notebook_tags));
+        EditText text = addPlaqueEdit(noteContent,
+                lab("Note", "Notiz"),
+                a.getString(R.string.coaching_notebook_text));
         text.setMinLines(3);
         DraftField.attach(a.store, text, "notebook.note");
         DraftField.attach(a.store, tags, "notebook.tags"); // F-28: both drafts or neither
-        noteContent.addView(tags); noteContent.addView(text);
         noteContent.addView(plaqueAction(
                 a.getString(R.string.coaching_notebook_save), "", () -> {
             if (text.getText().toString().trim().isEmpty()) {
@@ -413,12 +447,14 @@ final class ProfileNotebookSection {
                     noteRowTop.addView(plaqueCell(a.getString(R.string.coaching_notebook_edit), () -> {
                         // F-09: edit covers tags too; empty text is refused.
                         LinearLayout form = a.column(a);
-                        EditText editTags = a.edit(a.getString(R.string.coaching_notebook_tags));
+                        EditText editTags = addPlaqueEdit(form,
+                                lab("Tags", "Schlagw\u00F6rter"),
+                                a.getString(R.string.coaching_notebook_tags));
                         editTags.setText(noteTags);
-                        EditText edit = a.edit(a.getString(R.string.coaching_notebook_text));
+                        EditText edit = addPlaqueEdit(form,
+                                lab("Note", "Notiz"),
+                                a.getString(R.string.coaching_notebook_text));
                         edit.setText(noteText);
-                        form.addView(editTags);
-                        form.addView(edit);
                         ActivityStage.formSheet(a, a.getString(R.string.coaching_notebook_edit),
                                 form, a.getString(R.string.coaching_save), () -> {
                             if (edit.getText().toString().trim().isEmpty()) {

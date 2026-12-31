@@ -118,7 +118,7 @@ final class CreateLadderView {
                 + ". " + stagePath + ". " + committedLine);
         a.body.addView(route);
 
-        a.body.addView(CreateStudiosUi.proseDrawer(a, OPEN_DRAWERS, "ladder-honesty",
+        a.body.addView(CreateStudiosUi.exhibitProseDrawer(a, OPEN_DRAWERS, "ladder-honesty",
                 a.getString(R.string.create_ladder_honesty_title), a.getString(R.string.create_ladder_honesty_summary),
                 false, java.util.Collections.singletonList(CreateLadder.honesty(de))));
 
@@ -136,7 +136,7 @@ final class CreateLadderView {
         a.body.addView(CreateStudiosUi.chipRail(a, chips));
 
         if (stage == CreateLadder.GUIDED) {
-            a.body.addView(CreateStudiosUi.proseDrawer(a, OPEN_DRAWERS, "ladder-example-" + type,
+            a.body.addView(CreateStudiosUi.exhibitProseDrawer(a, OPEN_DRAWERS, "ladder-example-" + type,
                     a.getString(R.string.create_ladder_example), a.getString(R.string.create_ladder_example_summary),
                     true, CreateLadder.workedExample(type, de)));
             a.body.addView(PremiumUi.sectionHead(a, "?", a.getString(R.string.create_ladder_predict_head)));
@@ -185,7 +185,7 @@ final class CreateLadderView {
 
         List<String> prompts = CreateLadder.prompts(stage, de);
         if (!prompts.isEmpty()) {
-            a.body.addView(CreateStudiosUi.proseDrawer(a, OPEN_DRAWERS, "ladder-prompts-" + stage,
+            a.body.addView(CreateStudiosUi.exhibitProseDrawer(a, OPEN_DRAWERS, "ladder-prompts-" + stage,
                     a.getString(R.string.create_ladder_prompts), a.getResources().getQuantityString(R.plurals.create_ladder_prompts_count, prompts.size(), prompts.size()), stage != CreateLadder.FREE, prompts));
         }
 
@@ -197,9 +197,9 @@ final class CreateLadderView {
         EditText progression = a.edit(a.getString(R.string.create_field_progression_hint));
         EditText success = a.edit(a.getString(R.string.create_field_success_hint));
         EditText drillReason = a.edit(a.getString(R.string.create_field_drill_reason_hint));
-        a.body.addView(CreateStudiosUi.fieldPlate(a, 0, a.getString(R.string.create_field_chapter_name), name));
-        a.body.addView(CreateStudiosUi.fieldPlate(a, 1, a.getString(R.string.create_field_minutes), minutes));
-        a.body.addView(CreateStudiosUi.fieldPlate(a, 2, a.getString(R.string.create_field_organisation), organisation));
+        a.body.addView(CreateStudiosUi.exhibitFieldPlate(a, 0, a.getString(R.string.create_field_chapter_name), name));
+        a.body.addView(CreateStudiosUi.exhibitFieldPlate(a, 1, a.getString(R.string.create_field_minutes), minutes));
+        a.body.addView(CreateStudiosUi.exhibitFieldPlate(a, 2, a.getString(R.string.create_field_organisation), organisation));
         if (stage != CreateLadder.FREE) {
             TextView scaffold = CreateStudiosUi.label(a,
                     a.getString(R.string.create_ladder_scaffold), TrequoTheme.TEXT_MUTED);
@@ -217,10 +217,10 @@ final class CreateLadderView {
             }
             a.body.addView(CreateStudiosUi.chipRail(a, choices));
         }
-        a.body.addView(CreateStudiosUi.fieldPlate(a, 3, a.getString(R.string.create_field_constraint), constraint));
-        a.body.addView(CreateStudiosUi.fieldPlate(a, 4, a.getString(R.string.create_field_progression), progression));
-        a.body.addView(CreateStudiosUi.fieldPlate(a, 5, a.getString(R.string.create_field_success), success));
-        a.body.addView(CreateStudiosUi.fieldPlate(a, 6, a.getString(R.string.create_field_drill_choice), drillReason));
+        a.body.addView(CreateStudiosUi.exhibitFieldPlate(a, 3, a.getString(R.string.create_field_constraint), constraint));
+        a.body.addView(CreateStudiosUi.exhibitFieldPlate(a, 4, a.getString(R.string.create_field_progression), progression));
+        a.body.addView(CreateStudiosUi.exhibitFieldPlate(a, 5, a.getString(R.string.create_field_success), success));
+        a.body.addView(CreateStudiosUi.exhibitFieldPlate(a, 6, a.getString(R.string.create_field_drill_choice), drillReason));
 
         LinearLayout.LayoutParams commitLp = new LinearLayout.LayoutParams(-1, -2);
         commitLp.topMargin = PremiumUi.dp(a, PremiumUi.BLOCK_GAP_DP);

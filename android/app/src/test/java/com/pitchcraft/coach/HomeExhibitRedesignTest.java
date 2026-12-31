@@ -849,4 +849,88 @@ public class HomeExhibitRedesignTest {
         assertEquals(15, HomeExhibit.ROOM_COUNT);
         assertEquals(0, HomeExhibit.PLAQUE_RADIUS_DP);
     }
+
+    @Test public void redesign25HungNumbersNamedDoorsPins() {
+        // Row minutes: missing estimates silent, never
+        // floored to an invented minute.
+        assertEquals(0, HomeExhibit.rowMinutes(0f));
+        assertEquals(0, HomeExhibit.rowMinutes(-3f));
+        assertEquals(0, HomeExhibit.rowMinutes(Float.NaN));
+        assertEquals(0, HomeExhibit.rowMinutes(
+                Float.POSITIVE_INFINITY));
+        assertEquals(5, HomeExhibit.rowMinutes(4.6f));
+        // Head minutes are the hung rows' own sum.
+        assertEquals(12, HomeExhibit.hungMinutes(
+                5f, 0f, 7f));
+        assertEquals(0, HomeExhibit.hungMinutes());
+        assertEquals(0, HomeExhibit.hungMinutes(
+                (float[]) null));
+        // Overflow named whole EN+DE; unproven minutes
+        // silent; absence never claims minutes.
+        assertEquals("12 min \u00B7 3 of 5 steps",
+                HomeExhibit.sessionIndexMeta(
+                        false, 12, 3, 5));
+        assertEquals("12 Min. \u00B7 3 von 5 Schritten",
+                HomeExhibit.sessionIndexMeta(
+                        true, 12, 3, 5));
+        assertEquals("3 of 5 steps",
+                HomeExhibit.sessionIndexMeta(
+                        false, 0, 3, 5));
+        assertEquals("1 Schritt",
+                HomeExhibit.sessionIndexMeta(true, 0, 1));
+        assertEquals("No session yet",
+                HomeExhibit.sessionIndexMeta(
+                        false, 20, 0, 0));
+        assertEquals("Open session",
+                HomeExhibit.heroAbsencePlaque(false, 0));
+        assertEquals("Einheit \u00F6ffnen",
+                HomeExhibit.heroAbsencePlaque(true, -1));
+        assertEquals("Open session \u00B7 20 min",
+                HomeExhibit.heroAbsencePlaque(false, 20));
+        // Doors: spoken words never "null", a door is
+        // tappable only named with an action.
+        assertEquals("5 min: Pressing",
+                HomeExhibit.doorWords("5 min", "Pressing"));
+        assertEquals("Pressing",
+                HomeExhibit.doorWords("", " Pressing "));
+        assertEquals("", HomeExhibit.doorWords(null, null));
+        assertTrue(HomeExhibit.namedDoor(
+                "Pressing", () -> { }));
+        assertFalse(HomeExhibit.namedDoor(
+                "  ", () -> { }));
+        assertFalse(HomeExhibit.namedDoor(
+                "Pressing", null));
+        // 411 / 320 / XL / 320-DE: above-fold words
+        // <=25 EN+DE, caption inside line budget, DE
+        // whole words (no hyphen cut in head meta).
+        int[] widths = {411, 320, 411, 320};
+        float[] scales = {1f, 1f, 1.3f, 1.3f};
+        for (int i = 0; i < widths.length; i++) {
+            boolean de = i == 3;
+            String headline = de ? "Sieh das Spiel."
+                    : "See the game.";
+            String plaque = HomeExhibit
+                    .heroAbsencePlaque(de, 0);
+            String caption = HomeExhibit.heroCaption(
+                    "", headline, plaque, de,
+                    widths[i], scales[i]);
+            assertTrue(HomeExhibit.aboveFoldWords(
+                    headline, caption, plaque) <= 25);
+            assertTrue(HomeExhibit.estimatedLines(
+                    caption, Math.max(80, widths[i] - 40
+                            - HomeExhibit.MEASURE_DP),
+                    HomeExhibit.WALL_LABEL_SP, scales[i])
+                    <= HomeExhibit.captionMaxLines(
+                            widths[i], scales[i]));
+            assertTrue(HomeExhibit.plaqueReserveLines(
+                    plaque, widths[i], scales[i]) >= 1);
+            assertTrue(HomeExhibit.headlineFitSp(
+                    headline, widths[i], scales[i], 52f)
+                    >= 24f);
+        }
+        assertFalse(HomeExhibit.sessionIndexMeta(
+                true, 12, 3, 5).contains("-"));
+        assertEquals(15, HomeExhibit.ROOM_COUNT);
+        assertEquals(0, HomeExhibit.PLAQUE_RADIUS_DP);
+    }
 }

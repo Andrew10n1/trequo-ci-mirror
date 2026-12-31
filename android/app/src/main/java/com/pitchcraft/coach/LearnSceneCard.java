@@ -194,7 +194,10 @@ final class LearnSceneCard {
      * when there is nothing to show.
      */
     static View chapters(MainActivity a, String nextLessonId) {
-        org.json.JSONArray tracks = a.curriculum == null ? null : a.curriculum.tracks();
+        // Stub titles in the app language (English t1-t8, German t9-t12
+        // raw): read tracks through the same overlay as the catalogue.
+        org.json.JSONArray tracks = a.curriculum == null ? null
+                : TrackTranslations.forView(a, a.curriculum.tracks());
         org.json.JSONArray lessons = null;
         String trackNum = "";
         for (int i = 0; tracks != null && i < tracks.length(); i++) {

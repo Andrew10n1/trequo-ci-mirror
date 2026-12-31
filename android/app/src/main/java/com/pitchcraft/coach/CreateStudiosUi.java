@@ -580,6 +580,26 @@ final class CreateStudiosUi {
      */
     static LinearLayout drawer(Context c, Set<String> openSet, String id, String title,
                                String oneLineSummary, boolean startOpen, View... body) {
+        return drawerImpl(c, openSet, id, title, oneLineSummary,
+                startOpen, false, body);
+    }
+
+    /** Exhibit drawer (iteration 24): the drawer head hangs
+     *  the work its title names, full ink while open and
+     *  quieter while closed -- the reading controls join
+     *  the gallery the plaques and choices already hang in.
+     *  Legacy drawer() above stays byte-identical for the
+     *  D-Jugend surfaces that still call it. */
+    static LinearLayout exhibitDrawer(Context c, Set<String> openSet,
+            String id, String title, String oneLineSummary,
+            boolean startOpen, View... body) {
+        return drawerImpl(c, openSet, id, title, oneLineSummary,
+                startOpen, true, body);
+    }
+
+    private static LinearLayout drawerImpl(Context c, Set<String> openSet,
+            String id, String title, String oneLineSummary,
+            boolean startOpen, boolean exhibit, View... body) {
         LinearLayout box = new LinearLayout(c);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setTag("create-plaque-surface");
@@ -623,6 +643,11 @@ final class CreateStudiosUi {
                 : R.string.create_drawer_state_closed),
                 TrequoTheme.TEXT_MUTED);
         copy.addView(drawerState);
+        final CreateBentoView.CataloguePainting drawerWork = exhibit
+                ? controlWork(c, "create-drawer-work",
+                        CreateBentoView.controlKind(title), open[0])
+                : null;
+        if (drawerWork != null) head.addView(drawerWork);
         head.addView(copy, new LinearLayout.LayoutParams(0, -2, 1f));
         // Toggle glyph at the right edge, door-arrow anatomy:
         // the left icon column was a form-accordion genre.
@@ -638,6 +663,10 @@ final class CreateStudiosUi {
         // words the head speaks; children are not separate stops.
         icon.setImportantForAccessibility(
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        if (drawerWork != null) {
+            drawerWork.setImportantForAccessibility(
+                    View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        }
         copy.setImportantForAccessibility(
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         head.setContentDescription(drawerLabel(c, open[0], title, body.length)
@@ -654,6 +683,10 @@ final class CreateStudiosUi {
             drawerState.setText(open[0]
                     ? R.string.create_drawer_state_open
                     : R.string.create_drawer_state_closed);
+            if (drawerWork != null) {
+                drawerWork.setAlpha(open[0] ? 1f : 0.55f);
+                if (open[0]) settleWork(c, drawerWork);
+            }
             head.setContentDescription(drawerLabel(c, open[0], title, body.length)
                 + (oneLineSummary == null || oneLineSummary.isEmpty()
                         ? "" : ". " + oneLineSummary));
@@ -685,6 +718,23 @@ final class CreateStudiosUi {
     /** Drawer whose body is plain prose lines (full text preserved verbatim). */
     static LinearLayout proseDrawer(Context c, Set<String> openSet, String id, String title,
                                     String oneLineSummary, boolean startOpen, List<String> lines) {
+        return proseDrawerImpl(c, openSet, id, title, oneLineSummary,
+                startOpen, false, lines);
+    }
+
+    /** Exhibit prose drawer (iteration 24): same prose,
+     *  same words, head hangs its work. */
+    static LinearLayout exhibitProseDrawer(Context c, Set<String> openSet,
+            String id, String title, String oneLineSummary,
+            boolean startOpen, List<String> lines) {
+        return proseDrawerImpl(c, openSet, id, title, oneLineSummary,
+                startOpen, true, lines);
+    }
+
+    private static LinearLayout proseDrawerImpl(Context c,
+            Set<String> openSet, String id, String title,
+            String oneLineSummary, boolean startOpen, boolean exhibit,
+            List<String> lines) {
         LinearLayout body = new LinearLayout(c);
         body.setOrientation(LinearLayout.VERTICAL);
         for (String line : lines) {
@@ -692,7 +742,36 @@ final class CreateStudiosUi {
             t.setPadding(0, PremiumUi.dp(c, 3), 0, PremiumUi.dp(c, 3));
             body.addView(t);
         }
-        return drawer(c, openSet, id, title, oneLineSummary, startOpen, body);
+        return drawerImpl(c, openSet, id, title, oneLineSummary,
+                startOpen, exhibit, body);
+    }
+
+    /** One control work at the family size (iteration 24):
+     *  lit at full ink while its control is open/focused,
+     *  quieter at rest; decorative, never a target. */
+    static CreateBentoView.CataloguePainting controlWork(Context c,
+            String tag, String kind, boolean lit) {
+        CreateBentoView.CataloguePainting painting =
+                CreateBentoView.cataloguePainting(c, tag, kind, null);
+        painting.setAlpha(lit ? 1f : 0.55f);
+        return painting;
+    }
+
+    /** The work rises 4dp and settles, forced to rest so no
+     *  captured frame catches it offset; reduced motion
+     *  rests at once (choice-row settle grammar). */
+    static void settleWork(Context c, View work) {
+        work.animate().cancel();
+        work.setTranslationY(0f);
+        if (TrequoTheme.reduceMotion(c)) return;
+        work.setTranslationY(PremiumUi.dp(c, 4));
+        work.animate().translationY(0f)
+                .setDuration(TrequoTheme.MOTION_SMALL_MS)
+                .start();
+        work.postDelayed(() -> {
+            work.animate().cancel();
+            work.setTranslationY(0f);
+        }, TrequoTheme.MOTION_SMALL_MS + 40L);
     }
 
     /**
@@ -755,10 +834,33 @@ final class CreateStudiosUi {
 
     /** Numbered field plate: accent numeral + quiet label over the host's field. */
     static LinearLayout fieldPlate(Context c, int number, String labelText, EditText field) {
+        return fieldPlateImpl(c, number, labelText, field, false);
+    }
+
+    /** Exhibit field plate (iteration 24): the writing
+     *  control hangs the work its label names beside the
+     *  numeral + label; the work lights to full ink and
+     *  settles while the coach writes in the field, quieter
+     *  at rest. Field stays full-width below, labelFor and
+     *  the 56dp floor unchanged. Legacy fieldPlate() above
+     *  stays for the Session Designer surface. */
+    static LinearLayout exhibitFieldPlate(Context c, int number,
+            String labelText, EditText field) {
+        return fieldPlateImpl(c, number, labelText, field, true);
+    }
+
+    private static LinearLayout fieldPlateImpl(Context c, int number,
+            String labelText, EditText field, boolean exhibit) {
         LinearLayout box = plate(c, false);
         LinearLayout head = new LinearLayout(c);
         head.setOrientation(LinearLayout.HORIZONTAL);
         head.setGravity(Gravity.CENTER_VERTICAL);
+        final CreateBentoView.CataloguePainting fieldWork = exhibit
+                ? controlWork(c, "create-field-work",
+                        CreateBentoView.controlKind(labelText),
+                        field.hasFocus())
+                : null;
+        if (fieldWork != null) head.addView(fieldWork);
         TextView n = TrequoUi.text(c, numeral(number), PremiumUi.TITLE_SP, TrequoTheme.TEXT_MUTED, true);
         n.setTypeface(EditorialUi.display(c));
         head.addView(n);
@@ -767,6 +869,15 @@ final class CreateStudiosUi {
         lp.leftMargin = PremiumUi.dp(c, 12);
         head.addView(l, lp);
         box.addView(head);
+        if (fieldWork != null) {
+            final View.OnFocusChangeListener prior =
+                    field.getOnFocusChangeListener();
+            field.setOnFocusChangeListener((v, hasFocus) -> {
+                if (prior != null) prior.onFocusChange(v, hasFocus);
+                fieldWork.setAlpha(hasFocus ? 1f : 0.55f);
+                if (hasFocus) settleWork(c, fieldWork);
+            });
+        }
         // The plaque label names the field for TalkBack
         // (labelFor), the head itself is not a separate stop,
         // and the field keeps a 56dp floor at every font scale

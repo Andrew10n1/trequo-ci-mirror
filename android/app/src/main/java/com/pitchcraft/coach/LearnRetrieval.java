@@ -353,7 +353,7 @@ final class LearnRetrieval {
         final JSONObject item = lesson.optJSONArray("quiz").optJSONObject(p.q);
         android.widget.TextView counter = a.text(a.getString(
                 R.string.learn_recall_counter, index + 1, picks.size(),
-                lesson.optString("title")),
+                TrackTranslations.lessonTitle(a, p.lessonId, lesson.optString("title"))),
                 TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false);
         counter.setTypeface(TrequoType.sans(a));
         counter.setPadding(0, 0, 0, PremiumUi.dp(a, 6));

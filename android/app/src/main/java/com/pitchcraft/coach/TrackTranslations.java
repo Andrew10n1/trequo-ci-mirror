@@ -28,6 +28,17 @@ import java.util.Iterator;
  * lessonIds untouched, and the shared curriculum object is never mutated
  * (callers get a shallow copy; chapter objects are copied too).
  *
+ * <p>Lesson stub titles overlay too: a track's {@code lessons[]} stubs
+ * carry one name each (English on t1-t8, German on t9-t12), and the
+ * catalogue rows, search tag, next-lesson line and journey stops all
+ * read that stub, so a Deutsch reader got 338 English row titles and an
+ * English reader 232 German ones even though both title sides ship in
+ * this same asset (570/570). overlay() now replaces each stub name with
+ * the view side's curated/reviewed title from {@code lessons{...}}
+ * (LessonTranslations.curatedTitle), whether or not the track itself
+ * has a metadata overlay entry; ids, prerequisites and every other
+ * stub key stay primary, and the shared curriculum is never mutated.
+ *
  * <p>{@code stage} is structural, not just copy: LearnModel.orderByStage
  * groups by the English stage names. The translated stage therefore
  * lands in {@code stageLabel} for display (catalogue stage head, cover
@@ -125,19 +136,26 @@ final class TrackTranslations {
      */
     static JSONObject overlay(JSONObject track, JSONObject root, String view) {
         if (track == null) return null;
+        String wanted = LessonTranslations.normalize(view);
         JSONObject all = entries(root);
         String trackId = track.optString("id", "");
         JSONObject entry = all == null || trackId.isEmpty()
                 ? null : all.optJSONObject(trackId);
-        if (entry == null) return track;
-        String wanted = LessonTranslations.normalize(view);
-        JSONObject statuses = entry.optJSONObject("translationStatus");
-        String status = statuses == null ? ""
-                : statuses.optString(wanted.toLowerCase(java.util.Locale.ROOT), "").trim();
-        if ("source".equals(status) || "missing".equals(status)) return track;
-        JSONObject side = side(entry, wanted);
-        if (side == null) return track;
-        JSONObject copy = shallowCopy(track);
+        JSONObject side = null;
+        if (entry != null) {
+            JSONObject statuses = entry.optJSONObject("translationStatus");
+            String status = statuses == null ? ""
+                    : statuses.optString(wanted.toLowerCase(java.util.Locale.ROOT), "").trim();
+            if (!"source".equals(status) && !"missing".equals(status)) {
+                side = side(entry, wanted);
+            }
+        }
+        // Lesson stub titles overlay even when the track metadata does
+        // not (no entry, or a source/missing side): the two residuals
+        // are independent, and neither may block the other.
+        JSONObject copy = overlayLessonTitles(track, root, wanted);
+        if (side == null) return copy == null ? track : copy;
+        if (copy == null) copy = shallowCopy(track);
         for (String field : TEXT_FIELDS) {
             String text = side.optString(field, "");
             if (!text.trim().isEmpty()) putQuiet(copy, field, text);
@@ -158,6 +176,54 @@ final class TrackTranslations {
             putQuiet(copy, field, merged);
         }
         overlayChapters(track, copy, side);
+        return copy;
+    }
+
+    /**
+     * One lesson title in the app language, for surfaces holding only a
+     * stub name or a raw lesson title (next-lesson button, personal
+     * route, revision card). Falls back to the given text when the
+     * view side carries no curated/reviewed title.
+     */
+    static String lessonTitle(Context c, String lessonId, String fallback) {
+        JSONObject root = root(c);
+        JSONObject lessons = root == null ? null : root.optJSONObject("lessons");
+        return LessonTranslations.curatedTitle(lessons, lessonId, viewOf(c), fallback);
+    }
+
+    /**
+     * Track copy with every lessons[] stub name replaced by the view
+     * side's curated/reviewed title, or null when no stub name changes
+     * (so an unchanged track keeps its identity, as before). Stub
+     * objects are copied only when their name actually changes.
+     */
+    private static JSONObject overlayLessonTitles(JSONObject track, JSONObject root,
+                                                  String view) {
+        JSONArray items = track.optJSONArray("lessons");
+        JSONObject lessons = root == null ? null : root.optJSONObject("lessons");
+        if (items == null || lessons == null) return null;
+        JSONArray merged = null;
+        for (int i = 0; i < items.length(); i++) {
+            JSONObject item = items.optJSONObject(i);
+            if (item == null) continue;
+            String name = item.optString("name", "");
+            String title = LessonTranslations.curatedTitle(
+                    lessons, item.optString("id", ""), view, name);
+            if (title.equals(name)) continue;
+            if (merged == null) {
+                merged = new JSONArray();
+                for (int j = 0; j < items.length(); j++) merged.put(items.opt(j));
+            }
+            JSONObject stubCopy = shallowCopy(item);
+            putQuiet(stubCopy, "name", title);
+            try { merged.put(i, stubCopy); }
+            catch (Exception e) {
+                android.util.Log.w("TrackTranslations", "overlay stub " + i, e);
+            }
+        }
+        if (merged == null) return null;
+        JSONObject copy = shallowCopy(track);
+        putQuiet(copy, "lessons", merged);
         return copy;
     }
 

@@ -995,4 +995,99 @@ public class CreateExhibitRedesignTest {
                 String.valueOf(row.getContentDescription())
                         .length() > 0);
     }
+
+    @Test
+    public void controlRoomsHangTheirWorks() {
+        // Iteration 24: field plates, drawer heads and
+        // disclosure rows hang the work their label names,
+        // EN+DE; order traps pinned (DE focus label also
+        // names the constraint, routine detail says detail).
+        assertEquals("notebook",
+                CreateBentoView.controlKind("Chapter name"));
+        assertEquals("notebook",
+                CreateBentoView.controlKind("Kapitelname"));
+        assertEquals("weekload",
+                CreateBentoView.controlKind("Minutes"));
+        assertEquals("weekload",
+                CreateBentoView.controlKind("Minuten"));
+        assertEquals("scanning", CreateBentoView.controlKind(
+                "Trainingsfokus / Einschr\u00e4nkung"));
+        assertEquals("constrained",
+                CreateBentoView.controlKind("Constraint"));
+        assertEquals("free",
+                CreateBentoView.controlKind("Organisation"));
+        assertEquals("guided",
+                CreateBentoView.controlKind("Progression"));
+        assertEquals("reveal", CreateBentoView.controlKind(
+                "Erfolg \u2014 was du sehen wirst"));
+        assertEquals("library",
+                CreateBentoView.controlKind("\u00dcbungswahl"));
+        assertEquals("finishing",
+                CreateBentoView.controlKind("Lernziel"));
+        assertEquals("session",
+                CreateBentoView.controlKind("Einheitendetails"));
+        assertEquals("nearpost", CreateBentoView.controlKind(
+                "Routinedetails zeigen"));
+        assertEquals("weekload", CreateBentoView.controlKind(
+                "Belastung, Hinweise und Zusagen zeigen"));
+        assertEquals("rubric", CreateBentoView.controlKind(
+                "Konsistenzpr\u00fcfung"));
+        assertEquals("coach", CreateBentoView.controlKind(
+                "Bevor etwas gesendet wird"));
+        Context c = RuntimeEnvironment.getApplication();
+        // Exhibit field plate: work hangs, label still names
+        // the field, floor unchanged, work decorative.
+        android.widget.EditText field =
+                new android.widget.EditText(c);
+        LinearLayout plate = CreateStudiosUi.exhibitFieldPlate(
+                c, 1, "Minutes", field);
+        View fieldWork = plate.findViewWithTag("create-field-work");
+        assertTrue("field work present", fieldWork != null);
+        assertTrue("field work decorative",
+                fieldWork.getImportantForAccessibility()
+                        == View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                        || fieldWork.getImportantForAccessibility()
+                        == View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        assertTrue("field work not a target",
+                !fieldWork.isClickable() && !fieldWork.isFocusable());
+        assertEquals("field work width", PremiumUi.dp(c, 84),
+                fieldWork.getLayoutParams().width);
+        assertEquals("field work height", PremiumUi.dp(c, 56),
+                fieldWork.getLayoutParams().height);
+        assertEquals(PremiumUi.dp(c, 56), field.getMinHeight());
+        // Exhibit drawer: work quiet closed, full ink open,
+        // head still the one spoken stop.
+        LinearLayout drawer = CreateStudiosUi.exhibitProseDrawer(
+                c, new HashSet<>(), "why24", "Worked example",
+                "Summary line", false,
+                Collections.singletonList("Full."));
+        View drawerWork = drawer.findViewWithTag("create-drawer-work");
+        assertTrue("drawer work present", drawerWork != null);
+        assertEquals("drawer work quiet closed", 0.55f,
+                drawerWork.getAlpha(), 0.001f);
+        LinearLayout drawerHead = (LinearLayout) drawer.getChildAt(1);
+        drawerHead.performClick();
+        assertEquals("drawer work lit open", 1f,
+                drawerWork.getAlpha(), 0.001f);
+        assertTrue("drawer head spoken",
+                String.valueOf(drawerHead.getContentDescription())
+                        .contains("Summary line"));
+        // Rendered rooms: hub disclosures and session fields
+        // hang works; disclosure toggle still opens detail.
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("create");
+        View weekWork = a.body.findViewWithTag(
+                "create-week-detail-toggle-work");
+        assertTrue("week disclosure work", weekWork != null);
+        assertEquals("week work width", PremiumUi.dp(a, 84),
+                weekWork.getLayoutParams().width);
+        View why = a.body.findViewWithTag("create-problem-door-why");
+        assertTrue("door why row", why != null && why.isClickable()
+                && why.getMinimumHeight() >= PremiumUi.dp(a, 56));
+        a.showPage("session");
+        assertTrue("session field work",
+                a.body.findViewWithTag("create-field-work") != null);
+        assertTrue("session drawer work",
+                a.body.findViewWithTag("create-drawer-work") != null);
+    }
 }

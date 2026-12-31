@@ -260,7 +260,19 @@ final class SessionMotion {
         return motionOn(context) && MotionTokens.animationsEnabled(context);
     }
 
+    /** Cancel any running/pending settle and show rest at once
+     *  (reader-expand suppress path): bumps the generation via
+     *  settleRest so an after-present arm cannot restart it. */
+    static void cancelSettle(View view) {
+        if (view != null) settleRest(view);
+    }
+
     private static void settleRest(View view) {
+        // Bump the generation first: a settle armed after-present
+        // (below) must not restart motion after rest/reduced-motion
+        // has already shown the end state.
+        SETTLE_GEN.put(view,
+                SETTLE_GEN.containsKey(view) ? SETTLE_GEN.get(view) + 1 : 1);
         view.animate().cancel();
         view.setAlpha(1f);
         view.setScaleX(1f);
@@ -284,10 +296,38 @@ final class SessionMotion {
     private static final java.util.WeakHashMap<View, Integer> SETTLE_GEN =
             new java.util.WeakHashMap<>();
 
+    private static int nextSettleGen(View view) {
+        int gen = SETTLE_GEN.containsKey(view) ? SETTLE_GEN.get(view) + 1 : 1;
+        SETTLE_GEN.put(view, gen);
+        return gen;
+    }
+
+    // Arm a settle only after the from-state has actually been
+    // presented (redfix81): a single postOnAnimation runs at the
+    // START of the traversal that lays out/draws the incoming
+    // page, so the animator takes that vsync as its start time
+    // and the heavy first traversal consumes the duration
+    // invisibly -- train81 exhibit-reveal PRESENT waitMs=964,
+    // mid frame already pixel-identical to rest (midLast=0.0)
+    // even though the 880ms settle "ran". Posting twice means
+    // the second callback runs on the pulse after that
+    // traversal has presented, so the animator clock starts
+    // with the from-state on screen and poses genuinely move
+    // then settle. Generation-guarded: a newer settle/rest for
+    // the same view supersedes a pending arm. Durations,
+    // from-states, rest values and the reduced-motion gate are
+    // unchanged.
+    private static void armAfterPresent(View view, int gen, Runnable start) {
+        view.postOnAnimation(() -> view.postOnAnimation(() -> {
+            Integer current = SETTLE_GEN.get(view);
+            if (current == null || current != gen) return;
+            start.run();
+        }));
+    }
+
     static void settlePage(View body, int offsetDp) {
         if (body == null) return;
-        int gen = SETTLE_GEN.containsKey(body) ? SETTLE_GEN.get(body) + 1 : 1;
-        SETTLE_GEN.put(body, gen);
+        int gen = nextSettleGen(body);
         if (!cinematicOn(body.getContext())) { settleRest(body); return; }
         float density = body.getResources().getDisplayMetrics().density;
         body.animate().cancel();
@@ -313,9 +353,7 @@ final class SessionMotion {
         // seen; the legible from-state above is what the first
         // presented frame shows. Duration/curve/rest values and the
         // reduced-motion gate are unchanged.
-        body.postOnAnimation(() -> {
-            Integer current = SETTLE_GEN.get(body);
-            if (current == null || current != gen) return;
+        armAfterPresent(body, gen, () -> {
             body.animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0f)
                     .setStartDelay(0L)
                     .setDuration(MotionTokens.PAGE_SETTLE_MS)
@@ -362,6 +400,7 @@ final class SessionMotion {
     /** One card's editorial reveal: fade + rise + glass scale. */
     static void settleCard(View card, int index) {
         if (card == null) return;
+        int gen = nextSettleGen(card);
         if (!cinematicOn(card.getContext())) { settleRest(card); return; }
         float density = card.getResources().getDisplayMetrics().density;
         card.animate().cancel();
@@ -371,12 +410,20 @@ final class SessionMotion {
         card.setScaleY(MotionTokens.CARD_FROM_SCALE);
         // Default pivot is the view centre and tracks size until set;
         // deliberately not pinned here, cards are often unmeasured
-        // when the entrance is armed.
-        card.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
-                .setStartDelay(editorialStaggerDelayMs(index))
-                .setDuration(MotionTokens.CARD_SETTLE_MS)
-                .setInterpolator(MotionTokens.EMPHASIZED)
-                .start();
+        // when the entrance is armed. Armed after-present like the
+        // page (redfix81): starting synchronously inside showPage
+        // let the first traversal consume the 560ms invisibly.
+        // STANDARD, not EMPHASIZED: the emphasized curve is ~90%
+        // travelled by a third of CARD_SETTLE_MS, so presented
+        // poses read settled almost at once (jump-cut in effect,
+        // same defect redfix80 fixed for the page); the stagger
+        // still paces the sequence. Duration/from/rest unchanged.
+        armAfterPresent(card, gen, () ->
+                card.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
+                        .setStartDelay(editorialStaggerDelayMs(index))
+                        .setDuration(MotionTokens.CARD_SETTLE_MS)
+                        .setInterpolator(MotionTokens.STANDARD)
+                        .start());
     }
 
     /**
@@ -389,18 +436,23 @@ final class SessionMotion {
     static void settleDataBlocks(View... blocks) {
         if (blocks == null) return;
         for (int i = 0; i < blocks.length; i++) {
-            View block = blocks[i];
+            final View block = blocks[i];
             if (block == null) continue;
+            final int gen = nextSettleGen(block);
             if (!cinematicOn(block.getContext())) { settleRest(block); continue; }
             float density = block.getResources().getDisplayMetrics().density;
             block.animate().cancel();
             block.setAlpha(MotionTokens.CARD_FROM_ALPHA);
             block.setTranslationY(MotionTokens.CARD_RISE_DP * density);
-            block.animate().alpha(1f).translationY(0f)
-                    .setStartDelay((long) Math.min(i, 3) * MotionTokens.DATA_STAGGER_MS)
-                    .setDuration(MotionTokens.CARD_SETTLE_MS)
-                    .setInterpolator(MotionTokens.EMPHASIZED)
-                    .start();
+            // After-present arm + STANDARD, as settleCard (redfix81).
+            final long delay =
+                    (long) Math.min(i, 3) * MotionTokens.DATA_STAGGER_MS;
+            armAfterPresent(block, gen, () ->
+                    block.animate().alpha(1f).translationY(0f)
+                            .setStartDelay(delay)
+                            .setDuration(MotionTokens.CARD_SETTLE_MS)
+                            .setInterpolator(MotionTokens.STANDARD)
+                            .start());
         }
     }
 

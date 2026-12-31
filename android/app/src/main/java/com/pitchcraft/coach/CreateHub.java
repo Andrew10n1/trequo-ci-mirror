@@ -154,22 +154,42 @@ final class CreateHub {
                 PremiumUi.BODY_SP, TrequoTheme.TEXT_SECONDARY, false);
         doorDistinction.setTag("create-problem-door-distinction");
         doorDistinction.setVisibility(View.GONE);
-        final TextView doorWhy = a.text(a.getString(R.string.lint_a_create_why_door_closed), PremiumUi.BODY_SP,
-                TrequoTheme.TEXT_SECONDARY, true);
+        // Exhibit disclosure grammar (iteration 24): serif
+        // words wrapping whole + state glyph, one stop --
+        // no second painting, this plaque already hangs the
+        // problem work above. Words, cd and tag unchanged.
+        final LinearLayout doorWhy = CreateStudiosUi.row(a);
         doorWhy.setTag("create-problem-door-why");
+        doorWhy.setGravity(Gravity.CENTER_VERTICAL);
+        doorWhy.setPadding(0, PremiumUi.dp(a, TrequoTokens.SPACE_ROW_DP),
+                0, PremiumUi.dp(a, TrequoTokens.SPACE_ROW_DP));
+        final TextView doorWhyLabel = wholeWords(a.text(
+                a.getString(R.string.lint_a_create_why_door_closed),
+                PremiumUi.TITLE_SP, TrequoTheme.TEXT, true));
+        doorWhyLabel.setTypeface(EditorialUi.display(a));
+        doorWhy.addView(doorWhyLabel,
+                new LinearLayout.LayoutParams(0, -2, 1));
+        final TextView doorWhyGlyph = a.text("+", PremiumUi.TITLE_SP,
+                TrequoTheme.TEXT_MUTED, false);
+        doorWhy.addView(doorWhyGlyph);
         doorWhy.setClickable(true);
         TrequoA11y.expandableRole(doorWhy,
                 () -> doorDistinction.getVisibility() == View.VISIBLE);
         doorWhy.setFocusable(true);
-        doorWhy.setContentDescription(doorWhy.getContext().getString(R.string.cd_show_why_this_door));
-        doorWhy.setMinHeight(PremiumUi.dp(a, 48));
-        doorWhy.setGravity(Gravity.CENTER_VERTICAL);
+        doorWhy.setContentDescription(a.getString(R.string.cd_show_why_this_door));
+        doorWhy.setMinimumHeight(PremiumUi.dp(a, 56));
+        TrequoTheme.pressFeedback(doorWhy);
+        for (int i = 0; i < doorWhy.getChildCount(); i++) {
+            doorWhy.getChildAt(i).setImportantForAccessibility(
+                    View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        }
         doorWhy.setOnClickListener(v -> {
             boolean show = doorDistinction.getVisibility() != View.VISIBLE;
             doorDistinction.setVisibility(show ? View.VISIBLE : View.GONE);
             if (show) settleDetail(doorDistinction);
-            doorWhy.setText(show ? R.string.lint_a_create_why_door_open : R.string.lint_a_create_why_door_closed);
-            doorWhy.setContentDescription(show ? doorWhy.getContext().getString(R.string.cd_hide_why_this_door) : doorWhy.getContext().getString(R.string.cd_show_why_this_door));
+            doorWhyLabel.setText(show ? R.string.lint_a_create_why_door_open : R.string.lint_a_create_why_door_closed);
+            doorWhyGlyph.setText(show ? "\u2212" : "+");
+            doorWhy.setContentDescription(show ? a.getString(R.string.cd_hide_why_this_door) : a.getString(R.string.cd_show_why_this_door));
         });
         door.addView(doorWhy);
         door.addView(doorDistinction);
@@ -584,21 +604,49 @@ final class CreateHub {
         return a.getString(ids[at][part]);
     }
 
-    /** One quiet 48dp disclosure row (door-why grammar):
-     *  expandable role for TalkBack, label swaps show/hide,
-     *  every folded detail container toggles together. */
+    /** Exhibit disclosure row (iteration 24): the week and
+     *  routine disclosures were bare 48dp text rows -- the
+     *  last text-only control in the hub. Each now hangs
+     *  the work its label names (week load bars, routine
+     *  near-post), serif words wrapping whole beside it,
+     *  state glyph at the right edge, work full ink while
+     *  open. Expandable role, show/hide words, tags and
+     *  every folded detail container toggling together are
+     *  unchanged; one TalkBack stop. */
     private View disclosureRow(int showId, int hideId,
                                List<View> details, String tag) {
-        TextView row = a.text(a.getString(showId), PremiumUi.BODY_SP,
-                TrequoTheme.TEXT_SECONDARY, true);
+        LinearLayout row = CreateStudiosUi.row(a);
         row.setTag(tag);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, PremiumUi.dp(a, TrequoTokens.SPACE_ROW_DP),
+                0, PremiumUi.dp(a, TrequoTokens.SPACE_ROW_DP));
+        row.setMinimumHeight(PremiumUi.dp(a, 56));
+        boolean openNow = !details.isEmpty()
+                && details.get(0).getVisibility() == View.VISIBLE;
+        final CreateBentoView.CataloguePainting work =
+                CreateStudiosUi.controlWork(a, tag + "-work",
+                        CreateBentoView.controlKind(
+                                a.getString(showId)), openNow);
+        row.addView(work);
+        final TextView label = wholeWords(a.text(
+                a.getString(openNow ? hideId : showId),
+                PremiumUi.TITLE_SP, TrequoTheme.TEXT, true));
+        label.setTypeface(EditorialUi.display(a));
+        row.addView(label, new LinearLayout.LayoutParams(0, -2, 1));
+        final TextView glyph = a.text(openNow ? "\u2212" : "+",
+                PremiumUi.TITLE_SP, TrequoTheme.TEXT_MUTED, false);
+        row.addView(glyph);
         row.setClickable(true);
         row.setFocusable(true);
-        row.setMinHeight(PremiumUi.dp(a, 48));
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setContentDescription(a.getString(showId));
+        row.setContentDescription(
+                a.getString(openNow ? hideId : showId));
         TrequoA11y.expandableRole(row, () -> !details.isEmpty()
                 && details.get(0).getVisibility() == View.VISIBLE);
+        TrequoTheme.pressFeedback(row);
+        for (int i = 0; i < row.getChildCount(); i++) {
+            row.getChildAt(i).setImportantForAccessibility(
+                    View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        }
         row.setOnClickListener(v -> {
             boolean show = details.isEmpty()
                     || details.get(0).getVisibility() != View.VISIBLE;
@@ -606,7 +654,10 @@ final class CreateHub {
                 d.setVisibility(show ? View.VISIBLE : View.GONE);
                 if (show) settleDetail(d);
             }
-            row.setText(show ? hideId : showId);
+            label.setText(show ? hideId : showId);
+            glyph.setText(show ? "\u2212" : "+");
+            work.setAlpha(show ? 1f : 0.55f);
+            if (show) CreateStudiosUi.settleWork(a, work);
             row.setContentDescription(a.getString(show ? hideId : showId));
         });
         return row;
@@ -1015,7 +1066,7 @@ final class CreateHub {
             LinearLayout detail = a.column(a);
             final String blockName = block.optString("name");
             if (!focusLine.trim().isEmpty() && focusLine.trim().length() > 84) {
-                detail.addView(CreateStudiosUi.proseDrawer(a, openDrawers, "chapter-focus-" + i,
+                detail.addView(CreateStudiosUi.exhibitProseDrawer(a, openDrawers, "chapter-focus-" + i,
                         a.getString(R.string.create_hub_focus_full), focusLine.trim(), false,
                         java.util.Collections.singletonList(focusLine.trim())));
             }
@@ -1099,9 +1150,9 @@ final class CreateHub {
                 duration.setText(String.valueOf(block.optInt("minutes")));
                 EditText focus = a.edit(a.getString(R.string.create_field_focus));
                 focus.setText(block.optString("focus"));
-                detail.addView(CreateStudiosUi.fieldPlate(a, 0, a.getString(R.string.create_field_chapter_name), name));
-                detail.addView(CreateStudiosUi.fieldPlate(a, 1, a.getString(R.string.create_field_minutes), duration));
-                detail.addView(CreateStudiosUi.fieldPlate(a, 2, a.getString(R.string.create_field_focus), focus));
+                detail.addView(CreateStudiosUi.exhibitFieldPlate(a, 0, a.getString(R.string.create_field_chapter_name), name));
+                detail.addView(CreateStudiosUi.exhibitFieldPlate(a, 1, a.getString(R.string.create_field_minutes), duration));
+                detail.addView(CreateStudiosUi.exhibitFieldPlate(a, 2, a.getString(R.string.create_field_focus), focus));
                 LinearLayout.LayoutParams saveLp = new LinearLayout.LayoutParams(-1, -2);
                 saveLp.topMargin = PremiumUi.dp(a, 12);
                 detail.addView(CreateStudiosUi.door(a, a.getString(R.string.create_door_save_chapter), a.getString(R.string.create_door_save_chapter_cap), true, () -> {
@@ -1155,9 +1206,9 @@ final class CreateHub {
             EditText duration = a.edit(a.getString(R.string.create_field_minutes));
             duration.setInputType(2);
             EditText focus = a.edit(a.getString(R.string.create_field_focus));
-            a.body.addView(CreateStudiosUi.fieldPlate(a, 0, a.getString(R.string.create_field_chapter_name), name));
-            a.body.addView(CreateStudiosUi.fieldPlate(a, 1, a.getString(R.string.create_field_minutes), duration));
-            a.body.addView(CreateStudiosUi.fieldPlate(a, 2, a.getString(R.string.create_field_focus), focus));
+            a.body.addView(CreateStudiosUi.exhibitFieldPlate(a, 0, a.getString(R.string.create_field_chapter_name), name));
+            a.body.addView(CreateStudiosUi.exhibitFieldPlate(a, 1, a.getString(R.string.create_field_minutes), duration));
+            a.body.addView(CreateStudiosUi.exhibitFieldPlate(a, 2, a.getString(R.string.create_field_focus), focus));
             LinearLayout.LayoutParams addLp = new LinearLayout.LayoutParams(-1, -2);
             addLp.topMargin = PremiumUi.dp(a, 12);
             a.body.addView(CreateStudiosUi.door(a, a.getString(R.string.create_door_add_chapter), a.getString(R.string.create_door_add_chapter_cap), true, () -> {
@@ -1199,10 +1250,10 @@ final class CreateHub {
         setupField.setText(setup);
         setupField.addTextChangedListener(new MainActivity.SimpleTextWatcher(value -> a.store.put("session.setup", value)));
         LinearLayout detailsBody = a.column(a);
-        detailsBody.addView(CreateStudiosUi.fieldPlate(a, 0, a.getString(R.string.create_field_session_title), titleField));
-        detailsBody.addView(CreateStudiosUi.fieldPlate(a, 1, a.getString(R.string.create_field_objective), objectiveField));
-        detailsBody.addView(CreateStudiosUi.fieldPlate(a, 2, a.getString(R.string.create_field_setup), setupField));
-        a.body.addView(CreateStudiosUi.drawer(a, openDrawers, "session-details", a.getString(R.string.create_hub_session_details),
+        detailsBody.addView(CreateStudiosUi.exhibitFieldPlate(a, 0, a.getString(R.string.create_field_session_title), titleField));
+        detailsBody.addView(CreateStudiosUi.exhibitFieldPlate(a, 1, a.getString(R.string.create_field_objective), objectiveField));
+        detailsBody.addView(CreateStudiosUi.exhibitFieldPlate(a, 2, a.getString(R.string.create_field_setup), setupField));
+        a.body.addView(CreateStudiosUi.exhibitDrawer(a, openDrawers, "session-details", a.getString(R.string.create_hub_session_details),
                 (!objective.trim().isEmpty() && !setup.trim().isEmpty())
                         ? title
                         : a.getString(R.string.create_hub_details_summary),
@@ -1351,7 +1402,7 @@ final class CreateHub {
         a.body.addView(CreateStudiosUi.caption(a, a.getString(R.string.create_hub_plan_caption)));
         EditText rationale = a.edit(a.getString(R.string.create_field_rationale));
         rationale.setMinLines(3);
-        a.body.addView(CreateStudiosUi.fieldPlate(a, 0,
+        a.body.addView(CreateStudiosUi.exhibitFieldPlate(a, 0,
                 a.getString(R.string.create_field_rationale), rationale));
         addRelatedDrills(cycle, blocks);
         a.body.addView(CreateStudiosUi.door(a, a.getString(R.string.create_door_save_plan), a.getString(R.string.create_door_save_plan_cap), true, () -> {
@@ -1391,7 +1442,7 @@ final class CreateHub {
     /** Drill Library drills for a coaching idea the coach picks from a fixed list. Nothing is guessed from typed text. */
     void addRelatedDrills(JSONObject cycle, JSONArray blocks) {
         a.body.addView(PremiumUi.sectionHead(a, a.getString(R.string.create_hub_drills_for_plan)));
-        a.body.addView(CreateStudiosUi.proseDrawer(a, openDrawers, "related-drills-how",
+        a.body.addView(CreateStudiosUi.exhibitProseDrawer(a, openDrawers, "related-drills-how",
                 a.getString(R.string.create_hub_related_how), a.getString(R.string.create_hub_related_summary),
                 false, java.util.Collections.singletonList(a.getString(R.string.create_hub_related_body))));
         // Visible choice index, no spinner (iteration 12): the
@@ -1584,7 +1635,7 @@ final class CreateHub {
         new GameModelScreen(a, a.store, modelScreenBox, () -> a.showPage("create"), gameModelHost()).render();
         a.body.addView(CreateStudiosUi.door(a, a.getString(R.string.create_door_model_studio), a.getString(R.string.create_door_model_studio_cap), false, () -> a.showPage("modelstudio")));
         renderGameModelWorkflow();
-        a.body.addView(CreateStudiosUi.proseDrawer(a, openDrawers, "model-send-disclosure",
+        a.body.addView(CreateStudiosUi.exhibitProseDrawer(a, openDrawers, "model-send-disclosure",
                 a.getString(R.string.create_hub_before_sent), CoachSafeguards.GAME_MODEL_SEND_DISCLOSURE,
                 false, java.util.Collections.singletonList(CoachSafeguards.GAME_MODEL_SEND_DISCLOSURE)));
         a.body.addView(CreateStudiosUi.door(a, a.getString(R.string.create_door_check), a.getString(R.string.create_door_check_cap), false, this::showModelConsistency));
@@ -1854,7 +1905,7 @@ final class CreateHub {
         phaseRefresh[0].run();
         EditText principle = a.edit(a.getString(R.string.create_field_principle));
         principle.setMinLines(3);
-        a.body.addView(CreateStudiosUi.fieldPlate(a, 0,
+        a.body.addView(CreateStudiosUi.exhibitFieldPlate(a, 0,
                 a.getString(R.string.create_hub_model_link), principle));
         a.body.addView(CreateStudiosUi.door(a, a.getString(R.string.create_door_save_principle), a.getString(R.string.create_door_save_principle_cap), true, () -> {
             String text = principle.getText().toString().trim();
@@ -1908,7 +1959,7 @@ final class CreateHub {
     }
 
     void showModelConsistency() {
-        a.body.addView(CreateStudiosUi.proseDrawer(a, openDrawers, "model-consistency",
+        a.body.addView(CreateStudiosUi.exhibitProseDrawer(a, openDrawers, "model-consistency",
                 a.getString(R.string.create_hub_consistency), a.getString(R.string.create_door_check_cap), true,
                 java.util.Arrays.asList(a.getString(R.string.create_hub_consistency_body),
                         GameModelRules.describe(GameModelRules.check(modelTexts())))));

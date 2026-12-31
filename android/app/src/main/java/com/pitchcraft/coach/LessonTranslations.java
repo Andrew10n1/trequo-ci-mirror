@@ -54,6 +54,32 @@ final class LessonTranslations {
     }
 
     /**
+     * The lesson title to show in the view language, for surfaces that only
+     * hold the catalogue stub name (track lessons[] rows, next-lesson and
+     * revision buttons). The stub name is one language only -- English on
+     * tracks t1-t8, German on t9-t12 in the shipped curriculum -- so it
+     * cannot be trusted as the primary text: 63 German-primary lessons in
+     * t1-t8 carry an English stub while their German title sits on the
+     * source side. The view side's title therefore wins whenever that
+     * side is curated/reviewed (the same rule overlay() applies to the
+     * title field), and also when it is the source side of the primary
+     * language, where the title is the primary text itself. A source
+     * side in the other language never wins: that is the filed-under-
+     * the-wrong-language shape hasTranslation() rejects. A missing side
+     * or blank title keeps the stub. Nothing here invents a title.
+     */
+    static String curatedTitle(JSONObject translations, String lessonId, String view,
+                               String fallback) {
+        String st = status(translations, lessonId, view);
+        boolean curated = "curated".equals(st) || "reviewed".equals(st);
+        boolean primarySource = "source".equals(st)
+                && normalize(view).equals(primaryLanguage(translations, null, lessonId));
+        if (!curated && !primarySource) return fallback;
+        String title = field(translations, lessonId, view, "title");
+        return title.isEmpty() ? fallback : title;
+    }
+
+    /**
      * True when the view language has its own translated text for this field.
      * A side whose translationStatus is "source" or "missing" is never a
      * translation: 73 shipped entries filed the German primary under "en"

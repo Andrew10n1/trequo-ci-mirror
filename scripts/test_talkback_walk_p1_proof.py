@@ -19,11 +19,15 @@ class TalkBackWalkP1ProofTest(unittest.TestCase):
                   "settings delete secure enabled_accessibility_services",
                   "pm enable --user 0","retoggle","AUDIT-ANR-CLEAR",
                   "clearSystemDialogs","talkBackBoundInDumpsys",
-                  "via=dumpsys","method="):
+                  "via=dumpsys","method=","user_setup_complete",
+                  "device_provisioned","forceStopLauncher","isEmulator",
+                  "com.google.android.apps.nexuslauncher","stableMs=",
+                  "getPixels"):
             self.assertIn(m, src)
         sh = read("scripts/talkback-emulator.sh")
         for m in ("enabled_accessibility_services","com.google.android.marvin.talkback",
                   "trap restore EXIT","59/59","settings delete secure",
-                  "pm enable --user 0","dumpsys accessibility"):
+                  "pm enable --user 0","dumpsys accessibility",
+                  "user_setup_complete","device_provisioned"):
             self.assertIn(m, sh)
 if __name__ == "__main__": unittest.main()

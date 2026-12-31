@@ -604,4 +604,27 @@ public class ProfileDeepExhibitTest {
                 <= ProfileDeepExhibit.plateTitleSp(320, false, 1.3f));
         assertEquals(0, ProfileDeepExhibit.GOLD_BELOW_FIRST_ROOM);
     }
+
+    @Test public void profile25PlaqueEditFamilyWide() {
+        // Every Profile field stands under a stepped serif
+        // label: 18sp at 1.0x, stepped at XL/320, effective
+        // still grows, never over the sub-plate above it,
+        // 56dp touch floor, no bare field, gold still zero.
+        assertEquals(18, ProfileDeepExhibit.PLAQUE_EDIT_LABEL_SP);
+        assertEquals(18, ProfileDeepExhibit.doorTitleSp(
+                ProfileDeepExhibit.PLAQUE_EDIT_LABEL_SP, 411, 1f));
+        assertEquals(15, ProfileDeepExhibit.doorTitleSp(
+                ProfileDeepExhibit.PLAQUE_EDIT_LABEL_SP, 320, 1.3f));
+        assertEquals(15, ProfileDeepExhibit.doorTitleSp(
+                ProfileDeepExhibit.PLAQUE_EDIT_LABEL_SP, 411, 2f));
+        assertTrue(ProfileDeepExhibit.doorTitleSp(
+                ProfileDeepExhibit.PLAQUE_EDIT_LABEL_SP, 320, 1.3f)
+                * 1.3f > 18f);
+        assertTrue(ProfileDeepExhibit.doorTitleSp(
+                ProfileDeepExhibit.PLAQUE_EDIT_LABEL_SP, 320, 1.3f)
+                <= ProfileDeepExhibit.plateTitleSp(320, true, 1.3f));
+        assertEquals(56, ProfileDeepExhibit.PLAQUE_EDIT_MIN_DP);
+        assertEquals(0, ProfileDeepExhibit.BARE_EDIT_FIELDS);
+        assertEquals(0, ProfileDeepExhibit.GOLD_BELOW_FIRST_ROOM);
+    }
 }

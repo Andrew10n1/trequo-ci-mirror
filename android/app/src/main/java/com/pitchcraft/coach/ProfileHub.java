@@ -369,7 +369,9 @@ final class ProfileHub {
         wrap.setTag("profile-plaque-edit");
         wrap.addView(AnalyseHubArt.rule(a));
         TextView head = TrequoUi.text(a, label,
-                ProfileDeepExhibit.doorTitleSp(18, widthDp(),
+                ProfileDeepExhibit.doorTitleSp(
+                        ProfileDeepExhibit.PLAQUE_EDIT_LABEL_SP,
+                        widthDp(),
                         fontScale()), TrequoTheme.TEXT, true);
         head.setTypeface(TrequoType.headline(a));
         head.setPadding(0, PremiumUi.dp(a, 12), 0,
@@ -379,7 +381,8 @@ final class ProfileHub {
         wrap.addView(head);
         EditText field = a.edit(hint);
         field.setContentDescription(label);
-        field.setMinimumHeight(PremiumUi.dp(a, 56));
+        field.setMinimumHeight(PremiumUi.dp(a,
+                ProfileDeepExhibit.PLAQUE_EDIT_MIN_DP));
         wrap.addView(field);
         parent.addView(wrap);
         return field;

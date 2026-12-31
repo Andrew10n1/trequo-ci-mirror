@@ -160,6 +160,12 @@ final class ProfileDeepExhibit {
     static final int NUMERAL_WIDTH_DP = 44;
     /** Gold budget below Exhibit 02: zero, by construction. */
     static final int GOLD_BELOW_FIRST_ROOM = 0;
+    /** Plaque edit label: serif, stepped at XL (profile25). */
+    static final int PLAQUE_EDIT_LABEL_SP = 18;
+    /** Plaque edit field floor: touch-safe at every scale. */
+    static final int PLAQUE_EDIT_MIN_DP = 56;
+    /** Bare fields left family-wide: zero, by construction. */
+    static final int BARE_EDIT_FIELDS = 0;
 
     /** Two-digit plate numeral, never truncated or re-used. */
     static String plateNumeral(int plate) {
@@ -229,7 +235,14 @@ final class ProfileDeepExhibit {
      *  take this cap as serif headings, standfirst/dek
      *  step, date/kicker are italic plaque captions,
      *  proof/licence numerals are the family mono 14sp.
-     *  No fixed or token-named title remains family-wide. */
+     *  No fixed or token-named title remains family-wide.
+     *  Profile25: the input rooms were the last holdout --
+     *  Notebook search/new/edit and Sync endpoint/token
+     *  mounted bare fields with no plaque label, hairline
+     *  or spoken name, while ProfileHub rooms took the
+     *  plaque edit in Profile16. Every field in the
+     *  family now stands under its stepped serif label;
+     *  no bare field remains. */
     static int doorTitleSp(int baseSp, int widthDp,
             float fontScale) {
         if (baseSp >= SUB_PLATE_TITLE_SP) {

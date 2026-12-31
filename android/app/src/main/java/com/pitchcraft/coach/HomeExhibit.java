@@ -371,6 +371,11 @@ final class HomeExhibit {
      *  under a Start label it cannot honour. Pure. */
     static String heroAbsencePlaque(boolean german,
                                     int minutes) {
+        // Redesign25: no duration the plan cannot prove --
+        // a zero/negative budget names the door only,
+        // never "0 min" over an empty frame.
+        if (minutes <= 0) return german
+                ? "Einheit \u00F6ffnen" : "Open session";
         return german
                 ? "Einheit \u00F6ffnen \u00B7 " + minutes
                         + " Min."
@@ -640,6 +645,10 @@ final class HomeExhibit {
                                    int minutes, int steps) {
         if (steps <= 0) return german
                 ? "Noch keine Einheit" : "No session yet";
+        // Redesign25: unproven minutes stay silent.
+        if (minutes <= 0) return steps + (german
+                ? (steps == 1 ? " Schritt" : " Schritte")
+                : (steps == 1 ? " step" : " steps"));
         return minutes + (german ? " Min. \u00B7 " : " min \u00B7 ")
                 + steps + (german
                         ? (steps == 1 ? " Schritt" : " Schritte")
@@ -665,6 +674,91 @@ final class HomeExhibit {
         if ("absence".equals(kind))
             return "home-absence-empty";
         return "home-hero-fallback";
+    }
+
+    // Redesign25 (whole family, numbers describe hung
+    // work, every door named): redesign24 hung only
+    // real rows, but room 01's head still claimed the
+    // whole budget minutes over at most three hung
+    // rows (and hid every titled step past the third),
+    // each row floored a missing estimate to an
+    // invented "1 min", the empty hero plaque could
+    // claim "0 min", and a poster/index/plaque door
+    // with a blank title or null action stayed
+    // clickable and spoke "null: null" -- an unnamed
+    // door in a room whose rule is one named plaque
+    // door. Now head minutes are the hung rows' own
+    // sum, overflow steps are named whole EN+DE, a
+    // missing estimate is silent, and no door is
+    // clickable until it has words and an action.
+    // Gold stays the hero frame hairline only; no
+    // words are added above the fold.
+
+    /** One row's honest minutes: a missing, zero,
+     *  negative or non-finite estimate is 0 (silent),
+     *  never floored to an invented minute. Pure. */
+    static int rowMinutes(float estMinutes) {
+        if (Float.isNaN(estMinutes)
+                || Float.isInfinite(estMinutes)
+                || estMinutes <= 0f) return 0;
+        return Math.round(estMinutes);
+    }
+
+    /** Minutes of the work actually hung in room 01:
+     *  the hung rows' own estimates, summed. Pure. */
+    static int hungMinutes(float... estMinutes) {
+        int total = 0;
+        if (estMinutes != null) {
+            for (float est : estMinutes) {
+                total += rowMinutes(est);
+            }
+        }
+        return total;
+    }
+
+    /** Room 01 head meta with overflow named: hung
+     *  steps of the titled total, hung minutes only
+     *  where they exist, absence where nothing hangs.
+     *  Whole words EN+DE, never a cut compound. Pure. */
+    static String sessionIndexMeta(boolean german,
+                                   int hungMinutes,
+                                   int hungSteps,
+                                   int totalSteps) {
+        if (hungSteps <= 0) return german
+                ? "Noch keine Einheit" : "No session yet";
+        String steps = totalSteps > hungSteps
+                ? hungSteps + (german ? " von " : " of ")
+                        + totalSteps + (german
+                                ? " Schritten" : " steps")
+                : hungSteps + (german
+                        ? (hungSteps == 1
+                                ? " Schritt" : " Schritte")
+                        : (hungSteps == 1
+                                ? " step" : " steps"));
+        return hungMinutes > 0
+                ? hungMinutes + (german
+                        ? " Min. \u00B7 " : " min \u00B7 ")
+                        + steps
+                : steps;
+    }
+
+    /** Spoken door words from meta + title: trimmed,
+     *  joined only where both exist, never the word
+     *  "null", empty where the door has no name. Pure. */
+    static String doorWords(String meta, String title) {
+        String m = meta == null ? "" : meta.trim();
+        String t = title == null ? "" : title.trim();
+        if (m.isEmpty()) return t;
+        if (t.isEmpty()) return m;
+        return m + ": " + t;
+    }
+
+    /** A door may be tapped only where it is named
+     *  and has somewhere to go. Pure. */
+    static boolean namedDoor(String words,
+                             Runnable action) {
+        return action != null && words != null
+                && !words.trim().isEmpty();
     }
 
     /** Fallback needed when the photo resource is
@@ -1607,11 +1701,13 @@ final class HomeExhibit {
                 PremiumUi.dp(c, MEASURE_DP),
                 PremiumUi.dp(c, PLAQUE_PAD_DP));
         t.setBackground(hairlineTop(c));
-        if (action != null) {
+        // Redesign25: an unnamed plaque is words, not
+        // a door -- never an unlabelled clickable.
+        if (namedDoor(label, action)) {
             t.setClickable(true);
             TrequoA11y.buttonRole(t);
             t.setFocusable(true);
-            t.setContentDescription(label);
+            t.setContentDescription(label.trim());
             t.setOnClickListener(v -> action.run());
             TrequoTheme.pressFeedback(t);
         }
@@ -1749,11 +1845,14 @@ final class HomeExhibit {
             copy.addView(d);
         }
         row.addView(copy, new LinearLayout.LayoutParams(0, -2, 1f));
-        row.setClickable(true);
-        TrequoA11y.buttonRole(row);
-        row.setFocusable(true);
-        row.setContentDescription(cd);
-        row.setOnClickListener(v -> action.run());
+        // Redesign25: named door only (see plaque).
+        if (namedDoor(cd, action)) {
+            row.setClickable(true);
+            TrequoA11y.buttonRole(row);
+            row.setFocusable(true);
+            row.setContentDescription(cd.trim());
+            row.setOnClickListener(v -> action.run());
+        }
         TrequoTheme.pressFeedback(row);
         return row;
     }
@@ -1967,11 +2066,14 @@ final class HomeExhibit {
                 PremiumUi.dp(c, PLAQUE_PAD_DP),
                 PremiumUi.dp(c, MEASURE_DP),
                 PremiumUi.dp(c, PLAQUE_PAD_DP));
-        t.setClickable(true);
-        TrequoA11y.buttonRole(t);
-        t.setFocusable(true);
-        t.setContentDescription(cd);
-        t.setOnClickListener(v -> action.run());
+        // Redesign25: named door only (see plaque).
+        if (namedDoor(cd, action)) {
+            t.setClickable(true);
+            TrequoA11y.buttonRole(t);
+            t.setFocusable(true);
+            t.setContentDescription(cd.trim());
+            t.setOnClickListener(v -> action.run());
+        }
         TrequoTheme.pressFeedback(t);
         return t;
     }
@@ -2044,11 +2146,15 @@ final class HomeExhibit {
         row.addView(words,
                 new LinearLayout.LayoutParams(0, -2, 1f));
         go.addView(row);
-        go.setClickable(true);
-        TrequoA11y.buttonRole(go);
-        go.setFocusable(true);
-        go.setContentDescription(cd);
-        go.setOnClickListener(v -> action.run());
+        // Redesign25: named door only (see plaque);
+        // the hero door always carries its label.
+        if (namedDoor(cd, action)) {
+            go.setClickable(true);
+            TrequoA11y.buttonRole(go);
+            go.setFocusable(true);
+            go.setContentDescription(cd.trim());
+            go.setOnClickListener(v -> action.run());
+        }
         TrequoTheme.pressFeedback(go);
         return go;
     }
