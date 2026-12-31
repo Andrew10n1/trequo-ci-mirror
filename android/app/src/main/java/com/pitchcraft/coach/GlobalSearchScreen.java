@@ -19,6 +19,7 @@ import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import org.json.JSONObject;
@@ -577,6 +578,77 @@ final class GlobalSearchScreen {
     static boolean optionInputStopAfterReveal() { return false; }
 
     static boolean optionReadingStopAfterReveal() { return true; }
+
+    /** The room lands in view (search24): focus landed where
+        the room lands (search23) but the sighted wall never
+        moved. The body hangs in a ScrollView and no path in
+        the family scrolled it, so a Prove tap deep in the
+        results replaced the wall under a stale scroll offset
+        and the question hung above the viewport over void;
+        the verdict appended below the options off-screen;
+        a concept tap set the query in a writing line the
+        learner could no longer see; back-to-results and
+        clear returned to a wall head somewhere above the
+        fold. One scroll grammar whole family: entry and
+        clear land at the cover top, concept, prove/state,
+        return, retry and search-submit land the wall head
+        in view, the verdict is revealed with the smallest
+        move that brings its whole frame into the room (the
+        marked options stay in context above it), and typing
+        and the show-more threshold never move the wall --
+        refinement and expansion flow under the hand that
+        asked for them. Instant, never smooth: the settle
+        already carries the motion, a second animated scroll
+        is a jump-cut with a tail. No word, height, handler,
+        name, padding or gold changes, so the <=25-word
+        cover and DE whole-word fit at 411/320/XL/320-DE
+        are untouched. Pure, pinned. */
+    static final int SCROLL_STAY = 0;
+    static final int SCROLL_TOP = 1;
+    static final int SCROLL_WALL = 2;
+    static final int SCROLL_EXHIBIT = 3;
+    static final int ACTION_VERDICT = 6;
+    static final int ACTION_ENTRY = 7;
+    static final int ACTION_SUBMIT = 8;
+    static final int SCROLL_AIR_DP = 8;
+
+    static int scrollFor(int action) {
+        switch (action) {
+            case ACTION_ENTRY:
+            case ACTION_CLEAR:
+                return SCROLL_TOP;
+            case ACTION_CONCEPT:
+            case ACTION_RETURN:
+            case ACTION_ROOM:
+            case ACTION_SUBMIT:
+                return SCROLL_WALL;
+            case ACTION_VERDICT:
+                return SCROLL_EXHIBIT;
+            default:
+                return SCROLL_STAY;
+        }
+    }
+
+    /** Wall-head landing: exhibit top less one air line,
+        never above the cover. Pure. */
+    static int wallScrollY(int wallTopPx, int airPx) {
+        return Math.max(0, wallTopPx - Math.max(0, airPx));
+    }
+
+    /** Verdict reveal: smallest move that brings the whole
+        frame into the viewport; already whole = stay, and
+        never past the frame top less air. Pure. */
+    static int exhibitScrollY(int topPx, int bottomPx,
+                              int viewportPx, int currentPx,
+                              int airPx) {
+        if (viewportPx <= 0 || bottomPx - currentPx <= viewportPx) {
+            return Math.max(0, currentPx);
+        }
+        int needed = bottomPx - viewportPx;
+        return Math.max(0, Math.min(needed,
+                wallScrollY(topPx, airPx) == 0
+                        ? needed : topPx - Math.max(0, airPx)));
+    }
 
     /** Prove room spoken on entry: title, clock and option
         count, so the room change is heard before the first
@@ -1594,6 +1666,73 @@ final class GlobalSearchScreen {
         landedSpecific = false;
     }
 
+    /** Scroll ancestor of the wall (search24), or null when
+        the family is rendered without one (tests, previews):
+        scrolling is then a no-op, never a crash. */
+    private ScrollView scrollAncestor() {
+        View v = results != null ? results : a.body;
+        for (; v != null; v = v.getParent() instanceof View
+                ? (View) v.getParent() : null) {
+            if (v instanceof ScrollView) return (ScrollView) v;
+        }
+        return null;
+    }
+
+    /** Exhibit top in scroll-content coordinates. */
+    private int topInScroll(View target) {
+        int y = 0;
+        View v = target;
+        while (v != null && !(v.getParent() instanceof ScrollView)) {
+            y += v.getTop();
+            v = v.getParent() instanceof View
+                    ? (View) v.getParent() : null;
+        }
+        if (v != null) y += v.getTop();
+        return y;
+    }
+
+    private void doScroll(View target, int mode) {
+        ScrollView scroll = scrollAncestor();
+        if (scroll == null || target == null) return;
+        int air = PremiumUi.dp(a, SCROLL_AIR_DP);
+        int y;
+        if (mode == SCROLL_TOP) {
+            y = 0;
+        } else if (mode == SCROLL_EXHIBIT) {
+            int top = topInScroll(target);
+            y = exhibitScrollY(top, top + target.getHeight(),
+                    scroll.getHeight(), scroll.getScrollY(), air);
+        } else {
+            y = wallScrollY(topInScroll(target), air);
+        }
+        if (y != scroll.getScrollY()) scroll.scrollTo(0, y);
+    }
+
+    /** Land the room in view (search24). A laid-out wall
+        scrolls at once -- its top never moves when children
+        are replaced under the cover. A frame that has just
+        been hung (the verdict) waits for its own layout, so
+        a stale zero height can never scroll the room to the
+        cover instead of revealing the frame. */
+    private void scrollRoom(int action, View target) {
+        int mode = scrollFor(action);
+        if (mode == SCROLL_STAY || target == null) return;
+        if (mode == SCROLL_TOP || target.getHeight() > 0) {
+            doScroll(target, mode);
+            return;
+        }
+        target.addOnLayoutChangeListener(
+                new View.OnLayoutChangeListener() {
+                    @Override public void onLayoutChange(
+                            View v, int l, int t, int r, int b,
+                            int ol, int ot, int orr, int ob) {
+                        if (b - t <= 0) return;
+                        v.removeOnLayoutChangeListener(this);
+                        doScroll(v, mode);
+                    }
+                });
+    }
+
     private void show() {
         a.body.removeAllViews();
         // Chrome-band threshold (search14): Back alone at the
@@ -1712,6 +1851,7 @@ final class GlobalSearchScreen {
         field.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
                 field.clearFocus();
+                scrollRoom(ACTION_SUBMIT, results);
                 return true;
             }
             return false;
@@ -1736,6 +1876,7 @@ final class GlobalSearchScreen {
         clear.setOnClickListener(v -> {
             field.setText("");
             landFocus(field, true);
+            scrollRoom(ACTION_CLEAR, results);
         });
         // Writing line at full measure (search12): clear is an
         // exit under the line, never a side column narrowing the
@@ -1766,6 +1907,7 @@ final class GlobalSearchScreen {
         results.setPadding(0, 0, 0,
                 PremiumUi.dp(a, closingReserveDp(compact())));
         a.body.addView(results);
+        scrollRoom(ACTION_ENTRY, results);
         field.addTextChangedListener(new MainActivity.SimpleTextWatcher(value -> {
             clear.setVisibility(value == null || value.trim().isEmpty()
                     ? View.GONE : View.VISIBLE);
@@ -1796,6 +1938,7 @@ final class GlobalSearchScreen {
         if (field == null || !field.isFocused()) {
             landFocus(indexing.findViewWithTag(
                     "search-plaque-headline"), false);
+            scrollRoom(ACTION_ROOM, results);
         }
         TrequoA11y.announce(results, stateAnnouncement(
                 ui("Indexing the catalogue", "Katalog wird indexiert"),
@@ -1845,6 +1988,7 @@ final class GlobalSearchScreen {
                     if (field == null || !field.isFocused()) {
                         landFocus(errorPlaque.findViewWithTag(
                                 "search-plaque-headline"), false);
+                        scrollRoom(ACTION_ROOM, results);
                     }
                     TrequoA11y.announce(results, stateAnnouncement(
                             ui("Search could not be indexed",
@@ -1862,6 +2006,7 @@ final class GlobalSearchScreen {
                                 boolean input = focusInsideWall();
                                 ensureIndex();
                                 landFocus(landingTarget(), input);
+                                scrollRoom(ACTION_ROOM, results);
                             });
                     retry.setTag("search-retry");
                     LinearLayout.LayoutParams retryParams =
@@ -2265,6 +2410,7 @@ final class GlobalSearchScreen {
             field.setSelection(query.length());
             recordSearch(query);
             landFocus(field, pendingInputFocus);
+            scrollRoom(ACTION_CONCEPT, results);
             pendingLanding = LAND_STAY;
             pendingInputFocus = false;
         });
@@ -2663,6 +2809,7 @@ final class GlobalSearchScreen {
                             + ui(" first.", " zuerst.")));
             focusRoomHeading(lockedPlaque.findViewWithTag(
                     "search-plaque-headline"));
+            scrollRoom(ACTION_ROOM, results);
             addOpenBackRow(openLabel(entry, german), () -> open(entry), query);
             return;
         }
@@ -2682,6 +2829,7 @@ final class GlobalSearchScreen {
                             "Öffne es und lerne es zuerst.")));
             focusRoomHeading(noCheckPlaque.findViewWithTag(
                     "search-plaque-headline"));
+            scrollRoom(ACTION_ROOM, results);
             addOpenBackRow(openLabel(entry, german), () -> open(entry), query);
             return;
         }
@@ -2796,6 +2944,7 @@ final class GlobalSearchScreen {
         TrequoA11y.announce(results, proveAnnouncement(
                 entry.title, check.options.size(), german));
         focusRoomHeading(question);
+        scrollRoom(ACTION_ROOM, results);
         int[] remaining = {PROVE_SECONDS};
         countdown = new Runnable() {
             @Override public void run() {
@@ -2967,6 +3116,7 @@ final class GlobalSearchScreen {
                         german));
         settleRoom(verdictFrame);
         focusRoomHeading(verdictView);
+        scrollRoom(ACTION_VERDICT, verdictFrame);
         recordProve(check.lessonId, correct);
         addOpenBackRow(ui("Open the lesson", "Lektion \u00f6ffnen"),
                 () -> a.learn.openLesson(check.lessonId), query);
@@ -2992,6 +3142,7 @@ final class GlobalSearchScreen {
                 () -> {
                     pendingLanding = landingFor(ACTION_RETURN);
                     renderResults(query);
+                    scrollRoom(ACTION_RETURN, results);
                 }, true);
         back.setTag("search-back-results");
         back.setSingleLine(false);

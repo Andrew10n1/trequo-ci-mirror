@@ -58,7 +58,7 @@ final class CreateLadderView {
         for (int i = 0; i < CreateLadder.TYPES.length; i++) {
             if (CreateLadder.TYPES[i].equals(type)) typeName = typeNames[i];
         }
-        a.body.addView(PremiumUi.sectionHead(a, "03", a.getString(R.string.create_hub_chapter_ladder)));
+        a.body.addView(CreateStudiosUi.roomHead(a, "03", a.getString(R.string.create_hub_chapter_ladder)));
         a.body.addView(CreateStudiosUi.label(a,
                 a.getString(R.string.create_ladder_learn_build, typeName),
                 TrequoTheme.TEXT_MUTED));
@@ -139,7 +139,7 @@ final class CreateLadderView {
             a.body.addView(CreateStudiosUi.exhibitProseDrawer(a, OPEN_DRAWERS, "ladder-example-" + type,
                     a.getString(R.string.create_ladder_example), a.getString(R.string.create_ladder_example_summary),
                     true, CreateLadder.workedExample(type, de)));
-            a.body.addView(PremiumUi.sectionHead(a, "?", a.getString(R.string.create_ladder_predict_head)));
+            a.body.addView(CreateStudiosUi.roomHead(a, "?", a.getString(R.string.create_ladder_predict_head)));
             a.body.addView(CreateStudiosUi.caption(a,
                     a.getString(R.string.create_ladder_predict_caption)));
             // Predict options in the one choice grammar (plaque
@@ -276,7 +276,7 @@ final class CreateLadderView {
         }), commitLp);
 
         if (!lastFeedback.isEmpty()) {
-            a.body.addView(PremiumUi.sectionHead(a, "03", a.getString(R.string.create_hub_feedback)));
+            a.body.addView(CreateStudiosUi.roomHead(a, "03", a.getString(R.string.create_hub_feedback)));
             if (lastLines != null && !lastLines.isEmpty()) {
                 LinearLayout rubric = CreateStudiosUi.plate(a, false);
                 // Iteration 22: the rubric hangs its real

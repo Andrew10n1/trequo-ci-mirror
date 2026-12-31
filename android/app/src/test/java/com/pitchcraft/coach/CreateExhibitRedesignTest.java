@@ -1090,4 +1090,79 @@ public class CreateExhibitRedesignTest {
         assertTrue("session drawer work",
                 a.body.findViewWithTag("create-drawer-work") != null);
     }
+
+    @Test
+    public void roomHeadsHangTheirWorks() {
+        // Iteration 25: every room head hangs the work its
+        // title names, EN+DE; order traps pinned (reference
+        // and week before teaching week, session design
+        // before the session, drills for this plan before
+        // the plan room). No head falls back to a generic
+        // tile and no numeral spends gold.
+        String[][] cases = {
+                {"02 \u00b7 Plan and problem", "problem"},
+                {"02 \u00b7 Plan und Problem", "problem"},
+                {"03 \u00b7 Reference and week", "library"},
+                {"03 \u00b7 Referenz und Woche", "library"},
+                {"Teaching week", "weekload"},
+                {"Trainingswoche", "weekload"},
+                {"Set-piece shelf", "nearpost"},
+                {"Standardsituationen", "nearpost"},
+                {"Session design", "notebook"},
+                {"Einheitenentwurf", "notebook"},
+                {"The session", "session"},
+                {"Die Einheit", "session"},
+                {"Just create", "drillnew"},
+                {"Einfach erstellen", "drillnew"},
+                {"To the pitch", "matchday"},
+                {"Auf den Platz", "matchday"},
+                {"Coaching cycle", "modelstudio"},
+                {"Trainerzyklus", "modelstudio"},
+                {"Drills for this plan", "library"},
+                {"\u00dcbungen f\u00fcr diesen Plan", "library"},
+                {"Saved scenarios", "notebook"},
+                {"Gespeicherte Szenarien", "notebook"},
+                {"Chapter ladder", "guided"},
+                {"Kapiteltreppe", "guided"},
+                {"Predict first", "scanning"},
+                {"Zuerst vorhersagen", "scanning"},
+                {"Feedback", "coach"},
+                {"R\u00fcckmeldung", "coach"},
+        };
+        for (String[] c : cases) {
+            assertEquals(c[0], c[1],
+                    CreateBentoView.roomKind(c[0]));
+        }
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout head = CreateStudiosUi.roomHead(
+                c, "03", "Chapter ladder");
+        assertEquals("create-room-head", head.getTag());
+        View work = head.findViewWithTag("create-room-work");
+        assertTrue("room work present", work != null);
+        assertTrue("room work decorative",
+                work.getImportantForAccessibility()
+                        == View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        assertTrue("room work not a target",
+                !work.isClickable() && !work.isFocusable());
+        assertEquals("room work width", PremiumUi.dp(c, 84),
+                work.getLayoutParams().width);
+        assertEquals("room work height", PremiumUi.dp(c, 56),
+                work.getLayoutParams().height);
+        assertEquals("room work full ink", 1f, work.getAlpha(),
+                0.001f);
+        assertTrue("room head not a target",
+                !head.isClickable() && !head.isFocusable());
+        // Rendered rooms: hub and session heads hang works.
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("create");
+        assertTrue("hub room head",
+                a.body.findViewWithTag("create-room-head") != null);
+        assertTrue("hub room work",
+                a.body.findViewWithTag("create-room-work") != null);
+        a.showPage("session");
+        assertTrue("session room head",
+                a.body.findViewWithTag("create-room-head") != null);
+        assertTrue("session room work",
+                a.body.findViewWithTag("create-room-work") != null);
+    }
 }

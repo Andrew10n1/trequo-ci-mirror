@@ -131,4 +131,41 @@
     <string name="learn_catalogue_review_from_cd">Review %1$s from %2$s</string>
     <!-- PluralsCandidate: "more" does not agree with the quantity in EN or DE. -->
     <string name="learn_catalogue_revision_more_cd" tools:ignore="PluralsCandidate">and %1$d more, oldest first</string>
+    <!-- German residual3 (2026-12-31): Coaching Feed chrome that was
+         hardcoded English in LearnHub.renderFeed + the feed status
+         line; DE in values-de. -->
+    <string name="learn_catalogue_feed_back">← Learn</string>
+    <string name="learn_catalogue_feed_title">Coaching Feed</string>
+    <string name="learn_catalogue_feed_refreshing">Refreshing…</string>
+    <string name="learn_catalogue_feed_refresh_icon">"↻  Refresh feeds"</string>
+    <string name="learn_catalogue_feed_loading_title">Loading coaching stories</string>
+    <string name="learn_catalogue_feed_loading_body">Checking the feeds now.</string>
+    <string name="learn_catalogue_feed_offline_title">You are offline</string>
+    <string name="learn_catalogue_feed_empty_title">No cached articles yet</string>
+    <string name="learn_catalogue_feed_offline_body">Saved stories will appear here once you refresh while online.</string>
+    <string name="learn_catalogue_feed_empty_body">Refresh while online to load coaching stories.</string>
+    <string name="learn_catalogue_feed_refresh">Refresh feeds</string>
+    <string name="learn_catalogue_feed_ranked_kicker">RANKED FOR YOU</string>
+    <string name="learn_catalogue_feed_ranked_sub" tools:ignore="PluralsCandidate">%1$d stories · recency, coaching relevance, your current work</string>
+    <string name="learn_catalogue_feed_read_badge">"✓ read · "</string>
+    <string name="learn_catalogue_feed_saved_badge">"★ saved · "</string>
+    <string name="learn_catalogue_feed_quick_read">Quick read</string>
+    <string name="learn_catalogue_feed_saved_remove">★ Saved — tap to remove</string>
+    <string name="learn_catalogue_feed_save_reading_room">☆ Save for the reading room</string>
+    <string name="learn_catalogue_feed_more_cd" tools:ignore="PluralsCandidate">Show %1$d more stories</string>
+    <string name="learn_catalogue_feed_fewer_cd">Show fewer stories</string>
+    <string name="learn_catalogue_feed_refresh_failed">Refresh failed</string>
+    <string name="learn_catalogue_feed_no_connection">No connection.</string>
+    <string name="learn_catalogue_feed_showing_cached_suffix">" Showing your cached articles."</string>
+    <string name="learn_catalogue_feed_retry">Retry</string>
+    <string name="learn_catalogue_feed_hubs_title">Official coaching hubs</string>
+    <string name="learn_catalogue_feed_hub_fifa_sub">Official coaching education</string>
+    <string name="learn_catalogue_feed_hub_dfb_sub">German FA coaching resources</string>
+    <string name="learn_catalogue_feed_hub_uefa_sub">UEFA coaching and development</string>
+    <string name="learn_catalogue_feed_hub_fa_sub">England FA coaching education</string>
+    <string name="learn_catalogue_feed_hub_official">Official hub</string>
+    <string name="learn_catalogue_feed_status_last_updated">Last updated %1$s.</string>
+    <string name="learn_catalogue_feed_status_saved_checking">Showing saved articles%1$s — checking for new stories…</string>
+    <string name="learn_catalogue_feed_status_saved">Showing saved articles%1$s.</string>
+    <string name="learn_catalogue_feed_status_updated">Updated %1$s.</string>
 </resources>

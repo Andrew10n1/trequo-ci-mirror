@@ -418,10 +418,10 @@ final class HomeExhibit {
      *  hero even where the visible caption is budgeted
      *  or the caption itself is decorative. Pure. */
     static String heroPlaqueCd(String label, String title) {
-        if (title == null || title.trim().isEmpty()) {
-            return label;
-        }
-        return label + ". " + title.trim();
+        String door = cleanWords(label);
+        String work = cleanWords(title);
+        if (work.isEmpty()) return door;
+        return door.isEmpty() ? work : door + ". " + work;
     }
 
     /** One named motion pose per hero state, for capture
@@ -761,6 +761,28 @@ final class HomeExhibit {
                 && !words.trim().isEmpty();
     }
 
+    // Redesign26 (whole family, no unnamed door anywhere,
+    // no spoken null, no invented count): redesign25
+    // guarded plaque/index/caption/hero doors, but
+    // controlCell, indexCell and coverEntry still hung
+    // unconditional clickable doors (blank label, null
+    // action -> crash), state cells announced checkable
+    // even where they were not doors, a disclosure with
+    // no label or no body opened a void, and the spoken
+    // word builders still concatenated nulls and invented
+    // counts (club "1 of 1" over no photos, issue "~0 min",
+    // evidence past its total). Now every factory door
+    // is namedDoor-guarded, state semantics ride only on
+    // real doors, blank blocks hang nothing, and every
+    // spoken builder drops blank parts and unproven
+    // numbers whole EN+DE. Gold stays frame hairline.
+
+    /** Trimmed words, empty where there are none --
+     *  the one guard every spoken builder shares. Pure. */
+    static String cleanWords(String s) {
+        return s == null ? "" : s.trim();
+    }
+
     /** Fallback needed when the photo resource is
      *  missing or its bitmap failed to decode. Pure. */
     static boolean heroFallbackNeeded(int photoRes,
@@ -846,7 +868,9 @@ final class HomeExhibit {
     static String disclosureLabel(String label,
                                   boolean german,
                                   boolean expanded) {
-        return label + " \u2014 " + (german
+        String name = cleanWords(label);
+        if (name.isEmpty()) return "";
+        return name + " \u2014 " + (german
                 ? (expanded ? "ge\u00F6ffnet" : "geschlossen")
                 : (expanded ? "expanded" : "collapsed"));
     }
@@ -857,7 +881,8 @@ final class HomeExhibit {
      *  Pure; pick is 0-based, size the spot's set. */
     static String clubPosition(boolean german, int pick,
                                int size) {
-        int total = Math.max(1, size);
+        if (size <= 0) return "";
+        int total = size;
         int at = Math.max(1, Math.min(total, pick + 1));
         return german
                 ? "Foto " + at + " von " + total
@@ -996,8 +1021,10 @@ final class HomeExhibit {
     /** Editor's-note grounding line, EN+DE. Pure. */
     static String noteGrounding(boolean german,
                                 String grounding) {
+        String words = cleanWords(grounding);
+        if (words.isEmpty()) return "";
         return (german ? "Aus deinen gespeicherten Belegen: "
-                : "From your stored evidence: ") + grounding;
+                : "From your stored evidence: ") + words;
     }
 
     /** Editor's-note door words, EN+DE, setup as a word. */
@@ -1020,8 +1047,10 @@ final class HomeExhibit {
     /** Editor's-note question line, EN+DE. Pure. */
     static String noteQuestion(boolean german,
                                String question) {
+        String words = cleanWords(question);
+        if (words.isEmpty()) return "";
         return (german ? "Die Frage des Redakteurs: "
-                : "The editor's question: ") + question;
+                : "The editor's question: ") + words;
     }
 
     /** Editor's-note spoken block, EN+DE. Pure. */
@@ -1029,11 +1058,14 @@ final class HomeExhibit {
                          String standfirst, String view,
                          boolean hasEvidence) {
         StringBuilder spoken = new StringBuilder(german
-                ? "Coach K, die Notiz des Redakteurs. "
-                : "Coach K, the editor's note. ")
-                .append(headline).append(" ")
-                .append(standfirst);
-        if (hasEvidence) spoken.append(" ").append(view);
+                ? "Coach K, die Notiz des Redakteurs."
+                : "Coach K, the editor's note.");
+        for (String part : new String[]{headline,
+                standfirst, hasEvidence ? view : ""}) {
+            String words = cleanWords(part);
+            if (!words.isEmpty())
+                spoken.append(" ").append(words);
+        }
         return spoken.toString();
     }
 
@@ -1041,11 +1073,15 @@ final class HomeExhibit {
      *  once, in order. Pure. */
     static String ledgerCd(String title,
                            java.util.List<String> lines) {
-        StringBuilder spoken = new StringBuilder(title)
-                .append(". ");
+        StringBuilder spoken = new StringBuilder();
+        String head = cleanWords(title);
+        if (!head.isEmpty()) spoken.append(head).append(".");
         if (lines != null) for (String line : lines) {
-            if (line != null && !line.isEmpty())
-                spoken.append(line).append(". ");
+            String words = cleanWords(line);
+            if (!words.isEmpty()) {
+                if (spoken.length() > 0) spoken.append(" ");
+                spoken.append(words).append(".");
+            }
         }
         return spoken.toString();
     }
@@ -1070,12 +1106,19 @@ final class HomeExhibit {
     static String issueMeta(boolean german, int number,
                             String date, int totalMin,
                             int done, int parts) {
-        if (german) return "Nr. " + number + " \u00B7 " + date
-                + " \u00B7 " + totalMin + " Min. geplant \u00B7 "
-                + done + " von " + parts + " Teilen erledigt";
-        return "No. " + number + " \u00B7 " + date + " \u00B7 "
-                + totalMin + " min planned \u00B7 " + done
-                + " of " + parts + " parts done";
+        java.util.List<String> bits =
+                new java.util.ArrayList<>();
+        if (number > 0) bits.add(german
+                ? "Nr. " + number : "No. " + number);
+        if (!cleanWords(date).isEmpty())
+            bits.add(cleanWords(date));
+        if (totalMin > 0) bits.add(totalMin + (german
+                ? " Min. geplant" : " min planned"));
+        if (parts > 0) bits.add(Math.max(0,
+                Math.min(parts, done)) + (german
+                ? " von " + parts + " Teilen erledigt"
+                : " of " + parts + " parts done"));
+        return String.join(" \u00B7 ", bits);
     }
 
     /** Daily-issue contents label, EN+DE. Pure. */
@@ -1098,22 +1141,31 @@ final class HomeExhibit {
      *  as a word (never a tick glyph or ink alone). Pure. */
     static String issueDetail(boolean german, String kind,
                               int minutes, boolean done) {
-        if (german) return issueKind(true, kind) + " \u00B7 ca. "
-                + minutes + " Min. \u00B7 "
-                + (done ? "erledigt" : "offen");
-        return issueKind(false, kind) + " \u00B7 ~" + minutes
-                + " min \u00B7 " + (done ? "done" : "open");
+        String cost = minutes > 0 ? (german
+                ? " \u00B7 ca. " + minutes + " Min."
+                : " \u00B7 ~" + minutes + " min") : "";
+        return issueKind(german, kind) + cost + " \u00B7 "
+                + (german ? (done ? "erledigt" : "offen")
+                        : (done ? "done" : "open"));
     }
 
     /** Daily-issue part spoken words, EN+DE. Pure. */
     static String issuePartCd(boolean german, int index,
                               int parts, String title,
                               boolean done) {
-        if (german) return "Ausgabenteil " + index + " von "
-                + parts + ": " + title + ", "
-                + (done ? "erledigt" : "offen");
-        return "Issue part " + index + " of " + parts + ": "
-                + title + (done ? ", done" : ", open");
+        String work = cleanWords(title);
+        String state = german
+                ? (done ? "erledigt" : "offen")
+                : (done ? "done" : "open");
+        if (parts <= 0)
+            return work.isEmpty() ? state
+                    : work + ", " + state;
+        int at = Math.max(1, Math.min(parts, index));
+        String head = german
+                ? "Ausgabenteil " + at + " von " + parts
+                : "Issue part " + at + " of " + parts;
+        return work.isEmpty() ? head + ", " + state
+                : head + ": " + work + ", " + state;
     }
 
     /** Pin/skip control words with state, EN+DE. Pure. */
@@ -1146,17 +1198,25 @@ final class HomeExhibit {
     /** Daily-issue resume line, EN+DE. Pure. */
     static String issueResume(boolean german, String title,
                               int index, int parts) {
-        return german
-                ? "Weiter \u2014 " + title + ", Teil " + index
+        String work = cleanWords(title);
+        if (work.isEmpty()) return "";
+        String part = parts > 0 ? (german
+                ? ", Teil " + Math.max(1,
+                        Math.min(parts, index))
                         + " von " + parts
-                : "Continuing \u2014 " + title + ", part "
-                        + index + " of " + parts;
+                : ", part " + Math.max(1,
+                        Math.min(parts, index))
+                        + " of " + parts) : "";
+        return (german ? "Weiter \u2014 " : "Continuing \u2014 ")
+                + work + part;
     }
 
     /** Yesterday-focus line, EN+DE. Pure. */
     static String issueFocus(boolean german, String focus) {
+        String words = cleanWords(focus);
+        if (words.isEmpty()) return "";
         return (german ? "Fokus von gestern: "
-                : "Yesterday's focus: ") + focus;
+                : "Yesterday's focus: ") + words;
     }
 
     // Redesign16 (whole family, degraded Home is still
@@ -1179,31 +1239,40 @@ final class HomeExhibit {
     // owned by CoachK/Learn/Profile lanes).
     /** Compact-insight wall label, EN+DE; EN verbatim. Pure. */
     static String insightLabel(boolean german, String env) {
-        String e = env == null ? "" : env;
-        if (german) return "TREQUO INTELLIGENZ \u00B7 "
-                + ("HOME".equals(e) ? "STARTSEITE" : e);
-        return "TREQUO INTELLIGENCE \u00B7 " + e;
+        String e = cleanWords(env);
+        String head = german ? "TREQUO INTELLIGENZ"
+                : "TREQUO INTELLIGENCE";
+        if (e.isEmpty()) return head;
+        return head + " \u00B7 " + (german
+                && "HOME".equals(e) ? "STARTSEITE" : e);
     }
 
     /** Evidence count as a sentence with denominator,
      *  EN+DE; replaces the dot meter. Pure. */
     static String evidenceLine(boolean german, int present,
                                int total) {
+        if (total <= 0) return "";
+        int held = Math.max(0, Math.min(total, present));
         return german
-                ? "Belege: " + present + " von " + total
+                ? "Belege: " + held + " von " + total
                         + " Bereichen vorhanden."
-                : "Evidence: " + present + " of " + total
+                : "Evidence: " + held + " of " + total
                         + " areas present.";
     }
 
     /** Insight spoken block, EN+DE; EN prefix verbatim. Pure. */
     static String insightCd(boolean german, String connection,
                             int present, int total) {
-        return (german
-                ? "Trequo Intelligenz, kompakte Zusammenfassung. "
-                : "Trequo intelligence, compact summary. ")
-                + connection + " "
-                + evidenceLine(german, present, total);
+        StringBuilder spoken = new StringBuilder(german
+                ? "Trequo Intelligenz, kompakte Zusammenfassung."
+                : "Trequo intelligence, compact summary.");
+        for (String part : new String[]{connection,
+                evidenceLine(german, present, total)}) {
+            String words = cleanWords(part);
+            if (!words.isEmpty())
+                spoken.append(" ").append(words);
+        }
+        return spoken.toString();
     }
 
     /** Insight disclosure door words, state as a word. Pure. */
@@ -1217,6 +1286,8 @@ final class HomeExhibit {
     /** Degraded-route decision line, EN+DE. Pure. */
     static String decisionLine(boolean german, int due,
                                int struggling) {
+        due = Math.max(0, due);
+        struggling = Math.max(0, struggling);
         if (due > 0) return german
                 ? due + (due == 1 ? " Situation zu wiederholen"
                         : " Situationen zu wiederholen")
@@ -1236,10 +1307,12 @@ final class HomeExhibit {
     /** Load-cell words: selected state as a word, EN+DE. Pure. */
     static String loadLabel(boolean german, String base,
                             boolean selected) {
+        String words = cleanWords(base);
+        if (words.isEmpty()) return "";
         return selected
-                ? base + (german ? " \u2014 ausgew\u00E4hlt"
+                ? words + (german ? " \u2014 ausgew\u00E4hlt"
                         : " \u2014 selected")
-                : base;
+                : words;
     }
 
     /** Route entry detail: the next-step clause after
@@ -1283,20 +1356,19 @@ final class HomeExhibit {
      *  minus its spoken kicker prefix. Pure, EN+DE. */
     static String entryDetail(String description,
                               String kicker) {
-        if (description == null) return "";
-        int colon = description.indexOf(": ");
+        String words = cleanWords(description);
+        if (words.isEmpty()) return "";
+        int colon = words.indexOf(": ");
         String detail = colon > 0 && colon < 24
-                ? description.substring(colon + 2)
-                : description;
-        return detail.equals(kicker) ? "" : detail;
+                ? words.substring(colon + 2).trim() : words;
+        return detail.equals(cleanWords(kicker))
+                ? "" : detail;
     }
 
     /** Disclosure spoken words: state is a word, EN+DE. */
     static String disclosureCd(String label, boolean german,
                                boolean expanded) {
-        return label + " \u2014 " + (german
-                ? (expanded ? "ge\u00F6ffnet" : "geschlossen")
-                : (expanded ? "expanded" : "collapsed"));
+        return disclosureLabel(label, german, expanded);
     }
 
     /** Load-cell width at a phone width: three equal cells
@@ -1470,8 +1542,10 @@ final class HomeExhibit {
      *  English in the DE frame). Pure. */
     static String followLabel(boolean german, int index,
                               String theme, boolean followed) {
+        String words = cleanWords(theme);
+        if (words.isEmpty()) return "";
         return String.format(java.util.Locale.ROOT, "%02d  ",
-                index + 1) + theme + " \u2014 " + (german
+                Math.max(0, index) + 1) + words + " \u2014 " + (german
                 ? (followed ? "gefolgt" : "folgen")
                 : (followed ? "following" : "follow"));
     }
@@ -1479,10 +1553,12 @@ final class HomeExhibit {
     /** Follow-theme spoken words EN/DE. Pure. */
     static String followCd(boolean german, String theme,
                            boolean followed) {
+        String words = cleanWords(theme);
+        if (words.isEmpty()) return "";
         return german
                 ? (followed ? "Nicht mehr folgen: " : "Folgen: ")
-                        + theme
-                : (followed ? "Unfollow " : "Follow ") + theme;
+                        + words
+                : (followed ? "Unfollow " : "Follow ") + words;
     }
 
     /** Hero plaque label lines: one line only where it fits
@@ -1545,7 +1621,7 @@ final class HomeExhibit {
         // room to room, numeral decorative, meta plain.
         TrequoA11y.heading(t);
         copy.addView(t);
-        if (meta != null && !meta.isEmpty()) {
+        if (!cleanWords(meta).isEmpty()) {
             TextView m = new TextView(c);
             m.setText(meta);
             m.setTextSize(ROOM_META_SP);
@@ -1606,9 +1682,12 @@ final class HomeExhibit {
         TextView t = plaque(c, label,
                 selected ? INK_TITLE : INK_STATE_OFF, action);
         t.setSelected(selected);
-        // Redesign19: a state door announces checkable
-        // with its live state, not as a plain button.
-        TrequoA11y.checkableRole(t, false, () -> selected);
+        // Redesign19/26: a state door announces checkable
+        // with its live state, not as a plain button --
+        // and only where it is a named door at all.
+        if (namedDoor(label, action))
+            TrequoA11y.checkableRole(t, false,
+                    () -> selected);
         return t;
     }
 
@@ -1641,10 +1720,13 @@ final class HomeExhibit {
                 PremiumUi.dp(c, PLAQUE_PAD_DP));
         t.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.TOP);
         t.setSelected(selected);
-        // Redesign19: load is one choice of three --
+        // Redesign19/26: load is one choice of three --
         // radio semantics with the live checked state,
-        // the state word in the label stays visible.
-        TrequoA11y.checkableRole(t, true, () -> selected);
+        // the state word in the label stays visible;
+        // semantics only on a named door.
+        if (namedDoor(label, action))
+            TrequoA11y.checkableRole(t, true,
+                    () -> selected);
         return t;
     }
 
@@ -1671,14 +1753,18 @@ final class HomeExhibit {
                 PremiumUi.dp(c, PLAQUE_PAD_DP));
         t.setBackground(hairlineTop(c));
         t.setSelected(selected);
-        t.setClickable(true);
-        // Redesign19: pin/skip is a toggle -- checkable
-        // semantics, state word in the label stays.
-        TrequoA11y.checkableRole(t, false, () -> selected);
-        t.setFocusable(true);
-        t.setContentDescription(cd);
-        t.setOnClickListener(v -> action.run());
-        TrequoTheme.pressFeedback(t);
+        // Redesign19/26: pin/skip is a toggle -- checkable
+        // semantics, state word in the label stays; an
+        // unnamed cell is words, never a crashing door.
+        if (namedDoor(cd, action)) {
+            t.setClickable(true);
+            TrequoA11y.checkableRole(t, false,
+                    () -> selected);
+            t.setFocusable(true);
+            t.setContentDescription(cd.trim());
+            t.setOnClickListener(v -> action.run());
+            TrequoTheme.pressFeedback(t);
+        }
         return t;
     }
 
@@ -1762,7 +1848,7 @@ final class HomeExhibit {
         leading(t, ROOM_TITLE_SP);
         TrequoA11y.heading(t);
         copy.addView(t);
-        if (meta != null && !meta.isEmpty()) {
+        if (!cleanWords(meta).isEmpty()) {
             TextView m = new TextView(c);
             m.setText(meta);
             m.setTextSize(ROOM_META_SP);
@@ -1852,8 +1938,8 @@ final class HomeExhibit {
             row.setFocusable(true);
             row.setContentDescription(cd.trim());
             row.setOnClickListener(v -> action.run());
+            TrequoTheme.pressFeedback(row);
         }
-        TrequoTheme.pressFeedback(row);
         return row;
     }
 
@@ -1871,10 +1957,12 @@ final class HomeExhibit {
         LinearLayout entry = indexEntry(c, numeral, title,
                 detail, selected, cd, action);
         entry.setSelected(selected);
-        // Redesign19: follow is a toggle -- checkable
-        // semantics over the button role indexEntry set.
-        TrequoA11y.checkableRole(entry, false,
-                () -> selected);
+        // Redesign19/26: follow is a toggle -- checkable
+        // semantics over the button role indexEntry set,
+        // only where the entry is a named door.
+        if (namedDoor(cd, action))
+            TrequoA11y.checkableRole(entry, false,
+                    () -> selected);
         return entry;
     }
 
@@ -1923,12 +2011,15 @@ final class HomeExhibit {
                 new LinearLayout.LayoutParams(-1, -2);
         cp.topMargin = PremiumUi.dp(c, COPY_GAP_DP);
         cell.addView(caption, cp);
-        cell.setClickable(true);
-        TrequoA11y.buttonRole(cell);
-        cell.setFocusable(true);
-        cell.setContentDescription(label);
-        cell.setOnClickListener(v -> action.run());
-        TrequoTheme.pressFeedback(cell);
+        // Redesign26: named door only (see plaque).
+        if (namedDoor(label, action)) {
+            cell.setClickable(true);
+            TrequoA11y.buttonRole(cell);
+            cell.setFocusable(true);
+            cell.setContentDescription(label.trim());
+            cell.setOnClickListener(v -> action.run());
+            TrequoTheme.pressFeedback(cell);
+        }
         return cell;
     }
 
@@ -1960,13 +2051,15 @@ final class HomeExhibit {
         copy.setOrientation(LinearLayout.VERTICAL);
         copy.setPadding(0, 0, PremiumUi.dp(c, MEASURE_DP), 0);
         TextView metaView = new TextView(c);
-        metaView.setText(meta);
+        metaView.setText(cleanWords(meta));
         metaView.setTextSize(WALL_LABEL_SP);
         voice(metaView);
         metaView.setTextColor(INK_LABEL);
         wholeWords(metaView);
         leading(metaView, WALL_LABEL_SP);
-        copy.addView(metaView);
+        // Redesign26: blank meta hangs no empty line.
+        if (!cleanWords(meta).isEmpty())
+            copy.addView(metaView);
         TextView titleView = new TextView(c);
         titleView.setText(title);
         titleView.setTextSize(COVER_TITLE_MAX_SP);
@@ -2001,12 +2094,15 @@ final class HomeExhibit {
         }
         cover.addView(copy,
                 new LinearLayout.LayoutParams(0, -2, 1f));
-        cover.setContentDescription(cd);
-        cover.setClickable(true);
-        TrequoA11y.buttonRole(cover);
-        cover.setFocusable(true);
-        cover.setOnClickListener(v -> action.run());
-        TrequoTheme.pressFeedback(cover);
+        // Redesign26: named door only (see plaque).
+        if (namedDoor(cd, action)) {
+            cover.setContentDescription(cd.trim());
+            cover.setClickable(true);
+            TrequoA11y.buttonRole(cover);
+            cover.setFocusable(true);
+            cover.setOnClickListener(v -> action.run());
+            TrequoTheme.pressFeedback(cover);
+        }
         return cover;
     }
 
@@ -2073,8 +2169,8 @@ final class HomeExhibit {
             t.setFocusable(true);
             t.setContentDescription(cd.trim());
             t.setOnClickListener(v -> action.run());
+            TrequoTheme.pressFeedback(t);
         }
-        TrequoTheme.pressFeedback(t);
         return t;
     }
 
@@ -2088,6 +2184,15 @@ final class HomeExhibit {
         LinearLayout block = new LinearLayout(c);
         block.setOrientation(LinearLayout.VERTICAL);
         if (tag != null) block.setTag(tag);
+        // Redesign26: no label or no body, no door --
+        // a disclosure never opens a void, and real
+        // body words hang plain where no door names them.
+        if (cleanWords(label).isEmpty()
+                || cleanWords(body).isEmpty()) {
+            if (!cleanWords(body).isEmpty())
+                block.addView(bodyText(c, body));
+            return block;
+        }
         TextView words = bodyText(c, body);
         words.setVisibility(View.GONE);
         // Redesign19: state is a visible word on the
@@ -2154,8 +2259,8 @@ final class HomeExhibit {
             go.setFocusable(true);
             go.setContentDescription(cd.trim());
             go.setOnClickListener(v -> action.run());
+            TrequoTheme.pressFeedback(go);
         }
-        TrequoTheme.pressFeedback(go);
         return go;
     }
 
@@ -2226,6 +2331,8 @@ final class HomeExhibit {
         box.addView(head);
         if (lines != null) {
             for (int i = 0; i < lines.size(); i++) {
+                if (cleanWords(lines.get(i)).isEmpty())
+                    continue;
                 boolean on = lit != null && i < lit.size()
                         && Boolean.TRUE.equals(lit.get(i));
                 TextView row = bodyText(c, lines.get(i));
@@ -2238,7 +2345,12 @@ final class HomeExhibit {
                 box.addView(row);
             }
         }
-        box.setContentDescription(ledgerCd(title, lines));
+        String spoken = ledgerCd(title, lines);
+        if (spoken.isEmpty()) {
+            box.setVisibility(View.GONE);
+            return box;
+        }
+        box.setContentDescription(spoken);
         box.setImportantForAccessibility(
                 View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         return box;

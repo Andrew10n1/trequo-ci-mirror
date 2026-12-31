@@ -172,7 +172,8 @@ final class SavedAnalysesSection {
                 ? R.string.finding_tap_reopen
                 : R.string.finding_tap_settle)));
         row.addView(words, new LinearLayout.LayoutParams(0, -2, 1f));
-        TextView arrow = TrequoUi.text(a, "\u203A", 20,
+        TextView arrow = TrequoUi.text(a, "\u203A",
+                ProfileDeepExhibit.glyphSp(scale),
                 ProfileHubArt.labelInk(), true);
         arrow.setPadding(PremiumUi.dp(a, 12), 0, 0, 0);
         arrow.setImportantForAccessibility(
@@ -234,7 +235,8 @@ final class SavedAnalysesSection {
         title.setImportantForAccessibility(
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         row.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
-        TextView arrow = TrequoUi.text(a, "\u203A", 20,
+        TextView arrow = TrequoUi.text(a, "\u203A",
+                ProfileDeepExhibit.glyphSp(scale),
                 ProfileHubArt.labelInk(), true);
         arrow.setPadding(PremiumUi.dp(a, 12), 0, 0, 0);
         arrow.setImportantForAccessibility(

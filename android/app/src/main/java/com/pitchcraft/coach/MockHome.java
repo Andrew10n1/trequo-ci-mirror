@@ -312,13 +312,19 @@ final class MockHome {
     /** Honest thumb label: a non-current thumb swaps the hero topic in
      *  place, the current thumb starts the session. Pure. */
     static String orbitLabel(String title, boolean current) {
-        return "Session topic: " + title + (current
+        // Redesign26: an untitled topic is no door.
+        if (title == null || title.trim().isEmpty())
+            return "";
+        return "Session topic: " + title.trim() + (current
                 ? ", current hero topic. Start session" : ". Show in hero");
     }
     /** Orbit thumb label in the device language (hero strings). */
     static String orbitLabel(Context c, String title, boolean current) {
+        if (title == null || title.trim().isEmpty())
+            return "";
         return c.getString(current ? R.string.hero_home_orbit_cd_current
-                : R.string.hero_home_orbit_cd_other, title);
+                : R.string.hero_home_orbit_cd_other,
+                title.trim());
     }
 
     /** Visible topic label beside an orbit disc / on a rail poster: the
@@ -379,7 +385,15 @@ final class MockHome {
 
     /** Orbit headline with the opening headline in the device language. */
     static String orbitHeadline(String topicTitle, boolean initialTopic, String initialHeadline) {
-        return initialTopic ? initialHeadline : (topicTitle == null ? "" : topicTitle);
+        String initial = initialHeadline == null ? ""
+                : initialHeadline.trim();
+        String topic = topicTitle == null ? ""
+                : topicTitle.trim();
+        // Redesign26: never a void headline.
+        if (initialTopic)
+            return initial.isEmpty()
+                    ? INITIAL_HEADLINE : initial;
+        return topic.isEmpty() ? INITIAL_HEADLINE : topic;
     }
 
     /** Display size for a swapped-in topic headline: full display
@@ -834,6 +848,7 @@ final class MockHome {
      *  labels via the fixed map; silent English rows at 320-DE
      *  were a section-D hard fail (proof matrix 2026-12-28). */
     private static String localRowTitle(MainActivity a, DailySession.Item it) {
+        if (it == null || it.title == null) return "";
         if (!AppLanguage.german(a)) return it.title;
         if (it.lessonId != null && !it.lessonId.isEmpty() && a.curriculum != null) {
             org.json.JSONObject full = a.curriculum.lesson(it.lessonId);
@@ -869,7 +884,10 @@ final class MockHome {
                 String.format(java.util.Locale.US, "%02d",
                         index + 1),
                 title, meta, true,
-                HomeExhibit.doorWords(meta, title), start);
+                title == null || title.trim().isEmpty()
+                        ? "" : HomeExhibit.doorWords(
+                                meta, title),
+                start);
         if (index == 0) {
             row.getChildAt(1).setTag("home-rail-poster-label");
         }
@@ -993,7 +1011,11 @@ final class MockHome {
         String[] metaParts = meta == null
                 || meta.trim().isEmpty() ? new String[0]
                 : meta.split(" \u00B7 ", 2);
-        for (String part : metaParts) {
+        for (String rawPart : metaParts) {
+            // Redesign26: blank meta parts hang no line.
+            String part = rawPart == null ? ""
+                    : rawPart.trim();
+            if (part.isEmpty()) continue;
             // Poster meta in the one label voice (redesign12):
             // the mono kicker was Home's last cockpit label,
             // single-line cut at XL; serif, whole, wraps.
@@ -1038,8 +1060,8 @@ final class MockHome {
             TrequoA11y.buttonRole(f);
             f.setContentDescription(posterCd);
             f.setOnClickListener(v -> start.run());
+            TrequoTheme.pressFeedback(f);
         }
-        TrequoTheme.pressFeedback(f);
         // Minimum height, not fixed: titles grow the card at large font scales instead of clipping.
         f.setMinimumHeight(PremiumUi.dp(a, POSTER_H_DP));
         // Width likewise: the fit-all-three share at 1.0x, grown

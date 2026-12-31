@@ -29,7 +29,8 @@ class TalkBackWalkP1ProofTest(unittest.TestCase):
                   "getComponentEnabledSetting",
                   "writeTalkBackSettings(tbFull)",
                   "enabledComponents","disabledComponents",
-                  "AUDIT-TALKBACK-AMSLOG"):
+                  "AUDIT-TALKBACK-AMSLOG","uiAutomationFlags",
+                  "samplePixelsScaled","AUDIT-TALKBACK-PREENABLE"):
             self.assertIn(m, src)
         sh = read("scripts/talkback-emulator.sh")
         for m in ("enabled_accessibility_services","com.google.android.marvin.talkback",
@@ -39,4 +40,9 @@ class TalkBackWalkP1ProofTest(unittest.TestCase):
                   "talkback_bound","Bound services",
                   "enabledComponents","disabledComponents"):
             self.assertIn(m, sh)
+        shard = read("scripts/run-connected-shard.sh")
+        for m in ("AUDIT-TALKBACK-PREENABLE","preenable_talkback",
+                  "Bound services","enabled_accessibility_services",
+                  "device_provisioned","user_setup_complete"):
+            self.assertIn(m, shard)
 if __name__ == "__main__": unittest.main()

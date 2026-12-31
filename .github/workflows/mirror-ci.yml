@@ -117,7 +117,19 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -cores 4
           force-avd-creation: true
           disable-animations: true
-          script: cd android && ./gradlew connectedDebugAndroidTest -PtrequoEmulatorAbi -Pandroid.testInstrumentationRunnerArguments.trequoShard=${{ matrix.shard }} 2>&1 | tee ../emulator-shard${{ matrix.shard }}.log; test ${PIPESTATUS[0]} -eq 0
+          script: |
+            adb shell settings put global device_provisioned 1 || true
+            adb shell settings put secure user_setup_complete 1 || true
+            adb shell pm enable --user 0 com.google.android.marvin.talkback || true
+            adb shell cmd package install-existing --user 0 com.google.android.marvin.talkback || true
+            adb shell pm unsuspend --user 0 com.google.android.marvin.talkback || true
+            adb shell settings put secure enabled_accessibility_services com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService || true
+            adb shell settings put secure accessibility_enabled 1 || true
+            bound=false
+            for i in $(seq 1 30); do if adb shell dumpsys accessibility 2>/dev/null | sed -n '/Bound services:/,/Binding services:/p' | grep -q TalkBackService; then bound=true; break; fi; sleep 1; done
+            echo "AUDIT-TALKBACK-PREENABLE bound=$bound shard=${{ matrix.shard }}"
+            adb shell dumpsys accessibility 2>/dev/null | grep -iE "talkback|ui automation|enabled services|bound services|binding services|crashed" || true
+            cd android && ./gradlew connectedDebugAndroidTest -PtrequoEmulatorAbi -Pandroid.testInstrumentationRunnerArguments.trequoShard=${{ matrix.shard }} 2>&1 | tee ../emulator-shard${{ matrix.shard }}.log; test ${PIPESTATUS[0]} -eq 0
       - uses: actions/upload-artifact@v4
         if: always()
         with:

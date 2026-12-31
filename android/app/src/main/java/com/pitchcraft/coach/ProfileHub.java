@@ -125,7 +125,9 @@ final class ProfileHub {
             words.addView(cap);
         }
         row.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView go = TrequoUi.text(a, "\u2192", 20, ProfileHubArt.labelInk(), true);
+        TextView go = TrequoUi.text(a, "\u2192",
+                ProfileDeepExhibit.glyphSp(fontScale()),
+                ProfileHubArt.labelInk(), true);
         go.setImportantForAccessibility(
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         go.setPadding(PremiumUi.dp(a, 12), 0, 0, 0);
@@ -193,7 +195,8 @@ final class ProfileHub {
         words.addView(caption);
         door.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
         final TextView glyph = TrequoUi.text(a,
-                ProfileDeepExhibit.foldGlyph(false), 20,
+                ProfileDeepExhibit.foldGlyph(false),
+                ProfileDeepExhibit.glyphSp(fontScale()),
                 ProfileHubArt.labelInk(), true);
         glyph.setPadding(PremiumUi.dp(a, 12), 0, 0, 0);
         glyph.setImportantForAccessibility(
@@ -713,7 +716,8 @@ final class ProfileHub {
         words.addView(state);
         toggle.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
         final TextView glyph = TrequoUi.text(a,
-                ProfileDeepExhibit.foldGlyph(false), 20,
+                ProfileDeepExhibit.foldGlyph(false),
+                ProfileDeepExhibit.glyphSp(fontScale()),
                 ProfileHubArt.labelInk(), true);
         glyph.setPadding(PremiumUi.dp(a, 12), 0, 0, 0);
         glyph.setImportantForAccessibility(
@@ -1460,7 +1464,11 @@ final class ProfileHub {
                 a.showPage("profile");
             });
             row.addView(done);
-            TextView remove = TrequoUi.text(a, "✕", 16, TrequoTheme.TEXT_MUTED, true);
+            TextView remove = TrequoUi.text(a, "✕",
+                    ProfileDeepExhibit.removeGlyphSp(
+                            a.getResources().getConfiguration()
+                                    .fontScale),
+                    TrequoTheme.TEXT_MUTED, true);
             remove.setMinHeight(PremiumUi.dp(a, TrequoTokens.TOUCH_MIN_DP));
             remove.setMinWidth(PremiumUi.dp(a, TrequoTokens.TOUCH_MIN_DP));
             remove.setGravity(Gravity.CENTER);

@@ -107,7 +107,7 @@ final class CreateHub {
         // incoherent sequence. Gold is spent once, on the
         // primary arrow; room order is carried by the
         // itinerary head above the tools, in words, EN+DE.
-        LinearLayout roomPlan = PremiumUi.sectionHead(a,
+        LinearLayout roomPlan = CreateStudiosUi.roomHead(a,
                 "02 \u00b7 " + a.getString(R.string.create_room_plan_problem));
         roomPlan.setTag("create-room-plan");
         a.body.addView(roomPlan);
@@ -215,7 +215,7 @@ final class CreateHub {
         // Room 03 of three: reference, teaching week and the
         // set-piece shelf under one room head; week and shelf
         // keep their own unnumbered subheads inside it.
-        LinearLayout roomReference = PremiumUi.sectionHead(a,
+        LinearLayout roomReference = CreateStudiosUi.roomHead(a,
                 "03 \u00b7 " + a.getString(R.string.create_room_reference_week));
         roomReference.setTag("create-room-reference-week");
         a.body.addView(roomReference);
@@ -353,7 +353,7 @@ final class CreateHub {
         }
         PeriodisationWeekBuilder.WeekPlan w =
                 PeriodisationWeekBuilder.build((int) previous, 20, false);
-        p.addView(PremiumUi.sectionHead(a, a.getString(R.string.create_hub_teaching_week)));
+        p.addView(CreateStudiosUi.roomHead(a, a.getString(R.string.create_hub_teaching_week)));
         LinearLayout load = CreateStudiosUi.plate(a, false);
         load.setTag("create-week-load");
         TextView loadLine = a.text(a.getResources().getQuantityString(
@@ -441,7 +441,7 @@ final class CreateHub {
             p.addView(CreateStudiosUi.caption(a, weekWarning(warning)));
         }
 
-        p.addView(PremiumUi.sectionHead(a, a.getString(R.string.create_hub_set_piece_shelf)));
+        p.addView(CreateStudiosUi.roomHead(a, a.getString(R.string.create_hub_set_piece_shelf)));
         // Same de-text grammar: routine names stand as the
         // index; line/cue/trigger/counter/basis fold behind
         // one disclosure row, spoken whole on each plaque.
@@ -926,14 +926,14 @@ final class CreateHub {
             a.store.put("session.date", sessionDate);
         }
         // A session design for a date, not the daily issue (that one is on Home): renamed so the two cannot be confused.
-        a.body.addView(PremiumUi.sectionHead(a, a.getString(R.string.create_hub_session_design)));
+        a.body.addView(CreateStudiosUi.roomHead(a, a.getString(R.string.create_hub_session_design)));
         a.body.addView(CreateStudiosUi.label(a,
                 SessionDesignEngine.displayDate(sessionDate), TrequoTheme.TEXT_MUTED));
         a.body.addView(new CreateJourneyMap(a).journeyMap());
 
         // THE SESSION ROUTE: proportional segments, then the drag sequence
         // rail in its pitch mount (tap to open, drag to reorder — unchanged).
-        a.body.addView(PremiumUi.sectionHead(a, a.getString(R.string.create_hub_the_session)));
+        a.body.addView(CreateStudiosUi.roomHead(a, a.getString(R.string.create_hub_the_session)));
         // One complete index (iteration 11): named route rows
         // with focus; chapter plates below are the open
         // chapter's detail only, never a second listing of
@@ -1192,7 +1192,7 @@ final class CreateHub {
         CreateLadderView.render(a, this::renderSessionRefresh);
 
         // ADD A CHAPTER — labelled just-create escape hatch, icon-first.
-        a.body.addView(PremiumUi.sectionHead(a, a.getString(R.string.create_hub_just_create)));
+        a.body.addView(CreateStudiosUi.roomHead(a, a.getString(R.string.create_hub_just_create)));
         LinearLayout addRow = a.column(a);
         addRow.addView(CreateStudiosUi.iconAction(a,
                 addChapterOpen ? SessionIcons.Kind.CLOSE : SessionIcons.Kind.PLUS,
@@ -1260,7 +1260,7 @@ final class CreateHub {
                 objective.trim().isEmpty() || setup.trim().isEmpty(), detailsBody));
 
         // THE ISSUE ENDS IN DOING: icon plates out of the app.
-        a.body.addView(PremiumUi.sectionHead(a, a.getString(R.string.create_hub_to_pitch)));
+        a.body.addView(CreateStudiosUi.roomHead(a, a.getString(R.string.create_hub_to_pitch)));
         LinearLayout waysOut = a.column(a); // plaque rows stack, never tile sideways
         waysOut.addView(CreateStudiosUi.iconAction(a, SessionIcons.Kind.SHARE, "PDF",
                 a.getString(R.string.create_act_pdf_cd),
@@ -1385,7 +1385,7 @@ final class CreateHub {
     void renderSessionWorkflow(JSONArray blocks) {
         JSONObject cycle = a.analyse.activeWorkflow();
         if (cycle == null) return;
-        a.body.addView(PremiumUi.sectionHead(a, a.getString(R.string.create_hub_coaching_cycle)));
+        a.body.addView(CreateStudiosUi.roomHead(a, a.getString(R.string.create_hub_coaching_cycle)));
         // Closing room (iteration 21): the problem pull-quote
         // hangs the work its own words describe, label above
         // it in the wall-label column -- no text-only plaque.
@@ -1441,7 +1441,7 @@ final class CreateHub {
 
     /** Drill Library drills for a coaching idea the coach picks from a fixed list. Nothing is guessed from typed text. */
     void addRelatedDrills(JSONObject cycle, JSONArray blocks) {
-        a.body.addView(PremiumUi.sectionHead(a, a.getString(R.string.create_hub_drills_for_plan)));
+        a.body.addView(CreateStudiosUi.roomHead(a, a.getString(R.string.create_hub_drills_for_plan)));
         a.body.addView(CreateStudiosUi.exhibitProseDrawer(a, openDrawers, "related-drills-how",
                 a.getString(R.string.create_hub_related_how), a.getString(R.string.create_hub_related_summary),
                 false, java.util.Collections.singletonList(a.getString(R.string.create_hub_related_body))));
@@ -1650,7 +1650,7 @@ final class CreateHub {
                 printDocument(a.getString(R.string.create_hub_my_model), GameModelStore.open(a.store).unified(
                         "de".equals(java.util.Locale.getDefault().getLanguage())))));
         JSONArray snapshots = GameModelStore.open(a.store).snapshots();
-        a.body.addView(PremiumUi.sectionHead(a, a.getString(R.string.create_hub_saved_scenarios)));
+        a.body.addView(CreateStudiosUi.roomHead(a, a.getString(R.string.create_hub_saved_scenarios)));
         // Every scenario stands as its own numbered plaque
         // (iteration 11): only the last three were plaques and
         // the rest hid in a disclosure text blob, while zero
@@ -1859,7 +1859,7 @@ final class CreateHub {
     void renderGameModelWorkflow() {
         JSONObject cycle = a.analyse.activeWorkflow();
         if (cycle == null) return;
-        a.body.addView(PremiumUi.sectionHead(a, a.getString(R.string.create_hub_coaching_cycle)));
+        a.body.addView(CreateStudiosUi.roomHead(a, a.getString(R.string.create_hub_coaching_cycle)));
         LinearLayout cycleCopy = a.column(a);
         cycleCopy.addView(CreateStudiosUi.label(a, a.getString(R.string.create_hub_model_link), TrequoTheme.TEXT_MUTED));
         TextView cycleProblem = wholeWords(a.text(cycle.optString("problem"), TrequoTheme.TEXT_HEADING, TrequoTheme.TEXT, true));

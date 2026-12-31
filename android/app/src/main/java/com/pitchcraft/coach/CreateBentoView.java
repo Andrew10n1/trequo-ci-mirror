@@ -826,6 +826,58 @@ final class CreateBentoView {
         return detailKind(label);
     }
 
+    /** Pure: room-head work from the room's own title
+     *  (iteration 25) -- the fifteen room heads were the last
+     *  bare text genre in Create: a shared section head over
+     *  rooms whose every plaque, choice and control already
+     *  hangs its work, and the numbered heads spent gold on
+     *  numerals alone. Each room now hangs the work its title
+     *  names, EN+DE; order matters (reference-and-week before
+     *  teaching week, session design before the session, drills
+     *  for this plan before the plan room). Unknown titles fall
+     *  back to controlKind, never a generic tile. */
+    static String roomKind(String title) {
+        String t = title == null ? ""
+                : title.toLowerCase(java.util.Locale.ROOT);
+        if (t.contains("reference") || t.contains("referenz"))
+            return "library";
+        if (t.contains("set-piece") || t.contains("set piece")
+                || t.contains("standardsituationen"))
+            return "nearpost";
+        if (t.contains("teaching week")
+                || t.contains("trainingswoche"))
+            return "weekload";
+        if (t.contains("session design")
+                || t.contains("einheitenentwurf"))
+            return "notebook";
+        if (t.contains("the session") || t.contains("die einheit"))
+            return "session";
+        if (t.contains("just create")
+                || t.contains("einfach erstellen"))
+            return "drillnew";
+        if (t.contains("to the pitch")
+                || t.contains("auf den platz"))
+            return "matchday";
+        if (t.contains("coaching cycle")
+                || t.contains("trainerzyklus"))
+            return "modelstudio";
+        if (t.contains("drills for") || t.contains("\u00fcbungen"))
+            return "library";
+        if (t.contains("saved") || t.contains("gespeicherte"))
+            return "notebook";
+        if (t.contains("chapter ladder")
+                || t.contains("kapiteltreppe"))
+            return "guided";
+        if (t.contains("predict") || t.contains("vorhersagen"))
+            return "scanning";
+        if (t.contains("feedback")
+                || t.contains("r\u00fcckmeldung"))
+            return "coach";
+        if (t.contains("plan") || t.contains("problem"))
+            return "problem";
+        return controlKind(title);
+    }
+
     /** One catalogue work at the family size, tagged and
      *  decorative -- the single factory every Create room
      *  hangs from, so no room invents its own size/genre. */

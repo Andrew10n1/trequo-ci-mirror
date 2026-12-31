@@ -166,6 +166,15 @@ final class ProfileDeepExhibit {
     static final int PLAQUE_EDIT_MIN_DP = 56;
     /** Bare fields left family-wide: zero, by construction. */
     static final int BARE_EDIT_FIELDS = 0;
+    /** Quiet door glyph base: arrow/chevron/fold (profile26). */
+    static final int QUIET_GLYPH_SP = 20;
+    /** Goal remove glyph base, its own 48dp stop. */
+    static final int REMOVE_GLYPH_SP = 16;
+    /** Fixed glyphs left in the held Notebook room only:
+     *  its plaque-action arrow + fold glyph, untouched
+     *  while a held content patch owns that file; the
+     *  next Profile lane takes them with glyphSp. */
+    static final int HELD_NOTEBOOK_FIXED_GLYPHS = 2;
 
     /** Two-digit plate numeral, never truncated or re-used. */
     static String plateNumeral(int plate) {
@@ -242,7 +251,18 @@ final class ProfileDeepExhibit {
      *  or spoken name, while ProfileHub rooms took the
      *  plaque edit in Profile16. Every field in the
      *  family now stands under its stepped serif label;
-     *  no bare field remains. */
+     *  no bare field remains.
+     *  Profile26: the quiet glyph was the last fixed
+     *  size on every door -- a 20sp arrow/chevron/fold
+     *  beside a door title stepped to 16sp at XL, so
+     *  the pointer outranked the door it points from
+     *  and stole width from whole DE door names at
+     *  320. Every disjoint door glyph now steps with
+     *  its title (20 -> 16, effective still grows,
+     *  never over the title); the goal remove glyph
+     *  steps 16 -> 13 inside its 48dp stop. Notebook's
+     *  two glyphs stay fixed only while that file is
+     *  held by a content patch (named, not hidden). */
     static int doorTitleSp(int baseSp, int widthDp,
             float fontScale) {
         if (baseSp >= SUB_PLATE_TITLE_SP) {
@@ -250,6 +270,18 @@ final class ProfileDeepExhibit {
         }
         return ProfileExhibitGeometry.steppedCap(
                 baseSp, fontScale);
+    }
+
+    /** Quiet glyph size (profile26): steps with the door
+     *  title it stands beside, 1.0x unchanged. Pure. */
+    static int glyphSp(float fontScale) {
+        return doorTitleSp(QUIET_GLYPH_SP, 0, fontScale);
+    }
+
+    /** Remove glyph size (profile26): same step, inside
+     *  its own 48dp touch stop. Pure. */
+    static int removeGlyphSp(float fontScale) {
+        return doorTitleSp(REMOVE_GLYPH_SP, 0, fontScale);
     }
 
     /** EN/DE pair picker for Profile-owned copy. Pure. */

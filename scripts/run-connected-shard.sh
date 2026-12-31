@@ -225,6 +225,43 @@ dump_flip_evidence() {
 }
 
 wait_booted 120 || recover_device || { echo "emulator not booted before shard ${shard} and recovery failed"; timeout -k 5 20 adb -s "$SERIAL" devices || true; tail -50 /tmp/emulator.log 2>/dev/null; exit 1; }
+# TalkBack pre-enable (redfix83): trains 79-83 mirror shard1
+# Enabled={{TalkBackService}} yet Bound/Binding/Crashed={} for
+# the full in-instrumentation 30s (train83 componentState
+# before=0 after=1 apiEnable=ok, provisioned 1/1/1, settings
+# correct, AMSLOG none) -- enabling from inside the
+# instrumentation, after UiAutomation has connected, never
+# binds. Enable and wait for the Bound section BEFORE the
+# connected run starts, so AMS binds TalkBack before
+# UiAutomation exists; the instrumentation re-acquires
+# UiAutomation with FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES
+# and checks 16/17 still assert real focus (no soft-fail: if
+# pre-enable does not bind, that is logged exactly and the
+# walk still fails service-off). Mirror template must run the
+# same pre-enable before its gradle connected invocation.
+preenable_talkback() {
+  local tb="com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService"
+  timeout -k 5 10 adb -s "$SERIAL" shell pm list packages com.google.android.marvin.talkback 2>/dev/null | grep -q talkback || {
+    echo "AUDIT-TALKBACK-PREENABLE absent package=com.google.android.marvin.talkback shard=${shard}"; return 0; }
+  timeout -k 5 10 adb -s "$SERIAL" shell settings put global device_provisioned 1 >/dev/null 2>&1 || true
+  timeout -k 5 10 adb -s "$SERIAL" shell settings put secure user_setup_complete 1 >/dev/null 2>&1 || true
+  timeout -k 5 10 adb -s "$SERIAL" shell pm enable --user 0 com.google.android.marvin.talkback >/dev/null 2>&1 || true
+  timeout -k 5 10 adb -s "$SERIAL" shell cmd package install-existing --user 0 com.google.android.marvin.talkback >/dev/null 2>&1 || true
+  timeout -k 5 10 adb -s "$SERIAL" shell pm unsuspend --user 0 com.google.android.marvin.talkback >/dev/null 2>&1 || true
+  timeout -k 5 10 adb -s "$SERIAL" shell settings put secure enabled_accessibility_services "$tb" >/dev/null 2>&1 || true
+  timeout -k 5 10 adb -s "$SERIAL" shell settings put secure accessibility_enabled 1 >/dev/null 2>&1 || true
+  local i bound=false
+  for i in $(seq 1 30); do
+    if timeout -k 5 10 adb -s "$SERIAL" shell dumpsys accessibility 2>/dev/null | awk '/Bound services:/{b=1;next} /Binding services:|Crashed services:|Enabled services:/{b=0} b && /TalkBackService/{f=1} END{exit !f}'; then
+      bound=true; break
+    fi
+    sleep 1
+  done
+  echo "AUDIT-TALKBACK-PREENABLE bound=${bound} shard=${shard}"
+  timeout -k 5 10 adb -s "$SERIAL" shell dumpsys accessibility 2>/dev/null | grep -iE "talkback|ui automation|enabled services|bound services|binding services|crashed" || true
+  true
+}
+preenable_talkback
 run_shard
 code=$?
 dump_flip_evidence
@@ -255,6 +292,7 @@ if [ "$(remaining)" -lt 240 ]; then
   exit "$code"
 fi
 echo "device back; rerunning shard ${shard} once (full shard, assertions unchanged)"
+preenable_talkback
 run_shard
 code=$?
 dump_flip_evidence

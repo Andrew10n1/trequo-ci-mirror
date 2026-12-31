@@ -81,6 +81,35 @@ public class LearnCatalogueGermanStringsTest {
             R.string.learn_catalogue_idea_label,
             R.string.learn_catalogue_sources_label,
             R.string.learn_catalogue_practice_task,
+            // German residual3: Coaching Feed chrome, no-arg entries.
+            R.string.learn_catalogue_feed_back,
+            R.string.learn_catalogue_feed_title,
+            R.string.learn_catalogue_feed_refreshing,
+            R.string.learn_catalogue_feed_refresh_icon,
+            R.string.learn_catalogue_feed_loading_title,
+            R.string.learn_catalogue_feed_loading_body,
+            R.string.learn_catalogue_feed_offline_title,
+            R.string.learn_catalogue_feed_empty_title,
+            R.string.learn_catalogue_feed_offline_body,
+            R.string.learn_catalogue_feed_empty_body,
+            R.string.learn_catalogue_feed_refresh,
+            R.string.learn_catalogue_feed_ranked_kicker,
+            R.string.learn_catalogue_feed_read_badge,
+            R.string.learn_catalogue_feed_saved_badge,
+            R.string.learn_catalogue_feed_quick_read,
+            R.string.learn_catalogue_feed_saved_remove,
+            R.string.learn_catalogue_feed_save_reading_room,
+            R.string.learn_catalogue_feed_fewer_cd,
+            R.string.learn_catalogue_feed_refresh_failed,
+            R.string.learn_catalogue_feed_no_connection,
+            R.string.learn_catalogue_feed_showing_cached_suffix,
+            R.string.learn_catalogue_feed_retry,
+            R.string.learn_catalogue_feed_hubs_title,
+            R.string.learn_catalogue_feed_hub_fifa_sub,
+            R.string.learn_catalogue_feed_hub_dfb_sub,
+            R.string.learn_catalogue_feed_hub_uefa_sub,
+            R.string.learn_catalogue_feed_hub_fa_sub,
+            R.string.learn_catalogue_feed_hub_official,
     };
 
     @Test public void catalogueStringsResolveInBothLanguages() {
@@ -199,5 +228,29 @@ public class LearnCatalogueGermanStringsTest {
         assertEquals("schlie\u00dfe zuerst 03 Scanning ab",
                 de.getString(R.string.learn_catalogue_locked_hint_numbered,
                         "03", "Scanning"));
+        // German residual3 formatted feed chrome, EN shape pinned
+        // byte-identical to the old hardcoded literals, DE resolved.
+        assertEquals("Coaching Feed",
+                en.getString(R.string.learn_catalogue_feed_title));
+        assertEquals("Coaching-Feed",
+                de.getString(R.string.learn_catalogue_feed_title));
+        assertEquals("6 stories \u00b7 recency, coaching relevance, your current work",
+                en.getString(R.string.learn_catalogue_feed_ranked_sub, 6));
+        assertTrue(de.getString(R.string.learn_catalogue_feed_ranked_sub, 6)
+                .startsWith("Geschichten: 6"));
+        assertEquals("Show 4 more stories",
+                en.getString(R.string.learn_catalogue_feed_more_cd, 4));
+        assertEquals("Weitere Geschichten anzeigen: 4",
+                de.getString(R.string.learn_catalogue_feed_more_cd, 4));
+        assertEquals("Showing saved articles from 09:41 \u2014 checking for new stories\u2026",
+                en.getString(R.string.learn_catalogue_feed_status_saved_checking,
+                        en.getString(R.string.lint_a_learn_articles_from, "09:41")));
+        assertTrue(de.getString(R.string.learn_catalogue_feed_status_saved,
+                de.getString(R.string.lint_a_learn_articles_from, "09:41"))
+                .startsWith("Gespeicherte Artikel werden angezeigt vom 09:41"));
+        assertEquals("Last updated 09:41.",
+                en.getString(R.string.learn_catalogue_feed_status_last_updated, "09:41"));
+        assertEquals("Zuletzt aktualisiert: 09:41.",
+                de.getString(R.string.learn_catalogue_feed_status_last_updated, "09:41"));
     }
 }

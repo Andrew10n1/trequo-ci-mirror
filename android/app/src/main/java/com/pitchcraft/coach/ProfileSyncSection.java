@@ -124,7 +124,8 @@ final class ProfileSyncSection {
             words.addView(cap);
         }
         row.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView go = TrequoUi.text(a, "\u2192", 20,
+        TextView go = TrequoUi.text(a, "\u2192",
+                ProfileDeepExhibit.glyphSp(fontScale()),
                 ProfileHubArt.labelInk(), true);
         go.setPadding(PremiumUi.dp(a, 12), 0, 0, 0);
         go.setImportantForAccessibility(
@@ -181,7 +182,8 @@ final class ProfileSyncSection {
         words.addView(state);
         door.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
         final TextView glyph = TrequoUi.text(a,
-                ProfileDeepExhibit.foldGlyph(false), 20,
+                ProfileDeepExhibit.foldGlyph(false),
+                ProfileDeepExhibit.glyphSp(fontScale()),
                 ProfileHubArt.labelInk(), true);
         glyph.setPadding(PremiumUi.dp(a, 12), 0, 0, 0);
         glyph.setImportantForAccessibility(

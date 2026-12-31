@@ -933,4 +933,96 @@ public class HomeExhibitRedesignTest {
         assertEquals(15, HomeExhibit.ROOM_COUNT);
         assertEquals(0, HomeExhibit.PLAQUE_RADIUS_DP);
     }
+
+    @Test public void redesign26NoUnnamedDoorNoNullPins() {
+        // Spoken builders never say null, never invent.
+        assertEquals("", HomeExhibit.cleanWords(null));
+        assertEquals("Pressing",
+                HomeExhibit.heroPlaqueCd(null, " Pressing "));
+        assertEquals("Start",
+                HomeExhibit.heroPlaqueCd("Start", null));
+        assertEquals("", HomeExhibit.disclosureLabel(
+                " ", false, false));
+        assertEquals("", HomeExhibit.disclosureCd(
+                null, true, true));
+        assertEquals("", HomeExhibit.clubPosition(
+                false, 0, 0));
+        assertEquals("", HomeExhibit.noteGrounding(
+                false, null));
+        assertEquals("", HomeExhibit.noteQuestion(
+                true, " "));
+        assertFalse(HomeExhibit.noteCd(false, null,
+                "S", null, true).contains("null"));
+        assertEquals("", HomeExhibit.ledgerCd(null,
+                java.util.Arrays.asList(null, " ")));
+        assertEquals("Axes.",
+                HomeExhibit.ledgerCd("Axes", null));
+        // Issue numbers only where proven, clamped.
+        assertFalse(HomeExhibit.issueMeta(false, 0,
+                null, 0, 9, 0).contains("0"));
+        assertTrue(HomeExhibit.issueMeta(true, 3,
+                "1. Jan.", 20, 9, 4).contains(
+                        "4 von 4 Teilen"));
+        assertFalse(HomeExhibit.issueDetail(false,
+                "lesson", 0, false).contains("0 min"));
+        assertFalse(HomeExhibit.issuePartCd(false, 9,
+                0, null, false).contains("null"));
+        assertEquals("", HomeExhibit.issueResume(
+                false, null, 1, 3));
+        assertEquals("", HomeExhibit.issueFocus(
+                true, " "));
+        // Evidence clamped to its total; no total, silent.
+        assertEquals("", HomeExhibit.evidenceLine(
+                false, 2, 0));
+        assertTrue(HomeExhibit.evidenceLine(false, 9, 4)
+                .contains("4 of 4"));
+        assertFalse(HomeExhibit.insightCd(true, null,
+                0, 0).contains("null"));
+        assertEquals("TREQUO INTELLIGENCE",
+                HomeExhibit.insightLabel(false, null));
+        assertEquals(HomeExhibit.decisionLine(false, 0, 0),
+                HomeExhibit.decisionLine(false, -2, -1));
+        assertEquals("", HomeExhibit.loadLabel(
+                false, null, true));
+        assertEquals("", HomeExhibit.followLabel(
+                false, 0, null, false));
+        assertEquals("", HomeExhibit.followCd(
+                true, " ", true));
+        assertEquals("", HomeExhibit.entryDetail(
+                null, null));
+        // Orbit doors/headline: untitled is no door,
+        // headline never void.
+        assertEquals("", MockHome.orbitLabel(null, true));
+        assertEquals("", MockHome.orbitLabel(" ", false));
+        assertEquals(MockHome.INITIAL_HEADLINE,
+                MockHome.orbitHeadline(null, false));
+        assertEquals(MockHome.INITIAL_HEADLINE,
+                MockHome.orbitHeadline("Pressing", true, null));
+        // 411 / 320 / XL / 320-DE: ceiling + DE whole.
+        int[] widths = {411, 320, 411, 320};
+        float[] scales = {1f, 1f, 1.3f, 1.3f};
+        for (int i = 0; i < widths.length; i++) {
+            boolean de = i == 3;
+            String headline = de ? "Sieh das Spiel."
+                    : "See the game.";
+            String plaque = HomeExhibit
+                    .heroAbsencePlaque(de, 0);
+            String caption = HomeExhibit.heroCaption(
+                    "", headline, plaque, de,
+                    widths[i], scales[i]);
+            assertTrue(HomeExhibit.aboveFoldWords(
+                    headline, caption, plaque) <= 25);
+            assertTrue(HomeExhibit.plaqueReserveLines(
+                    plaque, widths[i], scales[i]) >= 1);
+            assertTrue(HomeExhibit.headlineFitSp(
+                    headline, widths[i], scales[i], 52f)
+                    >= 24f);
+            assertTrue(HomeExhibit.PLAQUE_MIN_DP >= 48);
+            assertTrue(HomeExhibit.HERO_PLAQUE_MIN_DP >= 48);
+        }
+        assertFalse(HomeExhibit.disclosureLabel(
+                "Belege", true, false).contains("-"));
+        assertEquals(15, HomeExhibit.ROOM_COUNT);
+        assertEquals(0, HomeExhibit.PLAQUE_RADIUS_DP);
+    }
 }

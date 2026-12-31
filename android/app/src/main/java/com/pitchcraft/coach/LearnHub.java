@@ -1581,29 +1581,45 @@ final class LearnHub {
     /** Offline pre-flight: unknown connectivity counts as online, the attempt reports the real failure. */
     private boolean feedOnline() { return ActivityStage.online(a); }
 
+    /** The honest line under the feed title, from feed.updated, in the
+        view language. "" only when there is no cached list and no
+        timestamp at all (the empty state speaks instead). */
+    private String feedStatusText(JSONArray items, long updated, boolean stale, boolean refreshing) {
+        String from = updated > 0 ? a.getString(R.string.lint_a_learn_articles_from,
+                CoachingFeed.formatUpdated(updated)) : "";
+        if (items.length() == 0) return updated > 0 ? a.getString(
+                R.string.learn_catalogue_feed_status_last_updated,
+                CoachingFeed.formatUpdated(updated)) : "";
+        if (refreshing && stale) return a.getString(
+                R.string.learn_catalogue_feed_status_saved_checking, from);
+        if (stale) return a.getString(R.string.learn_catalogue_feed_status_saved, from);
+        return a.getString(R.string.learn_catalogue_feed_status_updated,
+                CoachingFeed.formatUpdated(updated));
+    }
+
     void renderFeed(boolean refresh) {
         a.body.removeAllViews();
-        a.addButtonExplicit("← Learn", false, () -> a.showPageBack("learn"));
-        a.addTitle("Coaching Feed");
+        a.addButtonExplicit(a.getString(R.string.learn_catalogue_feed_back), false, () -> a.showPageBack("learn"));
+        a.addTitle(a.getString(R.string.learn_catalogue_feed_title));
         JSONArray items = CoachingFeed.cached(a.store);
         long updated = CoachingFeed.updatedMs(a.store);
         boolean stale = CoachingFeed.isStale(updated, System.currentTimeMillis());
         boolean offline = !feedOnline();
         boolean doRefresh = (refresh || stale) && !offline;
-        if (items.length() > 0 || doRefresh) a.addButtonExplicit(doRefresh ? "Refreshing…" : "↻  Refresh feeds", false, () -> renderFeed(true));
+        if (items.length() > 0 || doRefresh) a.addButtonExplicit(doRefresh ? a.getString(R.string.learn_catalogue_feed_refreshing) : a.getString(R.string.learn_catalogue_feed_refresh_icon), false, () -> renderFeed(true));
         LinearLayout feedStatus = new LinearLayout(a);
         feedStatus.setOrientation(LinearLayout.VERTICAL);
         a.body.addView(feedStatus);
-        String status = LearnHubText.feedStatusText(items, updated, stale, doRefresh);
+        String status = feedStatusText(items, updated, stale, doRefresh);
         final TextView statusLine = status.isEmpty() ? null : a.text(status, TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false);
         if (statusLine != null) feedStatus.addView(statusLine);
         if (items.length() == 0) {
             feedStatus.addView(doRefresh
-                    ? TrequoUi.stateCard(a, "loading", "Loading coaching stories", "Checking the feeds now.", null, null)
-                    : TrequoUi.stateCard(a, "empty", offline ? "You are offline" : "No cached articles yet",
-                            offline ? "Saved stories will appear here once you refresh while online."
-                                    : "Refresh while online to load coaching stories.",
-                            "Refresh feeds", () -> renderFeed(true)));
+                    ? TrequoUi.stateCard(a, "loading", a.getString(R.string.learn_catalogue_feed_loading_title), a.getString(R.string.learn_catalogue_feed_loading_body), null, null)
+                    : TrequoUi.stateCard(a, "empty", offline ? a.getString(R.string.learn_catalogue_feed_offline_title) : a.getString(R.string.learn_catalogue_feed_empty_title),
+                            offline ? a.getString(R.string.learn_catalogue_feed_offline_body)
+                                    : a.getString(R.string.learn_catalogue_feed_empty_body),
+                            a.getString(R.string.learn_catalogue_feed_refresh), () -> renderFeed(true)));
         }
 
         /* Lane 7 (12 Dec 2026): curation + Article Study Mission. Ordering is mechanical
@@ -1627,9 +1643,8 @@ final class LearnHub {
                     new FeedCuration.Context(weakAxis, activeTrack),
                     System.currentTimeMillis());
             LinearLayout rankedHead = a.column(a);
-            rankedHead.addView(PremiumUi.kicker(a, "RANKED FOR YOU"));
-            TextView rankedSub = TrequoUi.text(a, ranked.size()
-                    + " stories · recency, coaching relevance, your current work",
+            rankedHead.addView(PremiumUi.kicker(a, a.getString(R.string.learn_catalogue_feed_ranked_kicker)));
+            TextView rankedSub = TrequoUi.text(a, a.getString(R.string.learn_catalogue_feed_ranked_sub, ranked.size()),
                     PremiumUi.BODY_SP, TrequoTheme.TEXT_SECONDARY, false);
             rankedSub.setPadding(0, 0, 0, PremiumUi.dp(a, 6));
             rankedHead.addView(rankedSub);
@@ -1645,13 +1660,13 @@ final class LearnHub {
                 int before = a.body.getChildCount();
                 boolean read = ArticleMission.hasState(kv, item.link, "read");
                 boolean saved = ArticleMission.hasState(kv, item.link, "saved");
-                String badge = (read ? "✓ read · " : "") + (saved ? "★ saved · " : "");
+                String badge = (read ? a.getString(R.string.learn_catalogue_feed_read_badge) : "") + (saved ? a.getString(R.string.learn_catalogue_feed_saved_badge) : "");
                 a.addCardButton(("cvv".equals(item.sourceId) ? "▶ " : "") + item.title,
                         badge + item.reason
                                 + (item.tags.isEmpty() ? "" : "  ·  " + LearnHubLessonText.joinTags(item.tags)),
                         () -> startMission(item));
-                if (!item.summary.isEmpty()) a.addDisclosure(a.body, "Quick read", a.profile.clip(item.summary, 300));
-                a.addButtonExplicit(saved ? "★ Saved — tap to remove" : "☆ Save for the reading room", false, () -> {
+                if (!item.summary.isEmpty()) a.addDisclosure(a.body, a.getString(R.string.learn_catalogue_feed_quick_read), a.profile.clip(item.summary, 300));
+                a.addButtonExplicit(saved ? a.getString(R.string.learn_catalogue_feed_saved_remove) : a.getString(R.string.learn_catalogue_feed_save_reading_room), false, () -> {
                     ArticleMission.setState(kv, item.link, "saved", !saved);
                     renderFeed(false);
                 });
@@ -1672,7 +1687,7 @@ final class LearnHub {
                 feedRuleParams.topMargin = PremiumUi.dp(a, 8);
                 feedRuleParams.bottomMargin = PremiumUi.dp(a, 8);
                 a.body.addView(feedRule, feedRuleParams);
-                TextView more = TrequoUi.text(a, "▸ Show " + restCount + " more stories",
+                TextView more = TrequoUi.text(a, a.getResources().getQuantityString(R.plurals.lint_a_learn_more_stories, restCount, restCount),
                         TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_MUTED, true);
                 more.setMinimumHeight(PremiumUi.dp(a, 48));
                 more.setGravity(Gravity.CENTER);
@@ -1681,12 +1696,12 @@ final class LearnHub {
                 more.setClickable(true);
                 TrequoA11y.buttonRole(more);
                 more.setFocusable(true);
-                more.setContentDescription("Show " + restCount + " more stories");
+                more.setContentDescription(a.getString(R.string.learn_catalogue_feed_more_cd, restCount));
                 more.setOnClickListener(v -> {
                     boolean show = restFinal.getVisibility() != View.VISIBLE;
                     restFinal.setVisibility(show ? View.VISIBLE : View.GONE);
                     more.setText(show ? a.getString(R.string.lint_a_learn_fewer_stories) : a.getResources().getQuantityString(R.plurals.lint_a_learn_more_stories, restCount, restCount));
-                    more.setContentDescription(show ? "Show fewer stories" : "Show " + restCount + " more stories");
+                    more.setContentDescription(show ? a.getString(R.string.learn_catalogue_feed_fewer_cd) : a.getString(R.string.learn_catalogue_feed_more_cd, restCount));
                 });
                 a.body.addView(more, new LinearLayout.LayoutParams(-1, -2));
                 a.body.addView(rest, new LinearLayout.LayoutParams(-1, -2));
@@ -1703,20 +1718,20 @@ final class LearnHub {
                         if ("feed".equals(a.page)) {
                             if (statusLine != null) statusLine.setText(a.getString(R.string.lint_a_learn_articles_saved, updated > 0 ? a.getString(R.string.lint_a_learn_articles_from, CoachingFeed.formatUpdated(updated)) : ""));
                             while (feedStatus.getChildCount() > (statusLine == null ? 0 : 1)) feedStatus.removeViewAt(statusLine == null ? 0 : 1);
-                            feedStatus.addView(TrequoUi.stateCard(a, "error", "Refresh failed",
-                                    (e.getMessage() == null ? "No connection." : e.getMessage())
-                                            + (items.length() == 0 ? "" : " Showing your cached articles."),
-                                    "Retry", () -> renderFeed(true)));
+                            feedStatus.addView(TrequoUi.stateCard(a, "error", a.getString(R.string.learn_catalogue_feed_refresh_failed),
+                                    (e.getMessage() == null ? a.getString(R.string.learn_catalogue_feed_no_connection) : e.getMessage())
+                                            + (items.length() == 0 ? "" : a.getString(R.string.learn_catalogue_feed_showing_cached_suffix)),
+                                    a.getString(R.string.learn_catalogue_feed_retry), () -> renderFeed(true)));
                         }
                     });
                 }
             });
         }
-        a.addSectionTitle("Official coaching hubs");
-        a.addCardButton("FIFA Training Centre", "Official coaching education", () -> ArticleWebActivity.open(a, "https://training-centre.fifa.com/", null, "Official hub", ""));
-        a.addCardButton("DFB Training", "German FA coaching resources", () -> ArticleWebActivity.open(a, "https://training.dfb.de/", null, "Official hub", ""));
-        a.addCardButton("UEFA Coaching", "UEFA coaching and development", () -> ArticleWebActivity.open(a, "https://www.uefa.com/inside-uefa/football-development/coaches/", null, "Official hub", ""));
-        a.addCardButton("The FA Learning", "England FA coaching education", () -> ArticleWebActivity.open(a, "https://learning.thefa.com/", null, "Official hub", ""));
+        a.addSectionTitle(a.getString(R.string.learn_catalogue_feed_hubs_title));
+        a.addCardButton("FIFA Training Centre", a.getString(R.string.learn_catalogue_feed_hub_fifa_sub), () -> ArticleWebActivity.open(a, "https://training-centre.fifa.com/", null, a.getString(R.string.learn_catalogue_feed_hub_official), ""));
+        a.addCardButton("DFB Training", a.getString(R.string.learn_catalogue_feed_hub_dfb_sub), () -> ArticleWebActivity.open(a, "https://training.dfb.de/", null, a.getString(R.string.learn_catalogue_feed_hub_official), ""));
+        a.addCardButton("UEFA Coaching", a.getString(R.string.learn_catalogue_feed_hub_uefa_sub), () -> ArticleWebActivity.open(a, "https://www.uefa.com/inside-uefa/football-development/coaches/", null, a.getString(R.string.learn_catalogue_feed_hub_official), ""));
+        a.addCardButton("The FA Learning", a.getString(R.string.learn_catalogue_feed_hub_fa_sub), () -> ArticleWebActivity.open(a, "https://learning.thefa.com/", null, a.getString(R.string.learn_catalogue_feed_hub_official), ""));
     }
 
 

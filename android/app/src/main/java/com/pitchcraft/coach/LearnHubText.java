@@ -96,16 +96,6 @@ final class LearnHubText {
         return null;
     }
 
-    /** The honest line under the feed title, from feed.updated. "" only when there is
-        no cached list and no timestamp at all (the empty state speaks instead). */
-    static String feedStatusText(JSONArray items, long updated, boolean stale, boolean refreshing) {
-        String from = updated > 0 ? " from " + CoachingFeed.formatUpdated(updated) : "";
-        if (items.length() == 0) return updated > 0 ? "Last updated " + CoachingFeed.formatUpdated(updated) + "." : "";
-        if (refreshing && stale) return "Showing saved articles" + from + " — checking for new stories…";
-        if (stale) return "Showing saved articles" + from + ".";
-        return "Updated " + CoachingFeed.formatUpdated(updated) + ".";
-    }
-
     /**
      * What a learner may see: a plain source citation when the content was read from a book page ("Source: title · page"),
      * and nothing else. Review or process status (authored, registry, not stated) is internal and never shown. Learner text carries no process labels.

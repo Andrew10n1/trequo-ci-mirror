@@ -127,7 +127,8 @@ final class ProfileHubArt {
             words.addView(detail);
             row.addView(words,
                     new LinearLayout.LayoutParams(0, -2, 1f));
-            TextView arrow = TrequoUi.text(c, "\u203A", 20,
+            TextView arrow = TrequoUi.text(c, "\u203A",
+                    ProfileDeepExhibit.glyphSp(scale),
                     labelInk(), true);
             arrow.setPadding(PremiumUi.dp(c, 12), 0, 0, 0);
             arrow.setImportantForAccessibility(

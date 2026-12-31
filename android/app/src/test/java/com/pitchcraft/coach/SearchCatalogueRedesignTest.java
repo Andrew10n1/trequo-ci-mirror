@@ -9,6 +9,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.List;
@@ -3109,6 +3110,227 @@ public class SearchCatalogueRedesignTest {
         ShadowLooper.idleMainLooper();
         EditText field = (EditText) a.body.findViewWithTag("search-field");
         assertFalse(field.getText().toString().trim().isEmpty());
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+    }
+
+    /** Search room-lands-in-view redesign (search24): focus
+        landed (search23) but the sighted wall never scrolled,
+        so prove/verdict/concept/return hung off-viewport over
+        void. Pins the pure scroll grammar. */
+    @Test public void roomInViewRules() {
+        assertEquals(GlobalSearchScreen.SCROLL_STAY,
+                GlobalSearchScreen.scrollFor(
+                        GlobalSearchScreen.ACTION_TYPING));
+        assertEquals(GlobalSearchScreen.SCROLL_STAY,
+                GlobalSearchScreen.scrollFor(
+                        GlobalSearchScreen.ACTION_THRESHOLD));
+        assertEquals(GlobalSearchScreen.SCROLL_WALL,
+                GlobalSearchScreen.scrollFor(
+                        GlobalSearchScreen.ACTION_CONCEPT));
+        assertEquals(GlobalSearchScreen.SCROLL_WALL,
+                GlobalSearchScreen.scrollFor(
+                        GlobalSearchScreen.ACTION_RETURN));
+        assertEquals(GlobalSearchScreen.SCROLL_WALL,
+                GlobalSearchScreen.scrollFor(
+                        GlobalSearchScreen.ACTION_ROOM));
+        assertEquals(GlobalSearchScreen.SCROLL_WALL,
+                GlobalSearchScreen.scrollFor(
+                        GlobalSearchScreen.ACTION_SUBMIT));
+        assertEquals(GlobalSearchScreen.SCROLL_TOP,
+                GlobalSearchScreen.scrollFor(
+                        GlobalSearchScreen.ACTION_CLEAR));
+        assertEquals(GlobalSearchScreen.SCROLL_TOP,
+                GlobalSearchScreen.scrollFor(
+                        GlobalSearchScreen.ACTION_ENTRY));
+        assertEquals(GlobalSearchScreen.SCROLL_EXHIBIT,
+                GlobalSearchScreen.scrollFor(
+                        GlobalSearchScreen.ACTION_VERDICT));
+        assertEquals(GlobalSearchScreen.SCROLL_STAY,
+                GlobalSearchScreen.scrollFor(99));
+        assertEquals(492, GlobalSearchScreen.wallScrollY(500, 8));
+        assertEquals(0, GlobalSearchScreen.wallScrollY(4, 8));
+        assertEquals(0, GlobalSearchScreen.wallScrollY(0, 8));
+        // Verdict already whole: stay. Below fold: smallest
+        // move. Taller than room: frame top less air.
+        assertEquals(100, GlobalSearchScreen.exhibitScrollY(
+                600, 800, 900, 100, 8));
+        assertEquals(300, GlobalSearchScreen.exhibitScrollY(
+                900, 1200, 900, 0, 8));
+        assertEquals(892, GlobalSearchScreen.exhibitScrollY(
+                900, 2000, 900, 0, 8));
+        assertEquals(56, GlobalSearchScreen.GOLD_RULE_DP);
+    }
+
+    private static ScrollView scrollOf(MainActivity a) {
+        View v = a.body;
+        while (v != null && !(v instanceof ScrollView)) {
+            v = v.getParent() instanceof View
+                    ? (View) v.getParent() : null;
+        }
+        return (ScrollView) v;
+    }
+
+    private static void layoutWall(MainActivity a) {
+        ScrollView scroll = scrollOf(a);
+        assertNotNull("wall hangs in a ScrollView", scroll);
+        int w = a.getResources().getDisplayMetrics().widthPixels;
+        int h = a.getResources().getDisplayMetrics().heightPixels;
+        scroll.measure(View.MeasureSpec.makeMeasureSpec(
+                        w, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(
+                        h, View.MeasureSpec.EXACTLY));
+        scroll.layout(0, 0, w, h);
+    }
+
+    private static int wallLandingY(MainActivity a) {
+        View results = a.body.findViewWithTag("search-results");
+        int y = 0;
+        View v = results;
+        while (v != null && !(v.getParent() instanceof ScrollView)) {
+            y += v.getTop();
+            v = v.getParent() instanceof View
+                    ? (View) v.getParent() : null;
+        }
+        if (v != null) y += v.getTop();
+        float density = a.getResources().getDisplayMetrics().density;
+        return Math.max(0, y - Math.round(
+                GlobalSearchScreen.SCROLL_AIR_DP * density));
+    }
+
+    /** Render assertions (411): a deep concept tap lands the
+        wall head in view, typing never moves the wall, prove
+        lands its room, the verdict frame is revealed whole,
+        back-to-results lands the wall head, gold once. */
+    @Test public void roomInViewRenders411() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        layoutWall(a);
+        ScrollView scroll = scrollOf(a);
+        int landing = wallLandingY(a);
+        assertTrue("wall head below cover", landing > 0);
+        scroll.scrollTo(0, landing + 400);
+        View concept = a.body.findViewWithTag("search-concept-row");
+        assertNotNull(concept);
+        concept.performClick();
+        ShadowLooper.idleMainLooper();
+        assertEquals("concept lands wall head in view",
+                landing, scroll.getScrollY());
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        int beforeTyping = scroll.getScrollY();
+        field.setText("pressing");
+        ShadowLooper.idleMainLooper();
+        assertEquals("typing never moves the wall",
+                beforeTyping, scroll.getScrollY());
+        layoutWall(a);
+        scroll.scrollTo(0, wallLandingY(a) + 400);
+        for (View prove : tagged(a, "search-action-prove")) {
+            prove.performClick();
+            if (a.body.findViewWithTag("search-prove-frame") != null) break;
+            ShadowLooper.idleMainLooper();
+        }
+        assertNotNull("prove question renders",
+                a.body.findViewWithTag("search-prove-question"));
+        assertEquals("prove lands its room in view",
+                wallLandingY(a), scroll.getScrollY());
+        List<View> options = tagged(a, "search-prove-option");
+        assertFalse(options.isEmpty());
+        options.get(0).performClick();
+        ShadowLooper.idleMainLooper();
+        View verdictFrame = a.body.findViewWithTag("search-verdict-frame");
+        assertNotNull(verdictFrame);
+        layoutWall(a);
+        ShadowLooper.idleMainLooper();
+        int verdictTop = 0;
+        View v = verdictFrame;
+        while (v != null && !(v.getParent() instanceof ScrollView)) {
+            verdictTop += v.getTop();
+            v = v.getParent() instanceof View
+                    ? (View) v.getParent() : null;
+        }
+        if (v != null) verdictTop += v.getTop();
+        float density = a.getResources().getDisplayMetrics().density;
+        assertEquals("verdict revealed by smallest move",
+                GlobalSearchScreen.exhibitScrollY(verdictTop,
+                        verdictTop + verdictFrame.getHeight(),
+                        scroll.getHeight(), wallLandingY(a),
+                        Math.round(GlobalSearchScreen.SCROLL_AIR_DP
+                                * density)),
+                scroll.getScrollY());
+        assertTrue("verdict frame whole in viewport",
+                verdictTop + verdictFrame.getHeight()
+                        - scroll.getScrollY() <= scroll.getHeight());
+        View back = a.body.findViewWithTag("search-back-results");
+        assertNotNull(back);
+        back.performClick();
+        ShadowLooper.idleMainLooper();
+        assertEquals("return lands wall head in view",
+                wallLandingY(a), scroll.getScrollY());
+        layoutWall(a);
+        scroll.scrollTo(0, wallLandingY(a) + 400);
+        View clear = a.body.findViewWithTag("search-clear");
+        assertNotNull(clear);
+        clear.performClick();
+        ShadowLooper.idleMainLooper();
+        assertEquals("clear lands cover top", 0, scroll.getScrollY());
+        assertTrue("clear empties writing line",
+                field.getText().toString().trim().isEmpty());
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (320dp/XL): concept lands the wall
+        head in the narrow tall-type room, gold once. */
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void roomInViewRenders320Xl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        layoutWall(a);
+        ScrollView scroll = scrollOf(a);
+        scroll.scrollTo(0, wallLandingY(a) + 400);
+        View concept = a.body.findViewWithTag("search-concept-row");
+        assertNotNull(concept);
+        concept.performClick();
+        ShadowLooper.idleMainLooper();
+        assertEquals("320XL concept lands wall head",
+                wallLandingY(a), scroll.getScrollY());
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (DE 320dp): German headline whole,
+        concept lands the wall head, gold once, never silent
+        English. */
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void roomInViewRendersDe320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        for (int i = 0; i < 100
+                && tagged(a, "search-concept-row").size() < 3; i++) {
+            ShadowLooper.idleMainLooper();
+            Thread.sleep(100);
+        }
+        assertTrue("DE 320 concept index settled",
+                tagged(a, "search-concept-row").size() >= 3);
+        TextView headline = (TextView) a.body
+                .findViewWithTag("search-headline");
+        assertEquals("Finde es. Beweise es.",
+                headline.getText().toString());
+        layoutWall(a);
+        ScrollView scroll = scrollOf(a);
+        scroll.scrollTo(0, wallLandingY(a) + 400);
+        a.body.findViewWithTag("search-concept-row").performClick();
+        ShadowLooper.idleMainLooper();
+        assertEquals("DE 320 concept lands wall head",
+                wallLandingY(a), scroll.getScrollY());
         assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
         AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
     }

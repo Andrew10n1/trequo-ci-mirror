@@ -479,13 +479,35 @@ public class TrequoVideoInstrumentation extends Instrumentation {
     // 880ms settle and read as a jump cut. Bitmaps are held in
     // the sink and written by captureSeq once sampling is done;
     // file names and the diff contract are unchanged.
-    private int[] sampleFrame(String name,
-            java.util.List<Bitmap> sink, java.util.List<String> names) {
-        Bitmap bmp = getUiAutomation().takeScreenshot();
-        if (bmp == null) infra("motion capture screenshot null " + name);
-        sink.add(bmp);
-        names.add(name);
-        return samplePixels(bmp);
+    // Presentation-poll sampling (redfix83): train83
+    // exhibit-reveal PRESENT waitMs=1044, actualMs=
+    // [0,86,326,504,1200], firstMid=10.67 midLast=0.0. Each
+    // poll/full sample cost ~240ms (full-screen getPixels),
+    // so presented-detection lagged the real first frame and
+    // the nominal 160ms mid frame landed at 326ms, after the
+    // settle had visually finished -- capture cost measured,
+    // not pacing. Poll on a 1/16 scaled bitmap (same luminance
+    // mean, same 0.5 presented threshold); final frames keep
+    // the exact step-16 grid below, sampled after the
+    // sequence so sampling never slips the schedule.
+    private int[] samplePixelsScaled(Bitmap bmp) {
+        int w = Math.max(1, bmp.getWidth() / 16);
+        int h = Math.max(1, bmp.getHeight() / 16);
+        Bitmap small = Bitmap.createScaledBitmap(bmp, w, h, false);
+        try {
+            int[] all = new int[w * h];
+            small.getPixels(all, 0, w, 0, 0, w, h);
+            int[] px = new int[all.length];
+            for (int i = 0; i < all.length; i++) {
+                int c = all[i];
+                px[i] = (android.graphics.Color.red(c) * 3
+                        + android.graphics.Color.green(c) * 6
+                        + android.graphics.Color.blue(c)) / 10;
+            }
+            return px;
+        } finally {
+            if (small != bmp) small.recycle();
+        }
     }
 
     private int[] samplePixels(Bitmap bmp) {
@@ -561,7 +583,7 @@ public class TrequoVideoInstrumentation extends Instrumentation {
             // 80/160/400/1200 schedule. Floors unchanged; if the
             // frame never changes the assert still fails frozen.
             Bitmap preBmp = getUiAutomation().takeScreenshot();
-            int[] pre = preBmp == null ? null : samplePixels(preBmp);
+            int[] pre = preBmp == null ? null : samplePixelsScaled(preBmp);
             if (preBmp != null) preBmp.recycle();
             long trigAt = SystemClock.uptimeMillis();
             trigger.run();
@@ -569,11 +591,10 @@ public class TrequoVideoInstrumentation extends Instrumentation {
             while (true) {
                 Bitmap bmp = getUiAutomation().takeScreenshot();
                 if (bmp == null) infra("motion capture screenshot null " + seq);
-                int[] px = samplePixels(bmp);
+                int[] px = samplePixelsScaled(bmp);
                 boolean presented = pre == null || px.length != pre.length
                         || frameDiff(pre, px) > 0.5;
                 if (presented || SystemClock.uptimeMillis() >= presentDeadline) {
-                    frames[0] = px;
                     sink.add(bmp);
                     names.add("motion-" + seq + "-0ms");
                     logFlip("AUDIT-MOTION-PRESENT seq=" + seq
@@ -591,9 +612,17 @@ public class TrequoVideoInstrumentation extends Instrumentation {
                 if (wait > 0) SystemClock.sleep(wait);
                 if (actual.length() > 0) actual.append(',');
                 actual.append(SystemClock.uptimeMillis() - start);
-                frames[i] = sampleFrame("motion-" + seq + "-" + at[i] + "ms",
-                        sink, names);
+                // Screenshot only inside the schedule (redfix83):
+                // sampling deferred below so the 160ms mid frame
+                // is captured at 160ms, not after ~240ms of
+                // full-screen getPixels for the previous frame.
+                Bitmap bmp = getUiAutomation().takeScreenshot();
+                if (bmp == null) infra("motion capture screenshot null " + seq);
+                sink.add(bmp);
+                names.add("motion-" + seq + "-" + at[i] + "ms");
             }
+            for (int i = 0; i < sink.size() && i < frames.length; i++)
+                frames[i] = samplePixels(sink.get(i));
         } finally {
             // Evidence PNGs after sampling, never between frames.
             writeFrames(sink, names);
@@ -993,6 +1022,41 @@ public class TrequoVideoInstrumentation extends Instrumentation {
 
     private boolean ensureTalkBack() {
         if (accessibilityServiceEnabled()) return true;
+        // UiAutomation flags re-acquire (redfix83): train83
+        // mirror 52932606591 shard1 componentState before=0
+        // after=1 apiEnable=ok (component was never disabled;
+        // redfix82 hypothesis dead), provisioned 1/1/1,
+        // settings correct, Enabled={{TalkBackService}} yet
+        // Bound/Binding/Crashed={} for 30s in both checks,
+        // AMSLOG none. Remaining in-process gate is
+        // UiAutomation suppression: onCreate acquires with
+        // FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES, but if
+        // any earlier connection (runner/UTP) created the
+        // instance with flags=0, AMS suppresses TalkBack
+        // exactly like this. getUiAutomation(flags) changes
+        // flags on an existing instance; re-acquire here and
+        // log the live flags so the next run names the state
+        // either way. Pre-enable before instrumentation
+        // (run-connected-shard.sh AUDIT-TALKBACK-PREENABLE)
+        // is the other half: AMS binds TalkBack before
+        // UiAutomation ever connects.
+        try {
+            android.app.UiAutomation ua = getUiAutomation(
+                    android.app.UiAutomation
+                            .FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES);
+            // getFlags() is hidden API (absent from android.jar);
+            // reflection only, failure logged, never fatal.
+            String flags = ua == null ? "null" : "reacquired";
+            if (ua != null) {
+                try {
+                    flags = String.valueOf(ua.getClass()
+                            .getMethod("getFlags").invoke(ua));
+                } catch (Throwable ignored) { }
+            }
+            logFlip("AUDIT-TALKBACK-ENABLE uiAutomationFlags=" + flags);
+        } catch (Throwable t) {
+            logFlip("AUDIT-TALKBACK-ENABLE uiAutomationFlags=failed:" + t);
+        }
         if (!shell("pm list packages com.google.android.marvin.talkback")
                 .contains("com.google.android.marvin.talkback")) {
             logFlip("AUDIT-TALKBACK-ENABLE absent"
@@ -1101,13 +1165,19 @@ public class TrequoVideoInstrumentation extends Instrumentation {
         // not bind (disabled component, suppression, user
         // state) under AccessibilityManagerService; capture
         // its recent lines instead of guessing next train.
-        String amsLog = shell("logcat -d -t 300"
-                + " AccessibilityManagerService:I *:S");
+        // Wider log capture (redfix83): the tag-filtered
+        // AMSLOG came back none in train83 while AMS never
+        // attempted a bind; capture the unfiltered tail and
+        // keep accessibility/TalkBack/suppression lines from
+        // any tag, so a refusal under another tag is named.
+        String amsLog = shell("logcat -d -t 2000");
         StringBuilder amsKeep = new StringBuilder();
         for (String line : amsLog.split("\n")) {
             String t = line.trim();
-            if (t.toLowerCase(java.util.Locale.ROOT).contains("talkback")
-                    || t.contains("bind") || t.contains("suppress")
+            String low = t.toLowerCase(java.util.Locale.ROOT);
+            if (low.contains("talkback") || low.contains("marvin")
+                    || t.contains("AccessibilityManagerService")
+                    || low.contains("suppress")
                     || t.contains("UiAutomation")) {
                 if (amsKeep.length() > 0) amsKeep.append(" | ");
                 amsKeep.append(t);

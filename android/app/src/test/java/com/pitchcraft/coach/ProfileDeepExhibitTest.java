@@ -627,4 +627,31 @@ public class ProfileDeepExhibitTest {
         assertEquals(0, ProfileDeepExhibit.BARE_EDIT_FIELDS);
         assertEquals(0, ProfileDeepExhibit.GOLD_BELOW_FIRST_ROOM);
     }
+
+    @Test public void profile26QuietGlyphStepsWithDoor() {
+        // The pointer never outranks its door: glyph 20sp
+        // at 1.0x, stepped 16 at XL/320 and at 2.0x clamp,
+        // effective still grows, never over the stepped
+        // door title or sub-plate; remove glyph 16 -> 13
+        // inside its 48dp stop; held Notebook residue is
+        // named (2), gold still zero.
+        assertEquals(20, ProfileDeepExhibit.QUIET_GLYPH_SP);
+        assertEquals(20, ProfileDeepExhibit.glyphSp(1f));
+        assertEquals(16, ProfileDeepExhibit.glyphSp(1.3f));
+        assertEquals(16, ProfileDeepExhibit.glyphSp(2f));
+        assertTrue(ProfileDeepExhibit.glyphSp(1.3f) * 1.3f
+                > 20f);
+        assertTrue(ProfileDeepExhibit.glyphSp(1.3f)
+                <= ProfileDeepExhibit.doorTitleSp(20, 320, 1.3f));
+        assertTrue(ProfileDeepExhibit.glyphSp(1.3f)
+                < ProfileDeepExhibit.plateTitleSp(320, true, 1.3f));
+        assertEquals(16, ProfileDeepExhibit.REMOVE_GLYPH_SP);
+        assertEquals(16, ProfileDeepExhibit.removeGlyphSp(1f));
+        assertEquals(13, ProfileDeepExhibit.removeGlyphSp(1.3f));
+        assertTrue(ProfileDeepExhibit.removeGlyphSp(1.3f)
+                * 1.3f > 16f);
+        assertEquals(2,
+                ProfileDeepExhibit.HELD_NOTEBOOK_FIXED_GLYPHS);
+        assertEquals(0, ProfileDeepExhibit.GOLD_BELOW_FIRST_ROOM);
+    }
 }

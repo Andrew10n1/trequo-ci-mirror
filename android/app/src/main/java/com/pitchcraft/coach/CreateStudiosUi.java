@@ -775,6 +775,70 @@ final class CreateStudiosUi {
     }
 
     /**
+     * Exhibit room head (whole-family redesign iteration 25):
+     * every room in Create hangs the work its title names --
+     * framed painting at the family size, serif title wrapping
+     * whole beside it, hairline under the head like a gallery
+     * wall label. The numeral, when the sequence is real, is
+     * quiet muted ink above the title: gold is spent once in
+     * the room, never on section numbers (the shared numbered
+     * head spent it on every numeral). Heading semantics and
+     * spoken title unchanged; painting decorative, never a
+     * target, no click. Padding keeps the old head's rhythm
+     * (24 above, 12 below) so rooms do not jump.
+     */
+    static LinearLayout roomHead(Context c, String title) {
+        return roomHead(c, null, title);
+    }
+
+    static LinearLayout roomHead(Context c, String number,
+                                 String title) {
+        LinearLayout head = new LinearLayout(c);
+        head.setOrientation(LinearLayout.VERTICAL);
+        head.setTag("create-room-head");
+        head.setPadding(0, PremiumUi.dp(c, 24), 0,
+                PremiumUi.dp(c, 12));
+        LinearLayout row = row(c);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        CreateBentoView.CataloguePainting painting =
+                controlWork(c, "create-room-work",
+                        CreateBentoView.roomKind(title), true);
+        LinearLayout.LayoutParams paintLp =
+                (LinearLayout.LayoutParams)
+                        painting.getLayoutParams();
+        paintLp.setMarginEnd(PremiumUi.dp(c, 16));
+        row.addView(painting, paintLp);
+        LinearLayout copy = new LinearLayout(c);
+        copy.setOrientation(LinearLayout.VERTICAL);
+        if (number != null && !number.isEmpty()) {
+            TextView n = label(c, number,
+                    TrequoTheme.TEXT_MUTED);
+            n.setImportantForAccessibility(
+                    View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            copy.addView(n);
+        }
+        TextView t = TrequoA11y.heading(TrequoUi.text(c, title,
+                PremiumUi.TITLE_SP, TrequoTheme.TEXT, true));
+        t.setTypeface(EditorialUi.display(c));
+        t.setSingleLine(false);
+        t.setEllipsize(null);
+        t.setHyphenationFrequency(
+                android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+        copy.addView(t);
+        row.addView(copy, new LinearLayout.LayoutParams(0, -2, 1f));
+        head.addView(row);
+        View rule = new View(c);
+        rule.setBackgroundColor(PremiumUi.HAIRLINE);
+        rule.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams ruleLp = new LinearLayout.LayoutParams(
+                -1, Math.max(1, PremiumUi.dp(c, 1)));
+        ruleLp.topMargin = PremiumUi.dp(c, 12);
+        head.addView(rule, ruleLp);
+        return head;
+    }
+
+    /**
      * Plaque action row (whole-family redesign iteration 7):
      * the icon tile (glyph over one word, cells in a sideways
      * row) was the last cockpit genre in Create -- four tiles
