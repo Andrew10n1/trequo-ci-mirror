@@ -1566,7 +1566,7 @@ public class BoardExhibitRedesignTest {
         android.app.Dialog dialog =
                 org.robolectric.shadows.ShadowDialog
                         .getLatestDialog();
-        HubSmokeSupport.nonNull("clear dialog", dialog);
+        org.junit.Assert.assertNotNull("clear dialog", dialog);
         java.util.List<View> sheet = new java.util.ArrayList<>();
         collect(dialog.getWindow().getDecorView(), sheet);
         boolean named = false;
