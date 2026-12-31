@@ -264,6 +264,23 @@ final class PitchCraftStore {
         for (String key : skipped) {
             android.util.Log.w("TrequoStore", "Skipped non-scalar backup value for '" + key + "'; kept the local value.");
         }
+        // Restore is an overwrite of every local key it wipes or
+        // replaces (data-loss hole closed 2026-12-31): a corrupt
+        // local value the backup does not carry must be quarantined
+        // before the wipe, exactly as put() guards a single key.
+        for (Map.Entry<String, ?> entry : before.entrySet()) {
+            if (entry.getValue() instanceof String
+                    && isCorruptJson((String) entry.getValue())
+                    && !skipped.contains(entry.getKey())) {
+                if (!quarantine(entry.getKey(),
+                        (String) entry.getValue())) {
+                    throw new JSONException("Restore refused: "
+                            + "corrupt local value for '"
+                            + entry.getKey()
+                            + "' could not be quarantined first.");
+                }
+            }
+        }
         SharedPreferences.Editor editor = preferences.edit();
         for (String key : before.keySet()) {
             boolean excluded = complete ? isNeverBackedUp(key) : isExcludedFromBackup(key);
@@ -304,6 +321,20 @@ final class PitchCraftStore {
             if (value instanceof Number || value instanceof Boolean || value instanceof String) {
                 valid.put(key, value);
             } else skipped.add(key);
+        }
+        // Same restore-overwrite quarantine for the player file.
+        for (Map.Entry<String, ?> entry : before.entrySet()) {
+            if (entry.getValue() instanceof String
+                    && isCorruptJson((String) entry.getValue())
+                    && !skipped.contains(entry.getKey())) {
+                if (!quarantineIn(playerPrefs, entry.getKey(),
+                        (String) entry.getValue())) {
+                    throw new JSONException("Restore refused: "
+                            + "corrupt player value for '"
+                            + entry.getKey()
+                            + "' could not be quarantined first.");
+                }
+            }
         }
         SharedPreferences.Editor editor = playerPrefs.edit();
         for (String key : before.keySet()) {

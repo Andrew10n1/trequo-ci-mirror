@@ -72,4 +72,40 @@ public class DataLossFixTest {
         assertTrue(c.getSharedPreferences("pitchcraft_playerdev", Context.MODE_PRIVATE)
                 .getString("data.v1", "").contains("Ben"));
     }
+
+    @Test public void restoreQuarantinesCorruptLocalValuesBeforeWipe()
+            throws Exception {
+        Context c = RuntimeEnvironment.getApplication();
+        PitchCraftStore store = store();
+        store.put("notebook.entries", "[{\"text\":\"only copy\"");
+        c.getSharedPreferences("pitchcraft_playerdev", Context.MODE_PRIVATE)
+                .edit().putString("data.v1", "{\"players\":[{\"alias\":\"Ben\"")
+                .commit();
+        JSONObject complete = new JSONObject()
+                .put("app", "Trequo").put("version", 1)
+                .put("complete", true)
+                .put("data", new JSONObject().put("other", "x"))
+                .put("playerData", new JSONObject());
+        store.restore(complete);
+        boolean mainKept = false;
+        for (String key : store.keys()) {
+            if (key.startsWith("backup.corrupt.notebook.entries.")
+                    && store.get(key, "").contains("only copy")) {
+                mainKept = true;
+            }
+        }
+        assertTrue("restore wipe must quarantine corrupt main value",
+                mainKept);
+        boolean playerKept = false;
+        for (java.util.Map.Entry<String, ?> e : c
+                .getSharedPreferences("pitchcraft_playerdev",
+                        Context.MODE_PRIVATE).getAll().entrySet()) {
+            if (e.getKey().startsWith("backup.corrupt.data.v1.")
+                    && String.valueOf(e.getValue()).contains("Ben")) {
+                playerKept = true;
+            }
+        }
+        assertTrue("restore wipe must quarantine corrupt player value",
+                playerKept);
+    }
 }
