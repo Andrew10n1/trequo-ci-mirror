@@ -7,6 +7,7 @@ import static org.junit.Assert.assertTrue;
 
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -3331,6 +3332,144 @@ public class SearchCatalogueRedesignTest {
         ShadowLooper.idleMainLooper();
         assertEquals("DE 320 concept lands wall head",
                 wallLandingY(a), scroll.getScrollY());
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+    }
+
+    @Test public void keyboardLeavesRoomRules() {
+        assertEquals(GlobalSearchScreen.KEYBOARD_KEEP,
+                GlobalSearchScreen.keyboardFor(
+                        GlobalSearchScreen.ACTION_TYPING));
+        assertEquals(GlobalSearchScreen.KEYBOARD_KEEP,
+                GlobalSearchScreen.keyboardFor(
+                        GlobalSearchScreen.ACTION_CONCEPT));
+        assertEquals(GlobalSearchScreen.KEYBOARD_KEEP,
+                GlobalSearchScreen.keyboardFor(
+                        GlobalSearchScreen.ACTION_CLEAR));
+        assertEquals(GlobalSearchScreen.KEYBOARD_KEEP,
+                GlobalSearchScreen.keyboardFor(
+                        GlobalSearchScreen.ACTION_THRESHOLD));
+        assertEquals(GlobalSearchScreen.KEYBOARD_DISMISS,
+                GlobalSearchScreen.keyboardFor(
+                        GlobalSearchScreen.ACTION_ENTRY));
+        assertEquals(GlobalSearchScreen.KEYBOARD_DISMISS,
+                GlobalSearchScreen.keyboardFor(
+                        GlobalSearchScreen.ACTION_RETURN));
+        assertEquals(GlobalSearchScreen.KEYBOARD_DISMISS,
+                GlobalSearchScreen.keyboardFor(
+                        GlobalSearchScreen.ACTION_ROOM));
+        assertEquals(GlobalSearchScreen.KEYBOARD_DISMISS,
+                GlobalSearchScreen.keyboardFor(
+                        GlobalSearchScreen.ACTION_VERDICT));
+        assertEquals(GlobalSearchScreen.KEYBOARD_DISMISS,
+                GlobalSearchScreen.keyboardFor(
+                        GlobalSearchScreen.ACTION_SUBMIT));
+        assertEquals(GlobalSearchScreen.KEYBOARD_KEEP,
+                GlobalSearchScreen.keyboardFor(99));
+        assertEquals(56, GlobalSearchScreen.GOLD_RULE_DP);
+    }
+
+    /** Render assertions (411): entry and a concept touch never
+        force the writing line, typing keeps it, submit and prove
+        release it before their room lands, verdict and return
+        keep it released, gold once. */
+    @Test public void keyboardLeavesRoomRenders411() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        assertNotNull(field);
+        assertFalse("entry never forces writing line", field.isFocused());
+        View concept = a.body.findViewWithTag("search-concept-row");
+        assertNotNull(concept);
+        concept.performClick();
+        ShadowLooper.idleMainLooper();
+        assertFalse("concept touch never forces keyboard",
+                field.isFocused());
+        field.requestFocus();
+        field.setText("pressing");
+        ShadowLooper.idleMainLooper();
+        assertTrue("typing keeps writing line", field.isFocused());
+        field.onEditorAction(EditorInfo.IME_ACTION_SEARCH);
+        ShadowLooper.idleMainLooper();
+        assertFalse("submit releases writing line", field.isFocused());
+        layoutWall(a);
+        field.requestFocus();
+        for (View prove : tagged(a, "search-action-prove")) {
+            prove.performClick();
+            if (a.body.findViewWithTag("search-prove-frame") != null) break;
+            ShadowLooper.idleMainLooper();
+        }
+        assertNotNull("prove question renders",
+                a.body.findViewWithTag("search-prove-question"));
+        assertFalse("prove releases writing line", field.isFocused());
+        List<View> options = tagged(a, "search-prove-option");
+        assertFalse(options.isEmpty());
+        options.get(0).performClick();
+        ShadowLooper.idleMainLooper();
+        assertNotNull("verdict renders",
+                a.body.findViewWithTag("search-verdict-frame"));
+        assertFalse("verdict keeps writing line released",
+                field.isFocused());
+        View back = a.body.findViewWithTag("search-back-results");
+        assertNotNull(back);
+        back.performClick();
+        ShadowLooper.idleMainLooper();
+        assertFalse("return keeps writing line released",
+                field.isFocused());
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (320dp/XL): concept touch never forces
+        the keyboard in the narrow tall-type room, gold once. */
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void keyboardLeavesRoomRenders320Xl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        assertFalse("320XL entry never forces writing line",
+                field.isFocused());
+        a.body.findViewWithTag("search-concept-row").performClick();
+        ShadowLooper.idleMainLooper();
+        assertFalse("320XL concept never forces keyboard",
+                field.isFocused());
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (DE 320dp): German headline whole,
+        concept touch never forces the keyboard, gold once,
+        never silent English. */
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void keyboardLeavesRoomRendersDe320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        for (int i = 0; i < 100
+                && tagged(a, "search-concept-row").size() < 3; i++) {
+            ShadowLooper.idleMainLooper();
+            Thread.sleep(100);
+        }
+        assertTrue("DE 320 concept index settled",
+                tagged(a, "search-concept-row").size() >= 3);
+        TextView headline = (TextView) a.body
+                .findViewWithTag("search-headline");
+        assertEquals("Finde es. Beweise es.",
+                headline.getText().toString());
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        assertFalse("DE entry never forces writing line",
+                field.isFocused());
+        a.body.findViewWithTag("search-concept-row").performClick();
+        ShadowLooper.idleMainLooper();
+        assertFalse("DE concept never forces keyboard",
+                field.isFocused());
         assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
         AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
     }

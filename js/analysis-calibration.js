@@ -137,15 +137,28 @@ const AnalysisCalibration = {
      to zero width at k=0 or k=n and under-covers badly at the small n this
      app usually has (one match, one player, one set-piece routine).
      Returns rate/lo/hi as proportions in [0,1]; nulls when n=0. */
+  /* Counts are usable only as integers 0 <= k <= n. Anything else
+     (k > n, negative, fractional, non-finite) is a data error: stated
+     as unknown, never floored/clamped into a rate. */
+  _usableCounts(k, n) {
+    return Number.isInteger(k) && Number.isInteger(n) && n >= 0 && k >= 0 && k <= n;
+  },
+
   wilson(k, n, opts) {
     const level = this._level(opts);
-    const kk = this._isNum(k) ? Math.max(0, Math.floor(k)) : 0;
-    const nn = this._isNum(n) ? Math.max(0, Math.floor(n)) : 0;
+    const usable = this._usableCounts(k, n);
+    const kk = usable ? k : null;
+    const nn = usable ? n : null;
     const base = {
-      kind: "rate", k: Math.min(kk, nn), n: nn, level,
+      kind: "rate", k: kk, n: nn, level,
       method: `Wilson score interval (${level}%)`,
       assumption: "Events treated as independent trials with a common underlying rate; clustering (same match, same opponent, game state) makes the true uncertainty wider.",
     };
+    if (!usable) {
+      return { ...base, valid: false, rate: null, lo: null, hi: null,
+        reliability: this.reliability({ n: 0 }),
+        reason: `Counts unusable (${k} of ${n}) — share unknown, never clamped to 0% or 100%.` };
+    }
     if (!nn) {
       return { ...base, valid: false, rate: null, lo: null, hi: null,
         reliability: this.reliability({ n: 0 }),
@@ -156,8 +169,8 @@ const AnalysisCalibration = {
     const denom = 1 + (z * z) / nn;
     const centre = (p + (z * z) / (2 * nn)) / denom;
     const half = (z * Math.sqrt((p * (1 - p)) / nn + (z * z) / (4 * nn * nn))) / denom;
-    const coverage = opts && this._isNum(opts.coverage) ? opts.coverage : null;
-    const missingness = opts && this._isNum(opts.missingness) ? opts.missingness : null;
+    const coverage = opts && opts.coverage !== undefined ? opts.coverage : null;
+    const missingness = opts && opts.missingness !== undefined ? opts.missingness : null;
     return {
       ...base, valid: true, rate: p,
       lo: this._clamp(centre - half, 0, 1),
@@ -185,12 +198,26 @@ const AnalysisCalibration = {
       : hasPrior
         ? `caller-supplied prior ${(priorRate * 100).toFixed(0)}% (strength ${priorStrength})`
         : "weak symmetric prior 50% (strength 10) — a smoothing assumption, not a football base rate";
-    const nn = this._isNum(n) ? Math.max(0, n) : 0;
-    const kk = this._isNum(k) ? Math.min(Math.max(0, k), nn || Math.max(0, k)) : 0;
+    const priorSupplied = o.priorRate !== undefined && o.priorRate !== null;
+    const strengthSupplied = o.priorStrength !== undefined && o.priorStrength !== null;
+    if (!this._usableCounts(k, n) || (priorSupplied && !hasPrior)
+        || (strengthSupplied && !(this._isNum(o.priorStrength) && o.priorStrength > 0))) {
+      return {
+        kind: "shrunk-rate", valid: false, k: null, n: null,
+        rawRate: null, shrunkRate: null, priorRate: null, priorStrength: null,
+        priorLabel, weightOnData: null,
+        method: "Beta-prior shrinkage not computed",
+        assumption: "The prior is an assumption, not data.",
+        reliability: this.reliability({ n: 0 }),
+        reason: `Counts or prior unusable (${k} of ${n}) — rate unknown, never clamped.`,
+      };
+    }
+    const nn = n;
+    const kk = k;
     const rawRate = nn ? kk / nn : null;
     const shrunk = (kk + priorRate * priorStrength) / (nn + priorStrength);
     return {
-      kind: "shrunk-rate", k: kk, n: nn, rawRate, shrunkRate: shrunk,
+      kind: "shrunk-rate", valid: true, k: kk, n: nn, rawRate, shrunkRate: shrunk,
       priorRate, priorStrength, priorLabel,
       weightOnData: nn / (nn + priorStrength),
       method: `Beta-prior shrinkage toward ${priorLabel}`,
@@ -212,12 +239,25 @@ const AnalysisCalibration = {
       : hasPrior
         ? `caller-supplied prior mean ${priorMean} (strength ${priorStrength})`
         : "no prior supplied — shrunk toward 0, which is only meaningful if 0 is a sensible centre";
-    const nn = this._isNum(n) ? Math.max(0, n) : 0;
-    const mean = this._isNum(sampleMean) ? sampleMean : null;
-    const shrunk = mean === null ? null
-      : (mean * nn + priorMean * priorStrength) / (nn + priorStrength);
+    const strengthSupplied = o.priorStrength !== undefined && o.priorStrength !== null;
+    const priorSupplied = o.priorMean !== undefined && o.priorMean !== null;
+    if (!Number.isInteger(n) || n < 0 || !this._isNum(sampleMean)
+        || (priorSupplied && !hasPrior)
+        || (strengthSupplied && !(this._isNum(o.priorStrength) && o.priorStrength > 0))) {
+      return {
+        kind: "shrunk-mean", valid: false, n: null, sampleMean: null,
+        shrunkMean: null, priorMean: null, priorStrength: null, priorLabel,
+        weightOnData: null, method: "Normal-prior shrinkage not computed",
+        assumption: "The prior is an assumption, not data.",
+        reliability: this.reliability({ n: 0 }),
+        reason: "Mean, count or prior unusable — shrunk mean unknown, never clamped.",
+      };
+    }
+    const nn = n;
+    const mean = sampleMean;
+    const shrunk = (mean * nn + priorMean * priorStrength) / (nn + priorStrength);
     return {
-      kind: "shrunk-mean", n: nn, sampleMean: mean, shrunkMean: shrunk,
+      kind: "shrunk-mean", valid: true, n: nn, sampleMean: mean, shrunkMean: shrunk,
       priorMean, priorStrength, priorLabel,
       weightOnData: nn / (nn + priorStrength),
       method: `Normal-prior shrinkage toward ${priorLabel}`,

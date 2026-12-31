@@ -24,39 +24,60 @@ public class DailySessionTacticsTest {
         s.put(GameModelRules.AREAS[0].key, "one\ntwo\nthree");
     }
 
-    @Test public void thinModelOffersTheModelPage() {
-        String[] slot = DailySessionPlanner.tacticsSlot(store());
-        assertEquals("model", slot[0]);
+    /** Full chain with clear stored evidence: notes, every phase covered, covered run. */
+    private static void writeClearChain(DailySessionTest.SimStore s) {
+        writeModel(s);
+        s.put("notebook.entries", "[{\"text\":\"observed\",\"created\":1}]");
+        StringBuilder raw = new StringBuilder();
+        for (String phase : GameLabEngine.PHASES) {
+            if (raw.length() > 0) raw.append('\n');
+            raw.append(phase).append(";4-3-3;backPass:press;");
+        }
+        s.put("gamelab.model", raw.toString());
+        s.put(GameLabResults.KEY, "[{\"kind\":\"stress\",\"scenarioId\":\"s1\","
+                + "\"status\":\"covered\",\"at\":2000,\"open\":[]}]");
     }
 
-    @Test public void writtenModelNeverTestedOffersTheGameLab() {
+    @Test public void emptyDeviceOffersTheNotebookFirst() {
+        // Chain station 1: an observation before any model writing.
+        String[] slot = DailySessionPlanner.tacticsSlot(store());
+        assertEquals("notebook", slot[0]);
+    }
+
+    @Test public void writtenModelUncoveredPhasesOffersTheModelPage() {
         DailySessionTest.SimStore s = store();
         writeModel(s);
-        assertEquals("gamelab", DailySessionPlanner.tacticsSlot(s)[0]);
+        assertEquals("model", DailySessionPlanner.tacticsSlot(s)[0]);
     }
 
     @Test public void loggedMatchesWithoutBoardOffersTheBoard() {
         DailySessionTest.SimStore s = store();
-        writeModel(s);
-        s.put("gamelab.model", "{\"x\":1}");
+        writeClearChain(s);
         s.put("match.events", "[{\"type\":\"Goal\"}]");
         assertEquals("boardpro", DailySessionPlanner.tacticsSlot(s)[0]);
     }
 
     @Test public void nothingToDoGivesNoSlot() {
         DailySessionTest.SimStore s = store();
-        writeModel(s);
-        s.put("gamelab.model", "{\"x\":1}");
+        writeClearChain(s);
         s.put("model.boardSnapshots", "[{\"name\":\"a\"}]");
         assertNull(DailySessionPlanner.tacticsSlot(s));
     }
 
     @Test public void unreadableMatchLogGivesNoSlotAndNoCrash() {
         DailySessionTest.SimStore s = store();
-        writeModel(s);
-        s.put("gamelab.model", "{\"x\":1}");
+        writeClearChain(s);
         s.put("match.events", "not json");
         assertNull(DailySessionPlanner.tacticsSlot(s));
+    }
+
+    @Test public void openEvidenceOffersRevisionNotTheBoard() {
+        DailySessionTest.SimStore s = store();
+        writeClearChain(s);
+        s.put(GameLabResults.KEY, "[{\"kind\":\"stress\",\"scenarioId\":\"s1\","
+                + "\"status\":\"exposed\",\"at\":2000,\"open\":[\"press\"]}]");
+        s.put("match.events", "[{\"type\":\"Goal\"}]");
+        assertEquals("gamelab", DailySessionPlanner.tacticsSlot(s)[0]);
     }
 
     @Test public void tacticsItemBecomesAPartOnlyForAKnownRoute() {
@@ -66,6 +87,8 @@ public class DailySessionTacticsTest {
         item.estMinutes = 8;
         item.route = "model";
         assertEquals("tactics:model", DailyIssue.partId(item));
+        item.route = "notebook";
+        assertEquals("tactics:notebook", DailyIssue.partId(item));
         item.route = "settings";
         assertEquals("", DailyIssue.partId(item));
     }

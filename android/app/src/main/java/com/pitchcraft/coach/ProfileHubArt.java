@@ -101,8 +101,7 @@ final class ProfileHubArt {
             row.setPadding(0, PremiumUi.dp(c, 12), 0,
                     PremiumUi.dp(c, 12));
             TextView numeral = TrequoUi.text(c,
-                    String.format(Locale.ROOT, "%02d", index + 1),
-                    14, labelInk(), true);
+                    String.format(Locale.ROOT, "%02d", index + 1), ProfileDeepExhibit.captionSp(scale), labelInk(), true);
             numeral.setTypeface(TrequoType.monoMedium(c));
             numeral.setImportantForAccessibility(
                     IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -119,7 +118,7 @@ final class ProfileHubArt {
             title.setImportantForAccessibility(
                     IMPORTANT_FOR_ACCESSIBILITY_NO);
             words.addView(title);
-            TextView detail = EditorialUi.italic(c, line, 14,
+            TextView detail = EditorialUi.italic(c, line, ProfileDeepExhibit.captionSp(scale),
                     TrequoTheme.TEXT_SECONDARY);
             detail.setPadding(0, PremiumUi.dp(c, 4), 0, 0);
             detail.setImportantForAccessibility(
@@ -205,8 +204,7 @@ final class ProfileHubArt {
             row.setPadding(0, PremiumUi.dp(c, 12), 0,
                     PremiumUi.dp(c, 12));
             TextView numeral = TrequoUi.text(c,
-                    String.format(Locale.ROOT, "%02d", index + 1),
-                    14, labelInk(), true);
+                    String.format(Locale.ROOT, "%02d", index + 1), ProfileDeepExhibit.captionSp(scale), labelInk(), true);
             numeral.setTypeface(TrequoType.monoMedium(c));
             numeral.setImportantForAccessibility(
                     IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -224,7 +222,7 @@ final class ProfileHubArt {
                     IMPORTANT_FOR_ACCESSIBILITY_NO);
             words.addView(title);
             if (!line.isEmpty()) {
-                TextView detail = EditorialUi.italic(c, line, 14,
+                TextView detail = EditorialUi.italic(c, line, ProfileDeepExhibit.captionSp(scale),
                         TrequoTheme.TEXT_SECONDARY);
                 detail.setPadding(0, PremiumUi.dp(c, 4), 0, 0);
                 detail.setImportantForAccessibility(

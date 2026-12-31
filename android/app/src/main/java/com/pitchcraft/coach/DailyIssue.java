@@ -41,7 +41,7 @@ final class DailyIssue {
     static final String KIND_DECISION = "decision";
     static final String KIND_TACTICS = "tactics";
     /** Routes a tactics part may open; anything else is refused. */
-    static final java.util.Set<String> TACTICS_ROUTES = new java.util.HashSet<>(java.util.Arrays.asList("model", "gamelab", "boardpro"));
+    static final java.util.Set<String> TACTICS_ROUTES = new java.util.HashSet<>(java.util.Arrays.asList("notebook", "model", "gamelab", "feedback", "boardpro"));
 
     /** One part of today's issue: one plan item, with its done state. */
     static final class Part {

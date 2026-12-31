@@ -31,7 +31,18 @@ class TalkBackWalkP1ProofTest(unittest.TestCase):
                   "enabledComponents","disabledComponents",
                   "AUDIT-TALKBACK-AMSLOG","uiAutomationFlags",
                   "samplePixelsScaled","AUDIT-TALKBACK-PREENABLE",
-                  "via=dumpsys-prebound","label=TalkBack"):
+                  "via=dumpsys-prebound","label=TalkBack",
+                  # Redfix85: no-arg getUiAutomation() is
+                  # getUiAutomation(0) and flipped the
+                  # connection back to suppressing flags at
+                  # every call site incl. shell(), unbinding
+                  # the pre-bound TalkBack before check16 and
+                  # inside the prebound check itself. The
+                  # override is the single chokepoint; the
+                  # probe preserves before any retoggle.
+                  "public android.app.UiAutomation getUiAutomation()",
+                  "preboundProbe","via=am-prebound",
+                  "AUDIT-TALKBACK-PREBOUND where=onStart"):
             self.assertIn(m, src)
         sh = read("scripts/talkback-emulator.sh")
         for m in ("enabled_accessibility_services","com.google.android.marvin.talkback",
@@ -39,7 +50,8 @@ class TalkBackWalkP1ProofTest(unittest.TestCase):
                   "pm enable --user 0","dumpsys accessibility",
                   "user_setup_complete","device_provisioned",
                   "talkback_bound","Bound services",
-                  "enabledComponents","disabledComponents"):
+                  "enabledComponents","disabledComponents",
+                  "label=TalkBack"):
             self.assertIn(m, sh)
         shard = read("scripts/run-connected-shard.sh")
         # Single invocation (redfix84): train84 mirror inlined

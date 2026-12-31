@@ -455,34 +455,37 @@ final class DailySessionPlanner {
         when a single item (a 6-minute decision) is larger than its phase
         share — and the session total stays inside the budget. */
     /**
-     * The one tactics link for today, or null. Order: write the game model if it is thin, then test
-     * it in the game lab if it was never played, then map one moment on the board if matches are logged
-     * and no board snapshot exists. Returns {route, title, why}. Reads stored state only.
+     * The one tactics link for today, or null. The connected chain
+     * (ChainState: notes -> principles -> model -> Game Lab -> feedback)
+     * names the step; the board mapping is only the fallback when the
+     * chain evidence is clear. Returns {route, title, why}. Reads
+     * stored state only.
      */
     static String[] tacticsSlot(KeyValueStore store) {
         if (store == null) return null;
-        GameModelStore model = GameModelStore.peek(store);
-        int lines = 0;
-        for (GameModelRules.Area area : GameModelRules.AREAS) {
-            lines += GameModelRules.lineCount(model.areaText(area.id));
-        }
-        if (lines < 3) {
-            return new String[]{"model", "Write your game model: three principles",
-                    "Your game model has fewer than three principles written."};
-        }
-        if (model.gameLabRaw().trim().isEmpty()) {
-            return new String[]{"gamelab", "Test your model in the game lab",
-                    "Your game model is written but has never been tested in the game lab."};
+        // Connected chain first (t71-content): the daily slot names the
+        // same step GameLab/notebook/model/feedback name, from the same
+        // persisted evidence (ChainState), instead of the old separate
+        // three-state guess. The board mapping stays as the fallback
+        // only when the chain has clear stored evidence and no open
+        // points, so feedback/revision is never displaced by the board.
+        ChainState chain = ChainState.read(store);
+        boolean clearEvidence = chain.step == GameLabLoop.Step.STRESS
+                && chain.evidenceAt > 0 && chain.openFlags == 0
+                && chain.revisionAt <= chain.evidenceAt;
+        if (!clearEvidence) {
+            boolean german = AnalysisConfidence.german();
+            return new String[]{chain.route(), chain.title(german), chain.why(german)};
         }
         try {
             int events = new JSONArray(store.get("match.events", "[]")).length();
-            int snapshots = model.snapshots().length();
+            int snapshots = GameModelStore.peek(store).snapshots().length();
             if (events > 0 && snapshots == 0) {
                 return new String[]{"boardpro", "Map one moment on the Tactical Board",
                         "Matches are logged, but no tactical board snapshot is saved yet."};
             }
         } catch (JSONException ignored) {
-            // Unreadable stored state gives no tactics slot, never a crash.
+            // Unreadable stored state gives no board slot, never a crash.
         }
         return null;
     }

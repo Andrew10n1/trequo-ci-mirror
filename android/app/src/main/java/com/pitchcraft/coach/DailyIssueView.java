@@ -175,6 +175,24 @@ final class DailyIssueView {
             a.body.addView(summary);
         }
 
+        // Connected chain strip (t71-content): where today sits in
+        // notes -> principles -> model -> Game Lab -> feedback, from
+        // persisted evidence; tap opens the step's real surface.
+        if (a.store != null) {
+            final String chainRoute = ChainState.read(
+                    new StoreKeyValue(a.store)).route();
+            TextView chainStrip = ChainStripView.build(a,
+                    new StoreKeyValue(a.store), german,
+                    () -> a.showPage(chainRoute));
+            LinearLayout.LayoutParams chainLp =
+                    new LinearLayout.LayoutParams(-1, -2);
+            chainLp.leftMargin = PremiumUi.dp(a,
+                    HomeExhibit.COPY_COL_DP);
+            chainLp.topMargin = PremiumUi.dp(a,
+                    HomeExhibit.BLOCK_GAP_DP);
+            a.body.addView(chainStrip, chainLp);
+        }
+
         // Yesterday's debrief focus, printed on the front page — the
         // feed-forward: tomorrow's front page carries what yesterday's
         // debrief named. Shown only when a recent debrief set one.

@@ -95,7 +95,7 @@ final class AnalysisConfidence {
         }
 
         boolean defined() {
-            return n > 0;
+            return n > 0 && !Double.isNaN(estimate);
         }
 
         double width() {
@@ -108,9 +108,18 @@ final class AnalysisConfidence {
         return wilson(successes, n, Z_95);
     }
 
+    /** Counts are usable only as 0 <= successes <= n; anything else is a
+     *  data error, stated as unknown, never clamped into a rate. */
+    static boolean usableCounts(int successes, int n) {
+        return n >= 0 && successes >= 0 && successes <= n;
+    }
+
     static Interval wilson(int successes, int n, double z) {
-        if (n <= 0) return new Interval(0, 0, Double.NaN, 0.0, 1.0);
-        int k = Math.max(0, Math.min(n, successes));
+        if (!usableCounts(successes, n)) {
+            return new Interval(successes, n, Double.NaN, 0.0, 1.0);
+        }
+        if (n == 0) return new Interval(0, 0, Double.NaN, 0.0, 1.0);
+        int k = successes;
         double zz = (Double.isNaN(z) || Double.isInfinite(z) || z <= 0) ? Z_95 : z;
         double p = (double) k / n;
         double denom = 1.0 + zz * zz / n;
@@ -132,6 +141,13 @@ final class AnalysisConfidence {
     static String proportionReading(String label, int successes, int n, boolean german) {
         String name = label == null || label.isEmpty()
                 ? AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_SHARE_LABEL) : label;
+        if (!usableCounts(successes, n)) {
+            return german
+                    ? name + ": Zählwerte unverwertbar (" + successes + " von " + n
+                            + ") — Anteil unbekannt, nie auf 0 % oder 100 % geklemmt."
+                    : name + ": counts unusable (" + successes + " of " + n
+                            + ") — share unknown, never clamped to 0% or 100%.";
+        }
         Interval in = wilson(successes, n);
         if (!in.defined()) {
             return AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_PROPORTION_NONE, name);
@@ -146,8 +162,10 @@ final class AnalysisConfidence {
     }
 
     static String percent(double value, boolean german) {
-        if (Double.isNaN(value)) return AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_PERCENT_UNKNOWN);
-        return Math.round(clamp01(value) * 100.0) + "%";
+        if (!Double.isFinite(value) || value < 0.0 || value > 1.0) {
+            return AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_PERCENT_UNKNOWN);
+        }
+        return Math.round(value * 100.0) + "%";
     }
 
     // ------------------------------------------------------------------ xG
@@ -244,28 +262,28 @@ final class AnalysisConfidence {
      * extra cases. NaN when there is neither data nor prior.
      */
     static double shrunkRate(int successes, int n, double priorMean, double priorStrength) {
-        double strength = Math.max(0.0, Double.isNaN(priorStrength) ? 0.0 : priorStrength);
-        int cases = Math.max(0, n);
-        int k = Math.max(0, Math.min(cases, successes));
-        if (cases + strength <= 0.0) return Double.NaN;
-        return (k + clamp01(priorMean) * strength) / (cases + strength);
+        if (!usableCounts(successes, n) || !Double.isFinite(priorMean)
+                || priorMean < 0.0 || priorMean > 1.0
+                || !Double.isFinite(priorStrength) || priorStrength < 0.0) {
+            return Double.NaN;
+        }
+        if (n + priorStrength <= 0.0) return Double.NaN;
+        return (successes + priorMean * priorStrength) / (n + priorStrength);
     }
 
     /** The same pull for a mean (for example xG per shot). */
     static double shrunkMean(double sum, int n, double priorMean, double priorStrength) {
-        double strength = Math.max(0.0, Double.isNaN(priorStrength) ? 0.0 : priorStrength);
-        int cases = Math.max(0, n);
-        if (cases + strength <= 0.0 || Double.isNaN(sum)) return Double.NaN;
-        double prior = Double.isNaN(priorMean) ? 0.0 : priorMean;
-        return (sum + prior * strength) / (cases + strength);
+        if (n < 0 || !Double.isFinite(sum) || !Double.isFinite(priorMean)
+                || !Double.isFinite(priorStrength) || priorStrength < 0.0
+                || n + priorStrength <= 0.0) return Double.NaN;
+        return (sum + priorMean * priorStrength) / (n + priorStrength);
     }
 
     /** How much of a shrunk estimate is data rather than prior: n / (n + strength). */
     static double shrinkageWeight(int n, double priorStrength) {
-        double strength = Math.max(0.0, Double.isNaN(priorStrength) ? 0.0 : priorStrength);
-        int cases = Math.max(0, n);
-        if (cases + strength <= 0.0) return Double.NaN;
-        return cases / (cases + strength);
+        if (n < 0 || !Double.isFinite(priorStrength) || priorStrength < 0.0
+                || n + priorStrength <= 0.0) return Double.NaN;
+        return n / (n + priorStrength);
     }
 
     static String shrinkageReading(String label, int successes, int n,
@@ -282,16 +300,24 @@ final class AnalysisConfidence {
         String prior = priorLabel == null || priorLabel.isEmpty()
                 ? AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_PRIOR_DEFAULT) : priorLabel;
         double shrunk = shrunkRate(successes, n, priorMean, priorStrength);
+        if (!usableCounts(successes, n) || !Double.isFinite(priorMean)
+                || priorMean < 0.0 || priorMean > 1.0
+                || !Double.isFinite(priorStrength) || priorStrength < 0.0) {
+            return german
+                    ? name + ": Zählwerte oder Prior unverwertbar (" + successes
+                            + " von " + n + ") — Rate unbekannt, nie geklemmt."
+                    : name + ": counts or prior unusable (" + successes + " of " + n
+                            + ") — rate unknown, never clamped.";
+        }
         if (Double.isNaN(shrunk)) {
             return AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_SHRINKAGE_NONE, name);
         }
         String raw = n > 0
                 ? AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_SHRINKAGE_RAW,
-                        Math.max(0, Math.min(n, successes)), n,
-                        percent((double) Math.max(0, Math.min(n, successes)) / n, german))
+                        successes, n, percent((double) successes / n, german))
                 : AnalysisConfidenceCopy.copy(german, AnalysisConfidenceCopy.C_SHRINKAGE_NO_CASES);
         return AnalysisConfidenceCopy.fmt(german, AnalysisConfidenceCopy.C_SHRINKAGE, name, raw, prior,
-                percent(priorMean, german), fmt(Math.max(0.0, priorStrength), german),
+                percent(priorMean, german), fmt(priorStrength, german),
                 percent(shrunk, german));
     }
 

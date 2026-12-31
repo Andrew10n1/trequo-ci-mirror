@@ -239,9 +239,11 @@ final class GameLabScreen {
                 GameLabEngine.PHASES.length, openFlags, evidenceAt, revisionAt);
         TextView heading = label(GameLabLoop.heading(german), TrequoTheme.TEXT_HEADING, TEXT, true);
         heading.setTag("gamelab.loop.heading");
+        heading.setContentDescription(ChainState.read(new StoreKeyValue(store)).talkBack(german));
         root.addView(heading);
         TextView steps = label(GameLabLoop.stepLine(step, german), TrequoTheme.TEXT_CAPTION, MUTED, true);
         steps.setTag("gamelab.loop.steps");
+        steps.setImportantForAccessibility(android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         root.addView(steps);
         root.addView(label(GameLabLoop.explain(step, noteCount, principles, covered,
                 GameLabEngine.PHASES.length, openFlags, german),
@@ -291,6 +293,7 @@ final class GameLabScreen {
             render();
         });
         action.setTag("gamelab.loop.action");
+        action.setContentDescription(GameLabLoop.actionLabel(step, german) + ". " + GameLabLoop.next(step, german));
         root.addView(action);
     }
 

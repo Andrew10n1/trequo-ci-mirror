@@ -1025,4 +1025,79 @@ public class HomeExhibitRedesignTest {
         assertEquals(15, HomeExhibit.ROOM_COUNT);
         assertEquals(0, HomeExhibit.PLAQUE_RADIUS_DP);
     }
+
+    @Test public void redesign27CeilingAbsolutePins() {
+        // Headline never a void, never past the ceiling.
+        assertEquals("Today's work",
+                HomeExhibit.heroHeadline(null, false));
+        assertEquals("Die heutige Einheit",
+                HomeExhibit.heroHeadline("  ", true));
+        assertEquals("See the game.",
+                HomeExhibit.heroHeadline(
+                        " See   the game. ", false));
+        String longHeadline = "one two three four five six"
+                + " seven eight nine ten eleven twelve"
+                + " thirteen";
+        assertTrue(HomeExhibit.wordCount(
+                HomeExhibit.heroHeadline(longHeadline, false))
+                <= HomeExhibit.HEADLINE_MAX_WORDS);
+        // Plaque names its state: real work starts even
+        // where minutes are unproven; absence only where
+        // no work is named; blank resource falls back.
+        assertEquals("Start session",
+                HomeExhibit.heroPlaqueLabel(
+                        false, true, 0, ""));
+        assertEquals("Einheit starten",
+                HomeExhibit.heroPlaqueLabel(
+                        true, true, -5, null));
+        assertEquals("Start session \u00B7 20 min",
+                HomeExhibit.heroPlaqueLabel(
+                        false, true, 20, " "));
+        assertEquals("Open session",
+                HomeExhibit.heroPlaqueLabel(
+                        false, false, 0, "Start session"));
+        // Ceiling absolute beside any headline, EN+DE,
+        // at 411/320/XL/320-DE geometries.
+        int[] widths = {411, 320, 411, 320};
+        float[] scales = {1f, 1f, 1.3f, 1.3f};
+        for (int i = 0; i < widths.length; i++) {
+            boolean de = i == 3;
+            String headline = HomeExhibit.heroHeadline(
+                    longHeadline, de);
+            String plaque = HomeExhibit.heroPlaqueWithin(
+                    "a very long resource label with far too"
+                            + " many words to hang above"
+                            + " the dock at all",
+                    headline, de, true);
+            String caption = HomeExhibit.heroCaption(
+                    "Pressing", headline, plaque, de,
+                    widths[i], scales[i]);
+            assertTrue(HomeExhibit.aboveFoldWords(
+                    headline, caption, plaque) <= 25);
+            assertTrue(HomeExhibit.plaqueReserveLines(
+                    plaque, widths[i], scales[i]) >= 1);
+            assertTrue(HomeExhibit.headlineFitSp(
+                    headline, widths[i], scales[i], 52f)
+                    >= 24f);
+            assertTrue(HomeExhibit.heroMotionDp(
+                    HomeExhibit.heroPose(true, false)) > 0);
+            assertTrue(HomeExhibit.heroMotionDp(
+                    HomeExhibit.heroPose(true, true)) > 0);
+            assertTrue(HomeExhibit.heroMotionDp(
+                    HomeExhibit.heroPose(false, false)) > 0);
+        }
+        // Literal null is no words; whitespace collapses.
+        assertEquals("", HomeExhibit.cleanWords("null"));
+        assertEquals("a b",
+                HomeExhibit.cleanWords(" a\n  b "));
+        assertEquals("", HomeExhibit.doorWords(
+                "null", null));
+        assertFalse(HomeExhibit.namedDoor(
+                "null", () -> { }));
+        assertEquals("Pressing-Analyse",
+                MockHome.orbitShortLabel(
+                        "  Pressing-Analyse   heute "));
+        assertEquals(15, HomeExhibit.ROOM_COUNT);
+        assertEquals(0, HomeExhibit.PLAQUE_RADIUS_DP);
+    }
 }

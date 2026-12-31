@@ -73,8 +73,7 @@ final class SavedAnalysesSection {
         int due = store.revisitQueue(System.currentTimeMillis()).size();
         if (due > 0) {
             TextView revisit = EditorialUi.italic(a,
-                    ProfileDeepExhibit.findingRevisitLine(due, german),
-                    14, TrequoTheme.TEXT_SECONDARY);
+                    ProfileDeepExhibit.findingRevisitLine(due, german), ProfileDeepExhibit.captionSp(a.getResources().getConfiguration().fontScale), TrequoTheme.TEXT_SECONDARY);
             revisit.setTag("profile-saved-revisit");
             revisit.setPadding(0, PremiumUi.dp(a, 12), 0, 0);
             a.body.addView(revisit,
@@ -91,8 +90,7 @@ final class SavedAnalysesSection {
         if (saved.size() > shown) {
             TextView more = EditorialUi.italic(a,
                     ProfileDeepExhibit.findingMoreLine(
-                            saved.size() - shown, german),
-                    14, TrequoTheme.TEXT_SECONDARY);
+                            saved.size() - shown, german), ProfileDeepExhibit.captionSp(a.getResources().getConfiguration().fontScale), TrequoTheme.TEXT_SECONDARY);
             more.setTag("profile-saved-more");
             more.setPadding(0, PremiumUi.dp(a, 12), 0, 0);
             a.body.addView(more, new LinearLayout.LayoutParams(-1, -2));
@@ -117,8 +115,7 @@ final class SavedAnalysesSection {
                 ProfileDeepExhibit.plaqueRowDp(scale)));
         row.setPadding(0, PremiumUi.dp(a, 12), 0, PremiumUi.dp(a, 12));
         TextView numeral = TrequoUi.text(a,
-                String.format(Locale.ROOT, "%02d", index + 1),
-                14, ProfileHubArt.labelInk(), true);
+                String.format(Locale.ROOT, "%02d", index + 1), ProfileDeepExhibit.captionSp(a.getResources().getConfiguration().fontScale), ProfileHubArt.labelInk(), true);
         numeral.setTypeface(TrequoType.monoMedium(a));
         numeral.setImportantForAccessibility(
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -137,7 +134,7 @@ final class SavedAnalysesSection {
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         words.addView(title);
         if (!s.note.isEmpty()) {
-            TextView note = EditorialUi.italic(a, s.note, 16,
+            TextView note = EditorialUi.italic(a, s.note, ProfileDeepExhibit.bodySp(a.getResources().getConfiguration().fontScale),
                     TrequoTheme.TEXT);
             note.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
             note.setImportantForAccessibility(
@@ -160,7 +157,7 @@ final class SavedAnalysesSection {
                                 s.nextCheck));
         words.addView(quietLine(a, statusLine));
         for (String line : s.evidenceLines) {
-            TextView evidence = EditorialUi.italic(a, line, 14,
+            TextView evidence = EditorialUi.italic(a, line, ProfileDeepExhibit.captionSp(a.getResources().getConfiguration().fontScale),
                     TrequoTheme.TEXT_SECONDARY);
             evidence.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
             evidence.setImportantForAccessibility(
@@ -201,7 +198,7 @@ final class SavedAnalysesSection {
     /** Italic plaque line, never caption grammar and never
      *  its own TalkBack stop (the row speaks once). */
     private static TextView quietLine(MainActivity a, String text) {
-        TextView line = EditorialUi.italic(a, text, 14,
+        TextView line = EditorialUi.italic(a, text, ProfileDeepExhibit.captionSp(a.getResources().getConfiguration().fontScale),
                 TrequoTheme.TEXT_SECONDARY);
         line.setTag("saved-finding-plaque-line");
         line.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
@@ -267,20 +264,18 @@ final class SavedAnalysesSection {
         content.setOrientation(LinearLayout.VERTICAL);
         content.addView(EditorialUi.italic(a,
                 a.getString(R.string.finding_status_line,
-                        statusLabel(a, s.status)),
-                14, TrequoTheme.TEXT_SECONDARY));
-        TextView note = EditorialUi.italic(a, s.note, 16,
+                        statusLabel(a, s.status)), ProfileDeepExhibit.captionSp(a.getResources().getConfiguration().fontScale), TrequoTheme.TEXT_SECONDARY));
+        TextView note = EditorialUi.italic(a, s.note, ProfileDeepExhibit.bodySp(a.getResources().getConfiguration().fontScale),
                 TrequoTheme.TEXT);
         note.setPadding(0, PremiumUi.dp(a, 8), 0, 0);
         content.addView(note);
         if (!s.nextCheck.isEmpty()) {
             content.addView(EditorialUi.italic(a,
                     a.getString(R.string.finding_next_check,
-                            s.nextCheck),
-                    14, TrequoTheme.TEXT_SECONDARY));
+                            s.nextCheck), ProfileDeepExhibit.captionSp(a.getResources().getConfiguration().fontScale), TrequoTheme.TEXT_SECONDARY));
         }
         for (String line : s.evidenceLines) {
-            TextView evidence = EditorialUi.italic(a, line, 14,
+            TextView evidence = EditorialUi.italic(a, line, ProfileDeepExhibit.captionSp(a.getResources().getConfiguration().fontScale),
                     TrequoTheme.TEXT_SECONDARY);
             evidence.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
             content.addView(evidence);
@@ -291,8 +286,7 @@ final class SavedAnalysesSection {
         TextView prompt = EditorialUi.italic(a,
                 a.getString(settled
                         ? R.string.finding_sheet_prompt_settled
-                        : R.string.finding_sheet_prompt_open),
-                16, TrequoTheme.TEXT);
+                        : R.string.finding_sheet_prompt_open), ProfileDeepExhibit.bodySp(a.getResources().getConfiguration().fontScale), TrequoTheme.TEXT);
         LinearLayout.LayoutParams promptLp =
                 new LinearLayout.LayoutParams(-1, -2);
         promptLp.topMargin = PremiumUi.dp(a, 12);

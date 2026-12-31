@@ -796,7 +796,7 @@ final class CreateHub {
     // no destination tiles in the exhibit room.
 
     void renderSession() {
-        a.body.addView(CreateStudiosUi.door(a, a.getString(R.string.create_door_back), a.getString(R.string.create_door_back_cap), false, "\u2190", () -> a.showPage("create")));
+        a.body.addView(CreateStudiosUi.exhibitDoor(a, a.getString(R.string.create_door_back), a.getString(R.string.create_door_back_cap), false, "\u2190", () -> a.showPage("create")));
         // F-06 solved: session.blocks is the one canonical session.
         // Empty session adopts the latest Designer plan; tagged-chapter
         // edits reconcile back into that plan. Corrupt blocks untouched.
@@ -1155,7 +1155,7 @@ final class CreateHub {
                 detail.addView(CreateStudiosUi.exhibitFieldPlate(a, 2, a.getString(R.string.create_field_focus), focus));
                 LinearLayout.LayoutParams saveLp = new LinearLayout.LayoutParams(-1, -2);
                 saveLp.topMargin = PremiumUi.dp(a, 12);
-                detail.addView(CreateStudiosUi.door(a, a.getString(R.string.create_door_save_chapter), a.getString(R.string.create_door_save_chapter_cap), true, () -> {
+                detail.addView(CreateStudiosUi.exhibitDoor(a, a.getString(R.string.create_door_save_chapter), a.getString(R.string.create_door_save_chapter_cap), true, () -> {
                     int mins;
                     try { mins = Integer.parseInt(duration.getText().toString()); }
                     catch (NumberFormatException e) { a.toast(a.getString(R.string.create_hub_toast_duration)); return; }
@@ -1211,7 +1211,7 @@ final class CreateHub {
             a.body.addView(CreateStudiosUi.exhibitFieldPlate(a, 2, a.getString(R.string.create_field_focus), focus));
             LinearLayout.LayoutParams addLp = new LinearLayout.LayoutParams(-1, -2);
             addLp.topMargin = PremiumUi.dp(a, 12);
-            a.body.addView(CreateStudiosUi.door(a, a.getString(R.string.create_door_add_chapter), a.getString(R.string.create_door_add_chapter_cap), true, () -> {
+            a.body.addView(CreateStudiosUi.exhibitDoor(a, a.getString(R.string.create_door_add_chapter), a.getString(R.string.create_door_add_chapter_cap), true, () -> {
                 int mins;
                 try { mins = Integer.parseInt(duration.getText().toString()); }
                 catch (NumberFormatException e) { a.toast(a.getString(R.string.create_hub_toast_duration)); return; }
@@ -1300,7 +1300,7 @@ final class CreateHub {
         // untagged chapters are never touched, nothing duplicates.
         org.json.JSONObject latestPlan = new SessionDesignStore(a).latestPlan();
         if (latestPlan != null) {
-            a.body.addView(CreateStudiosUi.door(a, a.getString(R.string.coaching_session_designer_sync), "", false, () -> {
+            a.body.addView(CreateStudiosUi.exhibitDoor(a, a.getString(R.string.coaching_session_designer_sync), "", false, () -> {
                 org.json.JSONObject plan = new SessionDesignStore(a).latestPlan();
                 if (plan == null
                         || SessionCanonical.chaptersFromPlan(plan).length() == 0) {
@@ -1328,7 +1328,7 @@ final class CreateHub {
                 int delivered = ev.optInt("delivered", 0);
                 String evalDate = ev.optString("date", "");
                 if (delivered > 0 && !evalDate.isEmpty()) {
-                    a.body.addView(CreateStudiosUi.door(a, a.getString(R.string.coaching_session_djugend_log,
+                    a.body.addView(CreateStudiosUi.exhibitDoor(a, a.getString(R.string.coaching_session_djugend_log,
                             delivered, evalDate), "", false, () -> {
                         MatchWeek weeks = new MatchWeek(new StoreKeyValue(a.store));
                         java.util.List<MatchWeek.Week> all = weeks.all();
@@ -1405,7 +1405,7 @@ final class CreateHub {
         a.body.addView(CreateStudiosUi.exhibitFieldPlate(a, 0,
                 a.getString(R.string.create_field_rationale), rationale));
         addRelatedDrills(cycle, blocks);
-        a.body.addView(CreateStudiosUi.door(a, a.getString(R.string.create_door_save_plan), a.getString(R.string.create_door_save_plan_cap), true, () -> {
+        a.body.addView(CreateStudiosUi.exhibitDoor(a, a.getString(R.string.create_door_save_plan), a.getString(R.string.create_door_save_plan_cap), true, () -> {
             String explanation = rationale.getText().toString().trim();
             if (explanation.length() < 20) {
                 a.toast(a.getString(R.string.create_hub_toast_explain_link));
@@ -1541,7 +1541,7 @@ final class CreateHub {
             CreateStudiosUi.reveal(a, hung);
         };
         refreshRef[0].run();
-        a.body.addView(CreateStudiosUi.door(a, a.getString(R.string.create_door_open_library), a.getString(R.string.create_door_open_library_cap), false, () -> TrequoTheme.startScreen(a, new android.content.Intent(a, DrillLibraryActivity.class))));
+        a.body.addView(CreateStudiosUi.exhibitDoor(a, a.getString(R.string.create_door_open_library), a.getString(R.string.create_door_open_library_cap), false, () -> TrequoTheme.startScreen(a, new android.content.Intent(a, DrillLibraryActivity.class))));
     }
 
     /** Coaching-idea label in the chosen language; canonical
@@ -1633,19 +1633,19 @@ final class CreateHub {
         final LinearLayout modelScreenBox = column(a);
         a.body.addView(modelScreenBox);
         new GameModelScreen(a, a.store, modelScreenBox, () -> a.showPage("create"), gameModelHost()).render();
-        a.body.addView(CreateStudiosUi.door(a, a.getString(R.string.create_door_model_studio), a.getString(R.string.create_door_model_studio_cap), false, () -> a.showPage("modelstudio")));
+        a.body.addView(CreateStudiosUi.exhibitDoor(a, a.getString(R.string.create_door_model_studio), a.getString(R.string.create_door_model_studio_cap), false, () -> a.showPage("modelstudio")));
         renderGameModelWorkflow();
         a.body.addView(CreateStudiosUi.exhibitProseDrawer(a, openDrawers, "model-send-disclosure",
                 a.getString(R.string.create_hub_before_sent), CoachSafeguards.GAME_MODEL_SEND_DISCLOSURE,
                 false, java.util.Collections.singletonList(CoachSafeguards.GAME_MODEL_SEND_DISCLOSURE)));
-        a.body.addView(CreateStudiosUi.door(a, a.getString(R.string.create_door_check), a.getString(R.string.create_door_check_cap), false, this::showModelConsistency));
-        a.body.addView(CreateStudiosUi.door(a, a.getString(R.string.create_door_ask_coachk), a.getString(R.string.create_door_ask_coachk_cap), false, this::requestModelCritique));
+        a.body.addView(CreateStudiosUi.exhibitDoor(a, a.getString(R.string.create_door_check), a.getString(R.string.create_door_check_cap), false, this::showModelConsistency));
+        a.body.addView(CreateStudiosUi.exhibitDoor(a, a.getString(R.string.create_door_ask_coachk), a.getString(R.string.create_door_ask_coachk_cap), false, this::requestModelCritique));
         modelCritiqueBox = column(a);
         a.body.addView(modelCritiqueBox);
-        a.body.addView(CreateStudiosUi.door(a, a.getString(R.string.create_door_export_model), a.getString(R.string.create_door_export_model_cap), false, () -> printDocument(a.getString(R.string.create_hub_my_model), modelReport())));
+        a.body.addView(CreateStudiosUi.exhibitDoor(a, a.getString(R.string.create_door_export_model), a.getString(R.string.create_door_export_model_cap), false, () -> printDocument(a.getString(R.string.create_hub_my_model), modelReport())));
         // F-16 solved: one canonical game-model document (legacy stores
         // migrated into it on open); this exports exactly that document.
-        a.body.addView(CreateStudiosUi.door(a, a.getString(R.string.create_door_unified),
+        a.body.addView(CreateStudiosUi.exhibitDoor(a, a.getString(R.string.create_door_unified),
                 a.getString(R.string.create_door_unified_cap), false, () ->
                 printDocument(a.getString(R.string.create_hub_my_model), GameModelStore.open(a.store).unified(
                         "de".equals(java.util.Locale.getDefault().getLanguage())))));
@@ -1709,7 +1709,7 @@ final class CreateHub {
                 a.body.addView(row);
             }
         }
-        if (a.lessonId != null) a.body.addView(CreateStudiosUi.door(a, a.getString(R.string.create_door_done_lesson), a.getString(R.string.create_door_done_lesson_cap), false, () -> { a.lessonStep = 2; a.showPage("lesson"); }));
+        if (a.lessonId != null) a.body.addView(CreateStudiosUi.exhibitDoor(a, a.getString(R.string.create_door_done_lesson), a.getString(R.string.create_door_done_lesson_cap), false, () -> { a.lessonStep = 2; a.showPage("lesson"); }));
     }
 
     private static LinearLayout column(MainActivity a) {
@@ -1850,7 +1850,7 @@ final class CreateHub {
         modelCritiqueBox.addView(plaque);
         settleDetail(plaque);
         if (retry != null) {
-            modelCritiqueBox.addView(CreateStudiosUi.door(a,
+            modelCritiqueBox.addView(CreateStudiosUi.exhibitDoor(a,
                     a.getString(R.string.create_hub_try_again), "",
                     false, retry));
         }
@@ -1907,7 +1907,7 @@ final class CreateHub {
         principle.setMinLines(3);
         a.body.addView(CreateStudiosUi.exhibitFieldPlate(a, 0,
                 a.getString(R.string.create_hub_model_link), principle));
-        a.body.addView(CreateStudiosUi.door(a, a.getString(R.string.create_door_save_principle), a.getString(R.string.create_door_save_principle_cap), true, () -> {
+        a.body.addView(CreateStudiosUi.exhibitDoor(a, a.getString(R.string.create_door_save_principle), a.getString(R.string.create_door_save_principle_cap), true, () -> {
             String text = principle.getText().toString().trim();
             if (text.length() < 20) {
                 a.toast(a.getString(R.string.create_hub_toast_principle_len));

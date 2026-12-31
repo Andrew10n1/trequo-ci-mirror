@@ -53,15 +53,30 @@ public class AnalysisConfidenceTest {
     }
 
     @Test
-    public void wilsonIsUndefinedWithoutCasesAndClampsSuccesses() {
+    public void wilsonIsUndefinedWithoutCasesAndNeverClampsCounts() {
         AnalysisConfidence.Interval empty = AnalysisConfidence.wilson(0, 0);
         assertFalse(empty.defined());
         assertTrue(Double.isNaN(empty.estimate));
         assertLabel(AnalysisConfidence.proportionReading("Share", 0, 0), "n=0");
 
-        AnalysisConfidence.Interval clamped = AnalysisConfidence.wilson(15, 10);
-        assertEquals(10, clamped.successes);
-        assertEquals(1.0, clamped.estimate, 1e-9);
+        // Impossible counts are a data error: unknown, never clamped to
+        // 0% or 100% (15 of 10 is not a 100% share).
+        for (int[] bad : new int[][]{{15, 10}, {-1, 10}, {5, -10}, {5, 0}}) {
+            AnalysisConfidence.Interval in = AnalysisConfidence.wilson(bad[0], bad[1]);
+            assertFalse(in.defined());
+            assertTrue(Double.isNaN(in.estimate));
+            assertLabel(AnalysisConfidence.proportionReading("Share", bad[0], bad[1]),
+                    "never clamped");
+            assertLabel(AnalysisConfidence.proportionReading("Anteil", bad[0], bad[1], true),
+                    "nie auf 0 % oder 100 % geklemmt");
+        }
+        assertTrue(AnalysisConfidence.wilson(0, 10).defined());
+        assertTrue(AnalysisConfidence.wilson(10, 10).defined());
+        // percent() states unusable shares as unknown, never 0%/100%.
+        assertFalse(AnalysisConfidence.percent(1.5, false).contains("100%"));
+        assertFalse(AnalysisConfidence.percent(-0.2, false).contains("0%"));
+        assertFalse(AnalysisConfidence.percent(Double.POSITIVE_INFINITY, true).contains("100%"));
+        assertEquals("50%", AnalysisConfidence.percent(0.5, false));
     }
 
     @Test
@@ -147,6 +162,18 @@ public class AnalysisConfidenceTest {
                 "Zone share", 8, 10, 0.5, 20, "the league average");
         assertLabel(line, "the league average");
         assertLabel(line, "assumption");
+        // Unusable counts/prior/strength: NaN + stated EN+DE, never clamped.
+        assertTrue(Double.isNaN(AnalysisConfidence.shrunkRate(15, 10, 0.5, 20)));
+        assertTrue(Double.isNaN(AnalysisConfidence.shrunkRate(-1, 10, 0.5, 20)));
+        assertTrue(Double.isNaN(AnalysisConfidence.shrunkRate(5, 10, 1.5, 20)));
+        assertTrue(Double.isNaN(AnalysisConfidence.shrunkRate(5, 10, 0.5, -1)));
+        assertTrue(Double.isNaN(AnalysisConfidence.shrunkMean(80, -5, 50, 5)));
+        assertTrue(Double.isNaN(AnalysisConfidence.shrunkMean(Double.NaN, 5, 50, 5)));
+        assertTrue(Double.isNaN(AnalysisConfidence.shrinkageWeight(-1, 20)));
+        assertLabel(AnalysisConfidence.shrinkageReading(
+                "Zone share", 15, 10, 0.5, 20, "the league average"), "never clamped");
+        assertLabel(AnalysisConfidence.shrinkageReading(
+                "Zonenanteil", 15, 10, 0.5, 20, "der Ligaschnitt", true), "nie geklemmt");
     }
 
     // ----------------------------------------------------------- reliability

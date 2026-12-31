@@ -67,7 +67,7 @@ final class ProfileSyncSection {
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(0, PremiumUi.dp(a, 16), 0, 0);
         TextView numeral = TrequoUi.text(a,
-                ProfileDeepExhibit.plateNumeral(plate++), 15,
+                ProfileDeepExhibit.plateNumeral(plate++), ProfileDeepExhibit.recordSp(fontScale()),
                 ProfileHubArt.labelInk(), true);
         numeral.setTypeface(TrequoType.monoMedium(a));
         numeral.setTag("profile-sync-plate-numeral");
@@ -116,7 +116,7 @@ final class ProfileSyncSection {
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         words.addView(t);
         if (caption != null && !caption.isEmpty()) {
-            TextView cap = EditorialUi.italic(a, caption, 14,
+            TextView cap = EditorialUi.italic(a, caption, ProfileDeepExhibit.captionSp(fontScale()),
                     TrequoTheme.TEXT_SECONDARY);
             cap.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
             cap.setImportantForAccessibility(
@@ -167,15 +167,14 @@ final class ProfileSyncSection {
         t.setImportantForAccessibility(
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         words.addView(t);
-        TextView cap = EditorialUi.italic(a, caption, 14,
+        TextView cap = EditorialUi.italic(a, caption, ProfileDeepExhibit.captionSp(fontScale()),
                 TrequoTheme.TEXT_SECONDARY);
         cap.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
         cap.setImportantForAccessibility(
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         words.addView(cap);
         final TextView state = EditorialUi.italic(a,
-                ProfileDeepExhibit.foldStateWord(false, german()),
-                14, TrequoTheme.TEXT_SECONDARY);
+                ProfileDeepExhibit.foldStateWord(false, german()), ProfileDeepExhibit.captionSp(fontScale()), TrequoTheme.TEXT_SECONDARY);
         state.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
         state.setImportantForAccessibility(
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -231,7 +230,7 @@ final class ProfileSyncSection {
      *  words join the room as an italic plaque line, never
      *  13sp small-sans under a plate. Same words EN+DE. */
     private TextView plaqueLine(String text) {
-        TextView line = EditorialUi.italic(a, text, 14,
+        TextView line = EditorialUi.italic(a, text, ProfileDeepExhibit.captionSp(fontScale()),
                 TrequoTheme.TEXT_SECONDARY);
         line.setTag("profile-sync-plaque-line");
         line.setPadding(0, PremiumUi.dp(a, 4), 0,

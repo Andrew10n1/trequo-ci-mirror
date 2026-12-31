@@ -244,6 +244,10 @@ final class ProfileNotebookSection {
                             "Zur\u00FCck zu deiner Akte"),
                     () -> a.showPageBack("profile")));
         a.body.addView(exhibitPlate("notebook"));
+        // Connected chain strip: notes are station 1 of 5, never a dead room.
+        a.body.addView(ChainStripView.build(a, new StoreKeyValue(a.store),
+                german(), () -> a.showPage(
+                        ChainState.read(new StoreKeyValue(a.store)).route())));
         EditText search = addPlaqueEdit(a.body,
                 lab("Search", "Suche"),
                 a.getString(R.string.coaching_notebook_search));

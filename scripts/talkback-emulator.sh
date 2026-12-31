@@ -64,10 +64,14 @@ adb shell settings put secure accessibility_enabled 1
 # grep matches the Enabled services line instantly, so the
 # old wait never actually waited for a bind.
 talkback_bound() {
+  # Bound entry sits ON the Bound line as label=TalkBack
+  # (redfix84/85); skipping that line and searching following
+  # lines for TalkBackService could never match, and the
+  # Enabled line's TalkBackService must not count as bound.
   adb shell dumpsys accessibility | awk '
-    /Bound services:/ {inbound=1; next}
+    /Bound services:/ {inbound=1}
     /Binding services:|Crashed services:|Enabled services:/ {inbound=0}
-    inbound && /TalkBackService/ {found=1}
+    inbound && (/label=TalkBack/ || /com\.google\.android\.marvin\.talkback/) {found=1}
     END {exit !found}'
 }
 for i in $(seq 1 30); do

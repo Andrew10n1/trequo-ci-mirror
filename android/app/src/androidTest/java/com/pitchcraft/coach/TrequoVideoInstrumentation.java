@@ -76,6 +76,37 @@ public class TrequoVideoInstrumentation extends Instrumentation {
         } catch (Throwable ignored) { }
     }
 
+    // UiAutomation flags chokepoint (redfix85): train85 mirror
+    // 52939661438 pre-enable bound=true shard0+1, yet check16/17
+    // still retoggled 3x, bound=false afterMs=30000, service=off.
+    // Exact cause, neither the dumpsys parse (same Bound-line
+    // label=TalkBack format the pre-enable awk read bound=true
+    // from) nor a stale AccessibilityManager read (the service
+    // really was unbound): Instrumentation.getUiAutomation() is
+    // getUiAutomation(0), and getUiAutomation(flags) disconnects
+    // and reconnects when flags differ. onCreate acquired with
+    // FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES (redfix77), but
+    // every later no-arg call in this file (16 sites: shell(),
+    // takeScreenshot, getRootInActiveWindow, adopt/drop shell
+    // identity) flipped the connection back to flags=0, so AMS
+    // suppressed/unbound the pre-bound TalkBack during the
+    // earlier checks -- and ensureTalkBack's own prebound check
+    // destroyed what it was checking: it re-acquired with the
+    // flag, then talkBackBoundInDumpsys() -> shell() ->
+    // getUiAutomation() flipped to flags=0 and suppressed the
+    // service before dumpsys ever ran, so via=dumpsys-prebound
+    // could never fire and the retoggle path always ran under
+    // suppression, where no settings write binds (trains 79-85).
+    // Override the no-arg form so EVERY acquisition in this
+    // instrumentation keeps the dont-suppress flag: a service
+    // bound before instrumentation (pre-enable script) stays
+    // bound through checks 1-17, shell() included, and
+    // ensureTalkBack preserves it without any retoggle.
+    @Override public android.app.UiAutomation getUiAutomation() {
+        return getUiAutomation(android.app.UiAutomation
+                .FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES);
+    }
+
     @Override public void onCreate(Bundle arguments) {
         super.onCreate(arguments);
         // First UiAutomation acquisition wins (redfix77): the
@@ -1036,7 +1067,43 @@ public class TrequoVideoInstrumentation extends Instrumentation {
     }
 
     private boolean ensureTalkBack() {
-        if (accessibilityServiceEnabled()) return true;
+        // Prebound-preserve probe FIRST (redfix85): read both
+        // truths and the settings state before any UiAutomation
+        // re-acquire or settings write, and preserve an
+        // already-bound service exactly as found -- no
+        // retoggle, no restore ownership (the pre-enable script
+        // owns that state). Train85 proved the old order could
+        // never preserve: the probe ran after a flag re-acquire
+        // and its own shell() call flipped UiAutomation back to
+        // flags=0 (see getUiAutomation() override), suppressing
+        // the service before dumpsys read it. The probe line
+        // names amEnabled vs dumpsysBound vs settings so any
+        // future miss is diagnosed from the log, not guessed:
+        // amEnabled=false + dumpsysBound=true = bound service
+        // the in-process manager does not see (preserve via
+        // dumpsys); both false + settings correct = service
+        // genuinely unbound before this check.
+        boolean amEnabled = accessibilityServiceEnabled();
+        boolean dumpsysBound = talkBackBoundInDumpsys();
+        logFlip("AUDIT-TALKBACK-ENABLE preboundProbe"
+                + " amEnabled=" + amEnabled
+                + " dumpsysBound=" + dumpsysBound
+                + " settingsServices=" + shell(
+                    "settings get secure"
+                    + " enabled_accessibility_services").trim()
+                + " settingsEnabled=" + shell(
+                    "settings get secure accessibility_enabled")
+                    .trim());
+        if (amEnabled) {
+            logFlip("AUDIT-TALKBACK-ENABLE bound=true"
+                    + " via=am-prebound");
+            return true;
+        }
+        if (dumpsysBound) {
+            logFlip("AUDIT-TALKBACK-ENABLE bound=true"
+                    + " via=dumpsys-prebound");
+            return true;
+        }
         // UiAutomation flags re-acquire (redfix83): train83
         // mirror 52932606591 shard1 componentState before=0
         // after=1 apiEnable=ok (component was never disabled;
@@ -1072,28 +1139,13 @@ public class TrequoVideoInstrumentation extends Instrumentation {
         } catch (Throwable t) {
             logFlip("AUDIT-TALKBACK-ENABLE uiAutomationFlags=failed:" + t);
         }
-        // Preserve a pre-bound service (redfix84): train84
-        // mirror pre-enable DID bind TalkBack before gradle
-        // (Bound services:{Service[label=TalkBack, ...]} in
-        // the job log) yet check16/17 failed service=off.
-        // accessibilityServiceEnabled() read false in-process,
-        // the dead dumpsys parse above could not see the
-        // Bound entry, and this method then retoggled the
-        // settings (writeTalkBackSettings: accessibility
-        // off, delete, re-put), unbinding the pre-bound
-        // service and failing to rebind under UiAutomation
-        // for 30s -- the exact train79-83 pattern. If AMS
-        // already has TalkBack bound, keep it: no settings
-        // write, no retoggle, no restore ownership (the
-        // pre-enable script owns that state; restoreTalkBack
-        // must not delete it). Focus asserts in checks 16/17
-        // still decide the pass; if focus cannot land with a
-        // bound service, the walk still fails naming it.
-        if (talkBackBoundInDumpsys()) {
-            logFlip("AUDIT-TALKBACK-ENABLE bound=true"
-                    + " via=dumpsys-prebound");
-            return true;
-        }
+        // Prebound-preserve lives at the top of this method
+        // (redfix85 probe): reaching here means the probe read
+        // amEnabled=false and dumpsysBound=false, so the
+        // in-process enable below is the only path left and its
+        // retoggles cannot destroy a bound service -- there is
+        // none. Focus asserts in checks 16/17 still decide the
+        // pass either way.
         if (!shell("pm list packages com.google.android.marvin.talkback")
                 .contains("com.google.android.marvin.talkback")) {
             logFlip("AUDIT-TALKBACK-ENABLE absent"
@@ -1567,6 +1619,18 @@ public class TrequoVideoInstrumentation extends Instrumentation {
     @Override public void onStart() {
         super.onStart();
         target = getTargetContext();
+        // Prebound probe at instrumentation start (redfix85):
+        // with the getUiAutomation() override above, a TalkBack
+        // bound by the pre-enable script must still read bound
+        // here and again in ensureTalkBack's probe before
+        // check16. If a future run reads bound here but not
+        // there, something in checks 1-15 unbinds it; if it
+        // already reads unbound here, the unbind happened at
+        // or before instrumentation start. Diagnostic only --
+        // checks 16/17 still assert real accessibility focus.
+        logFlip("AUDIT-TALKBACK-PREBOUND where=onStart"
+                + " amEnabled=" + accessibilityServiceEnabled()
+                + " dumpsysBound=" + talkBackBoundInDumpsys());
         final Activity[] holder = new Activity[1];
         final int total = 17;
         test(1, total, "clipOpensAndReportsDuration", () -> {

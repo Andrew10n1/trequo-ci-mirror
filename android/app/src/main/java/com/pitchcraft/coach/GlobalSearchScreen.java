@@ -650,6 +650,47 @@ final class GlobalSearchScreen {
                         ? needed : topPx - Math.max(0, airPx)));
     }
 
+    /** The keyboard leaves when the room changes (search25):
+        focus landed where the room lands (search23) and the
+        sighted wall landed in view (search24), but the writing
+        keyboard never left. Typing a query and tapping Prove
+        deep in the results hung the question under a keyboard
+        still covering the lower wall and dock, with input focus
+        left on the cover writing line; IME search-submit
+        cleared focus yet left the keyboard over the wall it
+        had just landed in view; verdict, back-to-results,
+        locked/no-check, indexing/error, retry, open and the
+        rail Back all changed or left the room under the same
+        sheet. One keyboard grammar whole family: the keyboard
+        stays only while writing -- typing, a concept/history
+        tap and clear keep it exactly as it was (never forced
+        open by a touch), the show-more threshold keeps it
+        while refining -- and every room change or exit
+        dismisses it before the wall lands, so the exhibit,
+        its exits and the dock are never read through the
+        keyboard. Entry dismisses a keyboard carried in from
+        the previous room; an async indexing/error arrival
+        dismisses only when the writing line does not hold
+        focus, so a learner mid-word is never yanked. No word,
+        height, handler, name, padding or gold changes, so the
+        <=25-word cover and DE whole-word fit at
+        411/320/XL/320-DE are untouched. Pure, pinned. */
+    static final int KEYBOARD_KEEP = 0;
+    static final int KEYBOARD_DISMISS = 1;
+
+    static int keyboardFor(int action) {
+        switch (action) {
+            case ACTION_ENTRY:
+            case ACTION_RETURN:
+            case ACTION_ROOM:
+            case ACTION_VERDICT:
+            case ACTION_SUBMIT:
+                return KEYBOARD_DISMISS;
+            default:
+                return KEYBOARD_KEEP;
+        }
+    }
+
     /** Prove room spoken on entry: title, clock and option
         count, so the room change is heard before the first
         option is reached. Pure, pinned EN+DE. */
@@ -1733,6 +1774,29 @@ final class GlobalSearchScreen {
                 });
     }
 
+    /** Dismiss the writing keyboard for a room change or exit
+        (search25), and release the writing line's input focus
+        with it, so focus, sight and keyboard agree on the new
+        room. Writing actions never call this. No window or no
+        input service = no-op, never a crash. */
+    private void dismissKeyboard(int action) {
+        if (keyboardFor(action) != KEYBOARD_DISMISS) return;
+        if (field != null && field.isFocused()) field.clearFocus();
+        android.view.inputmethod.InputMethodManager imm =
+                (android.view.inputmethod.InputMethodManager)
+                        a.getSystemService(
+                                android.content.Context
+                                        .INPUT_METHOD_SERVICE);
+        android.os.IBinder token = field != null
+                ? field.getWindowToken() : null;
+        if (token == null && a.getWindow() != null) {
+            token = a.getWindow().getDecorView().getWindowToken();
+        }
+        if (imm != null && token != null) {
+            imm.hideSoftInputFromWindow(token, 0);
+        }
+    }
+
     private void show() {
         a.body.removeAllViews();
         // Chrome-band threshold (search14): Back alone at the
@@ -1761,7 +1825,10 @@ final class GlobalSearchScreen {
         back.setFocusable(true);
         TrequoA11y.buttonRole(back);
         back.setContentDescription(ui("Back", "Zur\u00fcck"));
-        back.setOnClickListener(v -> a.goBackOr("learn"));
+        back.setOnClickListener(v -> {
+            dismissKeyboard(ACTION_RETURN);
+            a.goBackOr("learn");
+        });
         rail.addView(back, new LinearLayout.LayoutParams(-2, -2));
         a.body.addView(rail);
         // Editorial head (2026-12-27): one huge quiet headline in
@@ -1850,7 +1917,7 @@ final class GlobalSearchScreen {
         field.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
         field.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                field.clearFocus();
+                dismissKeyboard(ACTION_SUBMIT);
                 scrollRoom(ACTION_SUBMIT, results);
                 return true;
             }
@@ -1907,6 +1974,7 @@ final class GlobalSearchScreen {
         results.setPadding(0, 0, 0,
                 PremiumUi.dp(a, closingReserveDp(compact())));
         a.body.addView(results);
+        dismissKeyboard(ACTION_ENTRY);
         scrollRoom(ACTION_ENTRY, results);
         field.addTextChangedListener(new MainActivity.SimpleTextWatcher(value -> {
             clear.setVisibility(value == null || value.trim().isEmpty()
@@ -1936,6 +2004,7 @@ final class GlobalSearchScreen {
         results.addView(indexing);
         settleRoom(indexing);
         if (field == null || !field.isFocused()) {
+            dismissKeyboard(ACTION_ROOM);
             landFocus(indexing.findViewWithTag(
                     "search-plaque-headline"), false);
             scrollRoom(ACTION_ROOM, results);
@@ -1986,6 +2055,7 @@ final class GlobalSearchScreen {
                     results.addView(errorPlaque);
                     settleRoom(errorPlaque);
                     if (field == null || !field.isFocused()) {
+                        dismissKeyboard(ACTION_ROOM);
                         landFocus(errorPlaque.findViewWithTag(
                                 "search-plaque-headline"), false);
                         scrollRoom(ACTION_ROOM, results);
@@ -2004,6 +2074,7 @@ final class GlobalSearchScreen {
                             ui("Retry", "Erneut versuchen") + " \u2192",
                             true, () -> {
                                 boolean input = focusInsideWall();
+                                dismissKeyboard(ACTION_ROOM);
                                 ensureIndex();
                                 landFocus(landingTarget(), input);
                                 scrollRoom(ACTION_ROOM, results);
@@ -2741,6 +2812,7 @@ final class GlobalSearchScreen {
     }
 
     private void open(GlobalSearchIndex.Entry entry) {
+        dismissKeyboard(ACTION_RETURN);
         recordSearch(field.getText().toString());
         switch (entry.kind) {
             case LESSON:
@@ -2785,6 +2857,7 @@ final class GlobalSearchScreen {
 
     /** Stage 2 TRY OWN: unaided recall against the clock, from existing quiz data only. */
     private void proveIt(GlobalSearchIndex.Entry entry, String query) {
+        dismissKeyboard(ACTION_ROOM);
         roomInputFocus = focusInsideWall();
         stopCountdown(); // a previous prove-it clock must not grade this one
         roomKind = ROOM_PROVE;
@@ -2978,6 +3051,7 @@ final class GlobalSearchScreen {
     private void reveal(GlobalSearchIndex.Entry entry, GlobalSearchIndex.Check check,
                         int choice, List<TextView> options,
                         List<View> optionRows, String query) {
+        dismissKeyboard(ACTION_VERDICT);
         roomInputFocus = focusInsideWall();
         stopCountdown();
         roomKind = ROOM_REVIEW;
@@ -3119,7 +3193,10 @@ final class GlobalSearchScreen {
         scrollRoom(ACTION_VERDICT, verdictFrame);
         recordProve(check.lessonId, correct);
         addOpenBackRow(ui("Open the lesson", "Lektion \u00f6ffnen"),
-                () -> a.learn.openLesson(check.lessonId), query);
+                () -> {
+                    dismissKeyboard(ACTION_RETURN);
+                    a.learn.openLesson(check.lessonId);
+                }, query);
     }
 
     /** One quiet action row under a plaque: open left at full
@@ -3140,6 +3217,7 @@ final class GlobalSearchScreen {
         row.addView(open);
         TextView back = actionRow(visibleBackLabel(german), false,
                 () -> {
+                    dismissKeyboard(ACTION_RETURN);
                     pendingLanding = landingFor(ACTION_RETURN);
                     renderResults(query);
                     scrollRoom(ACTION_RETURN, results);

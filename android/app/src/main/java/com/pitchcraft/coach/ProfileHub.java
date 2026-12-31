@@ -76,8 +76,7 @@ final class ProfileHub {
         LinearLayout row = a.row(a);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(0, PremiumUi.dp(a, 16), 0, 0);
-        TextView numeral = TrequoUi.text(a, ProfileDeepExhibit.plateNumeral(deepPlate++),
-                15, ProfileHubArt.labelInk(), true);
+        TextView numeral = TrequoUi.text(a, ProfileDeepExhibit.plateNumeral(deepPlate++), ProfileDeepExhibit.recordSp(fontScale()), ProfileHubArt.labelInk(), true);
         numeral.setTypeface(TrequoType.monoMedium(a));
         numeral.setTag("profile-deep-plate-numeral");
         row.addView(numeral, new LinearLayout.LayoutParams(
@@ -118,7 +117,7 @@ final class ProfileHub {
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         words.addView(t);
         if (caption != null && !caption.isEmpty()) {
-            TextView cap = EditorialUi.italic(a, caption, 14, TrequoTheme.TEXT_SECONDARY);
+            TextView cap = EditorialUi.italic(a, caption, ProfileDeepExhibit.captionSp(fontScale()), TrequoTheme.TEXT_SECONDARY);
             cap.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
             cap.setImportantForAccessibility(
                     View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -187,8 +186,7 @@ final class ProfileHub {
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         words.addView(t);
         final TextView caption = EditorialUi.italic(a,
-                ProfileDeepExhibit.drawerCaption(summary, false, german),
-                14, TrequoTheme.TEXT_SECONDARY);
+                ProfileDeepExhibit.drawerCaption(summary, false, german), ProfileDeepExhibit.captionSp(fontScale()), TrequoTheme.TEXT_SECONDARY);
         caption.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
         caption.setImportantForAccessibility(
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -286,12 +284,11 @@ final class ProfileHub {
         row.setPadding(0, PremiumUi.dp(a, 12), 0, PremiumUi.dp(a, 12));
         float scale = a.getResources().getConfiguration().fontScale;
         row.setMinimumHeight(PremiumUi.dp(a, ProfileDeepExhibit.evidenceRowDp(scale)));
-        TextView numeral = TrequoUi.text(a, String.format(Locale.ROOT, "%02d", index),
-                14, ProfileHubArt.labelInk(), true);
+        TextView numeral = TrequoUi.text(a, String.format(Locale.ROOT, "%02d", index), ProfileDeepExhibit.captionSp(fontScale()), ProfileHubArt.labelInk(), true);
         numeral.setTypeface(TrequoType.monoMedium(a));
         row.addView(numeral, new LinearLayout.LayoutParams(
                 PremiumUi.dp(a, ProfileDeepExhibit.NUMERAL_WIDTH_DP), -2));
-        TextView text = EditorialUi.italic(a, line, 16, TrequoTheme.TEXT);
+        TextView text = EditorialUi.italic(a, line, ProfileDeepExhibit.bodySp(fontScale()), TrequoTheme.TEXT);
         row.addView(text, new LinearLayout.LayoutParams(0, -2, 1));
         wrap.addView(row);
         wrap.addView(AnalyseHubArt.rule(a));
@@ -306,7 +303,7 @@ final class ProfileHub {
         LinearLayout wrap = a.column(a);
         wrap.setTag("profile-plaque-note");
         wrap.setPadding(0, PremiumUi.dp(a, 8), 0, PremiumUi.dp(a, 12));
-        TextView note = EditorialUi.italic(a, text, 14,
+        TextView note = EditorialUi.italic(a, text, ProfileDeepExhibit.captionSp(fontScale()),
                 TrequoTheme.TEXT_SECONDARY);
         wrap.addView(note);
         return wrap;
@@ -316,7 +313,7 @@ final class ProfileHub {
      *  the room -- italic plaque line, never TEXT_CAPTION
      *  small-sans under a plate. Same words, readable at XL. */
     private TextView plaqueCaption(String text, int color) {
-        TextView cap = EditorialUi.italic(a, text, 14, color);
+        TextView cap = EditorialUi.italic(a, text, ProfileDeepExhibit.captionSp(fontScale()), color);
         cap.setTag("profile-plaque-caption");
         cap.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
         return cap;
@@ -326,7 +323,7 @@ final class ProfileHub {
      *  an italic plaque line and a live region, never 13sp. */
     private TextView plaqueLiveStatus() {
         TextView status = TrequoA11y.liveRegion(
-                EditorialUi.italic(a, "", 14,
+                EditorialUi.italic(a, "", ProfileDeepExhibit.captionSp(fontScale()),
                         TrequoTheme.TEXT_SECONDARY));
         status.setTag("profile-plaque-status");
         status.setPadding(0, PremiumUi.dp(a, 8), 0,
@@ -351,7 +348,7 @@ final class ProfileHub {
         TrequoA11y.heading(title);
         room.addView(title);
         TextView body = EditorialUi.italic(a,
-                a.getString(bodyRes), 16,
+                a.getString(bodyRes), ProfileDeepExhibit.bodySp(fontScale()),
                 TrequoTheme.TEXT_SECONDARY);
         body.setPadding(0, PremiumUi.dp(a, 8), 0,
                 PremiumUi.dp(a, 8));
@@ -450,7 +447,8 @@ final class ProfileHub {
                 bare.setTag("profile-section-unavailable");
                 bare.setText(ProfileDeepExhibit
                         .unavailableSpoken(german()));
-                bare.setTextSize(16);
+                bare.setTextSize(ProfileDeepExhibit
+                        .bodySp(fontScale()));
                 bare.setFocusable(true);
                 a.body.addView(bare);
             }
@@ -708,8 +706,7 @@ final class ProfileHub {
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         words.addView(title);
         final TextView state = EditorialUi.italic(a,
-                ProfileDeepExhibit.foldStateWord(false, german),
-                14, TrequoTheme.TEXT_SECONDARY);
+                ProfileDeepExhibit.foldStateWord(false, german), ProfileDeepExhibit.captionSp(fontScale()), TrequoTheme.TEXT_SECONDARY);
         state.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
         state.setImportantForAccessibility(
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -1141,14 +1138,14 @@ final class ProfileHub {
                 LinearLayout row = a.row(a);
                 row.setGravity(Gravity.CENTER_VERTICAL);
                 row.setPadding(0, PremiumUi.dp(a, 12), 0, PremiumUi.dp(a, 12));
-                TextView number = TrequoUi.text(a, String.format(Locale.ROOT, "%02d", i + 1), 14, ProfileHubArt.labelInk(), true);
+                TextView number = TrequoUi.text(a, String.format(Locale.ROOT, "%02d", i + 1), ProfileDeepExhibit.captionSp(fontScale()), ProfileHubArt.labelInk(), true);
                 number.setTypeface(TrequoType.monoMedium(a));
                 row.addView(number, new LinearLayout.LayoutParams(
                         PremiumUi.dp(a, ProfileDeepExhibit.NUMERAL_WIDTH_DP), -2));
                 LinearLayout copy = a.column(a);
                 copy.setPadding(PremiumUi.dp(a, 12), 0, 0, 0);
                 copy.addView(plaqueCaption(proofKind(item.kind), ProfileHubArt.labelInk()));
-                TextView label = EditorialUi.italic(a, item.label, 16, TrequoTheme.TEXT);
+                TextView label = EditorialUi.italic(a, item.label, ProfileDeepExhibit.bodySp(fontScale()), TrequoTheme.TEXT);
                 copy.addView(label);
                 if (!item.detail.isEmpty()) {
                     copy.addView(plaqueCaption(item.detail, TrequoTheme.TEXT_SECONDARY));
@@ -1212,7 +1209,7 @@ final class ProfileHub {
             LinearLayout.LayoutParams tabLp = new LinearLayout.LayoutParams(PremiumUi.dp(a, 4), -1);
             tabLp.rightMargin = PremiumUi.dp(a, 12);
             row.addView(tab, tabLp);
-            TextView numeral = TrequoUi.text(a, String.format(Locale.ROOT, "%02d", i + 1), 14,
+            TextView numeral = TrequoUi.text(a, String.format(Locale.ROOT, "%02d", i + 1), ProfileDeepExhibit.captionSp(fontScale()),
                     held == null ? ProfileHubArt.labelInk() : TrequoTheme.TEXT, true);
             numeral.setTypeface(TrequoType.monoMedium(a));
             row.addView(numeral, new LinearLayout.LayoutParams(
@@ -1431,27 +1428,24 @@ final class ProfileHub {
             row.setMinimumHeight(PremiumUi.dp(a,
                     ProfileDeepExhibit.evidenceRowDp(
                             a.getResources().getConfiguration().fontScale)));
-            TextView numeral = TrequoUi.text(a, String.format(Locale.ROOT, "%02d", i + 1),
-                    14, ProfileHubArt.labelInk(), true);
+            TextView numeral = TrequoUi.text(a, String.format(Locale.ROOT, "%02d", i + 1), ProfileDeepExhibit.captionSp(fontScale()), ProfileHubArt.labelInk(), true);
             numeral.setTypeface(TrequoType.monoMedium(a));
             numeral.setImportantForAccessibility(
                     View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             row.addView(numeral, new LinearLayout.LayoutParams(
                     PremiumUi.dp(a, ProfileDeepExhibit.NUMERAL_WIDTH_DP), -2));
             LinearLayout words = a.column(a);
-            TextView goalText = TrequoUi.text(a, goal.text, 16,
+            TextView goalText = TrequoUi.text(a, goal.text, ProfileDeepExhibit.bodySp(fontScale()),
                     goal.done ? TrequoTheme.TEXT_MUTED : TrequoTheme.TEXT, false);
             goalText.setTypeface(EditorialUi.italic(a));
             words.addView(goalText);
             TextView goalState = EditorialUi.italic(a,
-                    ProfileDeepExhibit.goalStateWord(goal.done, german()),
-                    14, TrequoTheme.TEXT_SECONDARY);
+                    ProfileDeepExhibit.goalStateWord(goal.done, german()), ProfileDeepExhibit.captionSp(fontScale()), TrequoTheme.TEXT_SECONDARY);
             goalState.setPadding(0, PremiumUi.dp(a, 2), 0, 0);
             words.addView(goalState);
             row.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
             TextView done = TrequoUi.text(a,
-                    ProfileDeepExhibit.goalActionWord(goal.done, german()),
-                    14, TrequoTheme.TEXT, true);
+                    ProfileDeepExhibit.goalActionWord(goal.done, german()), ProfileDeepExhibit.captionSp(fontScale()), TrequoTheme.TEXT, true);
             done.setMinHeight(PremiumUi.dp(a, TrequoTokens.TOUCH_MIN_DP));
             done.setMinWidth(PremiumUi.dp(a, TrequoTokens.TOUCH_MIN_DP));
             done.setGravity(Gravity.CENTER);
@@ -1732,8 +1726,7 @@ final class ProfileHub {
             cycleCard.addView(problem);
             TextView reflectionLine = EditorialUi.italic(a,
                     lab("Reflection: ", "Reflexion: ")
-                            + saved.optString("reflection"),
-                    15, TrequoTheme.TEXT_SECONDARY);
+                            + saved.optString("reflection"), ProfileDeepExhibit.recordSp(fontScale()), TrequoTheme.TEXT_SECONDARY);
             reflectionLine.setPadding(0, PremiumUi.dp(a, 8), 0, 0);
             cycleCard.addView(reflectionLine);
             JSONObject assessment = saved.optJSONObject("assessment");
@@ -1747,20 +1740,17 @@ final class ProfileHub {
                             + rubric.optString("reasoning") + lab("/10 \u00B7 Evidence ", "/10 \u00B7 Nachweise ")
                             + rubric.optString("evidence")
                             + lab("/10 \u00B7 Transfer ", "/10 \u00B7 Transfer-Leistung ")
-                            + rubric.optString("transfer") + "/10",
-                        15, TrequoTheme.TEXT);
+                            + rubric.optString("transfer") + "/10", ProfileDeepExhibit.recordSp(fontScale()), TrequoTheme.TEXT);
                     rubricLine.setPadding(0, PremiumUi.dp(a, 8), 0, 0);
                     cycleCard.addView(rubricLine);
                 }
                 TextView feedbackLine = EditorialUi.italic(a,
-                        assessment.optString("feedback"),
-                        15, TrequoTheme.TEXT_SECONDARY);
+                        assessment.optString("feedback"), ProfileDeepExhibit.recordSp(fontScale()), TrequoTheme.TEXT_SECONDARY);
                 feedbackLine.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
                 cycleCard.addView(feedbackLine);
                 TextView honestyLine = EditorialUi.italic(a,
                         lab("Coaching feedback only; not a mastery score or pass/fail decision.",
-                        "Nur Coaching-Feedback; keine Meisterschaftsnote und keine Bestehen/Nicht-bestehen-Entscheidung."),
-                        14, TrequoTheme.TEXT_MUTED);
+                        "Nur Coaching-Feedback; keine Meisterschaftsnote und keine Bestehen/Nicht-bestehen-Entscheidung."), ProfileDeepExhibit.captionSp(fontScale()), TrequoTheme.TEXT_MUTED);
                 honestyLine.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
                 cycleCard.addView(honestyLine);
             }

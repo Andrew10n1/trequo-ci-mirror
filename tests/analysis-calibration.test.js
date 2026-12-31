@@ -61,7 +61,14 @@ test("wilson: n=0 is invalid, never an invented percentage", () => {
   assert.equal(w.valid, false);
   assert.equal(w.rate, null);
   assert.match(w.reason, /No events/);
-  assert.equal(C.wilson(5, 3).k, 3); // k clamped to n, not >100%
+  for (const [k, n] of [[5, 3], [-1, 10], [5, -10], [2.5, 10], [5, 10.5], [NaN, 10], [5, Infinity], ["5", 10]]) {
+    const bad = C.wilson(k, n);
+    assert.equal(bad.valid, false, `${k}/${n}`);
+    assert.equal(bad.rate, null);
+    assert.match(bad.reason, /unusable.*never clamped/);
+  }
+  assert.equal(C.wilson(0, 10).valid, true);
+  assert.equal(C.wilson(10, 10).valid, true);
 });
 
 test("wilson: interval narrows as n grows at the same rate", () => {
@@ -158,6 +165,20 @@ test("shrinkRate: default prior is labelled as not a football base rate", () => 
   const s = C.shrinkRate(3, 4);
   assert.match(s.priorLabel, /not a football base rate/);
   approx(s.shrunkRate, (3 + 5) / 14, 1e-12);
+});
+
+test("shrinkRate/shrinkMean: unusable counts or prior are unknown, never clamped", () => {
+  for (const [k, n] of [[15, 10], [-1, 10], [2.5, 10], [5, NaN]]) {
+    const bad = C.shrinkRate(k, n, { priorRate: 0.5, priorStrength: 20 });
+    assert.equal(bad.valid, false); assert.equal(bad.shrunkRate, null);
+    assert.match(bad.reason, /never clamped/);
+  }
+  assert.equal(C.shrinkRate(5, 10, { priorRate: 1.5, priorStrength: 20 }).valid, false);
+  assert.equal(C.shrinkRate(5, 10, { priorRate: 0.5, priorStrength: -1 }).valid, false);
+  assert.equal(C.shrinkRate(0, 0, { priorRate: 0.5, priorStrength: 20 }).valid, true);
+  assert.equal(C.shrinkMean(80, -5, { priorMean: 50, priorStrength: 5 }).valid, false);
+  assert.equal(C.shrinkMean(NaN, 5, { priorMean: 50, priorStrength: 5 }).shrunkMean, null);
+  assert.equal(C.shrinkMean(80, 5, { priorMean: Infinity, priorStrength: 5 }).valid, false);
 });
 
 test("shrinkMean: pulls toward the prior mean by pseudo-observations", () => {

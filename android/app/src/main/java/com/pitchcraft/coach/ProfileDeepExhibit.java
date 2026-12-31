@@ -175,6 +175,21 @@ final class ProfileDeepExhibit {
      *  while a held content patch owns that file; the
      *  next Profile lane takes them with glyphSp. */
     static final int HELD_NOTEBOOK_FIXED_GLYPHS = 2;
+    /** Quiet caption base: plaque caption/state/note/status,
+     *  row numeral, goal action (profile27). */
+    static final int CAPTION_SP = 14;
+    /** Quiet record base: plate numeral, cycle record lines
+     *  (profile27). */
+    static final int RECORD_SP = 15;
+    /** Quiet body base: evidence/empty/goal/note/finding
+     *  lines and the first-room honesty/value (profile27). */
+    static final int BODY_SP = 16;
+    /** Fixed quiet lines left in the held Notebook room
+     *  only: 7 italic caption/body lines + plate and row
+     *  numerals, untouched while a held content patch owns
+     *  that file; the next Profile lane takes them with
+     *  captionSp/bodySp/recordSp, with its 2 glyphs. */
+    static final int HELD_NOTEBOOK_FIXED_QUIET = 9;
 
     /** Two-digit plate numeral, never truncated or re-used. */
     static String plateNumeral(int plate) {
@@ -262,7 +277,20 @@ final class ProfileDeepExhibit {
      *  never over the title); the goal remove glyph
      *  steps 16 -> 13 inside its 48dp stop. Notebook's
      *  two glyphs stay fixed only while that file is
-     *  held by a content patch (named, not hidden). */
+     *  held by a content patch (named, not hidden).
+     *  Profile27: the quiet line was the last fixed size
+     *  family-wide -- captions/state/notes/status at a
+     *  fixed 14sp (18.2 effective at XL, near the stepped
+     *  20.8 door title), record lines and plate numerals
+     *  at 15sp, evidence/goal/finding/honesty lines at
+     *  16sp (20.8 effective, exactly the door title), so
+     *  at 320-DE-XL the footnote shouted as loud as the
+     *  door and wrapped lines no plaque reserve counted.
+     *  Every disjoint quiet line now steps with its door
+     *  (caption 14 -> 11, record 15 -> 12, body 16 -> 13;
+     *  effective still grows, hierarchy restored, 1.0x
+     *  identical). Notebook's 9 quiet lines + 2 glyphs
+     *  stay fixed only while that file is held (named). */
     static int doorTitleSp(int baseSp, int widthDp,
             float fontScale) {
         if (baseSp >= SUB_PLATE_TITLE_SP) {
@@ -282,6 +310,26 @@ final class ProfileDeepExhibit {
      *  its own 48dp touch stop. Pure. */
     static int removeGlyphSp(float fontScale) {
         return doorTitleSp(REMOVE_GLYPH_SP, 0, fontScale);
+    }
+
+    /** Quiet caption size (profile27): steps under its
+     *  door, 14 -> 11 at XL, effective still grows
+     *  (14 -> 14.3), never near the door title. Pure. */
+    static int captionSp(float fontScale) {
+        return doorTitleSp(CAPTION_SP, 0, fontScale);
+    }
+
+    /** Quiet record size (profile27): plate numeral and
+     *  cycle record lines, 15 -> 12 at XL. Pure. */
+    static int recordSp(float fontScale) {
+        return doorTitleSp(RECORD_SP, 0, fontScale);
+    }
+
+    /** Quiet body size (profile27): evidence/goal/finding
+     *  lines, 16 -> 13 at XL, effective 16 -> 16.9, so a
+     *  record line never reads as large as its door. Pure. */
+    static int bodySp(float fontScale) {
+        return doorTitleSp(BODY_SP, 0, fontScale);
     }
 
     /** EN/DE pair picker for Profile-owned copy. Pure. */

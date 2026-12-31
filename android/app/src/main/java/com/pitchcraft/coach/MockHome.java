@@ -335,8 +335,8 @@ final class MockHome {
      *  cut at a word boundary to the single-line budget. The full title
      *  stays on the TalkBack description and the swapped headline. Pure. */
     static String orbitShortLabel(String title) {
-        if (title == null) return "";
-        String t = title.trim();
+        String t = HomeExhibit.cleanWords(title);
+        if (t.isEmpty()) return "";
         String lower = t.toLowerCase(java.util.Locale.ROOT);
         for (String frame : new String[]{"how to ", "understanding "}) {
             if (lower.startsWith(frame) && t.length() > frame.length()) {
@@ -357,7 +357,7 @@ final class MockHome {
         }
         if (t.length() <= ORBIT_LABEL_MAX_CHARS) return t;
         StringBuilder out = new StringBuilder();
-        for (String word : t.split(" ")) {
+        for (String word : t.split("\\s+")) {
             int next = out.length() == 0 ? word.length()
                     : out.length() + 1 + word.length();
             if (next > ORBIT_LABEL_MAX_CHARS) break;
@@ -573,7 +573,12 @@ final class MockHome {
         // sat GONE in the block since redesign5 -- dead
         // grammar in the first viewport. The plate caption
         // under the headline names today's work instead.
-        String headline = a.getString(R.string.hero_home_headline);
+        boolean germanHero = AppLanguage.german(a);
+        // Redesign27: headline never a void, never past
+        // the ceiling (see HomeExhibit.heroHeadline).
+        String headline = HomeExhibit.heroHeadline(
+                a.getString(R.string.hero_home_headline),
+                germanHero);
         TextView title = MockUi.disp(a, headline,
                 HomeExhibit.headlineFitSp(headline, widthDp,
                         fontScale,
@@ -614,7 +619,6 @@ final class MockHome {
         // Redesign20: no invented topic over an empty
         // plan; the visible caption is budgeted to the
         // 25-word ceiling, full title spoken below.
-        boolean germanHero = AppLanguage.german(a);
         String fullTitle = lead != null && lead.title != null
                 && !lead.title.trim().isEmpty()
                 ? localRowTitle(a, lead).trim() : "";
@@ -624,12 +628,18 @@ final class MockHome {
         // instead of claiming "0 min" over real work.
         int budgetMinutes = DailySession.budgetMin(
                 new StoreKeyValue(a.store));
-        String plaqueLabel = fullTitle.isEmpty()
-                || budgetMinutes <= 0
-                ? HomeExhibit.heroAbsencePlaque(germanHero,
-                        budgetMinutes)
-                : a.getString(R.string.lint_a_home_start_session,
-                        budgetMinutes);
+        // Redesign27: plaque names its state (real work
+        // starts even where minutes are unproven) and
+        // sits inside the 25-word ceiling by construction.
+        String plaqueLabel = HomeExhibit.heroPlaqueWithin(
+                HomeExhibit.heroPlaqueLabel(germanHero,
+                        !fullTitle.isEmpty(), budgetMinutes,
+                        budgetMinutes > 0
+                                ? a.getString(R.string
+                                        .lint_a_home_start_session,
+                                        budgetMinutes)
+                                : ""),
+                headline, germanHero, !fullTitle.isEmpty());
         String caption = HomeExhibit.heroCaption(fullTitle,
                 headline, plaqueLabel, germanHero,
                 widthDp, fontScale);
@@ -705,6 +715,8 @@ final class MockHome {
             block.animate().translationY(0f)
                     .setDuration(
                             TrequoTheme.MOTION_MOVE_ENTER_MS)
+                    .withEndAction(() ->
+                            block.setTranslationY(0f))
                     .start();
         }
         // Hero occupies 0..100%H full width: height is coverDp alone
@@ -1006,15 +1018,13 @@ final class MockHome {
         // absence whole EN+DE instead of a void label
         // over a clickable plate speaking "null: null".
         boolean germanPoster = AppLanguage.german(a);
-        String posterTitle = title == null ? ""
-                : title.trim();
+        String posterTitle = HomeExhibit.cleanWords(title);
         String[] metaParts = meta == null
                 || meta.trim().isEmpty() ? new String[0]
                 : meta.split(" \u00B7 ", 2);
         for (String rawPart : metaParts) {
             // Redesign26: blank meta parts hang no line.
-            String part = rawPart == null ? ""
-                    : rawPart.trim();
+            String part = HomeExhibit.cleanWords(rawPart);
             if (part.isEmpty()) continue;
             // Poster meta in the one label voice (redesign12):
             // the mono kicker was Home's last cockpit label,

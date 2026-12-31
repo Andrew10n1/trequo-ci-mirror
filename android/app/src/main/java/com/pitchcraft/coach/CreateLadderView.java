@@ -224,7 +224,7 @@ final class CreateLadderView {
 
         LinearLayout.LayoutParams commitLp = new LinearLayout.LayoutParams(-1, -2);
         commitLp.topMargin = PremiumUi.dp(a, PremiumUi.BLOCK_GAP_DP);
-        a.body.addView(CreateStudiosUi.door(a, stage == CreateLadder.FREE
+        a.body.addView(CreateStudiosUi.exhibitDoor(a, stage == CreateLadder.FREE
                         ? a.getString(R.string.create_door_commit_free)
                         : a.getString(R.string.create_door_commit),
                         a.getString(R.string.create_door_commit_cap), true, () -> {
@@ -361,7 +361,7 @@ final class CreateLadderView {
                 final CreateLadder.Chapter committedChapter = lastChapter;
                 LinearLayout.LayoutParams coachLp = new LinearLayout.LayoutParams(-1, -2);
                 coachLp.topMargin = PremiumUi.dp(a, 12);
-                a.body.addView(CreateStudiosUi.door(a, a.getString(R.string.create_door_coach_challenge), a.getString(R.string.create_door_coach_challenge_cap), false, () -> {
+                a.body.addView(CreateStudiosUi.exhibitDoor(a, a.getString(R.string.create_door_coach_challenge), a.getString(R.string.create_door_coach_challenge_cap), false, () -> {
                     coachReply = a.getString(R.string.create_ladder_asking);
                     refresh.run();
                     a.coachAsk().ask(CreateLadder.coachKPrompt(committedChapter, CreateLadder.rubric(committedChapter)),

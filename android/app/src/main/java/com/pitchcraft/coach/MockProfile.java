@@ -151,7 +151,7 @@ final class MockProfile {
         ExhibitPainter.mountExhibitBand(head, a, W.bg, W.fg, frameTopPx,
                 frameHeightDp, ph, reflection);
         TextView kicker = EditorialUi.italic(a,
-                german ? "Profil" : "Profile", 14,
+                german ? "Profil" : "Profile", ProfileDeepExhibit.captionSp(a.getResources().getConfiguration().fontScale),
                 MockUi.alpha(W.fg, 0.82f));
         kicker.setTag("profile-kicker");
         heading(kicker);
@@ -179,7 +179,7 @@ final class MockProfile {
         // No scroll cue here: at XL it sat under the headline
         // descenders; the rows below already signal scroll.
         TextView exhibit = EditorialUi.italic(a,
-                german ? "Exponat 02" : "Exhibit 02", 14,
+                german ? "Exponat 02" : "Exhibit 02", ProfileDeepExhibit.captionSp(a.getResources().getConfiguration().fontScale),
                 MockUi.alpha(W.fg, 0.82f));
         exhibit.setTag("profile-exhibit-plate");
         heading(exhibit);
@@ -237,7 +237,7 @@ final class MockProfile {
                 PremiumUi.dp(a, 24), 0);
         paper.addView(skillsRule, sr);
         TextView skills = EditorialUi.italic(a,
-                german ? "F\u00E4higkeiten" : "Skills", 14,
+                german ? "F\u00E4higkeiten" : "Skills", ProfileDeepExhibit.captionSp(a.getResources().getConfiguration().fontScale),
                 MockUi.alpha(W.fg, 0.82f));
         skills.setTag("profile-skills-plate");
         heading(skills);
@@ -306,8 +306,7 @@ final class MockProfile {
         TextView honest = EditorialUi.italic(a,
                 AppLanguage.german(a)
                         ? "Nur beurteilte Nachweise. \u00D6ffnen z\u00E4hlt nicht."
-                        : "Judged evidence only. Opening counts for nothing.",
-                16, MockUi.alpha(W.fg, 0.82f));
+                        : "Judged evidence only. Opening counts for nothing.", ProfileDeepExhibit.bodySp(a.getResources().getConfiguration().fontScale), MockUi.alpha(W.fg, 0.82f));
         honest.setTag("profile-honesty-line");
         honest.setPadding(0, PremiumUi.dp(a, 12), 0, 0);
         band.addView(honest);
@@ -372,7 +371,7 @@ final class MockProfile {
         // above); spoken text stays the plain door name.
         TextView go = EditorialUi.italic(a,
                 (german ? "Lektion starten" : "Start lesson")
-                        + " \u2192", 16, W.fg);
+                        + " \u2192", ProfileDeepExhibit.bodySp(a.getResources().getConfiguration().fontScale), W.fg);
         go.setContentDescription(
                 german ? "Lektion starten" : "Start lesson");
         // Quiet hairline row: gold is spent once, on the room
@@ -416,8 +415,7 @@ final class MockProfile {
         row.setPadding(PremiumUi.dp(a, 24), PremiumUi.dp(a, 16),
                 PremiumUi.dp(a, 24), PremiumUi.dp(a, 16));
         TextView no = TrequoUi.text(a,
-                String.format(java.util.Locale.ROOT, "%02d", number),
-                14, MockUi.alpha(W.fg, 0.72f), true);
+                String.format(java.util.Locale.ROOT, "%02d", number), ProfileDeepExhibit.captionSp(a.getResources().getConfiguration().fontScale), MockUi.alpha(W.fg, 0.72f), true);
         no.setTypeface(TrequoType.monoMedium(a));
         no.setImportantForAccessibility(
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -438,7 +436,7 @@ final class MockProfile {
         t.setImportantForAccessibility(
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         words.addView(t);
-        TextView v = EditorialUi.italic(a, value, 16,
+        TextView v = EditorialUi.italic(a, value, ProfileDeepExhibit.bodySp(a.getResources().getConfiguration().fontScale),
                 MockUi.alpha(W.fg, 0.82f));
         v.setTag("profile-index-value");
         v.setPadding(0, PremiumUi.dp(a, 4), 0, 0);

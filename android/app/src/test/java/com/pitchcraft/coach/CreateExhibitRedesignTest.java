@@ -1165,4 +1165,120 @@ public class CreateExhibitRedesignTest {
         assertTrue("session room work",
                 a.body.findViewWithTag("create-room-work") != null);
     }
+
+    @Test
+    public void doorsHangTheirWorks() {
+        // Iteration 26: every Create door hangs the work its
+        // title names, EN+DE; order traps pinned (commit
+        // before Coach K, PDF before game model, stores
+        // before model, plan/principle before save). No door
+        // falls back to a generic tile; gold stays once, on
+        // the primary arrow; legacy door() stays workless
+        // for other families.
+        String[][] cases = {
+                {"\u2190 Create", "closing"},
+                {"\u2190 Erstellen", "closing"},
+                {"Save chapter", "notebook"},
+                {"Kapitel speichern", "notebook"},
+                {"Add chapter", "drillnew"},
+                {"Kapitel hinzuf\u00fcgen", "drillnew"},
+                {"Save plan \u2192 Game Model", "modelstudio"},
+                {"Plan speichern \u2192 Spielmodell",
+                        "modelstudio"},
+                {"Open Drill Library", "library"},
+                {"\u00dcbungsbibliothek \u00f6ffnen", "library"},
+                {"Open the Game Model studio", "modelstudio"},
+                {"Das Spielmodell-Studio \u00f6ffnen",
+                        "modelstudio"},
+                {"Check consistency (rule-based)", "rubric"},
+                {"Konsistenz pr\u00fcfen (regelbasiert)",
+                        "rubric"},
+                {"Ask Coach K to critique (AI)", "coach"},
+                {"Coach K um Kritik bitten (KI)", "coach"},
+                {"Export Game Model as PDF", "notebook"},
+                {"Spielmodell als PDF exportieren", "notebook"},
+                {"One game model \u2014 all stores together",
+                        "library"},
+                {"Ein Spielmodell \u2014 alle Ablagen zusammen",
+                        "library"},
+                {"Done \u00b7 return to lesson", "journeylesson"},
+                {"Fertig \u00b7 zur\u00fcck zur Lektion",
+                        "journeylesson"},
+                {"Save principle \u2192 Growth", "modelstudio"},
+                {"Prinzip speichern \u2192 Wachstum",
+                        "modelstudio"},
+                {"Commit chapter \u2014 rubric + Coach K feedback",
+                        "rubric"},
+                {"Kapitel festschreiben \u2014 Rubrik + "
+                        + "R\u00fcckmeldung von Coach K", "rubric"},
+                {"Commit chapter \u2014 get rubric feedback",
+                        "rubric"},
+                {"Kapitel festschreiben \u2014 "
+                        + "Rubrik-R\u00fcckmeldung erhalten",
+                        "rubric"},
+                {"Coach K challenge on this chapter (AI mentor)",
+                        "coach"},
+                {"Coach-K-Herausforderung zu diesem Kapitel "
+                        + "(KI-Mentor)", "coach"},
+                {"Try again", "reveal"},
+                {"Erneut versuchen", "reveal"},
+        };
+        for (String[] c : cases) {
+            assertEquals(c[0], c[1],
+                    CreateBentoView.doorKind(c[0]));
+        }
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout door = CreateStudiosUi.exhibitDoor(c,
+                "Commit chapter \u2014 get rubric feedback",
+                "Saved into the session above", true, () -> { });
+        assertEquals("create-door", door.getTag());
+        View work = door.findViewWithTag("create-door-work");
+        assertTrue("door work present", work != null);
+        assertTrue("door work decorative",
+                work.getImportantForAccessibility()
+                        == View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        assertTrue("door work not a target",
+                !work.isClickable() && !work.isFocusable());
+        assertEquals("door work width", PremiumUi.dp(c, 84),
+                work.getLayoutParams().width);
+        assertEquals("door work height", PremiumUi.dp(c, 56),
+                work.getLayoutParams().height);
+        assertEquals("primary door work lit", 1f,
+                work.getAlpha(), 0.001f);
+        assertTrue("door still one stop",
+                door.isClickable() && door.isFocusable());
+        assertEquals("Commit chapter \u2014 get rubric "
+                        + "feedback. Saved into the session above",
+                String.valueOf(door.getContentDescription()));
+        // Gold once: primary arrow gold, work carries none;
+        // quiet door rests at 0.8 ink, arrow muted.
+        LinearLayout row = (LinearLayout) door.getChildAt(1);
+        TextView arrow = (TextView) row.getChildAt(
+                row.getChildCount() - 1);
+        assertEquals(TrequoTokens.EXHIBIT_GOLD,
+                arrow.getCurrentTextColor());
+        LinearLayout quiet = CreateStudiosUi.exhibitDoor(c,
+                "Open Drill Library", "Every drill, searchable",
+                false, () -> { });
+        View quietWork = quiet.findViewWithTag("create-door-work");
+        assertEquals("quiet door work at rest", 0.8f,
+                quietWork.getAlpha(), 0.001f);
+        // Legacy door for other families: no work hung.
+        LinearLayout legacy = CreateStudiosUi.door(c,
+                "Save chapter", "", true, () -> { });
+        assertTrue("legacy door workless",
+                legacy.findViewWithTag("create-door-work")
+                        == null);
+        // Rendered rooms: session back door + model doors
+        // hang works in the real scroll.
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("session");
+        assertTrue("session door work",
+                a.body.findViewWithTag("create-door-work")
+                        != null);
+        a.showPage("model");
+        assertTrue("model door work",
+                a.body.findViewWithTag("create-door-work")
+                        != null);
+    }
 }

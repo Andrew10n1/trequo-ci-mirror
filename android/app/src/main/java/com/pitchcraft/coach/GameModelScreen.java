@@ -69,6 +69,9 @@ final class GameModelScreen {
         root.addView(back, new LinearLayout.LayoutParams(-2, -2));
         root.addView(label(context.getString(R.string.uiux_modelmap_title), TrequoTheme.TEXT_TITLE, TrequoTheme.TEXT, true));
         root.addView(label("Tap an area to edit its principles and link lessons, drills and scenarios. Grey arrows show how the four phases connect; coloured lines are flags.", TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false));
+        // Connected chain strip: principles/model are stations 2-3 of 5.
+        root.addView(ChainStripView.build(context, new StoreKeyValue(store),
+                AnalysisConfidence.german(), null));
         {
             final TextView note = label("Areas are grouped by theme, with sub-areas under their parent. Flags are keyword and length rules, not AI and not proof. Wording hints only say a line might be hard to coach, they do not judge it, and the keyword hints use English words, so they may misread other languages. Length hints are unvalidated rules of thumb, never a pass or fail.", TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false);
             note.setVisibility(View.GONE);

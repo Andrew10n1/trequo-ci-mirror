@@ -878,6 +878,50 @@ final class CreateBentoView {
         return controlKind(title);
     }
 
+    /** Pure: door work from the door's own title (iteration
+     *  26) -- the seventeen doors were the last text-only
+     *  genre in Create: serif title, caption and arrow in
+     *  rooms where every plaque, choice, control and room
+     *  head already hangs its work. Each door now hangs the
+     *  work its title names, EN+DE; order matters (commit
+     *  before Coach K, PDF before game model, stores before
+     *  model, plan/principle before save). Unknown titles
+     *  fall back to controlKind, never a generic tile. */
+    static String doorKind(String title) {
+        String t = title == null ? ""
+                : title.toLowerCase(java.util.Locale.ROOT);
+        if (t.contains("\u2190")) return "closing";
+        if (t.contains("try again") || t.contains("erneut"))
+            return "reveal";
+        if (t.contains("commit") || t.contains("festschreiben")
+                || t.contains("consistency")
+                || t.contains("konsistenz"))
+            return "rubric";
+        if (t.contains("coach k") || t.contains("coach-k"))
+            return "coach";
+        if (t.contains("pdf")) return "notebook";
+        if (t.contains("stores") || t.contains("ablagen"))
+            return "library";
+        if (t.contains("library") || t.contains("bibliothek"))
+            return "library";
+        if (t.contains("lesson") || t.contains("lektion"))
+            return "journeylesson";
+        if (t.contains("jugend")) return "djugend";
+        if (t.contains("sync") || t.contains("synchron"))
+            return "closing";
+        if (t.contains("plan") || t.contains("principle")
+                || t.contains("prinzip")
+                || t.contains("game model")
+                || t.contains("spielmodell"))
+            return "modelstudio";
+        if (t.contains("add chapter")
+                || t.contains("hinzuf\u00fcgen"))
+            return "drillnew";
+        if (t.contains("save") || t.contains("speichern"))
+            return "notebook";
+        return controlKind(title);
+    }
+
     /** One catalogue work at the family size, tagged and
      *  decorative -- the single factory every Create room
      *  hangs from, so no room invents its own size/genre. */

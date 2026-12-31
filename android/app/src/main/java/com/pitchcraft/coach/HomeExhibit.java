@@ -433,6 +433,82 @@ final class HomeExhibit {
                 : "home-pose-settled";
     }
 
+    // Redesign27 (whole family, ceiling absolute, hero
+    // state truthful, no blank line hung): redesign26
+    // guarded every door, but the first viewport could
+    // still break its own rules before any door -- a
+    // blank headline resource hung a void over the
+    // framed work, a long headline or plaque label
+    // alone could push visible words past 25 (caption
+    // budget floored at 0, ceiling still broken), and
+    // real work with an unproven minute budget was
+    // labelled with the absence plaque ("Open session"
+    // over a named session). Below the fold the text
+    // factories still hung blank title/detail/meta
+    // lines (whitespace detail, blank room title,
+    // blank cover title) as empty gaps in the room.
+    // Now the headline and plaque are chosen inside
+    // the ceiling by construction, the plaque names
+    // the state it is in, cleanWords drops the literal
+    // "null" a concatenation leaves behind, and no
+    // factory hangs a blank line. Gold stays the hero
+    // frame hairline only; no words added above fold.
+
+    /** Headline words the ceiling can carry beside a
+     *  plaque door and the dock. Pure. */
+    static final int HEADLINE_MAX_WORDS = 12;
+
+    /** Hero headline, never a void and never past the
+     *  ceiling: the resource words whole where they
+     *  fit, else the short exhibit headline EN+DE --
+     *  never a mid-clause cut of a long resource. Pure. */
+    static String heroHeadline(String raw, boolean german) {
+        String words = cleanWords(raw);
+        if (!words.isEmpty()
+                && wordCount(words) <= HEADLINE_MAX_WORDS)
+            return words;
+        return german ? "Die heutige Einheit"
+                : "Today's work";
+    }
+
+    /** Hero plaque words naming the real state: real
+     *  work starts (minutes only where proven), no
+     *  work opens the session room; a blank resource
+     *  label falls back whole EN+DE, never a void door
+     *  and never absence words over named work. Pure. */
+    static String heroPlaqueLabel(boolean german,
+                                  boolean hasTitle,
+                                  int minutes,
+                                  String resourceLabel) {
+        if (!hasTitle)
+            return heroAbsencePlaque(german, minutes);
+        String words = cleanWords(resourceLabel);
+        if (minutes > 0 && !words.isEmpty()) return words;
+        if (minutes > 0) return german
+                ? "Einheit starten \u00B7 " + minutes + " Min."
+                : "Start session \u00B7 " + minutes + " min";
+        return german ? "Einheit starten" : "Start session";
+    }
+
+    /** Plaque inside the ceiling beside this headline
+     *  and the dock: whole label where it fits, else
+     *  its short state form -- the 25-word ceiling is
+     *  absolute even if a resource label grows. Pure. */
+    static String heroPlaqueWithin(String label,
+                                   String headline,
+                                   boolean german,
+                                   boolean hasTitle) {
+        String words = cleanWords(label);
+        int budget = ABOVE_FOLD_MAX_WORDS - DOCK_WORDS
+                - wordCount(headline);
+        if (!words.isEmpty() && wordCount(words) <= budget)
+            return words;
+        return hasTitle
+                ? (german ? "Einheit starten"
+                        : "Start session")
+                : heroAbsencePlaque(german, 0);
+    }
+
     // Redesign21 (whole family, the hero measure): redesign20
     // bounded hero WORDS but not hero LINES. The caption and
     // plaque became wholeWords (no cap cuts DE), yet the block
@@ -746,8 +822,8 @@ final class HomeExhibit {
      *  joined only where both exist, never the word
      *  "null", empty where the door has no name. Pure. */
     static String doorWords(String meta, String title) {
-        String m = meta == null ? "" : meta.trim();
-        String t = title == null ? "" : title.trim();
+        String m = cleanWords(meta);
+        String t = cleanWords(title);
         if (m.isEmpty()) return t;
         if (t.isEmpty()) return m;
         return m + ": " + t;
@@ -757,8 +833,8 @@ final class HomeExhibit {
      *  and has somewhere to go. Pure. */
     static boolean namedDoor(String words,
                              Runnable action) {
-        return action != null && words != null
-                && !words.trim().isEmpty();
+        return action != null
+                && !cleanWords(words).isEmpty();
     }
 
     // Redesign26 (whole family, no unnamed door anywhere,
@@ -780,7 +856,20 @@ final class HomeExhibit {
     /** Trimmed words, empty where there are none --
      *  the one guard every spoken builder shares. Pure. */
     static String cleanWords(String s) {
-        return s == null ? "" : s.trim();
+        if (s == null) return "";
+        String words = s.trim().replaceAll("\\s+", " ");
+        // Redesign27: the literal a null concatenation
+        // leaves behind is no words at all.
+        return "null".equals(words) ? "" : words;
+    }
+
+    /** Visible words: trimmed, literal "null" dropped,
+     *  intentional line breaks kept (wall/body copy is
+     *  not a spoken builder). Pure. */
+    static String visibleWords(String s) {
+        if (s == null) return "";
+        String words = s.trim();
+        return "null".equals(words) ? "" : words;
     }
 
     /** Fallback needed when the photo resource is
@@ -1495,7 +1584,9 @@ final class HomeExhibit {
      *  eyebrow and recent-work date. Whole at 320/XL/DE. */
     static TextView wallLabel(Context c, String text) {
         TextView t = new TextView(c);
-        t.setText(text);
+        t.setText(visibleWords(text));
+        if (visibleWords(text).isEmpty())
+            t.setVisibility(View.GONE);
         t.setTextSize(WALL_LABEL_SP);
         t.setTextColor(INK_LABEL);
         voice(t);
@@ -1511,8 +1602,10 @@ final class HomeExhibit {
      *  work). Redesign5 ran four pull-quote sizes (28/26/22/
      *  24) for the same job. Whole, never ellipsised. */
     static TextView statement(Context c, String text) {
-        TextView t = EditorialUi.italic(c, text, STATEMENT_SP,
-                INK_TITLE);
+        TextView t = EditorialUi.italic(c, visibleWords(text),
+                STATEMENT_SP, INK_TITLE);
+        if (visibleWords(text).isEmpty())
+            t.setVisibility(View.GONE);
         wholeWords(t);
         leading(t, STATEMENT_SP);
         t.setPadding(PremiumUi.dp(c, COPY_COL_DP), 0,
@@ -1527,7 +1620,9 @@ final class HomeExhibit {
      *  text, not app body copy. */
     static TextView bodyText(Context c, String text) {
         TextView t = new TextView(c);
-        t.setText(text);
+        t.setText(visibleWords(text));
+        if (visibleWords(text).isEmpty())
+            t.setVisibility(View.GONE);
         t.setTextSize(BODY_SP);
         voice(t);
         t.setTextColor(INK_BODY);
@@ -1610,7 +1705,9 @@ final class HomeExhibit {
         copy.setOrientation(LinearLayout.VERTICAL);
         copy.setPadding(0, 0, PremiumUi.dp(c, MEASURE_DP), 0);
         TextView t = new TextView(c);
-        t.setText(title);
+        t.setText(visibleWords(title));
+        if (visibleWords(title).isEmpty())
+            t.setVisibility(View.GONE);
         t.setTextSize(ROOM_TITLE_SP);
         voice(t);
         t.setTextColor(INK_TITLE);
@@ -1623,7 +1720,7 @@ final class HomeExhibit {
         copy.addView(t);
         if (!cleanWords(meta).isEmpty()) {
             TextView m = new TextView(c);
-            m.setText(meta);
+            m.setText(cleanWords(meta));
             m.setTextSize(ROOM_META_SP);
             m.setTextColor(INK_LABEL);
             voice(m);
@@ -1739,7 +1836,7 @@ final class HomeExhibit {
                                 Runnable action) {
         TextView t = new TextView(c);
         t.setTag("home-control-cell");
-        t.setText(label);
+        t.setText(visibleWords(label));
         t.setTextSize(BODY_SP);
         voice(t);
         t.setTextColor(selected ? INK_TITLE : INK_STATE_OFF);
@@ -1773,7 +1870,9 @@ final class HomeExhibit {
                                    int ink, Runnable action) {
         TextView t = new TextView(c);
         t.setTag("home-plaque-action");
-        t.setText(label);
+        t.setText(visibleWords(label));
+        if (visibleWords(label).isEmpty())
+            t.setVisibility(View.GONE);
         t.setTextSize(PLAQUE_SP);
         voice(t);
         t.setTextColor(ink);
@@ -1840,7 +1939,9 @@ final class HomeExhibit {
         LinearLayout copy = new LinearLayout(c);
         copy.setOrientation(LinearLayout.VERTICAL);
         TextView t = new TextView(c);
-        t.setText(title);
+        t.setText(visibleWords(title));
+        if (visibleWords(title).isEmpty())
+            t.setVisibility(View.GONE);
         t.setTextSize(ROOM_TITLE_SP);
         voice(t);
         t.setTextColor(INK_TITLE);
@@ -1850,7 +1951,7 @@ final class HomeExhibit {
         copy.addView(t);
         if (!cleanWords(meta).isEmpty()) {
             TextView m = new TextView(c);
-            m.setText(meta);
+            m.setText(cleanWords(meta));
             m.setTextSize(ROOM_META_SP);
             m.setTextColor(INK_LABEL);
             voice(m);
@@ -1908,7 +2009,9 @@ final class HomeExhibit {
         copy.setOrientation(LinearLayout.VERTICAL);
         copy.setPadding(0, 0, PremiumUi.dp(c, MEASURE_DP), 0);
         TextView t = new TextView(c);
-        t.setText(title);
+        t.setText(visibleWords(title));
+        if (visibleWords(title).isEmpty())
+            t.setVisibility(View.GONE);
         t.setTextSize(INDEX_TITLE_SP);
         voice(t);
         t.setTextColor(lit ? INK_TITLE : INK_STATE_OFF);
@@ -1917,9 +2020,9 @@ final class HomeExhibit {
         t.setImportantForAccessibility(
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         copy.addView(t);
-        if (detail != null && !detail.isEmpty()) {
+        if (!visibleWords(detail).isEmpty()) {
             TextView d = new TextView(c);
-            d.setText(detail);
+            d.setText(visibleWords(detail));
             d.setTextSize(WALL_LABEL_SP);
             voice(d);
             d.setTextColor(INK_LABEL);
@@ -1990,7 +2093,9 @@ final class HomeExhibit {
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         cell.addView(num);
         TextView caption = new TextView(c);
-        caption.setText(label);
+        caption.setText(visibleWords(label));
+        if (visibleWords(label).isEmpty())
+            caption.setVisibility(View.GONE);
         caption.setTextSize(INDEX_TITLE_SP);
         voice(caption);
         caption.setTextColor(INK_TITLE);
@@ -2061,7 +2166,9 @@ final class HomeExhibit {
         if (!cleanWords(meta).isEmpty())
             copy.addView(metaView);
         TextView titleView = new TextView(c);
-        titleView.setText(title);
+        titleView.setText(visibleWords(title));
+        if (visibleWords(title).isEmpty())
+            titleView.setVisibility(View.GONE);
         titleView.setTextSize(COVER_TITLE_MAX_SP);
         voice(titleView);
         titleView.setTextColor(INK_TITLE);
@@ -2076,9 +2183,9 @@ final class HomeExhibit {
         titleView.setPadding(0, PremiumUi.dp(c, COPY_GAP_DP),
                 0, 0);
         copy.addView(titleView);
-        if (subtitle != null && !subtitle.isEmpty()) {
+        if (!visibleWords(subtitle).isEmpty()) {
             TextView sub = new TextView(c);
-            sub.setText(subtitle);
+            sub.setText(visibleWords(subtitle));
             sub.setTextSize(WALL_LABEL_SP);
             voice(sub);
             sub.setTextColor(INK_LABEL);
@@ -2110,7 +2217,9 @@ final class HomeExhibit {
      *  the 22sp serif title role in the copy column. */
     static TextView indexTitle(Context c, String text) {
         TextView t = new TextView(c);
-        t.setText(text);
+        t.setText(visibleWords(text));
+        if (visibleWords(text).isEmpty())
+            t.setVisibility(View.GONE);
         t.setTextSize(INDEX_TITLE_SP);
         voice(t);
         t.setTextColor(INK_TITLE);
@@ -2128,7 +2237,9 @@ final class HomeExhibit {
                                  int widthDp, float fontScale) {
         TextView t = new TextView(c);
         t.setTag("home-plate-caption");
-        t.setText(text);
+        t.setText(visibleWords(text));
+        if (visibleWords(text).isEmpty())
+            t.setVisibility(View.GONE);
         t.setTextSize(WALL_LABEL_SP);
         voice(t);
         t.setTextColor(INK_LABEL);
@@ -2149,7 +2260,9 @@ final class HomeExhibit {
     static TextView captionDoor(Context c, String label,
                                 String cd, Runnable action) {
         TextView t = new TextView(c);
-        t.setText(label);
+        t.setText(visibleWords(label));
+        if (visibleWords(label).isEmpty())
+            t.setVisibility(View.GONE);
         t.setTextSize(WALL_LABEL_SP);
         voice(t);
         t.setTextColor(INK_LABEL);
@@ -2235,7 +2348,7 @@ final class HomeExhibit {
         row.setMinimumHeight(PremiumUi.dp(c,
                 HERO_PLAQUE_MIN_DP));
         TextView words = new TextView(c);
-        words.setText(label);
+        words.setText(visibleWords(label));
         words.setTextSize(PLAQUE_SP);
         voice(words);
         words.setTextColor(INK_TITLE);
@@ -2269,8 +2382,10 @@ final class HomeExhibit {
      *  copy column carried by the factory. */
     static TextView italicLine(Context c, String text,
                                boolean titleInk) {
-        TextView t = EditorialUi.italic(c, text, BODY_SP,
-                titleInk ? INK_TITLE : INK_BODY);
+        TextView t = EditorialUi.italic(c, visibleWords(text),
+                BODY_SP, titleInk ? INK_TITLE : INK_BODY);
+        if (visibleWords(text).isEmpty())
+            t.setVisibility(View.GONE);
         wholeWords(t);
         leading(t, BODY_SP);
         t.setPadding(PremiumUi.dp(c, COPY_COL_DP), 0,
@@ -2285,8 +2400,9 @@ final class HomeExhibit {
     static EditText loadInput(Context c, String hint) {
         EditText t = new EditText(c);
         t.setTag("home-load-input");
-        t.setHint(hint);
-        t.setContentDescription(hint);
+        t.setHint(visibleWords(hint));
+        if (!visibleWords(hint).isEmpty())
+            t.setContentDescription(visibleWords(hint));
         t.setTextSize(PLAQUE_SP);
         voice(t);
         t.setTextColor(INK_TITLE);

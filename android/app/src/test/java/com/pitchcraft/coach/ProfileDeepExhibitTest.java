@@ -654,4 +654,42 @@ public class ProfileDeepExhibitTest {
                 ProfileDeepExhibit.HELD_NOTEBOOK_FIXED_GLYPHS);
         assertEquals(0, ProfileDeepExhibit.GOLD_BELOW_FIRST_ROOM);
     }
+
+    @Test public void profile27QuietLineStepsUnderDoor() {
+        // The footnote never shouts as loud as its door:
+        // caption 14 -> 11, record 15 -> 12, body 16 -> 13
+        // at XL and at the 2.0x clamp, effective still
+        // grows past the 1.0x size, every quiet line stays
+        // under the stepped door title and sub-plate, and
+        // the held Notebook residue is named (9 quiet + 2
+        // glyphs), gold still zero.
+        assertEquals(14, ProfileDeepExhibit.CAPTION_SP);
+        assertEquals(14, ProfileDeepExhibit.captionSp(1f));
+        assertEquals(11, ProfileDeepExhibit.captionSp(1.3f));
+        assertEquals(11, ProfileDeepExhibit.captionSp(2f));
+        assertEquals(15, ProfileDeepExhibit.RECORD_SP);
+        assertEquals(15, ProfileDeepExhibit.recordSp(1f));
+        assertEquals(12, ProfileDeepExhibit.recordSp(1.3f));
+        assertEquals(16, ProfileDeepExhibit.BODY_SP);
+        assertEquals(16, ProfileDeepExhibit.bodySp(1f));
+        assertEquals(13, ProfileDeepExhibit.bodySp(1.3f));
+        assertEquals(13, ProfileDeepExhibit.bodySp(2f));
+        assertTrue(ProfileDeepExhibit.captionSp(1.3f) * 1.3f
+                > 14f);
+        assertTrue(ProfileDeepExhibit.recordSp(1.3f) * 1.3f
+                > 15f);
+        assertTrue(ProfileDeepExhibit.bodySp(1.3f) * 1.3f
+                > 16f);
+        assertTrue(ProfileDeepExhibit.bodySp(1.3f)
+                < ProfileDeepExhibit.doorTitleSp(20, 320, 1.3f));
+        assertTrue(ProfileDeepExhibit.captionSp(1.3f)
+                < ProfileDeepExhibit.bodySp(1.3f));
+        assertTrue(ProfileDeepExhibit.recordSp(1.3f)
+                < ProfileDeepExhibit.plateTitleSp(320, true, 1.3f));
+        assertEquals(9,
+                ProfileDeepExhibit.HELD_NOTEBOOK_FIXED_QUIET);
+        assertEquals(2,
+                ProfileDeepExhibit.HELD_NOTEBOOK_FIXED_GLYPHS);
+        assertEquals(0, ProfileDeepExhibit.GOLD_BELOW_FIRST_ROOM);
+    }
 }

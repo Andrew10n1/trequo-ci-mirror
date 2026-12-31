@@ -198,15 +198,64 @@ final class CreateStudiosUi {
 
     static LinearLayout door(Context c, String title, String caption,
                              boolean primary, String arrow, Runnable run) {
+        return doorImpl(c, title, caption, primary, arrow, run,
+                false);
+    }
+
+    /**
+     * Exhibit door (whole-family redesign iteration 26): the
+     * Create door hangs the work its title names at the
+     * family size, wall label beside it, arrow last -- the
+     * doors were the last text-only genre in the family.
+     * Primary work lit full, quiet doors at rest ink; focus
+     * settles the work (motion pose, forced rest, reduced
+     * motion rests at once) and lights it, blur rests it.
+     * Gold once, on the primary arrow only; painting
+     * decorative, never a target; spoken title + caption
+     * unchanged. Legacy door() above stays for other
+     * families' callers, untouched.
+     */
+    static LinearLayout exhibitDoor(Context c, String title,
+                                    String caption,
+                                    boolean primary,
+                                    Runnable run) {
+        return doorImpl(c, title, caption, primary, "\u2192",
+                run, true);
+    }
+
+    static LinearLayout exhibitDoor(Context c, String title,
+                                    String caption,
+                                    boolean primary, String arrow,
+                                    Runnable run) {
+        return doorImpl(c, title, caption, primary, arrow,
+                run, true);
+    }
+
+    private static LinearLayout doorImpl(Context c, String title,
+                                         String caption,
+                                         boolean primary,
+                                         String arrow,
+                                         Runnable run,
+                                         boolean exhibit) {
         LinearLayout door = plate(c, false);
         door.setTag("create-door");
         LinearLayout row = row(c);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        final CreateBentoView.CataloguePainting work = exhibit
+                ? controlWork(c, "create-door-work",
+                        CreateBentoView.doorKind(title), primary)
+                : null;
+        if (work != null) {
+            if (!primary) work.setAlpha(0.8f);
+            row.addView(work);
+        }
         LinearLayout copy = new LinearLayout(c);
         copy.setOrientation(LinearLayout.VERTICAL);
         TextView t = TrequoUi.text(c, title, PremiumUi.TITLE_SP,
                 TrequoTheme.TEXT, true);
         t.setTypeface(EditorialUi.display(c));
         t.setSingleLine(false);
+        t.setEllipsize(null);
         t.setHyphenationFrequency(
                 android.text.Layout.HYPHENATION_FREQUENCY_NONE);
         t.setImportantForAccessibility(
@@ -234,6 +283,12 @@ final class CreateStudiosUi {
         door.setFocusable(true);
         door.setOnClickListener(v -> run.run());
         TrequoTheme.pressFeedback(door);
+        if (work != null) {
+            door.setOnFocusChangeListener((v, hasFocus) -> {
+                work.setAlpha(hasFocus || primary ? 1f : 0.8f);
+                if (hasFocus) settleWork(c, work);
+            });
+        }
         return door;
     }
 

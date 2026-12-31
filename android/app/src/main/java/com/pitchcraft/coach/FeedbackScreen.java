@@ -109,6 +109,10 @@ final class FeedbackScreen {
     private void paint() {
         header(a, body, "FEEDBACK · THE DEBRIEF", "Feedback", onBack);
         paintJourney();
+        // Connected chain strip: feedback is station 5; the strip names
+        // the revision/retest move so the debrief never ends as dead text.
+        body.addView(ChainStripView.build(a, kv,
+                AnalysisConfidence.german(), null));
 
         ProfileEvidence.Summary summary = ProfileEvidence.compute(tracks, kv);
         DashboardCompetencyModel.Model model = DashboardCompetencyModel.build(scenarios, summary, kv, sessionDate);
