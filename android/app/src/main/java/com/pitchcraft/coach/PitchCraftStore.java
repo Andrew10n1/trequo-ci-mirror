@@ -133,6 +133,7 @@ final class PitchCraftStore {
     }
 
     void putInt(String key, int value) {
+        guardOverwrite(key);
         preferences.edit().putInt(key, value).apply();
     }
 
@@ -145,12 +146,14 @@ final class PitchCraftStore {
     }
 
     void remove(String key) {
+        guardOverwrite(key);
         preferences.edit().remove(key).apply();
     }
 
     /** Synchronous remove (audit C-28): undo-snapshot removal must survive
         process death, or the snapshot resurrects after a restore. */
     boolean removeSync(String key) {
+        guardOverwrite(key);
         return preferences.edit().remove(key).commit();
     }
 
@@ -218,6 +221,7 @@ final class PitchCraftStore {
             for (Map.Entry<String, ?> entry : context
                     .getSharedPreferences(PLAYER_FILE, Context.MODE_PRIVATE)
                     .getAll().entrySet()) {
+                if (isNeverBackedUp(entry.getKey())) continue;
                 playerData.put(entry.getKey(), entry.getValue());
             }
             out.put("playerData", playerData);
@@ -295,6 +299,7 @@ final class PitchCraftStore {
         java.util.Iterator<String> keys = playerData.keys();
         while (keys.hasNext()) {
             String key = keys.next();
+            if (isNeverBackedUp(key)) continue;
             Object value = playerData.get(key);
             if (value instanceof Number || value instanceof Boolean || value instanceof String) {
                 valid.put(key, value);
@@ -302,7 +307,7 @@ final class PitchCraftStore {
         }
         SharedPreferences.Editor editor = playerPrefs.edit();
         for (String key : before.keySet()) {
-            if (!skipped.contains(key)) editor.remove(key);
+            if (!skipped.contains(key) && !isNeverBackedUp(key)) editor.remove(key);
         }
         for (Map.Entry<String, Object> entry : valid.entrySet()) {
             Object value = entry.getValue();

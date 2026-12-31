@@ -2345,7 +2345,7 @@ final class HomeExhibit {
     // support = 46:11:12. Gold once = the eyebrow tick.
     static final int HOME_DISPLAY_SP = 46;
     static final int HOME_EYEBROW_SP = 11;
-    static final int HOME_SUPPORT_SP = 12;
+    static final int HOME_SUPPORT_SP = 10;
 
     /** Eyebrow row: gold tick (the viewport's one gold) +
      *  tracked caps. Decorative; headline speaks. */
@@ -2449,7 +2449,7 @@ final class HomeExhibit {
                 PremiumUi.dp(c, 220), PremiumUi.dp(c, 150),
                 Gravity.TOP | Gravity.END);
         // Only ~22dp of the plate stays on screen.
-        plateLp.rightMargin = -PremiumUi.dp(c, 150);
+        plateLp.rightMargin = -PremiumUi.dp(c, 198);
         peek.addView(plate, plateLp);
         TextView t = new TextView(c);
         t.setText(visibleWords(label));
@@ -2460,8 +2460,8 @@ final class HomeExhibit {
         FrameLayout.LayoutParams labelLp =
                 new FrameLayout.LayoutParams(-2, -2,
                         Gravity.TOP | Gravity.END);
-        labelLp.rightMargin = PremiumUi.dp(c, 80);
-        labelLp.topMargin = PremiumUi.dp(c, 162);
+        labelLp.rightMargin = PremiumUi.dp(c, 28);
+        labelLp.topMargin = PremiumUi.dp(c, 58);
         peek.addView(t, labelLp);
         return peek;
     }

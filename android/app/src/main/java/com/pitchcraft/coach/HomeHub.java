@@ -66,7 +66,7 @@ final class HomeHub {
             hero.setContentDescription(
                     HomeExhibit.absenceCaption(germanError));
             hero.setPadding(PremiumUi.dp(a, 20),
-                    PremiumUi.dp(a, 64), PremiumUi.dp(a, 20), 0);
+                    PremiumUi.dp(a, widthDp <= 340 ? 48 : 64), PremiumUi.dp(a, 20), 0);
             hero.addView(HomeExhibit.homeEyebrow(a,
                     germanError ? "TREQUO \u00B7 START"
                             : "TREQUO \u00B7 HOME"));
@@ -96,7 +96,7 @@ final class HomeHub {
             FrameLayout.LayoutParams plateLp =
                     new FrameLayout.LayoutParams(
                             PremiumUi.dp(a, widthDp - 110),
-                            PremiumUi.dp(a, 240),
+                            PremiumUi.dp(a, widthDp <= 340 ? 150 : 240),
                             Gravity.TOP | Gravity.START);
             plateLp.leftMargin = PremiumUi.dp(a, 20);
             subject.addView(plate, plateLp);
@@ -104,13 +104,13 @@ final class HomeHub {
                     germanError ? "LERNEN" : "LEARN", widthDp);
             FrameLayout.LayoutParams peekLp =
                     new FrameLayout.LayoutParams(-1,
-                            PremiumUi.dp(a, 180),
+                            PremiumUi.dp(a, widthDp <= 340 ? 120 : 180),
                             Gravity.CENTER_VERTICAL | Gravity.END);
             subject.addView(peek, peekLp);
             LinearLayout.LayoutParams subjectLp =
                     new LinearLayout.LayoutParams(-1,
-                            PremiumUi.dp(a, 320));
-            subjectLp.topMargin = PremiumUi.dp(a, 28);
+                            PremiumUi.dp(a, widthDp <= 340 ? 200 : 320));
+            subjectLp.topMargin = PremiumUi.dp(a, widthDp <= 340 ? 16 : 28);
             subjectLp.leftMargin = -PremiumUi.dp(a, 20);
             subjectLp.rightMargin = -PremiumUi.dp(a, 20);
             hero.addView(subject, subjectLp);
@@ -128,7 +128,7 @@ final class HomeHub {
             View heroFoot = new View(a);
             hero.addView(heroFoot,
                     new LinearLayout.LayoutParams(-1,
-                            PremiumUi.dp(a, 110)));
+                            PremiumUi.dp(a, 190)));
             a.body.addView(hero);
             addHomeTools();
             return;
