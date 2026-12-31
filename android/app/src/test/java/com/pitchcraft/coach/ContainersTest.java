@@ -139,15 +139,29 @@ public class ContainersTest {
             {"feedback", Containers.Container.ME},
             {"growth", Containers.Container.ME},
             {"portfolio", Containers.Container.ME},
+            {"analysislearn", Containers.Container.MATCH_HUB},
+            {"artefacts", Containers.Container.LEARN},
+            {"benchmark", Containers.Container.MATCH_HUB},
+            {"constraint", Containers.Container.TEAM},
+            {"datadepth", Containers.Container.MATCH_HUB},
+            {"engines", Containers.Container.MATCH_HUB},
+            {"examples", Containers.Container.LEARN},
+            {"glossary", Containers.Container.LEARN},
+            {"idp", Containers.Container.TEAM},
+            {"licencepath", Containers.Container.LEARN},
+            {"livematchday", Containers.Container.MATCH_HUB},
+            {"matchweek", Containers.Container.TEAM},
+            {"tacticalpath", Containers.Container.LEARN},
+            {"vaepvalidation", Containers.Container.MATCH_HUB},
         };
-        assertEquals("census has 47 showPage keys", 47, expected.length);
+        assertEquals("census rows 47 old + 14 new", 61, expected.length);
         java.util.Set<String> seen = new java.util.HashSet<>();
         for (Object[] row : expected) {
             String key = (String) row[0];
             assertTrue("duplicate key " + key, seen.add(key));
             assertEquals("page key " + key, row[1], Containers.containerOfPage(key));
         }
-        assertEquals(47, seen.size());
+        assertEquals(61, seen.size());
         // Routed in MainActivity's switch but with no literal showPage("...")
         // call, so outside the 47 census keys; they must not fall through either.
         assertEquals(Containers.Container.MATCH_HUB, Containers.containerOfPage("boardpro"));

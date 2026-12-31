@@ -17,6 +17,8 @@ set -uo pipefail
 OUT="${1:-home-motion.mp4}"
 PKG=com.pitchcraft.coach
 LOG=home-motion-launch.log
+rm -f "$OUT" home-motion-ui.xml
+adb shell rm -f /sdcard/home-motion.mp4 /sdcard/ui.xml || true
 : > "$LOG"
 
 adb shell settings put global animator_duration_scale 1
@@ -36,6 +38,7 @@ if [ -n "$APK" ]; then adb install -r "$APK" >> "$LOG" 2>&1 || true; fi
 adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS || true
 
 dump_ui() {
+  rm -f home-motion-ui.xml
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || return 1
   adb pull /sdcard/ui.xml home-motion-ui.xml >/dev/null 2>&1 || return 1
   [ -s home-motion-ui.xml ]
@@ -47,10 +50,11 @@ tap_text() {
   local bounds x1 y1 x2 y2
   bounds=$(grep -o "text=\"$1\"[^>]*bounds=\"\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]\"" home-motion-ui.xml \
     | head -1 | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' | tr -d '[]' | tr ',' ' ')
-  [ -n "$bounds" ] || return 1
+  [ -n "$bounds" ] && [ -s home-motion-ui.xml ] || return 1
   read -r x1 y1 x2 y2 <<EOF
 $bounds
 EOF
+  [ "$x2" -gt "$x1" ] && [ "$y2" -gt "$y1" ] || return 1
   echo "tap '$1' at $(( (x1 + x2) / 2 )),$(( (y1 + y2) / 2 ))" >> "$LOG"
   adb shell input tap $(( (x1 + x2) / 2 )) $(( (y1 + y2) / 2 ))
 }
@@ -82,6 +86,7 @@ for attempt in 1 2 3 4 5; do
     tap_text "Allow" || tap_text "Don.t allow" || tap_text "OK" || break
     sleep 2
   done
+  if [ "$FG_OK" != 1 ] && app_foreground; then FG_OK=1; fi
   [ "$FG_OK" = 1 ] && break
   echo "attempt $attempt: app not foreground, dump head:" >> "$LOG"
   head -c 600 home-motion-ui.xml >> "$LOG" 2>/dev/null; echo >> "$LOG"
@@ -112,7 +117,16 @@ if ! app_foreground; then
   cat "$LOG"
   exit 1
 fi
-wait "$REC"
-adb pull /sdcard/home-motion.mp4 "$OUT"
-test -s "$OUT"
-echo "home-motion recorded: $OUT $(stat -c%s "$OUT") bytes, app foreground before+during"
+if ! wait "$REC"; then
+  echo "home-motion: FAIL screenrecord exited nonzero" >&2; cat "$LOG"; exit 1
+fi
+if ! app_foreground; then
+  echo "home-motion: FAIL app not foreground after recording" >&2
+  adb pull /sdcard/home-motion.mp4 "$OUT" || true
+  cat "$LOG"; exit 1
+fi
+if ! adb pull /sdcard/home-motion.mp4 "$OUT"; then
+  echo "home-motion: FAIL pull of recording failed" >&2; cat "$LOG"; exit 1
+fi
+test -s "$OUT" || { echo "home-motion: FAIL recording empty" >&2; exit 1; }
+echo "home-motion recorded: $OUT $(stat -c%s "$OUT") bytes, app foreground before+during+after"

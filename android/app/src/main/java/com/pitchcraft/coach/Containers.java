@@ -109,7 +109,7 @@ final class Containers {
 
     /**
      * Legacy MainActivity page key -> container, for merging existing screens.
-     * Covers all 47 census {@code showPage("...")} keys, plus boardpro, drillnew
+     * Covers all 62 census (35c9a13b; 47 at 3253ff2 + 14 added since, checker 2026-12-31) {@code showPage("...")} keys, plus boardpro, drillnew
      * and videoembed: routed in MainActivity's switch but reached without a
      * literal showPage call, so they are not among the 47. matchsim is MATCH HUB
      * (MatchSetupScreen / MatchSimulatorScreen, states 18/19), not PLAYER;
@@ -123,17 +123,20 @@ final class Containers {
             case "home": case "issue": case "debrief": case "diagnostic":
                 return Container.HOME;
             case "learn": case "feed": case "masterclasses": case "notebook":
-            case "search":
+            case "search": case "artefacts": case "glossary":
+            case "licencepath": case "tacticalpath": case "examples":
                 return Container.LEARN;
             case "create": case "session": case "djugend": case "players":
-            case "drillnew":
+            case "drillnew": case "constraint": case "matchweek": case "idp":
                 return Container.TEAM;
             case "analysehome": case "study": case "analyse": case "matchlab":
             case "review": case "guidedmatch": case "studymatch": case "studylog":
             case "matchvideo": case "clipimport": case "analysisguide":
             case "board": case "boardpro": case "model": case "gamelab":
             case "matchsim": case "tagger": case "trackingclip":
-            case "modelstudio": case "videoembed":
+            case "modelstudio": case "videoembed": case "analysislearn":
+            case "benchmark": case "datadepth": case "engines":
+            case "vaepvalidation": case "livematchday":
                 return Container.MATCH_HUB;
             case "lesson": case "sessionplayer": case "decide": case "decision":
             case "proveit": case "substitution": case "teamtalk": case "halftime":
