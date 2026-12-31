@@ -611,6 +611,12 @@ final class CreateBentoView {
                 new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
         private final android.graphics.Path path =
                 new android.graphics.Path();
+        private final android.graphics.RectF arcRect =
+                new android.graphics.RectF();
+
+        CataloguePainting(android.content.Context c) {
+            this(c, "");
+        }
 
         CataloguePainting(android.content.Context c, String kind) {
             super(c);
@@ -727,11 +733,9 @@ final class CreateBentoView {
                 case "coach": { // dialogue arcs over one point
                     for (int i = 0; i < 3; i++) {
                         float rad = Math.min(w, h) * (0.16f + 0.13f * i);
-                        android.graphics.RectF arc =
-                                new android.graphics.RectF(
-                                        w / 2f - rad, h * 0.78f - rad,
-                                        w / 2f + rad, h * 0.78f + rad);
-                        c.drawArc(arc, 200f, 140f, false, p);
+                        arcRect.set(w / 2f - rad, h * 0.78f - rad,
+                                w / 2f + rad, h * 0.78f + rad);
+                        c.drawArc(arcRect, 200f, 140f, false, p);
                     }
                     disc(c, w / 2f, h * 0.78f, 4f * u, true, u);
                     break;
