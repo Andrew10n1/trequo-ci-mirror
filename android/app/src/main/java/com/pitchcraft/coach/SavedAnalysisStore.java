@@ -49,6 +49,9 @@ final class SavedAnalysisStore {
         /** MetricExplainer metric id this came from, or "". */
         final String metricId;
         final long revisitedAt;
+        /** Completion stamp bound by PrincipleLedger at save time. */
+        String modelHash = "";
+        long completedAt = 0;
 
         Saved(String id, long savedAt, String matchTitle, String basis, String momentLabel, String note,
               List<String> evidenceLines) {
@@ -76,9 +79,13 @@ final class SavedAnalysisStore {
             this.revisitedAt = revisitedAt;
         }
 
+
         Saved withStatus(String newStatus, long now) {
-            return new Saved(id, savedAt, matchTitle, basis, momentLabel, note,
+            Saved copy = new Saved(id, savedAt, matchTitle, basis, momentLabel, note,
                     evidenceLines, newStatus, nextCheck, metricId, now);
+            copy.modelHash = modelHash;
+            copy.completedAt = completedAt;
+            return copy;
         }
     }
 
@@ -116,9 +123,27 @@ final class SavedAnalysisStore {
         while (containsId(all, id)) id = "a" + now + "-" + (++suffix);
         Saved saved = new Saved(id, now, title, safeBasis, clip(momentLabel, 80),
                 body, lines, STATUS_OPEN, nextCheck, metricId, 0);
+        // Stamp inside the creating write, data only: a saved
+        // analysis is never match/pitch proof. Invalid metric/basis
+        // refuses inside PrincipleLedger and stays unstamped.
+        if (!saved.metricId.isEmpty()) {
+            try {
+                JSONObject probe = new JSONObject().put("id", saved.id)
+                        .put("at", saved.savedAt).put("metricId", saved.metricId)
+                        .put("basis", saved.basis)
+                        .put("evidence", new JSONArray(saved.evidenceLines));
+                if (PrincipleLedger.stampCompletion(store, "data", probe)) {
+                    saved.modelHash = probe.optString("modelHash");
+                    saved.completedAt = probe.optLong("completedAt", 0L);
+                }
+            } catch (Exception ignored) { /* unstamped, never citable */ }
+        }
         all.add(0, saved);
         while (all.size() > MAX_SAVED) all.remove(all.size() - 1);
         write(all);
+        if (!saved.modelHash.isEmpty()) {
+            PrincipleLedger.registerStamped(store, "data", saved.id);
+        }
         return saved;
     }
 
@@ -143,12 +168,15 @@ final class SavedAnalysisStore {
                 List<String> lines = new ArrayList<>();
                 JSONArray ev = o.optJSONArray("evidence");
                 if (ev != null) for (int k = 0; k < ev.length() && k < MAX_LINES; k++) lines.add(clip(ev.optString(k, ""), MAX_LINE));
-                out.add(new Saved(o.optString("id", ""), o.optLong("at", 0), clip(o.optString("title", ""), 120),
+                Saved parsed = new Saved(o.optString("id", ""), o.optLong("at", 0), clip(o.optString("title", ""), 120),
                         o.optString("basis", "link"), clip(o.optString("moment", ""), 80),
                         clip(o.optString("note", ""), MAX_NOTE), lines,
                         o.optString("status", STATUS_OPEN),
                         o.optString("nextCheck", ""), o.optString("metricId", ""),
-                        o.optLong("revisitedAt", 0)));
+                        o.optLong("revisitedAt", 0));
+                parsed.modelHash = o.optString("modelHash", "");
+                parsed.completedAt = o.optLong("completedAt", 0);
+                out.add(parsed);
             }
         } catch (JSONException e) {
             return null;
@@ -313,6 +341,8 @@ final class SavedAnalysisStore {
                 o.put("nextCheck", s.nextCheck);
                 o.put("metricId", s.metricId);
                 o.put("revisitedAt", s.revisitedAt);
+                if (!s.modelHash.isEmpty()) o.put("modelHash", s.modelHash);
+                if (s.completedAt > 0) o.put("completedAt", s.completedAt);
                 JSONArray ev = new JSONArray();
                 for (String line : s.evidenceLines) ev.put(line);
                 o.put("evidence", ev);
@@ -351,6 +381,8 @@ final class SavedAnalysisStore {
                 o.put("nextCheck", s.nextCheck);
                 o.put("metricId", s.metricId);
                 o.put("revisitedAt", s.revisitedAt);
+                if (!s.modelHash.isEmpty()) o.put("modelHash", s.modelHash);
+                if (s.completedAt > 0) o.put("completedAt", s.completedAt);
                 JSONArray ev = new JSONArray();
                 for (String line : s.evidenceLines) ev.put(line);
                 o.put("evidence", ev);

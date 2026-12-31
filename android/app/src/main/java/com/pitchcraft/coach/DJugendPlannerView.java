@@ -691,12 +691,18 @@ final class DJugendPlannerView {
                     data.players(), date);
             try {
                 JSONObject o = new JSONObject().put("date", date).put("planned", ev.plannedMinutes)
-                        .put("delivered", ev.deliveredMinutes);
+                        .put("delivered", ev.deliveredMinutes)
+                        .put("completedAt", end);
                 org.json.JSONArray lines = new org.json.JSONArray();
                 for (String l : ev.lines) lines.put(l);
                 o.put("lines", lines);
+                // Stamp inside the creating write: the eval carries
+                // its own completion time, bound to the model hash
+                // current at finish. Then persist + register exact.
+                PrincipleLedger.stampCompletion(data.kv, "training", o);
                 data.kv.put(DJugendRun.KEY_LAST_EVAL, o.toString());
                 recordEval(o);
+                PrincipleLedger.registerStamped(data.kv, "training", date + "@" + end);
             } catch (JSONException ignored) {
                 // evaluation not stored; feedback tab shows nothing for this run
             }

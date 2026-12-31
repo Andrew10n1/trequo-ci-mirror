@@ -67,7 +67,12 @@ final class GameLabResults {
             o.put("open", open);
             o.put("checks", result.scenario.checks.size());
             o.put("failed", result.open.size());
+            // Stamp inside the creating write, then persist, then
+            // register the stamped record as citable sim source.
+            PrincipleLedger.stampCompletion(store, "sim", o);
             append(store, o);
+            PrincipleLedger.registerStamped(store, "sim",
+                    result.scenario.id + "@" + now);
         } catch (Exception ignored) {
             // A result that cannot be stored must never break the screen that produced it.
         }
@@ -102,7 +107,9 @@ final class GameLabResults {
                 arr.put(flag);
             }
             o.put("flags", arr);
+            PrincipleLedger.stampCompletion(store, "sim", o);
             append(store, o);
+            PrincipleLedger.registerStamped(store, "sim", "sparring@" + now);
         } catch (Exception ignored) {
             // Same rule as recordStressTest: persistence must never break the screen.
         }

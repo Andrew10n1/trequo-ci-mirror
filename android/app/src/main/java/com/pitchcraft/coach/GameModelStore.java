@@ -36,11 +36,23 @@ final class GameModelStore {
     private final KeyValueStore kv;
     private final boolean writable;
     private JSONObject doc;
+    private long loadedRev;
+    private final java.util.Set<String> dirty = new java.util.HashSet<>();
 
     private GameModelStore(KeyValueStore kv, boolean writable) {
         this.kv = kv;
         this.writable = writable;
         this.doc = load();
+        this.loadedRev = this.doc.optLong("rev", 0L);
+    }
+
+    boolean writable() { return writable; }
+    KeyValueStore kv() { return kv; }
+
+    /** Reload from storage after a concurrent-save conflict. */
+    void reload() {
+        this.doc = load();
+        this.loadedRev = this.doc.optLong("rev", 0L);
     }
 
     /** Open and migrate legacy stores into the canonical document. */
@@ -71,8 +83,12 @@ final class GameModelStore {
         // synthesise from the legacy stores, which were authoritative.
         JSONObject built = synthesiseFromLegacy(parsed);
         if (writable && raw != null && !raw.trim().isEmpty()
-                && parsed == null && kv.get(CORRUPT_KEY, "").isEmpty()) {
-            kv.put(CORRUPT_KEY, raw); // never silently overwrite a corrupt blob
+                && parsed == null) {
+            // Multi-slot: append, never overwrite an earlier quarantine.
+            String prior = kv.get(CORRUPT_KEY, "");
+            if (!prior.contains(raw)) {
+                kv.put(CORRUPT_KEY, prior.isEmpty() ? raw : prior + "\n---\n" + raw);
+            }
         }
         return built;
     }
@@ -119,7 +135,9 @@ final class GameModelStore {
         JSONObject parsed = parse(raw);
         boolean alreadyCanonical = parsed != null && parsed.optInt("version", 0) == 2;
         if (!alreadyCanonical) {
+            try { doc.put("rev", loadedRev + 1); } catch (Exception ignored) {}
             kv.put(KEY, doc.toString());
+            loadedRev = doc.optLong("rev", loadedRev);
             // Verify the canonical copy reads back before removing legacy.
             JSONObject back = parse(kv.get(KEY, ""));
             if (back == null || back.optInt("version", 0) != 2) return;
@@ -130,8 +148,49 @@ final class GameModelStore {
         kv.remove(LEGACY_LINKS);
     }
 
-    private void save() {
-        if (writable) kv.put(KEY, doc.toString());
+    /**
+     * Optimistic-concurrency save: refuses to clobber a newer stored
+     * revision written by another instance. Returns false on conflict
+     * (caller reloads/merges and retries); never lost-update overwrites.
+     */
+    /**
+     * Save with field-level merge on conflict: only fields this
+     * instance actually changed (dirty) are overlaid onto the stored
+     * document; the other instance's fields survive. Same-field
+     * conflict: this (later) writer wins that field only, and the
+     * boolean result is returned to every mutator caller — a stale
+     * edit is merged or reported, never silently lost.
+     */
+    boolean save() {
+        if (!writable) return false;
+        JSONObject current = parse(kv.get(KEY, ""));
+        if (current != null && current.optInt("version", 0) == 2
+                && current.optLong("rev", 0L) != loadedRev) {
+            if (dirty.isEmpty()) { doc = current; loadedRev = current.optLong("rev", 0L); return true; }
+            // Principles doc merges in PrincipleLedger (evidence/status
+            // union), never by field overlay here.
+            if (dirty.contains("principles")) return false;
+            try {
+                for (String field : dirty) {
+                    if (field.startsWith("area:")) {
+                        String id = field.substring(5);
+                        JSONObject areas = current.optJSONObject("areas");
+                        if (areas == null) { areas = new JSONObject(); current.put("areas", areas); }
+                        String text = areaText(id);
+                        if (text.isEmpty()) areas.remove(id); else areas.put(id, text);
+                    } else if (doc.has(field)) {
+                        current.put(field, doc.opt(field));
+                    }
+                }
+            } catch (Exception ignored) { return false; }
+            doc = current;
+            loadedRev = current.optLong("rev", 0L);
+        }
+        try { doc.put("rev", loadedRev + 1); } catch (Exception ignored) {}
+        kv.put(KEY, doc.toString());
+        loadedRev = doc.optLong("rev", loadedRev);
+        dirty.clear();
+        return true;
     }
 
     private static JSONObject parse(String raw) {
@@ -159,7 +218,7 @@ final class GameModelStore {
         return "";
     }
 
-    void putArea(String areaId, String text) {
+    boolean putArea(String areaId, String text) {
         try {
             JSONObject areas = doc.optJSONObject("areas");
             if (areas == null) {
@@ -168,10 +227,11 @@ final class GameModelStore {
             }
             if (text == null || text.isEmpty()) areas.remove(areaId);
             else areas.put(areaId, text);
+            dirty.add("area:" + areaId);
         } catch (Exception ignored) {
             // Plain string put; ignore keeps the in-memory doc usable.
         }
-        save();
+        return save();
     }
 
     Map<String, String> areaTexts() {
@@ -195,13 +255,14 @@ final class GameModelStore {
         return doc.optString("gamelab", "");
     }
 
-    void putGameLabRaw(String raw) {
+    boolean putGameLabRaw(String raw) {
         try {
             doc.put("gamelab", raw == null ? "" : raw);
+            dirty.add("gamelab");
         } catch (Exception ignored) {
             // Plain string put.
         }
-        save();
+        return save();
     }
 
     // ---- snapshots / links ----
@@ -210,14 +271,15 @@ final class GameModelStore {
         return a == null ? new JSONArray() : a;
     }
 
-    void putSnapshots(JSONArray snapshots) {
+    boolean putSnapshots(JSONArray snapshots) {
         try {
             doc.put("snapshots", snapshots == null ? new JSONArray() : snapshots);
+            dirty.add("snapshots");
             doc.remove("snapshotsRaw");
         } catch (Exception ignored) {
             // JSONArray put.
         }
-        save();
+        return save();
     }
 
     JSONArray links() {
@@ -225,14 +287,63 @@ final class GameModelStore {
         return a == null ? new JSONArray() : a;
     }
 
-    void putLinks(JSONArray links) {
+    boolean putLinks(JSONArray links) {
         try {
             doc.put("links", links == null ? new JSONArray() : links);
+            dirty.add("links");
             doc.remove("linksRaw");
         } catch (Exception ignored) {
             // JSONArray put.
         }
-        save();
+        return save();
+    }
+
+    // ---- principle ledger (identity/evidence, PrincipleLedger) ----
+    /** Ledger document inside this canonical store; never a second store. */
+    JSONObject principlesDoc() {
+        JSONObject ledger = doc.optJSONObject("principles");
+        if (ledger == null && doc.has("principles")) {
+            // Wrong type = corrupt/older shape: quarantine verbatim,
+            // never silently overwrite evidence/status with empty.
+            try {
+                PrincipleLedger.quarantine(doc, "principles", doc.opt("principles"));
+            } catch (Exception ignored) {}
+            if (writable) {
+                // Persist quarantine + fresh ledger immediately.
+                try {
+                    JSONObject fresh = new JSONObject();
+                    fresh.put("principles", new JSONArray());
+                    fresh.put("proposals", new JSONArray());
+                    doc.put("principles", fresh);
+                } catch (Exception ignored) {}
+                dirty.add("principles"); // quarantine must persist/merge
+                save();
+                return doc.optJSONObject("principles");
+            }
+        }
+        if (ledger == null) {
+            ledger = new JSONObject();
+            try {
+                ledger.put("principles", new JSONArray());
+                ledger.put("proposals", new JSONArray());
+                doc.put("principles", ledger);
+            dirty.add("principles");
+            } catch (Exception ignored) {
+                // Plain values.
+            }
+        }
+        return ledger;
+    }
+
+    boolean putPrinciplesDoc(JSONObject ledger) {
+        if (ledger == null || !writable) return false; // never wipe to empty
+        try {
+            doc.put("principles", ledger);
+            dirty.add("principles");
+        } catch (Exception ignored) {
+            return false;
+        }
+        return save();
     }
 
     String unified(boolean german) {

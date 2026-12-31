@@ -273,6 +273,11 @@ final class ChainState {
                 return false;
             }
             JSONObject note = new JSONObject();
+            // Stable note id so principles/evidence can point at this
+            // exact observation (principle chain identity).
+            // Unique id: same text/millisecond/length after a deletion
+            // must never duplicate an earlier note id.
+            note.put("id", "n-" + java.util.UUID.randomUUID());
             note.put("text", text.trim());
             note.put("tags", GameLabLoop.NOTE_TAG);
             note.put("created", nowMs);
