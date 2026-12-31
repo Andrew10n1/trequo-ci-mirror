@@ -1049,25 +1049,40 @@ final class ProfileHub {
      */
     private void renderProofSection(ProfileEvidence.Summary summary) {
         a.body.addView(exhibitPlate(plate("your-file")));
-        // 20/20 sentence-case labels: date as formatted, no tracked caps.
+        // Profile24: the Your-file room joins the exhibit
+        // grammar whole. It was the last magazine room --
+        // 11sp date, 12sp tracked kicker, 22sp italic cover
+        // and feature headlines fixed at XL (28.6sp
+        // effective, over the stepped plate), 17sp
+        // standfirst/dek fixed, 22sp display numerals and
+        // a 14sp sans record label, all token-named so the
+        // Profile22/23 fixed-title sweep missed them.
+        // Now: italic plaque captions, serif headlines
+        // stepped under the plate, mono numerals and
+        // italic record lines like every other room.
+        // Words, order, photo, gold-zero unchanged.
         String dateLine = new java.text.SimpleDateFormat("EEEE · d MMMM yyyy", german() ? Locale.GERMAN : Locale.UK)
                 .format(new java.util.Date());
-        TextView date = TrequoUi.text(a, dateLine, TrequoTokens.DATE_LINE_SP, TrequoTheme.TEXT_MUTED, true);
-        date.setLetterSpacing(0f);
-        a.body.addView(date);
+        a.body.addView(plaqueCaption(dateLine,
+                TrequoTheme.TEXT_MUTED));
 
         // Cover story: the next learning step, as a cover line with a serif headline.
         // Kicker muted (10/10 polish, 4 Dec 2026): gold is reserved for the one primary action
         // and the one key value; a label is neither.
-        TextView coverKicker = TrequoUi.text(a, lab("Cover story · next step", "Titelgeschichte \u00B7 n\u00E4chster Schritt"), TrequoTokens.KICKER_SP, ProfileHubArt.labelInk(), true);
-        coverKicker.setLetterSpacing(0f);
+        TextView coverKicker = plaqueCaption(lab("Cover story · next step", "Titelgeschichte \u00B7 n\u00E4chster Schritt"), ProfileHubArt.labelInk());
         coverKicker.setPadding(0, TrequoTheme.space(a, 3), 0, 0);
         a.body.addView(coverKicker);
-        TextView coverHeadline = EditorialUi.italic(a, ProfileEvidence.nextStep(summary, AppLanguage.german(a)), TrequoTheme.TEXT_TITLE, TrequoTheme.TEXT);
+        int coverSp = ProfileDeepExhibit.doorTitleSp(22,
+                widthDp(), fontScale());
+        TextView coverHeadline = TrequoUi.text(a, ProfileEvidence.nextStep(summary, AppLanguage.german(a)), coverSp, TrequoTheme.TEXT, true);
+        coverHeadline.setTypeface(TrequoType.headline(a));
+        coverHeadline.setTag("profile-cover-headline");
+        TrequoA11y.heading(coverHeadline);
         coverHeadline.setPadding(0, PremiumUi.dp(a, 8), 0, 0);
         a.body.addView(coverHeadline);
         TextView standfirst = EditorialUi.italic(a, lab("From what you have already evidenced — not from what you have opened.", "Aus dem, was du schon nachgewiesen hast \u2014 nicht aus dem, was du ge\u00F6ffnet hast."),
-                TrequoTokens.STAND_FIRST_SP, TrequoTheme.TEXT_SECONDARY);
+                ProfileDeepExhibit.doorTitleSp(17, widthDp(),
+                        fontScale()), TrequoTheme.TEXT_SECONDARY);
         standfirst.setPadding(0, PremiumUi.dp(a, 4), 0, TrequoTheme.space(a, 2));
         a.body.addView(standfirst);
 
@@ -1098,11 +1113,13 @@ final class ProfileHub {
                 feature.addView(photo, new LinearLayout.LayoutParams(-1, PremiumUi.dp(a, 180)));
             }
             feature.addView(plaqueCaption(proofKind(first.kind), ProfileHubArt.labelInk()));
-            TextView featureHeadline = EditorialUi.italic(a, first.label, TrequoTheme.TEXT_TITLE, TrequoTheme.TEXT);
+            TextView featureHeadline = TrequoUi.text(a, first.label, coverSp, TrequoTheme.TEXT, true);
+            featureHeadline.setTypeface(TrequoType.headline(a));
+            TrequoA11y.heading(featureHeadline);
             featureHeadline.setPadding(0, PremiumUi.dp(a, 8), 0, 0);
             feature.addView(featureHeadline);
             if (!first.detail.isEmpty()) {
-                TextView featureDek = EditorialUi.italic(a, first.detail, TrequoTokens.STAND_FIRST_SP, TrequoTheme.TEXT_SECONDARY);
+                TextView featureDek = EditorialUi.italic(a, first.detail, ProfileDeepExhibit.doorTitleSp(17, widthDp(), fontScale()), TrequoTheme.TEXT_SECONDARY);
                 featureDek.setPadding(0, PremiumUi.dp(a, 4), 0, 0);
                 feature.addView(featureDek);
             }
@@ -1117,14 +1134,14 @@ final class ProfileHub {
                 LinearLayout row = a.row(a);
                 row.setGravity(Gravity.CENTER_VERTICAL);
                 row.setPadding(0, PremiumUi.dp(a, 12), 0, PremiumUi.dp(a, 12));
-                TextView number = TrequoUi.text(a, String.format(Locale.ROOT, "%02d", i + 1), TrequoTheme.TEXT_TITLE, TrequoTheme.TEXT_MUTED, true);
-                number.setTypeface(TrequoType.display(a));
+                TextView number = TrequoUi.text(a, String.format(Locale.ROOT, "%02d", i + 1), 14, ProfileHubArt.labelInk(), true);
+                number.setTypeface(TrequoType.monoMedium(a));
                 row.addView(number, new LinearLayout.LayoutParams(
                         PremiumUi.dp(a, ProfileDeepExhibit.NUMERAL_WIDTH_DP), -2));
                 LinearLayout copy = a.column(a);
                 copy.setPadding(PremiumUi.dp(a, 12), 0, 0, 0);
                 copy.addView(plaqueCaption(proofKind(item.kind), ProfileHubArt.labelInk()));
-                TextView label = TrequoUi.text(a, item.label, TrequoTheme.TEXT_BODY, TrequoTheme.TEXT, true);
+                TextView label = EditorialUi.italic(a, item.label, 16, TrequoTheme.TEXT);
                 copy.addView(label);
                 if (!item.detail.isEmpty()) {
                     copy.addView(plaqueCaption(item.detail, TrequoTheme.TEXT_SECONDARY));
@@ -1188,9 +1205,9 @@ final class ProfileHub {
             LinearLayout.LayoutParams tabLp = new LinearLayout.LayoutParams(PremiumUi.dp(a, 4), -1);
             tabLp.rightMargin = PremiumUi.dp(a, 12);
             row.addView(tab, tabLp);
-            TextView numeral = TrequoUi.text(a, String.format(Locale.ROOT, "%02d", i + 1), TrequoTheme.TEXT_TITLE,
-                    held == null ? TrequoTheme.TEXT_MUTED : TrequoTheme.TEXT, true);
-            numeral.setTypeface(TrequoType.display(a));
+            TextView numeral = TrequoUi.text(a, String.format(Locale.ROOT, "%02d", i + 1), 14,
+                    held == null ? ProfileHubArt.labelInk() : TrequoTheme.TEXT, true);
+            numeral.setTypeface(TrequoType.monoMedium(a));
             row.addView(numeral, new LinearLayout.LayoutParams(
                     PremiumUi.dp(a, ProfileDeepExhibit.NUMERAL_WIDTH_DP), -2));
             LinearLayout copy = a.column(a);

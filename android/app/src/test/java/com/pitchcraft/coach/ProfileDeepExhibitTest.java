@@ -586,4 +586,22 @@ public class ProfileDeepExhibitTest {
                 <= ProfileDeepExhibit.plateTitleSp(320, true, 1.3f));
         assertEquals(0, ProfileDeepExhibit.GOLD_BELOW_FIRST_ROOM);
     }
+
+    @Test public void profile24YourFileTitlesStepUnderPlate() {
+        // Token-named titles missed by the literal sweep:
+        // cover/feature 22sp and standfirst/dek 17sp step
+        // at XL, 1.0x unchanged, effective still grows and
+        // never reads over the plate above the room.
+        assertEquals(22, ProfileDeepExhibit.doorTitleSp(22, 411, 1f));
+        assertEquals(18, ProfileDeepExhibit.doorTitleSp(22, 411, 1.3f));
+        assertEquals(18, ProfileDeepExhibit.doorTitleSp(22, 320, 1.3f));
+        assertEquals(17, ProfileDeepExhibit.doorTitleSp(17, 320, 1f));
+        assertEquals(14, ProfileDeepExhibit.doorTitleSp(17, 320, 1.3f));
+        assertEquals(18, ProfileDeepExhibit.doorTitleSp(22, 320, 2f));
+        assertTrue(ProfileDeepExhibit.doorTitleSp(22, 320, 1.3f) * 1.3f
+                > 22f);
+        assertTrue(ProfileDeepExhibit.doorTitleSp(22, 320, 1.3f)
+                <= ProfileDeepExhibit.plateTitleSp(320, false, 1.3f));
+        assertEquals(0, ProfileDeepExhibit.GOLD_BELOW_FIRST_ROOM);
+    }
 }

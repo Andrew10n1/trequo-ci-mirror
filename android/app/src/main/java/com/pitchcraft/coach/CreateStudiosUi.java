@@ -840,6 +840,82 @@ final class CreateStudiosUi {
     }
 
     /**
+     * Exhibit choice row (whole-family redesign iteration 23):
+     * a choice hangs its work like every plaque in the room --
+     * framed painting at the family size, serif words wrapping
+     * whole beside it, chosen state in words under the title
+     * and the work at full ink (unchosen works hang quieter).
+     * No disc glyph, no pill, no gold: gold stays on the
+     * room's primary door. One TalkBack stop speaking the
+     * caller's exact description; painting decorative, never
+     * a target. Tapping moves the work -- it rises 4dp and
+     * settles, forced to rest so no frame catches it offset;
+     * reduced motion rests at once. The legacy chip() row
+     * stays for the D-Jugend surfaces that still call it.
+     */
+    static LinearLayout choiceRow(Context c, String text,
+                                  boolean chosen, String description,
+                                  String kind, Runnable run) {
+        LinearLayout row = row(c);
+        row.setTag("create-choice-row");
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, PremiumUi.dp(c, TrequoTokens.SPACE_ROW_DP),
+                0, PremiumUi.dp(c, TrequoTokens.SPACE_ROW_DP));
+        row.setMinimumHeight(PremiumUi.dp(c, 56));
+        CreateBentoView.CataloguePainting painting =
+                new CreateBentoView.CataloguePainting(c, kind);
+        painting.setTag("create-choice-work");
+        painting.setAlpha(chosen ? 1f : 0.55f);
+        LinearLayout.LayoutParams paintLp = new LinearLayout.LayoutParams(
+                PremiumUi.dp(c, CreateBentoView.CATALOGUE_W_DP),
+                PremiumUi.dp(c, CreateBentoView.CATALOGUE_H_DP));
+        paintLp.setMarginEnd(PremiumUi.dp(c, 16));
+        row.addView(painting, paintLp);
+        LinearLayout copy = new LinearLayout(c);
+        copy.setOrientation(LinearLayout.VERTICAL);
+        TextView t = TrequoUi.text(c, text, PremiumUi.TITLE_SP,
+                chosen ? TrequoTheme.TEXT : TrequoTheme.TEXT_MUTED, true);
+        t.setTypeface(EditorialUi.display(c));
+        t.setSingleLine(false);
+        t.setEllipsize(null);
+        t.setHyphenationFrequency(
+                android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+        copy.addView(t);
+        if (chosen) {
+            copy.addView(label(c,
+                    c.getString(R.string.create_state_chosen),
+                    TrequoTheme.TEXT_MUTED));
+        }
+        row.addView(copy, new LinearLayout.LayoutParams(0, -2, 1f));
+        row.setContentDescription(description);
+        row.setClickable(true);
+        TrequoA11y.buttonRole(row);
+        row.setFocusable(true);
+        row.setOnClickListener(v -> {
+            if (!TrequoTheme.reduceMotion(c)) {
+                painting.animate().cancel();
+                painting.setTranslationY(PremiumUi.dp(c, 4));
+                painting.animate().translationY(0f)
+                        .setDuration(TrequoTheme.MOTION_SMALL_MS)
+                        .start();
+                painting.postDelayed(() -> {
+                    painting.animate().cancel();
+                    painting.setTranslationY(0f);
+                }, TrequoTheme.MOTION_SMALL_MS + 40L);
+            }
+            run.run();
+        });
+        TrequoTheme.pressFeedback(row);
+        row.setLayoutParams(new LinearLayout.LayoutParams(-1, -2));
+        // One TalkBack stop: painting + words repeat it.
+        for (int i = 0; i < row.getChildCount(); i++) {
+            row.getChildAt(i).setImportantForAccessibility(
+                    View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        }
+        return row;
+    }
+
+    /**
      * Choice index: choices stack as numbered plaque rows under
      * hairlines, every option visible in the room -- no scroll
      * container of any kind, nothing off-edge.

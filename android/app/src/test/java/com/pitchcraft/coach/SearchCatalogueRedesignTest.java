@@ -2817,4 +2817,142 @@ public class SearchCatalogueRedesignTest {
         assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
         AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
     }
+
+    /** Whole wall settles (search22): room kinds, change-only
+        settle, capped stagger. Pure. */
+    @Test public void wholeWallSettleRules() {
+        assertEquals(GlobalSearchScreen.ROOM_GUIDED,
+                GlobalSearchScreen.roomKind(true, true));
+        assertEquals(GlobalSearchScreen.ROOM_GUIDED,
+                GlobalSearchScreen.roomKind(true, false));
+        assertEquals(GlobalSearchScreen.ROOM_RESULTS,
+                GlobalSearchScreen.roomKind(false, false));
+        assertEquals(GlobalSearchScreen.ROOM_NOMATCH,
+                GlobalSearchScreen.roomKind(false, true));
+        assertTrue(GlobalSearchScreen.roomChangeSettles(
+                -1, GlobalSearchScreen.ROOM_GUIDED));
+        assertTrue(GlobalSearchScreen.roomChangeSettles(
+                GlobalSearchScreen.ROOM_GUIDED,
+                GlobalSearchScreen.ROOM_RESULTS));
+        assertTrue(GlobalSearchScreen.roomChangeSettles(
+                GlobalSearchScreen.ROOM_RESULTS,
+                GlobalSearchScreen.ROOM_NOMATCH));
+        assertFalse("typing refinement never re-settles",
+                GlobalSearchScreen.roomChangeSettles(
+                        GlobalSearchScreen.ROOM_RESULTS,
+                        GlobalSearchScreen.ROOM_RESULTS));
+        assertFalse(GlobalSearchScreen.roomChangeSettles(
+                GlobalSearchScreen.ROOM_GUIDED,
+                GlobalSearchScreen.ROOM_GUIDED));
+        assertEquals(0L, GlobalSearchScreen.staggerMs(0));
+        assertEquals(0L, GlobalSearchScreen.staggerMs(-2));
+        assertEquals(30L, GlobalSearchScreen.staggerMs(1));
+        assertEquals(90L, GlobalSearchScreen.staggerMs(3));
+        assertEquals(120L, GlobalSearchScreen.staggerMs(4));
+        assertEquals("stagger capped", 120L,
+                GlobalSearchScreen.staggerMs(40));
+        assertEquals(180L, GlobalSearchScreen.roomSettleMs(false, false));
+        assertEquals(0L, GlobalSearchScreen.roomSettleMs(true, false));
+        assertEquals(56, GlobalSearchScreen.GOLD_RULE_DP);
+    }
+
+    private static boolean settling(View view) {
+        return view != null && view.getAlpha() >= 0.55f
+                && (view.getAlpha() < 1f
+                        || view.getTranslationY() > 0f);
+    }
+
+    private static void motionOn(MainActivity a) {
+        android.provider.Settings.Global.putFloat(
+                a.getContentResolver(),
+                android.provider.Settings.Global
+                        .ANIMATOR_DURATION_SCALE, 1f);
+        android.provider.Settings.Global.putFloat(
+                a.getContentResolver(),
+                android.provider.Settings.Global
+                        .TRANSITION_ANIMATION_SCALE, 1f);
+    }
+
+    /** Render assertions (411): guided->results wall settles
+        whole, typing refinement rests at once, prove head +
+        options stagger, verdict exits settle, gold once. */
+    @Test public void wholeWallSettleRenders411() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        motionOn(a);
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        field.setText("pressing");
+        View wall = a.body.findViewWithTag("search-results");
+        assertTrue("results wall settles whole", settling(wall));
+        field.setText("press");
+        assertTrue("typing refinement rests wall",
+                wall.getAlpha() == 1f && wall.getTranslationY() == 0f);
+        field.setText("pressing");
+        ShadowLooper.idleMainLooper();
+        for (View prove : tagged(a, "search-action-prove")) {
+            prove.performClick();
+            if (a.body.findViewWithTag("search-prove-frame") != null) break;
+            ShadowLooper.idleMainLooper();
+        }
+        assertTrue("prove head settles",
+                settling(a.body.findViewWithTag("search-prove-head")));
+        List<View> options = tagged(a, "search-prove-option");
+        assertFalse("prove options render", options.isEmpty());
+        assertTrue("first option staggers in", settling(options.get(0)));
+        options.get(0).performClick();
+        assertTrue("verdict exits settle",
+                settling(a.body.findViewWithTag("search-exit-frame")));
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (320dp/XL): results wall settles
+        narrow, concept index whole, gold once. */
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void wholeWallSettleRenders320Xl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        motionOn(a);
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        assertTrue(tagged(a, "search-concept-row").size() >= 3);
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        field.setText("pressing");
+        assertTrue("results wall settles narrow",
+                settling(a.body.findViewWithTag("search-results")));
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (DE 320dp): German headline whole,
+        guided wall present, gold once, never silent English. */
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void wholeWallSettleRendersDe320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity a = HubSmokeSupport.boot();
+        motionOn(a);
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        for (int i = 0; i < 100
+                && tagged(a, "search-concept-row").size() < 3; i++) {
+            ShadowLooper.idleMainLooper();
+            Thread.sleep(100);
+        }
+        assertTrue("DE 320 concept index settled",
+                tagged(a, "search-concept-row").size() >= 3);
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        field.setText("pressing");
+        assertTrue("DE results wall settles",
+                settling(a.body.findViewWithTag("search-results")));
+        TextView headline = (TextView) a.body
+                .findViewWithTag("search-headline");
+        assertEquals("Finde es. Beweise es.",
+                headline.getText().toString());
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+    }
 }

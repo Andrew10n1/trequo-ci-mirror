@@ -284,11 +284,13 @@ final class SavedAnalysesSection {
             content.addView(evidence);
         }
         boolean settled = SavedAnalysisStore.isSettled(s.status);
-        TextView prompt = TrequoUi.text(a,
+        // Profile24: sheet prompt is an italic plaque line,
+        // never 14sp sans under the finding title.
+        TextView prompt = EditorialUi.italic(a,
                 a.getString(settled
                         ? R.string.finding_sheet_prompt_settled
                         : R.string.finding_sheet_prompt_open),
-                TrequoTheme.TEXT_BODY, TrequoTheme.TEXT, false);
+                16, TrequoTheme.TEXT);
         LinearLayout.LayoutParams promptLp =
                 new LinearLayout.LayoutParams(-1, -2);
         promptLp.topMargin = PremiumUi.dp(a, 12);

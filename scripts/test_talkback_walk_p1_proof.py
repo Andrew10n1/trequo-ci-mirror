@@ -14,10 +14,14 @@ class TalkBackWalkP1ProofTest(unittest.TestCase):
                   "ACTION_ACCESSIBILITY_FOCUS","final int total = 17",
                   "FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES",
                   "AUDIT-MOTION-WARM","target: google_apis","AUDIT-MOTION-PRESENT",
-                  "AUDIT-ANR-DISMISS","pm enable "):
+                  "AUDIT-ANR-DISMISS","pm enable ","AUDIT-TALKBACK-DUMPSYS",
+                  "getInstalledAccessibilityServiceList",
+                  "settings delete secure enabled_accessibility_services",
+                  "pm enable --user 0","retoggle"):
             self.assertIn(m, src)
         sh = read("scripts/talkback-emulator.sh")
         for m in ("enabled_accessibility_services","com.google.android.marvin.talkback",
-                  "trap restore EXIT","59/59"):
+                  "trap restore EXIT","59/59","settings delete secure",
+                  "pm enable --user 0","dumpsys accessibility"):
             self.assertIn(m, sh)
 if __name__ == "__main__": unittest.main()

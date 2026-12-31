@@ -807,4 +807,46 @@ public class HomeExhibitRedesignTest {
         assertEquals(15, HomeExhibit.ROOM_COUNT);
         assertEquals(0, HomeExhibit.PLAQUE_RADIUS_DP);
     }
+
+    @Test public void redesign24NoInventedWorkPins() {
+        // Room 01 hangs real titled work only, capped
+        // at the three-entry index; empty stays empty.
+        assertEquals(0, HomeExhibit.sessionRowCount(0));
+        assertEquals(0, HomeExhibit.sessionRowCount(-2));
+        assertEquals(1, HomeExhibit.sessionRowCount(1));
+        assertEquals(3, HomeExhibit.sessionRowCount(3));
+        assertEquals(3, HomeExhibit.sessionRowCount(9));
+        // Head counts what is hung; empty names absence
+        // EN+DE, never minutes or a floored step.
+        assertEquals("No session yet",
+                HomeExhibit.sessionIndexMeta(false, 20, 0));
+        assertEquals("Noch keine Einheit",
+                HomeExhibit.sessionIndexMeta(true, 20, 0));
+        assertEquals("20 min \u00B7 1 step",
+                HomeExhibit.sessionIndexMeta(false, 20, 1));
+        assertEquals("20 Min. \u00B7 3 Schritte",
+                HomeExhibit.sessionIndexMeta(true, 20, 3));
+        // Empty-index door names the absence whole EN+DE.
+        assertTrue(HomeExhibit.sessionAbsenceLine(false)
+                .startsWith("No session planned yet"));
+        assertTrue(HomeExhibit.sessionAbsenceLine(true)
+                .startsWith("Noch keine Einheit geplant"));
+        // Every fallback plate its own tag; hero default.
+        assertEquals("home-hero-fallback",
+                HomeExhibit.fallbackTag("hero"));
+        assertEquals("home-hero-fallback-outgoing",
+                HomeExhibit.fallbackTag("outgoing"));
+        assertEquals("home-poster-fallback",
+                HomeExhibit.fallbackTag("poster"));
+        assertEquals("home-absence-empty",
+                HomeExhibit.fallbackTag("absence"));
+        // Pose agrees with caption/plaque: no titled work
+        // poses empty and still moves.
+        assertEquals("home-pose-empty",
+                HomeExhibit.heroPose(false, true));
+        assertTrue(HomeExhibit.heroMotionDp(
+                HomeExhibit.heroPose(false, false)) > 0);
+        assertEquals(15, HomeExhibit.ROOM_COUNT);
+        assertEquals(0, HomeExhibit.PLAQUE_RADIUS_DP);
+    }
 }

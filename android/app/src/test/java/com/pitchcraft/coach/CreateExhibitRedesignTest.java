@@ -941,4 +941,58 @@ public class CreateExhibitRedesignTest {
                 String.valueOf(stage.getContentDescription())
                         .contains("."));
     }
+
+    @Test
+    public void choiceIndexesHangTheirWorks() {
+        // Iteration 23: every choice index hangs its work --
+        // semantic choices picture what they name, phases and
+        // ladder types map by place in both languages, and
+        // predict options hang position works only so the
+        // painting can never hint the model answer.
+        assertEquals("pressing",
+                CreateBentoView.choiceKind("Pressing together"));
+        assertEquals("scanning",
+                CreateBentoView.choiceKind("Scanning and quick decisions"));
+        assertEquals("buildup", CreateBentoView.phaseKind(0));
+        assertEquals("finishing", CreateBentoView.phaseKind(1));
+        assertEquals("defending", CreateBentoView.phaseKind(2));
+        assertEquals("endurance", CreateBentoView.phaseKind(3));
+        assertEquals("activation",
+                CreateBentoView.ladderTypeKind(0));
+        assertEquals("rondo", CreateBentoView.ladderTypeKind(1));
+        assertEquals("pressing",
+                CreateBentoView.ladderTypeKind(2));
+        assertEquals("matchday",
+                CreateBentoView.ladderTypeKind(3));
+        assertEquals("finishing",
+                CreateBentoView.ladderTypeKind(4));
+        assertEquals("journeylesson",
+                CreateBentoView.optionKind(0));
+        assertEquals("journeydecision",
+                CreateBentoView.optionKind(2));
+        assertEquals("journeylesson",
+                CreateBentoView.optionKind(4));
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("session");
+        View work = a.body.findViewWithTag("create-choice-work");
+        assertTrue("choice work present", work != null);
+        assertTrue("choice work decorative",
+                work.getImportantForAccessibility()
+                        == View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                        || work.getImportantForAccessibility()
+                        == View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        assertTrue("choice work not a target",
+                !work.isClickable() && !work.isFocusable());
+        assertEquals("choice work width", PremiumUi.dp(a, 84),
+                work.getLayoutParams().width);
+        assertEquals("choice work height", PremiumUi.dp(a, 56),
+                work.getLayoutParams().height);
+        View row = a.body.findViewWithTag("create-choice-row");
+        assertTrue("choice row present", row != null);
+        assertTrue("choice row is the one stop",
+                row.isClickable() && row.isFocusable());
+        assertTrue("choice row spoken",
+                String.valueOf(row.getContentDescription())
+                        .length() > 0);
+    }
 }

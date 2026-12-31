@@ -788,10 +788,122 @@ public class TrequoVideoInstrumentation extends Instrumentation {
     // (Sengi trequo-sengi.yml already installs google_apis).
     // Combined with the UiAutomation suppression fixed in
     // onCreate, that is the whole service=off root cause.
+    // Bind diagnosis (redfix79): train79 mirror 52914700933
+    // shard1 readback was services=<TalkBackService> enabled=1
+    // yet bound=false afterMs=30000 in BOTH check16 and
+    // check17, rootPkg=com.pitchcraft.coach (ANR gone, motion
+    // pass). So the settings write takes and AMS still does
+    // not bind. Defects in the redfix78 sequence that can
+    // cause exactly that, all fixed here without touching any
+    // assert: (1) `settings put secure
+    // enabled_accessibility_services ""` is rejected (Bad
+    // arguments) -- the off-toggle and the restore both
+    // silently failed, so a stale value was never cleared;
+    // use `settings delete secure ...` for the empty state.
+    // (2) pm enable -> immediate settings write races AMS's
+    // installed-services refresh: if AMS evaluates the write
+    // before the component reads enabled, it ignores the
+    // service and nothing re-triggers it during the wait.
+    // Re-toggle at 8/16/24s inside the same 30s budget.
+    // (3) The component name was hardcoded and never checked
+    // against the installed-services list (no fixed name
+    // across builds; a wrong/disabled component is silently
+    // ignored by AMS while readback still looks correct).
+    // Discover it via getInstalledAccessibilityServiceList,
+    // preferring the spoken-feedback TalkBack service in the
+    // marvin package, and log the installed list. (4) pm
+    // enable outputs and `dumpsys accessibility` were never
+    // captured, so a bind refusal (disabled/stopped/
+    // suspended/crashed/suppressed) was unnamed; log them
+    // filtered on failure. pm enable/install-existing/
+    // unsuspend are explicit --user 0. Fail-closed
+    // trequoTalkBack=1 contract and restore semantics are
+    // unchanged; if AMS still refuses, AUDIT-TALKBACK-DUMPSYS
+    // names the state instead of another guess.
+    private String discoverTalkBackComponent() {
+        String fallback = "com.google.android.marvin.talkback"
+                + "/com.google.android.marvin.talkback.TalkBackService";
+        try {
+            android.view.accessibility.AccessibilityManager am =
+                    (android.view.accessibility.AccessibilityManager)
+                    target.getSystemService(Context.ACCESSIBILITY_SERVICE);
+            if (am == null) return fallback;
+            java.util.List<android.accessibilityservice.AccessibilityServiceInfo>
+                    installed = am.getInstalledAccessibilityServiceList();
+            StringBuilder ids = new StringBuilder();
+            String found = null;
+            if (installed != null) {
+                for (android.accessibilityservice.AccessibilityServiceInfo info
+                        : installed) {
+                    if (ids.length() > 0) ids.append(',');
+                    ids.append(info.getId());
+                    String id = info.getId();
+                    if (id != null && id.startsWith(
+                            "com.google.android.marvin.talkback/")
+                            && (info.feedbackType
+                                & android.accessibilityservice
+                                    .AccessibilityServiceInfo.FEEDBACK_SPOKEN) != 0
+                            && (found == null || id.contains("TalkBack"))) {
+                        found = id;
+                    }
+                }
+            }
+            logFlip("AUDIT-TALKBACK-ENABLE installed=["
+                    + (ids.length() > 600 ? ids.substring(0, 600) : ids)
+                    + "] discovered=" + found);
+            return found != null ? found : fallback;
+        } catch (Throwable t) {
+            logFlip("AUDIT-TALKBACK-ENABLE discoverFailed=" + t);
+            return fallback;
+        }
+    }
+
+    private void writeTalkBackSettings(String tb) {
+        shell("settings put secure accessibility_enabled 0");
+        shell("settings delete secure enabled_accessibility_services");
+        SystemClock.sleep(500);
+        shell("settings put secure enabled_accessibility_services " + tb);
+        shell("settings put secure accessibility_enabled 1");
+    }
+
+    private void logTalkBackDumpsys() {
+        String dump = shell("dumpsys accessibility");
+        StringBuilder keep = new StringBuilder();
+        for (String line : dump.split("\n")) {
+            String t = line.trim();
+            if (t.contains("TalkBack") || t.contains("talkback")
+                    || t.contains("Ui Automation")
+                    || t.contains("Enabled services")
+                    || t.contains("Bound services")
+                    || t.contains("Binding services")
+                    || t.contains("Crashed services")
+                    || t.contains("accessibility_enabled")) {
+                if (keep.length() > 0) keep.append(" | ");
+                keep.append(t);
+                if (keep.length() > 1200) break;
+            }
+        }
+        logFlip("AUDIT-TALKBACK-DUMPSYS " + (keep.length() > 1200
+                ? keep.substring(0, 1200) : keep.toString()));
+        String pkg = shell("dumpsys package com.google.android.marvin.talkback");
+        StringBuilder state = new StringBuilder();
+        for (String line : pkg.split("\n")) {
+            String t = line.trim();
+            if (t.startsWith("User 0:") || t.contains("stopped=")
+                    || t.contains("suspended=") || t.contains("enabled=")) {
+                if (state.length() > 0) state.append(" | ");
+                state.append(t);
+                if (state.length() > 600) break;
+            }
+        }
+        logFlip("AUDIT-TALKBACK-DUMPSYS pkgState=" + (state.length() > 600
+                ? state.substring(0, 600) : state.toString())
+                + " servicesNow="
+                + shell("settings get secure enabled_accessibility_services").trim());
+    }
+
     private boolean ensureTalkBack() {
         if (accessibilityServiceEnabled()) return true;
-        String tb = "com.google.android.marvin.talkback"
-                + "/com.google.android.marvin.talkback.TalkBackService";
         if (!shell("pm list packages com.google.android.marvin.talkback")
                 .contains("com.google.android.marvin.talkback")) {
             logFlip("AUDIT-TALKBACK-ENABLE absent"
@@ -804,37 +916,46 @@ public class TrequoVideoInstrumentation extends Instrumentation {
         prevA11yEnabled = android.provider.Settings.Secure.getString(
                 target.getContentResolver(),
                 android.provider.Settings.Secure.ACCESSIBILITY_ENABLED);
-        // Bind hardening (redfix78): train78 on google_apis
-        // (package present) still service=off; timing fits
-        // bound=false after 15s in both check16 and check17.
-        // A present-but-disabled TalkBack component never binds
-        // from the settings write alone, and a stale services
-        // value needs an off->on toggle to force rebind. Enable
-        // package+component explicitly, toggle, then read the
-        // settings back into the log so the next failure names
-        // which step did not take. Fail-closed contract and
-        // restore are unchanged.
-        shell("pm enable com.google.android.marvin.talkback");
-        shell("pm enable " + tb);
-        shell("settings put secure accessibility_enabled 0");
-        shell("settings put secure enabled_accessibility_services \"\"");
-        SystemClock.sleep(500);
-        shell("settings put secure enabled_accessibility_services " + tb);
-        shell("settings put secure accessibility_enabled 1");
+        logFlip("AUDIT-TALKBACK-ENABLE pmEnablePkg="
+                + shell("pm enable --user 0 com.google.android.marvin.talkback").trim()
+                + " installExisting="
+                + shell("cmd package install-existing --user 0"
+                        + " com.google.android.marvin.talkback").trim()
+                + " unsuspend="
+                + shell("pm unsuspend --user 0"
+                        + " com.google.android.marvin.talkback").trim());
+        String tb = discoverTalkBackComponent();
+        logFlip("AUDIT-TALKBACK-ENABLE pmEnableComponent="
+                + shell("pm enable --user 0 " + tb).trim()
+                + " component=" + tb);
+        writeTalkBackSettings(tb);
         logFlip("AUDIT-TALKBACK-ENABLE settings services="
                 + shell("settings get secure enabled_accessibility_services").trim()
                 + " enabled="
                 + shell("settings get secure accessibility_enabled").trim());
-        long end = SystemClock.uptimeMillis() + 30000;
+        long start = SystemClock.uptimeMillis();
+        long end = start + 30000;
+        long nextRetoggle = start + 8000;
         while (SystemClock.uptimeMillis() < end) {
             if (accessibilityServiceEnabled()) {
                 talkBackEnabledByUs = true;
-                logFlip("AUDIT-TALKBACK-ENABLE bound=true");
+                logFlip("AUDIT-TALKBACK-ENABLE bound=true afterMs="
+                        + (SystemClock.uptimeMillis() - start));
                 return true;
+            }
+            if (SystemClock.uptimeMillis() >= nextRetoggle) {
+                // AMS may have evaluated the first write before
+                // the pm-enabled component was visible to it;
+                // a fresh off->on write re-triggers evaluation.
+                logFlip("AUDIT-TALKBACK-ENABLE retoggle atMs="
+                        + (SystemClock.uptimeMillis() - start));
+                writeTalkBackSettings(tb);
+                nextRetoggle += 8000;
             }
             SystemClock.sleep(500);
         }
         logFlip("AUDIT-TALKBACK-ENABLE bound=false afterMs=30000");
+        logTalkBackDumpsys();
         talkBackEnabledByUs = true; // restore what we changed
         restoreTalkBack();
         return false;
@@ -843,9 +964,14 @@ public class TrequoVideoInstrumentation extends Instrumentation {
     private void restoreTalkBack() {
         if (!talkBackEnabledByUs) return;
         talkBackEnabledByUs = false;
-        shell("settings put secure enabled_accessibility_services "
-                + (prevA11yServices == null || prevA11yServices.isEmpty()
-                        ? "\"\"" : prevA11yServices));
+        if (prevA11yServices == null || prevA11yServices.isEmpty()) {
+            // `settings put ... ""` is Bad arguments; delete
+            // is the empty state (redfix79).
+            shell("settings delete secure enabled_accessibility_services");
+        } else {
+            shell("settings put secure enabled_accessibility_services "
+                    + prevA11yServices);
+        }
         shell("settings put secure accessibility_enabled "
                 + (prevA11yEnabled == null ? "0" : prevA11yEnabled));
         logFlip("AUDIT-TALKBACK-ENABLE restored=true");

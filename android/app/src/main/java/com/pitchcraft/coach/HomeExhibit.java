@@ -609,6 +609,64 @@ final class HomeExhibit {
     // + room 01 carry it whole), and a silent caption
     // takes no space. Gold stays frame hairline only.
 
+    // Redesign24 (whole family, no invented work in any
+    // room): redesign23 stopped the hero caption lying,
+    // but room 01 still invented up to three session rows
+    // (orbit-topic titles + kind metas, all clickable)
+    // whenever the plan was null, short or untitled, its
+    // head claimed minutes and at least one step over an
+    // empty plan, and the hero posed settled over an
+    // untitled lead while caption and plaque named an
+    // absence. Now the index hangs only real titled
+    // work (head counts what is hung), an empty index
+    // hangs the linework absence plate over one honest
+    // plaque door, the hero subject is the first titled
+    // item so pose/caption/plaque/room 01 agree, and
+    // every fallback plate carries its own tag (poster
+    // and outgoing swap art shared the hero tag, so a
+    // capture could not tell void from work). Gold stays
+    // the hero frame hairline only.
+
+    /** Session rows hung in room 01: real titled items
+     *  only, capped at the three-entry index. Pure. */
+    static int sessionRowCount(int titledItems) {
+        return Math.max(0, Math.min(3, titledItems));
+    }
+
+    /** Room 01 head meta: minutes and steps only where
+     *  work is actually hung; an empty index names its
+     *  absence, never a floored step count. Pure. */
+    static String sessionIndexMeta(boolean german,
+                                   int minutes, int steps) {
+        if (steps <= 0) return german
+                ? "Noch keine Einheit" : "No session yet";
+        return minutes + (german ? " Min. \u00B7 " : " min \u00B7 ")
+                + steps + (german
+                        ? (steps == 1 ? " Schritt" : " Schritte")
+                        : (steps == 1 ? " step" : " steps"));
+    }
+
+    /** Empty-index plaque words EN+DE: the absence named
+     *  whole, the door to the session room kept. Pure. */
+    static String sessionAbsenceLine(boolean german) {
+        return german
+                ? "Noch keine Einheit geplant \u2014 den Einheitenraum \u00F6ffnen und w\u00E4hlen"
+                : "No session planned yet \u2014 open the session room and choose";
+    }
+
+    /** One tag per fallback plate, so hero, outgoing
+     *  swap art, poster and absence plate are told apart
+     *  in a capture. Pure. */
+    static String fallbackTag(String kind) {
+        if ("poster".equals(kind))
+            return "home-poster-fallback";
+        if ("outgoing".equals(kind))
+            return "home-hero-fallback-outgoing";
+        if ("absence".equals(kind))
+            return "home-absence-empty";
+        return "home-hero-fallback";
+    }
+
     /** Fallback needed when the photo resource is
      *  missing or its bitmap failed to decode. Pure. */
     static boolean heroFallbackNeeded(int photoRes,
@@ -787,7 +845,7 @@ final class HomeExhibit {
         // pitch linework as the hero fallback -- an empty
         // frame named honestly, never a plain void.
         View empty = heroFallbackPlate(c,
-                "home-absence-empty");
+                fallbackTag("absence"));
         plate.addView(empty, new LinearLayout.LayoutParams(
                 -1, PremiumUi.dp(c,
                         closingPlateHeightDp(widthDp))));

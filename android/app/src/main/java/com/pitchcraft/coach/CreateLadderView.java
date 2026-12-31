@@ -125,8 +125,12 @@ final class CreateLadderView {
         LinearLayout chips = CreateStudiosUi.row(a);
         for (int i = 0; i < CreateLadder.TYPES.length; i++) {
             final String t = CreateLadder.TYPES[i];
-            chips.addView(CreateStudiosUi.chip(a, typeNames[i], t.equals(type),
+            // Iteration 23: each chapter type hangs its work.
+            final int typeAt = i;
+            chips.addView(CreateStudiosUi.choiceRow(a, typeNames[i],
+                    t.equals(type),
                     a.getString(R.string.create_ladder_type_cd, typeNames[i]) + (t.equals(type) ? a.getString(R.string.create_ladder_selected) : ""),
+                    CreateBentoView.ladderTypeKind(typeAt),
                     () -> { type = t; predicted = -1; refresh.run(); }));
         }
         a.body.addView(CreateStudiosUi.chipRail(a, chips));
@@ -145,9 +149,12 @@ final class CreateLadderView {
             LinearLayout predictChoices = CreateStudiosUi.row(a);
             for (int i = 0; i < options.size(); i++) {
                 final int chosen = i;
-                predictChoices.addView(CreateStudiosUi.chip(a, options.get(i),
-                        predicted == i,
+                // Iteration 23: predict options hang position
+                // works only -- never a picture of the answer.
+                predictChoices.addView(CreateStudiosUi.choiceRow(a,
+                        options.get(i), predicted == i,
                         options.get(i) + (predicted == i ? a.getString(R.string.create_ladder_prediction_suffix) : ""),
+                        CreateBentoView.optionKind(chosen),
                         () -> { predicted = chosen; refresh.run(); }));
             }
             a.body.addView(CreateStudiosUi.chipRail(a, predictChoices));
@@ -200,8 +207,13 @@ final class CreateLadderView {
             a.body.addView(scaffold);
             LinearLayout choices = CreateStudiosUi.row(a);
             for (String choice : CreateLadder.constraintChoices(type, de)) {
-                choices.addView(CreateStudiosUi.chip(a, choice, false,
-                        a.getString(R.string.create_ladder_use_constraint, choice), () -> constraint.setText(choice)));
+                // Iteration 23: each constraint hangs the work
+                // its own words describe.
+                choices.addView(CreateStudiosUi.choiceRow(a, choice,
+                        false,
+                        a.getString(R.string.create_ladder_use_constraint, choice),
+                        CreateBentoView.choiceKind(choice),
+                        () -> constraint.setText(choice)));
             }
             a.body.addView(CreateStudiosUi.chipRail(a, choices));
         }

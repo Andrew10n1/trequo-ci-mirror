@@ -726,6 +726,51 @@ final class CreateBentoView {
         return out;
     }
 
+    /** Pure: choice work from the choice's own words
+     *  (iteration 23) -- the five choice indexes (coaching
+     *  ideas, model phases, ladder types/predict/constraints)
+     *  were the last text-only genre in Create while every
+     *  plaque hung its work. Semantic choices hang the work
+     *  they name, EN+DE via detailKind. */
+    static String choiceKind(String label) {
+        return detailKind(label);
+    }
+
+    /** Pure: model phase work by position (iteration 23) --
+     *  build-up, finishing, defending, transition; the EN
+     *  word "transitions" fell back to the session timeline
+     *  in detailKind, so phases map by place, not spelling. */
+    static String phaseKind(int index) {
+        switch (index) {
+            case 0: return "buildup";
+            case 1: return "finishing";
+            case 2: return "defending";
+            default: return "endurance";
+        }
+    }
+
+    /** Pure: ladder chapter-type work by position
+     *  (iteration 23) -- warm-up activation, technical
+     *  rondo, tactical pressing, game matchday, finishing. */
+    static String ladderTypeKind(int index) {
+        switch (index) {
+            case 0: return "activation";
+            case 1: return "rondo";
+            case 2: return "pressing";
+            case 3: return "matchday";
+            default: return "finishing";
+        }
+    }
+
+    /** Pure: predict-option work by position only
+     *  (iteration 23) -- page, centre, fork, loop. The work
+     *  must never picture the option's content: a semantic
+     *  painting could hint the model answer before the
+     *  coach commits a prediction. */
+    static String optionKind(int index) {
+        return journeyStopKind(Math.max(0, index) % 4);
+    }
+
     /** One catalogue work at the family size, tagged and
      *  decorative -- the single factory every Create room
      *  hangs from, so no room invents its own size/genre. */

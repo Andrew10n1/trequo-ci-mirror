@@ -25,7 +25,7 @@ PREV_SERVICES=$(adb shell settings get secure enabled_accessibility_services | t
 PREV_ENABLED=$(adb shell settings get secure accessibility_enabled | tr -d '\r')
 restore() {
   if [ "$PREV_SERVICES" = "null" ] || [ -z "$PREV_SERVICES" ]; then
-    adb shell settings put secure enabled_accessibility_services "" || true
+    adb shell settings delete secure enabled_accessibility_services || true
   else
     adb shell settings put secure enabled_accessibility_services "$PREV_SERVICES" || true
   fi
@@ -35,6 +35,9 @@ trap restore EXIT
 
 adb install -r "$APK"
 adb install -r "$TEST_APK"
+adb shell pm enable --user 0 com.google.android.marvin.talkback || true
+adb shell cmd package install-existing --user 0 com.google.android.marvin.talkback || true
+adb shell pm enable --user 0 "$TB" || true
 adb shell settings put secure enabled_accessibility_services "$TB"
 adb shell settings put secure accessibility_enabled 1
 # Give the service time to bind before the walk asserts it.
@@ -43,7 +46,7 @@ for i in $(seq 1 30); do
   sleep 1
 done
 adb shell dumpsys accessibility | grep -q "TalkBackService" || {
-  echo "FAIL: TalkBack service did not bind within 30s" >&2; exit 2; }
+  echo "FAIL: TalkBack service did not bind within 30s" >&2; adb shell dumpsys accessibility | grep -iE "talkback|ui automation|enabled services|bound services|binding services|crashed" || true; exit 2; }
 
 for shard in 0 1; do
   echo "== TalkBack walk shard $shard (routes $([ $shard = 0 ] && echo 0-29 || echo 30-58)) =="

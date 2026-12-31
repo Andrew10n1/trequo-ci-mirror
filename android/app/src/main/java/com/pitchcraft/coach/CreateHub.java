@@ -1417,9 +1417,14 @@ final class CreateHub {
             for (int i = 0; i < names.size(); i++) {
                 final int at = i;
                 String label = conceptLabel(names.get(i));
-                choices.addView(CreateStudiosUi.chip(a, label, at == chosenAt[0],
+                // Iteration 23: each coaching idea hangs its
+                // own work (pressing is not scanning); the
+                // choice index joins the gallery.
+                choices.addView(CreateStudiosUi.choiceRow(a, label,
+                        at == chosenAt[0],
                         label + (at == chosenAt[0]
                                 ? a.getString(R.string.create_ladder_selected) : ""),
+                        CreateBentoView.choiceKind(names.get(at)),
                         () -> {
                             chosenAt[0] = at == chosenAt[0] ? -1 : at;
                             refreshRef[0].run();
@@ -1475,6 +1480,14 @@ final class CreateHub {
                 row.setTag("related-drill:" + d.id);
                 list.addView(row);
             }
+            // Iteration 23: the chosen idea's drills rise
+            // into the room staggered and settle to rest --
+            // motion with the choice, never a jump cut.
+            java.util.List<View> hung = new ArrayList<>();
+            for (int i = 0; i < list.getChildCount(); i++) {
+                hung.add(list.getChildAt(i));
+            }
+            CreateStudiosUi.reveal(a, hung);
         };
         refreshRef[0].run();
         a.body.addView(CreateStudiosUi.door(a, a.getString(R.string.create_door_open_library), a.getString(R.string.create_door_open_library_cap), false, () -> TrequoTheme.startScreen(a, new android.content.Intent(a, DrillLibraryActivity.class))));
@@ -1826,10 +1839,14 @@ final class CreateHub {
             LinearLayout choices = CreateStudiosUi.row(a);
             for (int i = 0; i < phaseLabels.length; i++) {
                 final int at = i;
-                choices.addView(CreateStudiosUi.chip(a, phaseLabels[i],
-                        at == phaseAt[0],
+                // Iteration 23: each phase hangs its work by
+                // place -- build-up, finishing, defending,
+                // transition -- in both languages.
+                choices.addView(CreateStudiosUi.choiceRow(a,
+                        phaseLabels[i], at == phaseAt[0],
                         phaseLabels[i] + (at == phaseAt[0]
                                 ? a.getString(R.string.create_ladder_selected) : ""),
+                        CreateBentoView.phaseKind(at),
                         () -> { phaseAt[0] = at; phaseRefresh[0].run(); }));
             }
             phaseBox.addView(CreateStudiosUi.chipRail(a, choices));

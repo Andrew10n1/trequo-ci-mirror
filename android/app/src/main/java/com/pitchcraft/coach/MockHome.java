@@ -405,10 +405,17 @@ final class MockHome {
      *  fallback plate INSTEAD of it -- behind it, the
      *  photo's opaque ground would paint the plate out. */
     private static View heroArt(MainActivity a, String name) {
+        return heroArt(a, name, HomeExhibit.fallbackTag("hero"));
+    }
+
+    // Redesign24: outgoing swap art carries its own
+    // fallback tag, never the incoming hero's.
+    private static View heroArt(MainActivity a, String name,
+                                String fallbackTag) {
         int res = MockUi.photoRes(a, name);
         if (HomeExhibit.heroFallbackNeeded(res,
                 res != 0 && MockUi.bitmap(a, res) != null)) {
-            return HomeExhibit.heroFallbackPlate(a);
+            return HomeExhibit.heroFallbackPlate(a, fallbackTag);
         }
         return heroPhoto(a, name);
     }
@@ -425,7 +432,20 @@ final class MockHome {
         // Its kind picks the existing photo; a changed subject swaps
         // the hero through the mask over the outgoing topic's photo,
         // the same subject re-enters settled (hold, no replay).
-        DailySession.Item lead = plan == null || plan.isEmpty() ? null : plan.get(0);
+        // Redesign24: the hero subject is the first titled
+        // item, so pose, caption, plaque and room 01 name
+        // the same work; an untitled lead no longer poses
+        // settled over an absence caption.
+        DailySession.Item lead = null;
+        if (plan != null) {
+            for (DailySession.Item it : plan) {
+                if (it != null && it.title != null
+                        && !it.title.trim().isEmpty()) {
+                    lead = it;
+                    break;
+                }
+            }
+        }
         String topicKey = lead == null ? "session"
                 : HeroTopicSwap.topicKey(lead.kind, lead.lessonId, lead.scenarioId, lead.title);
         // Cinematic subjects only (whole-screen redesign): the
@@ -644,7 +664,9 @@ final class MockHome {
         boolean swap = a.pilot.heroTopicChanged("home", topicKey);
         String prevArt = a.pilot.previousHeroArt("home");
         View outgoing = swap && !prevArt.isEmpty() && !prevArt.equals(photoName)
-                ? heroArt(a, prevArt) : null;
+                ? heroArt(a, prevArt,
+                        HomeExhibit.fallbackTag("outgoing"))
+                : null;
         HeroTopicSwap.Stack stack = HeroTopicSwap.stack(a, cover, outgoing, swap);
         stack.mask.setTag("home-hero-mask");
         // Redesign20: one named motion pose per state
@@ -652,7 +674,7 @@ final class MockHome {
         // capture diffs; stack/mask tags kept for harness.
         stack.root.setTag("home-hero-stack");
         String pose = HomeExhibit.heroPose(
-                plan != null && !plan.isEmpty(), swap);
+                !fullTitle.isEmpty(), swap);
         block.setTag(pose);
         // Redesign21/23 motion movement: every pose's
         // headline block settles down into place from
@@ -715,28 +737,46 @@ final class MockHome {
         // every room under it -- not an unheaded list that
         // starts mid-air under the plaque row.
         boolean germanIndex = AppLanguage.german(a);
-        int indexSteps = plan == null ? 3
-                : Math.min(3, Math.max(1, plan.size()));
+        // Redesign24: room 01 hangs only real titled work.
+        // The old index invented orbit-topic rows (with kind
+        // metas, all clickable) for every missing or untitled
+        // plan slot and claimed minutes + steps over an empty
+        // plan -- false work under an honest hero. An empty
+        // index hangs the linework absence plate over one
+        // plaque door instead: never a void, never invented.
+        java.util.List<DailySession.Item> titled =
+                new java.util.ArrayList<>();
+        if (plan != null) {
+            for (DailySession.Item it : plan) {
+                if (it != null && it.title != null
+                        && !it.title.trim().isEmpty()) {
+                    titled.add(it);
+                }
+            }
+        }
+        int indexSteps = HomeExhibit.sessionRowCount(
+                titled.size());
         rows.addView(HomeExhibit.roomHead(a, "01",
                 germanIndex ? "Die Einheit" : "The session",
-                minutes + (germanIndex ? " Min. \u00B7 " : " min \u00B7 ")
-                        + indexSteps + (germanIndex
-                                ? (indexSteps == 1 ? " Schritt" : " Schritte")
-                                : (indexSteps == 1 ? " step" : " steps"))));
-        String[] metas = {a.getString(R.string.hero_home_meta_lesson), a.getString(R.string.hero_home_meta_replay),
-                a.getString(R.string.hero_home_meta_drill)};
-        String[] titles = {a.getString(R.string.hero_home_orbit_topic_1), a.getString(R.string.hero_home_orbit_topic_2),
-                a.getString(R.string.hero_home_orbit_topic_3)};
-        for (int i = 0; i < 3; i++) {
-            if (plan != null && i < plan.size() && plan.get(i).title != null && !plan.get(i).title.isEmpty()) {
-                DailySession.Item it = plan.get(i);
-                // Above-fold words <=25: minutes only visible; kind
-                // stays in the row's spoken description.
-                metas[i] = Math.max(1, Math.round(it.estMinutes))
-                        + (AppLanguage.german(a) ? " Min." : " min");
-                titles[i] = localRowTitle(a, it);
+                HomeExhibit.sessionIndexMeta(germanIndex,
+                        minutes, indexSteps)));
+        if (indexSteps == 0) {
+            rows.addView(HomeExhibit.absencePlate(a,
+                    Math.max(0, widthDp - 40)));
+            rows.addView(HomeExhibit.plaqueAction(a,
+                    HomeExhibit.sessionAbsenceLine(germanIndex),
+                    start));
+        } else {
+            for (int i = 0; i < indexSteps; i++) {
+                DailySession.Item it = titled.get(i);
+                // Above-fold words <=25: minutes only visible;
+                // kind stays in the row's spoken description.
+                String meta = Math.max(1,
+                        Math.round(it.estMinutes))
+                        + (germanIndex ? " Min." : " min");
+                rows.addView(sessionRow(a, i, meta,
+                        localRowTitle(a, it), start));
             }
-            rows.addView(sessionRow(a, i, metas[i], titles[i], start));
         }
         LinearLayout.LayoutParams rowsLp = new LinearLayout.LayoutParams(-1, -2);
         // Route heading starts below the fold whole, never a
@@ -879,8 +919,10 @@ final class MockHome {
         if (HomeExhibit.heroFallbackNeeded(posterRes,
                 posterRes != 0
                         && MockUi.bitmap(a, posterRes) != null)) {
-            // Redesign22: poster plate, never a void.
-            f.addView(HomeExhibit.heroFallbackPlate(a),
+            // Redesign22/24: poster plate, never a void,
+            // under its own fallback tag.
+            f.addView(HomeExhibit.heroFallbackPlate(a,
+                    HomeExhibit.fallbackTag("poster")),
                     MockUi.fl(-1, -1));
         } else {
             MockUi.Photo p = MockUi.photo(a, photoName, W)

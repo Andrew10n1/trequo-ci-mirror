@@ -221,8 +221,15 @@ final class ProfileDeepExhibit {
      *  same step (they were held out of Profile22): notebook
      *  plate passes fontScale, its 24/20/15sp titles and the
      *  saved-finding 20sp record/door titles take this cap,
-     *  and the notebook fold rises with DRAWER tokens. No
-     *  fixed serif title remains in the Profile family. */
+     *  and the notebook fold rises with DRAWER tokens.
+     *  Profile24: the Your-file magazine room was missed
+     *  because its titles were token-named (TEXT_TITLE
+     *  22sp, STAND_FIRST 17sp, DATE_LINE 11sp, KICKER
+     *  12sp), not literals: cover/feature headlines now
+     *  take this cap as serif headings, standfirst/dek
+     *  step, date/kicker are italic plaque captions,
+     *  proof/licence numerals are the family mono 14sp.
+     *  No fixed or token-named title remains family-wide. */
     static int doorTitleSp(int baseSp, int widthDp,
             float fontScale) {
         if (baseSp >= SUB_PLATE_TITLE_SP) {

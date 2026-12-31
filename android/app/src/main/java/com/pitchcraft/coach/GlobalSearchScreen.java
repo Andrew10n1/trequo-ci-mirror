@@ -99,6 +99,12 @@ final class GlobalSearchScreen {
     private int currentRouteStep;
     private TextView proveClock;
     private TextView proveWallEnd;
+    /** Room the wall currently hangs in (search22); -1 = none
+        yet, so the first wall settles. Typing inside one room
+        never re-settles it. */
+    private int roomKind = -1;
+    private int settleEpoch;
+    private View lastSettled;
 
     private GlobalSearchScreen(MainActivity activity) {
         this.a = activity;
@@ -456,6 +462,46 @@ final class GlobalSearchScreen {
 
     static long roomSettleMs(boolean typing, boolean reducedMotion) {
         return typing || reducedMotion ? 0L : ROOM_SETTLE_MS;
+    }
+
+    /** The whole wall settles, not just the plate (search22):
+        search17 settled only framed plates -- cover, state
+        plaques, prove question, verdict -- while the wall the
+        learner actually reads (guided concepts, results
+        entries, nomatch nearest + concepts, prove head +
+        options + closing line, every exit threshold, the
+        error retry) hard-cut into place around the settling
+        plate, a jump-cut inside one room. One grammar whole
+        family: a room change settles the whole wall rising
+        from the 55% ink floor (never void, never blank),
+        exhibits under the plate stagger in capped steps so
+        motion moves down the wall, and typing inside one
+        room rests the wall at once -- refinement is never
+        flicker. No word, height, handler, name, padding or
+        gold changes: motion only, so the <=25-word cover,
+        DE whole-word fit at 411/320/XL/320-DE, the whole
+        dock and TalkBack are untouched. Pure, pinned. */
+    static final int ROOM_GUIDED = 0;
+    static final int ROOM_RESULTS = 1;
+    static final int ROOM_NOMATCH = 2;
+    static final int ROOM_PROVE = 3;
+    static final int ROOM_REVIEW = 4;
+    static final int ROOM_STATE = 5;
+    static final long STAGGER_MS = 30L;
+    static final long STAGGER_MAX_MS = 120L;
+
+    static int roomKind(boolean queryEmpty, boolean hitsEmpty) {
+        if (queryEmpty) return ROOM_GUIDED;
+        return hitsEmpty ? ROOM_NOMATCH : ROOM_RESULTS;
+    }
+
+    static boolean roomChangeSettles(int previous, int next) {
+        return previous != next;
+    }
+
+    static long staggerMs(int index) {
+        if (index <= 0) return 0L;
+        return Math.min(STAGGER_MAX_MS, STAGGER_MS * index);
     }
 
     /** Prove room spoken on entry: title, clock and option
@@ -1321,6 +1367,16 @@ final class GlobalSearchScreen {
         leave the exhibit dim or offset. Typing never calls
         this. Reduced motion rests immediately. */
     private void settleRoom(View exhibit) {
+        settleRoom(exhibit, 0L);
+    }
+
+    /** Settle one exhibit, optionally staggered under its
+        plate (search22). The posted fallback forces rest so a
+        captured frame or cancelled animator never leaves the
+        exhibit dim; it carries the settle epoch so a reveal
+        (which dims unchosen options to the same floor) is
+        never undone by a fallback posted before it. */
+    private void settleRoom(View exhibit, long delayMs) {
         if (exhibit == null) return;
         long ms = roomSettleMs(false, TrequoTheme.reduceMotion(a));
         exhibit.animate().cancel();
@@ -1329,15 +1385,39 @@ final class GlobalSearchScreen {
             exhibit.setTranslationY(0f);
             return;
         }
+        if (exhibit == lastSettled) settleEpoch++;
+        lastSettled = exhibit;
+        final int epoch = settleEpoch;
         exhibit.setAlpha(0.55f);
         exhibit.setTranslationY(PremiumUi.dp(a, ROOM_RISE_DP));
         exhibit.animate().alpha(1f).translationY(0f)
-                .setDuration(ms).start();
+                .setStartDelay(delayMs).setDuration(ms).start();
         handler.postDelayed(() -> {
+            if (epoch != settleEpoch) return;
             exhibit.animate().cancel();
             exhibit.setAlpha(1f);
             exhibit.setTranslationY(0f);
-        }, ms + 40L);
+        }, delayMs + ms + 40L);
+    }
+
+    /** Rest the wall at once (search22): typing refinement
+        inside one room, and entering prove/state rooms whose
+        plates settle themselves, never leave the container
+        dim or offset under the new exhibits. */
+    private void restWall() {
+        if (results == null) return;
+        results.animate().cancel();
+        results.setAlpha(1f);
+        results.setTranslationY(0f);
+    }
+
+    /** Hang the wall for a room (search22): settle whole on
+        a room change, rest at once on refinement. */
+    private void hangWall(int nextKind) {
+        boolean change = roomChangeSettles(roomKind, nextKind);
+        roomKind = nextKind;
+        if (change) settleRoom(results);
+        else restWall();
     }
 
     /** TalkBack focus lands on the new room's heading
@@ -1540,6 +1620,8 @@ final class GlobalSearchScreen {
             return;
         }
         setRouteStep(0);
+        roomKind = ROOM_STATE;
+        restWall();
         results.removeAllViews();
         View indexing = plaque(0, ui("Catalogue", "Katalog"),
                 ui("Indexing the catalogue", "Katalog wird indexiert"),
@@ -1581,6 +1663,8 @@ final class GlobalSearchScreen {
                 if (!"search".equals(a.page)) return; // learner already left; cache still warm
                 if (failed != null || done == null) {
                     setRouteStep(0);
+                    roomKind = ROOM_STATE;
+                    restWall();
                     results.removeAllViews();
                     View errorPlaque = plaque(0, ui("Catalogue", "Katalog"),
                             ui("Search could not be indexed", "Suche konnte nicht indexiert werden"),
@@ -1611,6 +1695,7 @@ final class GlobalSearchScreen {
                     retryFrame.addView(retry, retryParams);
                     retryFrame.addView(frameRule("search-retry-frame-bottom"));
                     results.addView(retryFrame);
+                    settleRoom(retryFrame, staggerMs(1));
                     return;
                 }
                 index = withOwnNotes(done);
@@ -1680,11 +1765,13 @@ final class GlobalSearchScreen {
         String query = rawQuery == null ? "" : rawQuery.trim();
         if (query.isEmpty()) {
             renderGuided();
+            hangWall(roomKind(true, true));
             return;
         }
         List<GlobalSearchIndex.Hit> hits = index.search(query, 0);
         if (hits.isEmpty()) {
             renderEmpty(query);
+            hangWall(roomKind(false, true));
             return;
         }
         // No silent truncation (lane B P2): every kind shows its total
@@ -1719,6 +1806,7 @@ final class GlobalSearchScreen {
         if (shownKind != null) addShowMore(shownKind, totals.get(shownKind), query);
         addWallEnd(wallEndResultsLabel(hits.size(), totals.size(),
                 german));
+        hangWall(roomKind(false, false));
         // Results replace in place under the field; without this a TalkBack
         // user typing a query hears nothing change. Polite, focus stays put.
         TrequoA11y.announce(results, resultsAnnouncement(hits.size(),
@@ -2355,6 +2443,8 @@ final class GlobalSearchScreen {
     /** Stage 2 TRY OWN: unaided recall against the clock, from existing quiz data only. */
     private void proveIt(GlobalSearchIndex.Entry entry, String query) {
         stopCountdown(); // a previous prove-it clock must not grade this one
+        roomKind = ROOM_PROVE;
+        restWall();
         setRouteStep(1);
         recordSearch(query);
         GlobalSearchIndex.Check check = index.proveIt(entry);
@@ -2439,6 +2529,7 @@ final class GlobalSearchScreen {
         proveHead.addView(entryTitle);
         proveClock = clock;
         results.addView(proveHead);
+        settleRoom(proveHead);
         // The question is the framed exhibit of the prove room:
         // serif question in one framed plate, options as wall
         // labels under it, never a stacked form.
@@ -2498,9 +2589,11 @@ final class GlobalSearchScreen {
             options.add(option);
             optionRows.add(optionRow);
             results.addView(optionRow, new LinearLayout.LayoutParams(-1, -2));
+            settleRoom(optionRow, staggerMs(i + 1));
         }
         results.addView(frameRule("search-prove-option-rule"));
         proveWallEnd = addWallEnd(wallEndProveLabel(german));
+        settleRoom(proveWallEnd, staggerMs(check.options.size() + 1));
         settleRoom(questionFrame);
         TrequoA11y.announce(results, proveAnnouncement(
                 entry.title, check.options.size(), german));
@@ -2539,6 +2632,11 @@ final class GlobalSearchScreen {
                         int choice, List<TextView> options,
                         List<View> optionRows, String query) {
         stopCountdown();
+        roomKind = ROOM_REVIEW;
+        // Invalidate settle fallbacks posted before the reveal
+        // so none can lift an unchosen option off its floor.
+        settleEpoch++;
+        lastSettled = null;
         setRouteStep(2);
         // Verdict closes truthfully (search11): the clock states
         // Done instead of freezing mid-count as if still running,
@@ -2559,6 +2657,9 @@ final class GlobalSearchScreen {
         for (int i = 0; i < options.size(); i++) {
             TextView option = options.get(i);
             View optionRow = optionRows.get(i);
+            optionRow.animate().cancel();
+            optionRow.setAlpha(1f);
+            optionRow.setTranslationY(0f);
             optionRow.setEnabled(false);
             optionRow.setClickable(false);
             // State is mark + room ink, never green/pink, never a
@@ -2704,6 +2805,7 @@ final class GlobalSearchScreen {
                 new LinearLayout.LayoutParams(-1, -2);
         exitParams.topMargin = PremiumUi.dp(a, 8);
         results.addView(exitFrame, exitParams);
+        settleRoom(exitFrame, staggerMs(1));
     }
 
     private void stopCountdown() {
