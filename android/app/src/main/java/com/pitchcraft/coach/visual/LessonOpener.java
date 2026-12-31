@@ -61,7 +61,7 @@ public final class LessonOpener {
         t.setTypeface(TrequoType.display(c));
         t.setIncludeFontPadding(true);
         t.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);
-        t.setBreakStrategy(android.text.LineBreaker.BREAK_STRATEGY_BALANCED);
+        t.setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_BALANCED);
         t.setLineSpacing(0f, 1.06f);
         t.setPadding(0, 0, 0, TrequoTheme.space(c, 3));
         copy.addView(t);

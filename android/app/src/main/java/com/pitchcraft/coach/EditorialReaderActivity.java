@@ -735,7 +735,7 @@ public class EditorialReaderActivity extends Activity {
                 heroTitleSpFor(lesson.optString("title"), body, fontScale), IVORY, TrequoType.display(this));
         title.setLineSpacing(0, 1.02f);
         title.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);
-        title.setBreakStrategy(android.text.LineBreaker.BREAK_STRATEGY_BALANCED);
+        title.setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_BALANCED);
         title.setIncludeFontPadding(true);
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-1, -2);
         tlp.topMargin = PremiumUi.dp(this, 8);
