@@ -190,4 +190,52 @@ public class PitchSideTest {
         findByTag(hurry, PitchSideCard.TAG_NEXT).performClick();
         assertEquals(1, finishes.get());
     }
+
+    @Test
+    public void stripsAreExhibitPlaquesGoldOnceStateInWords() {
+        Context ctx = RuntimeEnvironment.getApplication();
+        LinearLayout strip = PitchSideStrips.learnNextLessonStrip(ctx,
+                "Pressing", "Counter-press triggers", "Win it back in five seconds.",
+                () -> { });
+        View open = findByTag(strip, PitchSideStrips.TAG_LEARN_OPEN);
+        assertTrue("open 64dp floor", open.getMinimumHeight() >= PremiumUi.dp(ctx, 64));
+        assertEquals("Open lesson", ((TextView) open).getText().toString());
+
+        LinearLayout log = PitchSideStrips.analyseQuickLog(ctx,
+                Arrays.asList(12, 23), Arrays.asList("Press", "Goal"), (m, tag) -> { });
+        TextView state = (TextView) findByTag(log, PitchSideStrips.TAG_QUICK_STATE);
+        assertEquals("Choose a minute and a tag.", state.getText().toString());
+        // Tap minute 23: state in words, chip selected cream never gold.
+        TextView minute23 = null;
+        java.util.List<View> chips = new ArrayList<>();
+        collectByTag(log, PitchSideStrips.TAG_CHIP, chips);
+        assertEquals(4, chips.size());
+        for (View chip : chips) {
+            assertTrue("chip 64dp floor",
+                    chip.getMinimumHeight() >= PremiumUi.dp(ctx, 64));
+            if ("23".equals(((TextView) chip).getText().toString()))
+                minute23 = (TextView) chip;
+        }
+        assertNotNull(minute23);
+        minute23.performClick();
+        assertEquals("Minute 23 chosen. Now choose a tag.", state.getText().toString());
+        assertTrue(minute23.isSelected());
+        assertTrue("selected chip cream, gold only on way-on",
+                minute23.getCurrentTextColor() != TrequoTheme.accent());
+        assertTrue(String.valueOf(minute23.getContentDescription()).contains("selected"));
+
+        LinearLayout drawer = PitchSideStrips.createMoreDrawer(ctx, "R", "C", "K");
+        View toggle = findByTag(drawer, PitchSideStrips.TAG_MORE_TOGGLE);
+        assertTrue("more toggle 64dp floor",
+                toggle.getMinimumHeight() >= PremiumUi.dp(ctx, 64));
+    }
+
+    private static void collectByTag(View root, String tag, List<View> out) {
+        if (tag.equals(root.getTag())) out.add(root);
+        if (root instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) root;
+            for (int i = 0; i < group.getChildCount(); i++)
+                collectByTag(group.getChildAt(i), tag, out);
+        }
+    }
 }

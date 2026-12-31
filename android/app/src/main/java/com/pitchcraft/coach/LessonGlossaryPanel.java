@@ -12,6 +12,8 @@ import java.util.Locale;
  * chips on the lesson surface (tap -> explainer card in place, cream
  * selected state named in words, TalkBack label naming term + action) and the
  * next-step card on the assessment result (next lesson / next stage /
+ * Lesson13: term cells at the 64dp floor, opened explainer framed as its
+ * own square plaque, next-step headline in the exhibit serif;
  * terminal artefact, with artefact + feedback prompt and a route on —
  * never a dead end). Exhibit room (Lesson5): square hairline plaque
  * on the room ground, square term rows (selected = cream frame +
@@ -55,7 +57,8 @@ final class LessonGlossaryPanel {
                 TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false));
         LinearLayout explainer = new LinearLayout(a);
         explainer.setOrientation(LinearLayout.VERTICAL);
-        // Chips wrap in rows: no horizontal scroll, 48dp targets. Column
+        explainer.setTag("lesson-glossary-explainer");
+        // Chips wrap in rows: no horizontal scroll, 64dp targets. Column
         // count drops at 320dp / XL so a long German compound wraps whole
         // instead of ellipsising away the wording that distinguishes it.
         int cols = chipColumns(a.getResources().getConfiguration().screenWidthDp,
@@ -73,7 +76,7 @@ final class LessonGlossaryPanel {
                     TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT, true);
             chip.setGravity(Gravity.CENTER);
             chips.add(chip);
-            chip.setMinHeight(PremiumUi.dp(a, 48));
+            chip.setMinHeight(PremiumUi.dp(a, 64));
             chip.setPadding(PremiumUi.dp(a, 10), PremiumUi.dp(a, 8),
                     PremiumUi.dp(a, 10), PremiumUi.dp(a, 8));
             chip.setTag("lesson-glossary-term");
@@ -96,6 +99,20 @@ final class LessonGlossaryPanel {
                             : a.getString(R.string.glossary_term_talkback, label));
                 }
                 explainer.removeAllViews();
+                // Opened term reads as its own framed plaque inside the
+                // room, not loose lines under the index cells.
+                android.graphics.drawable.GradientDrawable explainerBg =
+                        new android.graphics.drawable.GradientDrawable();
+                explainerBg.setColor(ExhibitRoom.GROUND);
+                explainerBg.setStroke(Math.max(1, PremiumUi.dp(a, 1)),
+                        PremiumUi.CREAM);
+                explainer.setBackground(explainerBg);
+                explainer.setPadding(PremiumUi.dp(a, 16), PremiumUi.dp(a, 12),
+                        PremiumUi.dp(a, 16), PremiumUi.dp(a, 12));
+                LinearLayout.LayoutParams explainerLp =
+                        new LinearLayout.LayoutParams(-1, -2);
+                explainerLp.topMargin = PremiumUi.dp(a, 12);
+                explainer.setLayoutParams(explainerLp);
                 List<String> lines = term.explainerLines(german, lessonId);
                 TextView title = a.text(lines.get(0),
                         TrequoTheme.TEXT_HEADING, TrequoTheme.TEXT, true);
@@ -172,9 +189,16 @@ final class LessonGlossaryPanel {
         TrequoA11y.heading(head);
         card.addView(head);
         for (int i = 1; i < lines.size(); i++) {
-            card.addView(a.text(lines.get(i),
+            TextView line = a.text(lines.get(i),
                     i == 1 ? TrequoTheme.TEXT_HEADING : TrequoTheme.TEXT_BODY,
-                    i == 1 ? TrequoTheme.TEXT : TrequoTheme.TEXT_SECONDARY, i == 1));
+                    i == 1 ? TrequoTheme.TEXT : TrequoTheme.TEXT_SECONDARY, i == 1);
+            // The next step is the exhibit headline: serif, wraps whole.
+            if (i == 1) {
+                line.setTypeface(TrequoType.headlineUpright(a));
+                line.setEllipsize(null);
+                TrequoA11y.heading(line);
+            }
+            card.addView(line);
         }
         card.setContentDescription(String.join(". ", lines));
         LinearLayout.LayoutParams cardLp =

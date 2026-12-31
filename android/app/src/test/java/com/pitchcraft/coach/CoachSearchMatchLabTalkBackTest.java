@@ -2470,4 +2470,250 @@ public class CoachSearchMatchLabTalkBackTest {
                     AppLanguage.EN);
         }
     }
+
+    /* Train70 states matrix (proof lane 2026-12-31 train70):
+     * train62 audited Board14/Create14/Home15/Profile15
+     * states; the states train70 itself shipped were 0/16
+     * state-cells -- board transport at its boundaries
+     * (Previous/Next/Restart muted + spoken reason EN+DE,
+     * board18), create gallery catalogue (nine framed
+     * paintings decorative beside spoken rows, create18),
+     * home room heads as TalkBack headings (home19), profile
+     * first-room plates/kicker/honesty line with decorative
+     * artwork (profile19). Family tests assert these at 411
+     * EN only; narrow/XL/DE cells were never audited. Now
+     * 4 states x 411/320/XL/320-DE = 16/16. Same contract:
+     * hidden-from-a11y zero, unlabelled zero, failure names
+     * the control in that state/cell -- fix the label,
+     * never waive. Disabled boundary words are skipped by
+     * auditShown, so their spoken reasons are asserted
+     * directly here. */
+    private static TextView findByText(MainActivity a,
+            String... labels) {
+        List<View> all = new ArrayList<>();
+        collect(a.getWindow().getDecorView(), all);
+        for (View v : all) {
+            if (v instanceof TextView) {
+                String text = String.valueOf(
+                        ((TextView) v).getText()).trim();
+                for (String label : labels) {
+                    if (label.equals(text)) return (TextView) v;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static void auditTrain70States(MainActivity a,
+            String cell) {
+        boolean de = "320-DE".equals(cell);
+        for (int i = 1; i <= 6; i++) {
+            a.store.put("quiz.l1-" + i, "4/5");
+            a.store.put("mastery.l1-" + i, i <= 3 ? "2" : "1");
+        }
+        a.store.put("session.blocks",
+                "[{\"name\":\"Warm-up\",\"minutes\":15,\"focus\":\"Passing rhythm\"},"
+                + "{\"name\":\"Rondo 4v1\",\"minutes\":20,\"focus\":\"Pressing triggers\"},"
+                + "{\"name\":\"Game\",\"minutes\":30,\"focus\":\"Transitions\"},"
+                + "{\"name\":\"Cool down\",\"minutes\":5,\"focus\":\"Review\"}]");
+        // Board transport boundaries: add phases to land on
+        // the last, then step back to the first.
+        a.showPage("board");
+        ShadowLooper.idleMainLooper();
+        assertEquals("boardpro", a.page);
+        PitchBoardView board = null;
+        List<View> boardAll = new ArrayList<>();
+        collect(a.getWindow().getDecorView(), boardAll);
+        for (View v : boardAll) {
+            if (v instanceof PitchBoardView) {
+                board = (PitchBoardView) v;
+            }
+        }
+        assertTrue("board canvas exists " + cell, board != null);
+        while (board.phaseCount() < 3) {
+            TextView add = findByText(a, "+ Phase");
+            assertTrue("board add phase " + cell, add != null);
+            add.performClick();
+            ShadowLooper.idleMainLooper();
+        }
+        TextView prev = findByText(a, "Previous phase",
+                "Vorherige Phase");
+        TextView next = findByText(a, "Next phase",
+                "N\u00e4chste Phase");
+        TextView restart = findByText(a, "Restart", "Neustart");
+        assertTrue("board transport words " + cell,
+                prev != null && next != null && restart != null);
+        assertTrue("board prev live at last " + cell,
+                prev.isEnabled());
+        assertTrue("board next dead at last " + cell,
+                !next.isEnabled());
+        assertTrue("board next speaks reason " + cell,
+                String.valueOf(next.getContentDescription())
+                        .endsWith(de ? ", letzte Phase"
+                                : ", last phase"));
+        assertTrue("board restart live at last " + cell,
+                restart.isEnabled());
+        auditShown(a, "board/transport-boundary-last");
+        prev.performClick();
+        ShadowLooper.idleMainLooper();
+        prev.performClick();
+        ShadowLooper.idleMainLooper();
+        assertEquals("board at first phase " + cell, 0,
+                board.activePhase());
+        assertTrue("board prev dead at first " + cell,
+                !prev.isEnabled());
+        assertTrue("board prev speaks reason " + cell,
+                String.valueOf(prev.getContentDescription())
+                        .endsWith(de ? ", erste Phase"
+                                : ", first phase"));
+        assertTrue("board restart dead at first " + cell,
+                !restart.isEnabled());
+        assertTrue("board restart speaks reason " + cell,
+                String.valueOf(restart.getContentDescription())
+                        .contains(de
+                                ? "bereits bei der ersten Phase"
+                                : "already at the first phase"));
+        assertTrue("board next live at first " + cell,
+                next.isEnabled());
+        auditShown(a, "board/transport-boundary");
+        // Create gallery catalogue: paintings are scenery,
+        // rows speak once and stay the tap target.
+        a.showPage("create");
+        ShadowLooper.idleMainLooper();
+        assertEquals("create", a.page);
+        for (String kind : new String[]{"session",
+                "clipimport", "djugend", "modelstudio",
+                "drillnew", "coach", "library", "notebook",
+                "constraint"}) {
+            View painting = findByTag(a,
+                    "create-catalogue-" + kind);
+            assertTrue("create catalogue painting " + kind
+                    + " " + cell, painting != null);
+            assertEquals("create catalogue decorative " + kind
+                    + " " + cell,
+                    View.IMPORTANT_FOR_ACCESSIBILITY_NO,
+                    painting.getImportantForAccessibility());
+            assertTrue("create catalogue not a target " + kind
+                    + " " + cell, !painting.isClickable()
+                            && !painting.isFocusable());
+        }
+        for (String page : new String[]{"session",
+                "clipimport", "djugend", "modelstudio",
+                "drillnew", "coach"}) {
+            View row = findByTag(a, "create-plaque-" + page);
+            assertTrue("create catalogue row " + page + " "
+                    + cell, row != null && row.isClickable());
+            assertTrue("create catalogue row spoken " + page
+                    + " " + cell,
+                    String.valueOf(row.getContentDescription())
+                            .contains("."));
+        }
+        auditShown(a, "create/catalogue-gallery");
+        // Home room heads: every numbered room title is a
+        // TalkBack heading with words; numeral decorative.
+        a.showPage("home");
+        ShadowLooper.idleMainLooper();
+        assertEquals("home", a.page);
+        List<View> homeAll = new ArrayList<>();
+        collect(a.getWindow().getDecorView(), homeAll);
+        int roomHeads = 0;
+        for (View v : homeAll) {
+            if (!"home-room-head".equals(v.getTag())
+                    || !shown(v)) continue;
+            roomHeads++;
+            List<View> headAll = new ArrayList<>();
+            collect(v, headAll);
+            boolean headingWords = false;
+            for (View h : headAll) {
+                if (h instanceof TextView
+                        && h.isAccessibilityHeading()
+                        && ((TextView) h).getText() != null
+                        && ((TextView) h).getText().toString()
+                                .trim().length() > 0) {
+                    headingWords = true;
+                }
+            }
+            assertTrue("home room head heading " + roomHeads
+                    + " " + cell, headingWords);
+        }
+        assertTrue("home room heads present " + cell,
+                roomHeads > 0);
+        auditShown(a, "home/room-headings");
+        // Profile first room: plates/kicker/honesty line
+        // carry words, artwork is scenery, next step speaks.
+        a.showPage("profile");
+        ShadowLooper.idleMainLooper();
+        assertEquals("profile", a.page);
+        for (String tag : new String[]{"profile-kicker",
+                "profile-exhibit-plate",
+                "profile-skills-plate",
+                "profile-honesty-line"}) {
+            View plate = findByTag(a, tag);
+            assertTrue("profile plate " + tag + " " + cell,
+                    plate instanceof TextView
+                            && ((TextView) plate).getText() != null
+                            && ((TextView) plate).getText()
+                                    .toString().trim()
+                                    .length() > 0);
+        }
+        View artwork = findByTag(a, "profile-artwork");
+        assertTrue("profile artwork exists " + cell,
+                artwork != null);
+        assertEquals("profile artwork decorative " + cell,
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO,
+                artwork.getImportantForAccessibility());
+        View nextStep = findByTag(a, "profile-next-step");
+        assertTrue("profile next step spoken " + cell,
+                nextStep != null && nextStep.isClickable()
+                        && nextStep.getContentDescription() != null
+                        && nextStep.getContentDescription()
+                                .toString().trim().length() > 0);
+        auditShown(a, "profile/first-room-plates");
+        System.out.println("TALKBACK-AUDIT train70-states cell="
+                + cell + " states=board/transport-boundary,"
+                + "create/catalogue-gallery,home/room-headings,"
+                + "profile/first-room-plates roomHeads="
+                + roomHeads);
+    }
+
+    @Test
+    public void train70StatesClickablesAreLabelled()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(),
+                AppLanguage.EN);
+        auditTrain70States(HubSmokeSupport.boot(), "411");
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi")
+    public void train70StatesClickablesAreLabelledAt320()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(),
+                AppLanguage.EN);
+        auditTrain70States(HubSmokeSupport.boot(), "320");
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi",
+            fontScale = 2.0f)
+    public void train70StatesClickablesAreLabelledAtXl()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(),
+                AppLanguage.EN);
+        auditTrain70States(HubSmokeSupport.boot(), "XL");
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void train70StatesClickablesAreLabelledAt320De()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(),
+                AppLanguage.DE);
+        try {
+            auditTrain70States(HubSmokeSupport.boot(), "320-DE");
+        } finally {
+            AppLanguage.set(RuntimeEnvironment.getApplication(),
+                    AppLanguage.EN);
+        }
+    }
 }

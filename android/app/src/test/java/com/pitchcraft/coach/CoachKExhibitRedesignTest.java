@@ -421,6 +421,51 @@ public class CoachKExhibitRedesignTest {
     }
 
     @Test
+    public void oneBreathingRhythmCoachk18() {
+        // Air says rank: room > exhibit > stage > entry >
+        // row > item > label, strict descent on the 4dp
+        // grid, no ad-hoc literal between ranks.
+        assertEquals(36, CoachKScreen.ROOM_AIR_DP);
+        assertEquals(28, CoachKScreen.EXHIBIT_AIR_DP);
+        assertEquals(24, CoachKScreen.STAGE_AIR_DP);
+        assertTrue(CoachKScreen.ROOM_AIR_DP
+                > CoachKScreen.EXHIBIT_AIR_DP);
+        assertTrue(CoachKScreen.EXHIBIT_AIR_DP
+                > CoachKScreen.STAGE_AIR_DP);
+        assertTrue(CoachKScreen.STAGE_AIR_DP
+                > CoachKScreen.ENTRY_TOP_DP);
+        assertTrue(CoachKScreen.ENTRY_TOP_DP
+                > CoachKScreen.ROW_AIR_DP);
+        assertTrue(CoachKScreen.ROW_AIR_DP
+                > CoachKScreen.ITEM_GAP_DP);
+        assertTrue(CoachKScreen.ITEM_GAP_DP
+                > CoachKScreen.LABEL_GAP_DP);
+        for (int dp : new int[] {CoachKScreen.ROOM_AIR_DP,
+                CoachKScreen.ROOM_FOOT_DP,
+                CoachKScreen.EXHIBIT_AIR_DP,
+                CoachKScreen.EXHIBIT_GAP_DP,
+                CoachKScreen.STAGE_AIR_DP,
+                CoachKScreen.STAGE_GAP_DP,
+                CoachKScreen.ROW_AIR_DP,
+                CoachKScreen.ITEM_GAP_DP,
+                CoachKScreen.LABEL_GAP_DP,
+                CoachKScreen.BLOCK_TOP_DP,
+                CoachKScreen.BLOCK_FOOT_DP}) {
+            assertEquals(0, dp % 4);
+        }
+        // Two leadings: reading breathes wider than wall.
+        assertEquals(1.45f, CoachKScreen.READING_LEADING, 0.001f);
+        assertEquals(1.35f, CoachKScreen.WALL_LEADING, 0.001f);
+        assertTrue(CoachKScreen.READING_LEADING
+                > CoachKScreen.WALL_LEADING);
+        // Words unchanged by the rhythm change, EN+DE.
+        assertTrue(CoachKScreen.challengeLabel(true, false)
+                .contains("nicht eingerichtet"));
+        assertFalse(CoachKScreen.challengeLabel(true, false)
+                .contains("not set up"));
+    }
+
+    @Test
     public void plaqueIndexIsNumberedAndGerman() {
         assertEquals("01  Work through this moment", MockCoach.sectionTitle(1, false));
         assertEquals("01  Diesen Moment durcharbeiten", MockCoach.sectionTitle(1, true));

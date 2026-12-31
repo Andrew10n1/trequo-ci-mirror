@@ -48,8 +48,17 @@ final class StudyMatchScreen {
 
     void render() {
         a.body.removeAllViews();
-        a.addButtonExplicit("← Analyse", false, () -> a.showPageBack("analyse"));
-        a.addTitle(a.getString(R.string.uiux_studymatch_title));
+        boolean german = "de".equals(Locale.getDefault().getLanguage());
+        a.body.addView(MatchLabExhibit.restylePlaqueAction(
+                button(a, "Analyse", false, () -> a.showPageBack("analyse"))));
+        a.body.addView(MatchLabExhibit.label(a,
+                MatchLabExhibit.filmWord("studyLabel", german)));
+        a.body.addView(MatchLabExhibit.displayHead(a,
+                a.getString(R.string.uiux_studymatch_title)));
+        a.body.addView(MatchLabExhibit.plaqueLine(a,
+                MatchLabExhibit.filmWord("readLabel", german),
+                MatchLabExhibit.filmWord("readBody", german)));
+        a.body.addView(MatchLabExhibit.loopPlaque(a, german));
 
         a.body.addView(text(a, "Pick a study match to load its video and its StatsBomb event data "
                 + "together. The video plays with the numbers plotted on the timeline and the pitch — "
@@ -60,16 +69,17 @@ final class StudyMatchScreen {
         triggerRefreshes();
         if (StudyMatches.state() != StudyMatches.State.READY) {
             String line = StudyMatches.stateLine();
-            a.body.addView(TrequoUi.stateCard(a, "empty", "No study matches listed",
-                    line.isEmpty() ? "No study matches are listed yet." : line,
-                    "Back to Data & clips", () -> a.showPageBack("matchlab")));
+            a.body.addView(MatchLabExhibit.emptyPlaque(a, "No study matches listed",
+                    line.isEmpty() ? "No study matches are listed yet." : line));
+            a.body.addView(MatchLabExhibit.restylePlaqueAction(button(a, "Back to Data & clips", false, () -> a.showPageBack("matchlab")))));
             return;
         }
         for (StudyMatches.Match m : StudyMatches.all()) {
             StudySession link = StudySession.link(m, sbStore.all());
             StatsBombStore.Match data = link.dataMatch(sbStore);
-            LinearLayout card = card(a, a.body, TrequoTheme.accent());
-            card.addView(text(a, m.title(), TrequoTheme.TEXT_LABEL, INK, true));
+            LinearLayout card = MatchLabExhibit.plaque(a);
+            a.body.addView(card);
+            card.addView(MatchLabExhibit.head(a, m.title()));
             String comp = m.competition.isEmpty() ? "" : m.competition;
             String date = m.date.isEmpty() ? "" : (comp.isEmpty() ? "" : " · ") + m.date;
             String kind = " · " + m.kindLabel();
@@ -85,14 +95,14 @@ final class StudyMatchScreen {
                 }
             } else {
                 card.addView(text(a, "No StatsBomb data yet — import it with tools/statsbomb-import.js.",
-                        TrequoTheme.TEXT_CAPTION, ORANGE, false));
+                        TrequoTheme.TEXT_CAPTION, MUTED, false));
             }
             if (!m.note.isEmpty()) {
-                card.addView(text(a, m.note, TrequoTheme.TEXT_CAPTION, ORANGE, false));
+                card.addView(text(a, m.note, TrequoTheme.TEXT_CAPTION, MUTED, false));
             }
-            card.addView(button(a, data != null ? "Open study" : "Open study (video only)",
-                    data != null, () -> open(link)));
-            card.addView(button(a, "Watch only", false, () -> StudyVideoActivity.open(a, m, 0)));
+            card.addView(MatchLabExhibit.restylePlaqueAction(button(a, data != null ? "Open study" : "Open study (video only)",
+                    data != null, () -> open(link))));
+            card.addView(MatchLabExhibit.restylePlaqueAction(button(a, "Watch only", false, () -> StudyVideoActivity.open(a, m, 0))));
         }
         // Match search-and-import (5 Dec 2026): imported matches sit alongside the curated
         // ones, labelled with their source. A data match opens its study session; a
@@ -102,8 +112,9 @@ final class StudyMatchScreen {
         for (ImportedMatches.Record rec : imported.all()) {
             StatsBombStore.Match data = rec.storeMatchId > 0 ? sbStore.match(rec.storeMatchId) : null;
             StudySession link = StudySession.forImported(rec, data);
-            LinearLayout card = card(a, a.body, TrequoTheme.accent());
-            card.addView(text(a, rec.title(), TrequoTheme.TEXT_LABEL, INK, true));
+            LinearLayout card = MatchLabExhibit.plaque(a);
+            a.body.addView(card);
+            card.addView(MatchLabExhibit.head(a, rec.title()));
             String comp = rec.competition.isEmpty() ? "" : rec.competition;
             String date = rec.date.isEmpty() ? "" : (comp.isEmpty() ? "" : " · ") + rec.date;
             card.addView(text(a, comp + date + " · IMPORTED · " + rec.sourceId,
@@ -120,24 +131,24 @@ final class StudyMatchScreen {
                 }
             } else {
                 card.addView(text(a, rec.videoOnly ? "Video only — no event data"
-                        : "No StatsBomb data yet.", TrequoTheme.TEXT_CAPTION, ORANGE, false));
+                        : "No StatsBomb data yet.", TrequoTheme.TEXT_CAPTION, MUTED, false));
             }
             if (!rec.coverageNote.isEmpty()) {
                 card.addView(text(a, rec.coverageNote, TrequoTheme.TEXT_CAPTION, MUTED, false));
             }
             if (rec.scoreMismatch) {
                 card.addView(text(a, "Note: the shot-goal count does not match the score.",
-                        TrequoTheme.TEXT_CAPTION, ORANGE, false));
+                        TrequoTheme.TEXT_CAPTION, MUTED, false));
             }
-            card.addView(button(a, data != null ? "Open study" : "Open study (video only)",
-                    data != null, () -> open(link)));
+            card.addView(MatchLabExhibit.restylePlaqueAction(button(a, data != null ? "Open study" : "Open study (video only)",
+                    data != null, () -> open(link))));
             if (YouTubeUrl.isValidId(rec.youtubeId)) {
-                card.addView(button(a, "Watch only", false,
-                        () -> StudyVideoActivity.open(a, rec.youtubeId, 0)));
+                card.addView(MatchLabExhibit.restylePlaqueAction(button(a, "Watch only", false,
+                        () -> StudyVideoActivity.open(a, rec.youtubeId, 0))));
             }
         }
         buildLibrary();
-        a.body.addView(button(a, "Back to Data & clips", false, () -> a.showPageBack("matchlab")));
+        a.body.addView(MatchLabExhibit.restylePlaqueAction(button(a, "Back to Data & clips", false, () -> a.showPageBack("matchlab"))));
     }
 
     /**
@@ -148,16 +159,17 @@ final class StudyMatchScreen {
      * after which the hourly refresh above keeps it current.
      */
     private void buildLibrary() {
-        a.body.addView(text(a, "MATCH LIBRARY — GUIDED MISSIONS",
-                TrequoTheme.TEXT_CAPTION, MUTED, true));
+        a.body.addView(MatchLabExhibit.label(a, "Match library"));
+        a.body.addView(MatchLabExhibit.head(a, "Guided missions"));
         a.body.addView(text(a, "Finals with a mission each. Data is fetched on first open "
                 + "(about 2.5 MB per match, on this device only) and refreshed after that; "
                 + "offline, the stored copy is shown. " + StatsBombCatalogue.LICENCE,
                 TrequoTheme.TEXT_CAPTION, MUTED, false));
         for (MatchLibrary.Entry entry : MatchLibrary.all()) {
             StatsBombStore.Match data = sbStore.match(entry.matchId);
-            LinearLayout card = card(a, a.body, TrequoTheme.accent());
-            card.addView(text(a, entry.title(), TrequoTheme.TEXT_LABEL, INK, true));
+            LinearLayout card = MatchLabExhibit.plaque(a);
+            a.body.addView(card);
+            card.addView(MatchLabExhibit.head(a, entry.title()));
             card.addView(text(a, entry.label(), TrequoTheme.TEXT_CAPTION, MUTED, false));
             card.addView(text(a, entry.why, TrequoTheme.TEXT_BODY, INK, false));
             card.addView(text(a, entry.missionLine(), TrequoTheme.TEXT_CAPTION, MUTED, false));
@@ -168,15 +180,15 @@ final class StudyMatchScreen {
                 if (!refreshLine.isEmpty()) {
                     card.addView(text(a, refreshLine, TrequoTheme.TEXT_CAPTION, MUTED, false));
                 }
-                card.addView(button(a, "Open mission", true, () -> open(entry.toSession())));
+                card.addView(MatchLabExhibit.restylePlaqueAction(button(a, "Open mission", true, () -> open(entry.toSession()))));
             } else {
                 String failed = libraryStatus(entry.matchId);
                 card.addView(text(a, failed.isEmpty()
                                 ? "Data not fetched yet — first open downloads it from StatsBomb open data."
                                 : failed,
-                        TrequoTheme.TEXT_CAPTION, ORANGE, false));
-                card.addView(button(a, "Fetch data + start mission", true,
-                        () -> fetchLibraryMatch(entry)));
+                        TrequoTheme.TEXT_CAPTION, MUTED, false));
+                card.addView(MatchLabExhibit.restylePlaqueAction(button(a, "Fetch data + start mission", true,
+                        () -> fetchLibraryMatch(entry))));
             }
         }
     }

@@ -1298,6 +1298,93 @@ final class MatchLabExhibit {
         }
     }
 
+
+    /** Pure film-room words EN+DE (matchlab18): the last
+     *  MatchLab rooms -- video, study picker, study list,
+     *  search keys, week date sheet -- speak the plaque
+     *  grammar. The Game Lab loop is stated in words above
+     *  every note field: notes become principles, principles
+     *  shape the game model, the model is stress-tested in
+     *  Game Lab simulation, feedback revises principles and
+     *  model. Nothing dead-ends as text; what the data
+     *  cannot carry is withheld rather than invented. */
+    static String filmWord(String key, boolean german) {
+        switch (key) {
+            case "roomLabel": return german
+                    ? "Analyse \u00b7 Filmraum" : "Analyse \u00b7 Film room";
+            case "studyLabel": return german
+                    ? "Analyse \u00b7 Profispiele studieren"
+                    : "Analyse \u00b7 Study pro matches";
+            case "readLabel": return german
+                    ? "Die Lesart" : "The read";
+            case "readBody": return german
+                    ? "Der Film ist das Werk, die Plakette daneben "
+                            + "ist die Lesart. Gemessen heisst aus "
+                            + "Positionen gelesen, erkannt heisst "
+                            + "Regelurteil \u2014 pr\u00fcfe es am Clip, "
+                            + "bevor du daraus trainierst. Was die "
+                            + "Daten nicht tragen, wird "
+                            + "zur\u00fcckgehalten statt erfunden."
+                    : "The film is the work, the plaque beside it "
+                            + "is the read. Measured is read from "
+                            + "positions, detected is a rule's call "
+                            + "\u2014 check it on the clip before you "
+                            + "coach from it. What the data cannot "
+                            + "carry is withheld rather than invented.";
+            case "loopLabel": return german
+                    ? "Der Kreislauf" : "The loop";
+            case "loopBody": return german
+                    ? "Notizen und Beobachtungen werden zu "
+                            + "Prinzipien. Prinzipien formen das "
+                            + "Spielmodell. Game Lab pr\u00fcft das "
+                            + "Modell in der Simulation. Die "
+                            + "R\u00fcckmeldung revidiert Prinzipien "
+                            + "und Modell \u2014 keine Notiz bleibt "
+                            + "toter Text."
+                    : "Notes and observations become principles. "
+                            + "Principles shape the game model. "
+                            + "Game Lab stress-tests the model in "
+                            + "simulation. Feedback revises the "
+                            + "principles and the model \u2014 no "
+                            + "note stays dead text.";
+            case "momentsLabel": return german
+                    ? "Momente" : "Moments";
+            case "evidenceLabel": return german
+                    ? "Belege in diesem Moment"
+                    : "Evidence at this moment";
+            case "saveLabel": return german
+                    ? "Diesen Moment sichern" : "Save this moment";
+            case "noteLabel": return german
+                    ? "Deine Notiz" : "Your note";
+            case "measureLabel": return german
+                    ? "Messen" : "Measure";
+            case "nextStep": return german
+                    ? "N\u00e4chster Schritt" : "Next step";
+            case "selected": return german
+                    ? "ausgew\u00e4hlt" : "selected";
+            case "back": return german ? "Zur\u00fcck" : "Back";
+            case "figuresSpoken": return german
+                    ? "Gez\u00e4hlte Momente und Belege, keine "
+                            + "Messung des Spiels"
+                    : "Counted moments and evidence rows, not a "
+                            + "measurement of the match";
+            case "emptyHead": return german
+                    ? "Noch kein Film hier" : "No film here yet";
+            default: return key;
+        }
+    }
+
+    /** Game Lab loop as one plaque line EN+DE: visible in
+     *  every film/study room so a saved note is seen feeding
+     *  principles, model, simulation and feedback. */
+    static LinearLayout loopPlaque(Context c, boolean german) {
+        LinearLayout box = plaqueLine(c,
+                filmWord("loopLabel", german),
+                filmWord("loopBody", german));
+        box.setTag("matchlab-gamelab-loop-plaque");
+        return box;
+    }
+
     /** Selected-state chrome for a decision/picker row: gold
      *  hairline when selected (the family's one gold), quiet
      *  hairline otherwise. No fill, no box, no radius. */

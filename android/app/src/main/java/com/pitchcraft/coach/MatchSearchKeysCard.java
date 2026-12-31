@@ -22,11 +22,13 @@ final class MatchSearchKeysCard {
     private interface Clearer { boolean clear(); }
 
     static LinearLayout render(MainActivity main, Runnable onChanged) {
-        // One-piece with the Settings detail pages: hairline section
-        // on the ground, quiet sentence-case label, no card fill.
-        LinearLayout card = TrequoUi.card(main, TrequoUi.CardSize.SECTION);
-        card.addView(TrequoA11y.heading(
-                PremiumUi.mastheadKicker(main, "Match search keys")));
+        // Exhibit plaque (matchlab18): muted label over serif
+        // head, writing lines, plaque actions, gold nowhere.
+        // Same masked fields, storage and handlers.
+        LinearLayout card = MatchLabExhibit.plaque(main);
+        card.setTag("matchlab-search-keys-plaque");
+        card.addView(MatchLabExhibit.label(main, "Match search"));
+        card.addView(MatchLabExhibit.head(main, "Match search keys"));
         card.addView(TrequoUi.text(main,
                 "Optional free keys for searching real matches. They stay on this "
                         + "device in encrypted storage and are left out of backups and sync. "
@@ -36,10 +38,13 @@ final class MatchSearchKeysCard {
         ApiKeyStore keys = new ApiKeyStore(new StoreKeyValue(main.store),
                 new SecureSecretStore(main, main.store));
         TextView status = TrequoUi.text(main, "", 13, TrequoTheme.TEXT_MUTED, false);
+        status.setEllipsize(null);
+        status.setAccessibilityLiveRegion(android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE);
         EditText apiFootball = masked(main, "API-Football key", keys.hasApiFootballKey());
         EditText footballData = masked(main, "football-data.org key", keys.hasFootballDataKey());
         EditText youtube = masked(main, "YouTube Data API key", keys.hasYoutubeKey());
-        EditText proxy = main.edit("Search proxy URL (optional, https://…)");
+        EditText proxy = writingLine(main,
+                main.edit("Search proxy URL (optional, https://…)"));
         proxy.setText(keys.proxyUrl());
         proxy.setSingleLine(true);
         EditText proxyToken = masked(main, "Search proxy token", keys.hasProxyToken());
@@ -57,7 +62,7 @@ final class MatchSearchKeysCard {
         addRemove(card, main, "Remove proxy token", keys.hasProxyToken(),
                 keys::clearProxyToken, status, onChanged);
         card.addView(status);
-        card.addView(TrequoUi.secondaryButton(main, "Save match search keys", () -> {
+        card.addView(MatchLabExhibit.restylePlaqueAction(TrequoUi.secondaryButton(main, "Save match search keys", () -> {
             save(apiFootball, keys::setApiFootballKey);
             save(footballData, keys::setFootballDataKey);
             save(youtube, keys::setYoutubeKey);
@@ -65,18 +70,18 @@ final class MatchSearchKeysCard {
             boolean proxyOk = keys.setProxyUrl(proxy.getText().toString());
             status.setText(proxyOk ? R.string.lint_a_saved : R.string.lint_a_keys_proxy_not_saved);
             onChanged.run();
-        }));
+        })));
         return card;
     }
 
     private static void addRemove(LinearLayout card, MainActivity main, String label,
             boolean saved, Clearer clearer, TextView status, Runnable onChanged) {
         if (!saved) return;
-        card.addView(TrequoUi.secondaryButton(main, label, () -> {
+        card.addView(MatchLabExhibit.restylePlaqueAction(TrequoUi.secondaryButton(main, label, () -> {
             boolean ok = clearer.clear();
             status.setText(ok ? main.getString(R.string.lint_a_keys_deleted, label) : main.getString(R.string.lint_a_keys_delete_failed, label));
             onChanged.run();
-        }));
+        })));
     }
 
     private static EditText masked(MainActivity main, String hint, boolean saved) {
@@ -85,7 +90,16 @@ final class MatchSearchKeysCard {
                 | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         field.setSingleLine(true);
         field.setContentDescription(hint);
-        return field;
+        return writingLine(main, field);
+    }
+
+    private static EditText writingLine(MainActivity main, EditText f) {
+        f.setBackground(MatchLabExhibit.hairlineBottom(main));
+        f.setTextColor(PremiumUi.CREAM);
+        f.setHintTextColor(TrequoTheme.TEXT_MUTED);
+        f.setMinHeight(PremiumUi.dp(main, MatchLabExhibit.PLAQUE_MIN_DP));
+        f.setEllipsize(null);
+        return f;
     }
 
     private static void save(EditText field, Setter setter) {

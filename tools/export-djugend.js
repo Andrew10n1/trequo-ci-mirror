@@ -9,7 +9,9 @@
 //   drills stay blocked (sourceReleased=false), the mental-area pool the
 //   session engine draws mental-focus sessions from holds 32 released drills
 //   (content65 8->16, content67 16->24, content69 24->32), the koerperlich-area pool holds
-//   29 released drills (content68 21->29, was the thinnest area),
+//   29 released drills (content68 21->29, was the thinnest area), the
+//   sozial-area pool holds 36 drills, 35 released (content70 28->36; sozial was
+//   thinnest after content69),
 //   players.max authored for
 //   every drill except the blocked video drill (never guessed), EN curated
 //   parity for all 18 lessons + 88 drills, DE overlay parity for all 18
@@ -188,12 +190,33 @@ function validate({ track, drills, library, translations }) {
   if (koerperlichReleased.length !== 28) {
     failures.push(`released koerperlich-area drills ${koerperlichReleased.length} != 28`);
   }
+  // Sozial pool (content70): after content69 mental (32/88) passed sozial
+  // (28/88), sozial was the thinnest area the session engine draws a
+  // sozial-focus session from (koerperlich 29). Eight released drills whose
+  // core demand is already social (including every child in the combination,
+  // trusting the return pass, rewarding the free player's run, becoming the
+  // third man for a team-mate under pressure, reacting as a team on turnover,
+  // switching to the free side for a team-mate, offering again in the
+  // triangle, buying recovery time by showing an attacker wide) now carry
+  // the area plus a guided social coaching point DE+EN, taking the pool to
+  // 36/88 (35 released; wein-2v2-four-goals stays blocked and is never
+  // relabelled), past koerperlich (29), which becomes thinnest. Pin both
+  // numbers so the pool cannot silently shrink back.
+  const sozialDrills = drillList.filter((d) => ((meta[d.id] || {}).areas || []).includes("sozial"));
+  if (sozialDrills.length !== 36) {
+    failures.push(`sozial-area drills ${sozialDrills.length} != 36`);
+  }
+  const sozialReleased = sozialDrills.filter((d) => meta[d.id] && meta[d.id].sourceReleased);
+  if (sozialReleased.length !== 35) {
+    failures.push(`released sozial-area drills ${sozialReleased.length} != 35`);
+  }
   if (!/geprüft für persönliche Nutzung|checked for personal use/.test(JSON.stringify(translations && translations.status || ""))) {
     failures.push("translations status must keep the checked-for-personal-use label");
   }
   return { failures, counts: { lessons: lessons.length, drills: drillList.length,
     plannable: plannable.length, blocked: blocked.length, quizItems,
-    mentalDrills: mentalDrills.length, koerperlichDrills: koerperlichDrills.length, deOverlayLessons } };
+    mentalDrills: mentalDrills.length, koerperlichDrills: koerperlichDrills.length,
+    sozialDrills: sozialDrills.length, deOverlayLessons } };
 }
 
 function loadRepo(root) {

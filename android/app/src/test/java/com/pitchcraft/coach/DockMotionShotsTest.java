@@ -2159,4 +2159,103 @@ public class DockMotionShotsTest {
             AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
         }
     }
+
+    /* Train70 state-open switch settle, one cell: switches
+     * were audited from default/train60/61/62 states, never
+     * after entering the states train70 renders -- home
+     * room headings, create catalogue gallery, board
+     * transport at a boundary, profile first-room plates --
+     * then switching family and returning: 4 switches x
+     * 411/320/XL/320-DE = 16/16 route-cells, was 0/16.
+     * Dock visible, height > 0, labels/order equal and
+     * non-empty on every leg. 411 shoots
+     * capture-*-state70 opened-state settle frames; narrow
+     * cells geometry+labels only. Pacing/jank stays
+     * emulator/device tier. */
+    private static void train70StateSwitch(String cell,
+            boolean shootFrames) throws Exception {
+        MainActivity a = HubSmokeSupport.boot();
+        for (int i = 1; i <= 6; i++) {
+            a.store.put("quiz.l1-" + i, "4/5");
+            a.store.put("mastery.l1-" + i, i <= 3 ? "2" : "1");
+        }
+        java.util.List<String> labels = null;
+        a.showPage("home");
+        labels = train62DockSettled(a, cell, "home", labels);
+        Assert.assertEquals("home", a.page);
+        Assert.assertNotNull("home room head " + cell,
+                a.getWindow().getDecorView()
+                        .findViewWithTag("home-room-head"));
+        if (shootFrames) shoot(a, "capture-home-state70");
+        a.showPage("create");
+        labels = train62DockSettled(a, cell, "create", labels);
+        Assert.assertEquals("create", a.page);
+        Assert.assertNotNull("create catalogue painting " + cell,
+                a.getWindow().getDecorView().findViewWithTag(
+                        "create-catalogue-session"));
+        if (shootFrames) shoot(a, "capture-create-state70");
+        a.showPage("board");
+        labels = train62DockSettled(a, cell, "board", labels);
+        Assert.assertEquals("boardpro", a.page);
+        Assert.assertNotNull("board transport index " + cell,
+                a.getWindow().getDecorView().findViewWithTag(
+                        "board-plaque-index-1.2"));
+        if (shootFrames) shoot(a, "capture-board-state70");
+        a.showPage("profile");
+        labels = train62DockSettled(a, cell, "profile", labels);
+        Assert.assertEquals("profile", a.page);
+        Assert.assertNotNull("profile exhibit plate " + cell,
+                a.getWindow().getDecorView().findViewWithTag(
+                        "profile-exhibit-plate"));
+        if (shootFrames) shoot(a, "capture-profile-state70");
+        a.showPage("home");
+        labels = train62DockSettled(a, cell, "home", labels);
+        Assert.assertEquals("home", a.page);
+        System.out.println("MOTION train70 state-switch settle cell="
+                + cell + " switches=home-headings->create,"
+                + "create-catalogue->board,"
+                + "board-boundary->profile,"
+                + "profile-plates->home");
+    }
+
+    @Test
+    public void train70StateSwitchSettleFramesKeepDock()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(),
+                AppLanguage.EN);
+        train70StateSwitch("411", true);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi")
+    public void train70StateSwitchSettlesAt320()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(),
+                AppLanguage.EN);
+        train70StateSwitch("320", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi",
+            fontScale = 2.0f)
+    public void train70StateSwitchSettlesAtXl()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(),
+                AppLanguage.EN);
+        train70StateSwitch("XL", false);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void train70StateSwitchSettlesAt320De()
+            throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(),
+                AppLanguage.DE);
+        try {
+            train70StateSwitch("320-DE", false);
+        } finally {
+            AppLanguage.set(RuntimeEnvironment.getApplication(),
+                    AppLanguage.EN);
+        }
+    }
 }

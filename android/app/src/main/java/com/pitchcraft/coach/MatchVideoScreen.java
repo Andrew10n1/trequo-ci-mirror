@@ -33,6 +33,14 @@ import java.util.Set;
  *   <li>Link only (Koora first, then ON Sport): "Plays on the official site", with buttons that open the browser.</li>
  *   <li>The coach's own imported clip: plays from the device, with tap-to-measure once the pitch is calibrated.</li>
  * </ul>
+ * Exhibit film room (matchlab18): muted room label, huge cream
+ * serif title, read + Game Lab loop plaques in words EN+DE above
+ * every figure and note field, film/board as framed artwork,
+ * moments/evidence/save as plaque rooms, plaque actions, writing
+ * lines, gold nowhere added, no boxed empty card, tracked caps, pill or glass box/
+ * primary-secondary chrome. Same routes, players, sync, counts
+ * and honesty strings; a saved note feeds principles, model,
+ * Game Lab simulation and feedback, never dead text.
  * With tracking data the board replays beside the video through {@link VideoTrackingSync}, moments step through
  * press starts and turnovers, and each moment shows evidence rows labelled Measured or Detected. A moment and its
  * evidence can be saved, and appear on Profile. Nothing here downloads or captures third-party video.
@@ -73,6 +81,46 @@ final class MatchVideoScreen {
         this.kv = new StoreKeyValue(activity.store);
     }
 
+
+    private boolean german() {
+        return "de".equals(Locale.getDefault().getLanguage());
+    }
+
+    /** Plaque action: same text/handler, glyph edges stripped. */
+    private TextView plaqueAction(TextView t) {
+        t.setText(MatchLabExhibit.stripGlyphEdges(
+                String.valueOf(t.getText())));
+        return MatchLabExhibit.restylePlaqueAction(t);
+    }
+
+    /** Writing line, not a boxed field: hairline bottom, cream
+     *  words, 56dp, hint spoken, wraps whole at 320/XL/DE. */
+    private EditText writingLine(EditText f) {
+        f.setBackground(MatchLabExhibit.hairlineBottom(a));
+        f.setTextColor(PremiumUi.CREAM);
+        f.setHintTextColor(TrequoTheme.TEXT_MUTED);
+        f.setMinHeight(PremiumUi.dp(a, MatchLabExhibit.PLAQUE_MIN_DP));
+        f.setEllipsize(null);
+        if (f.getHint() != null) {
+            f.setContentDescription(String.valueOf(f.getHint()));
+        }
+        return f;
+    }
+
+    private void emptyRoom(String title, String body,
+            String actionLabel, Runnable action) {
+        a.body.addView(MatchLabExhibit.emptyPlaque(a, title, body));
+        if (actionLabel != null && action != null) {
+            AnalyseUi.addSpaced(a, plaqueAction(
+                    AnalyseUi.secondary(a, actionLabel, action)), 4);
+        }
+    }
+
+    private void roomLabel(String key) {
+        AnalyseUi.addSpaced(a, MatchLabExhibit.label(a,
+                MatchLabExhibit.filmWord(key, german())), 14);
+    }
+
     void render() {
         release();
         generation++;
@@ -80,20 +128,24 @@ final class MatchVideoScreen {
         selection = AnalyseSelection.load(kv);
         a.body.addView(MockUi.spacer(a, 0), MockUi.lp(1, ShellInsets.lastTopPx));
         if (selection == null) {
-            a.body.addView(AnalyseUi.secondary(a, "\u2190 Analyse", () -> a.showPage("analysehome")));
-            a.body.addView(TrequoUi.stateCard(a, "empty", a.getString(R.string.uiux_nomatch_title),
-                    "Pick a match in Analyse first.", "Pick a match", () -> a.showPage("analysehome")));
+            AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.secondary(a, "Analyse", () -> a.showPage("analysehome"))), 4);
+            emptyRoom(a.getString(R.string.uiux_nomatch_title),
+                    "Pick a match in Analyse first.", "Pick a match", () -> a.showPage("analysehome"));
             return;
         }
         boolean demo = "Tracked demo clip".equals(selection.competition);
         if (!demo || !selection.importId.isEmpty()) {
-            a.body.addView(AnalyseUi.secondary(a, "\u2190 Analyse", () -> a.showPage("analysehome")));
-            AnalyseUi.addSpaced(a, AnalyseUi.kicker(a, selection.competition.isEmpty() ? "MATCH" : selection.competition.toUpperCase(Locale.ROOT)), 4);
-            AnalyseUi.addSpaced(a, AnalyseUi.title(a, selection.title), 4);
+            AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.secondary(a, "Analyse", () -> a.showPage("analysehome"))), 4);
+            AnalyseUi.addSpaced(a, MatchLabExhibit.label(a), selection.competition.isEmpty() ? MatchLabExhibit.filmWord("roomLabel", german()) : selection.competition), 4);
+            AnalyseUi.addSpaced(a, MatchLabExhibit.displayHead(a, selection.title), 4);
             if (!selection.date.isEmpty()) AnalyseUi.addSpaced(a, AnalyseUi.body(a, selection.date, true), 2);
         }
 
         TrackingHonestyLabel.addTo(a, TrackingHonestyLabel.Kind.MATCH_VIDEO);
+        AnalyseUi.addSpaced(a, MatchLabExhibit.plaqueLine(a,
+                MatchLabExhibit.filmWord("readLabel", german()),
+                MatchLabExhibit.filmWord("readBody", german())), 8);
+        AnalyseUi.addSpaced(a, MatchLabExhibit.loopPlaque(a, german()), 4);
         // Lane 5: chosen-question carry-through on EVERY branch (demo,
         // imported clip and catalogue pick alike) with its interpret ->
         // learn next step, so evidence never dead-ends.
@@ -103,8 +155,8 @@ final class MatchVideoScreen {
             AnalyseUi.addSpaced(a, AnalyseUi.body(a,
                     AnalyseJourney.carryLine(a, q.id), true), 6);
             AnalyseJourney.Next cont = AnalyseJourney.continuity(a, q.id, true);
-            AnalyseUi.addSpaced(a, AnalyseUi.secondary(a,
-                    cont.actionLabel, () -> a.showPage(cont.route)), 4);
+            AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.secondary(a,
+                    cont.actionLabel, () -> a.showPage(cont.route))), 4);
         }
         if (!selection.importId.isEmpty()) {
             renderLocalClip();
@@ -136,8 +188,8 @@ final class MatchVideoScreen {
             AnalyseUi.addSpaced(a, AnalyseUi.body(a, "Official embed from " + inApp.name
                     + ". Trequo does not read the player, so scrub the board with your own clock.", true), 6);
         } else if (!options.isEmpty() || !selection.hasEvents()) {
-            LinearLayout card = AnalyseUi.card(a);
-            card.addView(AnalyseUi.text(a, "Plays on the official site", TrequoTheme.TEXT_HEADING, AnalyseUi.fg(a), true));
+            LinearLayout card = MatchLabExhibit.plaque(a);
+            card.addView(MatchLabExhibit.head(a, "Plays on the official site"));
             card.addView(AnalyseUi.text(a, options.isEmpty()
                             ? "No video link is known for this match."
                             : "This match is link-only in Trequo. It opens in your browser, never inside the app.",
@@ -147,12 +199,12 @@ final class MatchVideoScreen {
         for (MatchVideoRouting.Option o : options) {
             if (o == inApp) continue;
             final String url = o.url;
-            AnalyseUi.addSpaced(a, AnalyseUi.primary(a, "Open " + o.name + " video", () -> openExternally(url)), 6);
+            AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.primary(a, "Open " + o.name + " video", () -> openExternally(url))), 6);
         }
         // The official-embed + notes screen (route videoembed) had no caller
         // anywhere (audit P0-02); its registry parent is this screen.
-        AnalyseUi.addSpaced(a, AnalyseUi.secondary(a,
-                "Watch an official embed with notes", () -> a.showPage("videoembed")), 4);
+        AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.secondary(a,
+                "Watch an official embed with notes", () -> a.showPage("videoembed"))), 4);
     }
 
     /** True when the event board itself is shown. */
@@ -172,56 +224,55 @@ final class MatchVideoScreen {
      * search (link out, nothing downloaded), import clip/data.
      */
     private void renderScoreOnlyNextSteps() {
-        AnalyseUi.addSpaced(a, AnalyseUi.kicker(a, selection.hasEvents()
-                ? "NEXT STEP — OR WORK WITHOUT THE BOARD"
-                : "NEXT STEP — SCORES ONLY, NO EVENT DATA"), 16);
-        AnalyseUi.addSpaced(a, AnalyseUi.primary(a,
+        roomLabel("nextStep");
+        AnalyseUi.addSpaced(a, MatchLabExhibit.label(a, selection.hasEvents() ? "Or work without the board" : "Scores only, no event data"), 2);
+        AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.primary(a,
                 "Start guided video-only analysis of this match", () -> {
                     GuidedMatchAnalysis.savePendingCatalogue(kv, selection.title,
                             selection.competition, selection.date);
                     a.showPage("guidedmatch");
-                }), 6);
+                })), 6);
         String query = selection.title + " " + selection.competition + " "
                 + selection.date + " highlights";
-        AnalyseUi.addSpaced(a, AnalyseUi.secondary(a,
+        AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.secondary(a,
                 "Search official clips for this match", () ->
-                        openExternally(ResourceHub.searchUrl("youtube", query))), 4);
-        AnalyseUi.addSpaced(a, AnalyseUi.secondary(a,
-                "Import event data for this match", () -> MatchSearchActivity.open(a)), 4);
-        AnalyseUi.addSpaced(a, AnalyseUi.secondary(a,
-                "Import your own clip of this match", () -> a.showPage("clipimport")), 4);
+                        openExternally(ResourceHub.searchUrl("youtube", query)))), 4);
+        AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.secondary(a,
+                "Import event data for this match", () -> MatchSearchActivity.open(a))), 4);
+        AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.secondary(a,
+                "Import your own clip of this match", () -> a.showPage("clipimport"))), 4);
     }
 
     /** A note box for matches with no tracked clip. The saved copy says it came from a link, not from tracking. */
     private void renderNoteOnly() {
-        AnalyseUi.addSpaced(a, AnalyseUi.kicker(a, "YOUR NOTE"), 16);
-        final EditText moment = AnalyseUi.field(a, "Time or moment, for example 38:12 turnover");
-        final EditText note = AnalyseUi.field(a, "What did you see?");
+        roomLabel("noteLabel");
+        final EditText moment = writingLine(AnalyseUi.field(a, "Time or moment, for example 38:12 turnover"));
+        final EditText note = writingLine(AnalyseUi.field(a, "What did you see?"));
         AnalyseUi.addSpaced(a, moment, 6);
         AnalyseUi.addSpaced(a, note, 6);
         final TextView status = AnalyseUi.body(a, "", true);
-        AnalyseUi.addSpaced(a, AnalyseUi.primary(a, "Save this moment", () -> {
+        AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.primary(a, "Save this moment", () -> {
             SavedAnalysisStore.Saved s = new SavedAnalysisStore(kv).add(System.currentTimeMillis(), selection.title,
                     selection.hasEvents() ? "events" : "link", text(moment), text(note), new ArrayList<>());
             status.setText(s == null ? R.string.lint_a_write_note_first : R.string.lint_a_saved_profile);
             if (s != null) note.setText("");
-        }), 8);
+        })), 8);
         AnalyseUi.addSpaced(a, status, 4);
-        AnalyseUi.addSpaced(a, AnalyseUi.secondary(a, "Add your own clip for measured values", () -> a.showPage("clipimport")), 4);
+        AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.secondary(a, "Add your own clip for measured values", () -> a.showPage("clipimport"))), 4);
     }
 
     // ---- Tracked clip: board, scrubber, moments, evidence ----
 
     private void renderTracked() {
         if (clip == null) {
-            a.body.addView(TrequoUi.stateCard(a, "empty", "No tracked clip on this device",
-                    "The bundled tracking clip could not be read.", null, null));
+            emptyRoom("No tracked clip on this device",
+                    "The bundled tracking clip could not be read.", null, null);
             return;
         }
         usable = clip.usableFrames();
         if (usable.isEmpty()) {
-            a.body.addView(TrequoUi.stateCard(a, "empty", "No usable frames",
-                    "This clip has no frames that are safe to replay.", null, null));
+            emptyRoom("No usable frames",
+                    "This clip has no frames that are safe to replay.", null, null);
             return;
         }
         offsetMs = parseOffset(kv.get(syncKey(), "0"));
@@ -238,29 +289,31 @@ final class MatchVideoScreen {
         stage.addView(MockUi.vignette(a, PremiumUi.VIGNETTE_INK_80), new android.widget.FrameLayout.LayoutParams(-1, PremiumUi.dp(a, 300)));
         clock = MockUi.mono(a, "", 11, mw.fg);
         clock.setPadding(PremiumUi.dp(a, 10), PremiumUi.dp(a, 5), PremiumUi.dp(a, 10), PremiumUi.dp(a, 5));
-        clock.setBackground(MockUi.round(PremiumUi.BLACK_60, 14, a));
+        clock.setBackground(MatchLabExhibit.hairlineBottom(a));
         android.widget.FrameLayout.LayoutParams cp = new android.widget.FrameLayout.LayoutParams(-2, -2, android.view.Gravity.TOP | android.view.Gravity.START);
         cp.setMargins(PremiumUi.dp(a, 16), PremiumUi.dp(a, 16) + ShellInsets.lastTopPx, 0, 0);
         stage.addView(clock, cp);
-        TextView embedChip = MockUi.chip(a, "Tracked demo", true, mw);
+        TextView embedChip = MatchLabExhibit.label(a, "Tracked demo");
         android.widget.FrameLayout.LayoutParams ep = new android.widget.FrameLayout.LayoutParams(-2, -2, android.view.Gravity.TOP | android.view.Gravity.END);
         ep.setMargins(0, PremiumUi.dp(a, 16) + ShellInsets.lastTopPx, PremiumUi.dp(a, 16), 0);
         stage.addView(embedChip, ep);
-        TextView backChip = MockUi.mono(a, "\u2190", 16, mw.fg);
+        TextView backChip = MatchLabExhibit.label(a, MatchLabExhibit.filmWord("back", german()));
         backChip.setGravity(android.view.Gravity.CENTER);
-        backChip.setBackground(MockUi.round(PremiumUi.BLACK_60, 24, a));
+        backChip.setBackground(MatchLabExhibit.hairlineTop(a));
+        backChip.setMinHeight(PremiumUi.dp(a, MatchLabExhibit.PLAQUE_MIN_DP));
+        backChip.setPadding(PremiumUi.dp(a, 8), PremiumUi.dp(a, 12), PremiumUi.dp(a, 8), PremiumUi.dp(a, 12));
         backChip.setContentDescription(backChip.getContext().getString(R.string.cd_back_to_analyse));
         backChip.setClickable(true);
         TrequoA11y.buttonRole(backChip);
         backChip.setOnClickListener(v -> a.showPage("analysehome"));
-        android.widget.FrameLayout.LayoutParams bp = new android.widget.FrameLayout.LayoutParams(PremiumUi.dp(a, 48), PremiumUi.dp(a, 48), android.view.Gravity.BOTTOM | android.view.Gravity.START);
+        android.widget.FrameLayout.LayoutParams bp = new android.widget.FrameLayout.LayoutParams(-2, -2, android.view.Gravity.BOTTOM | android.view.Gravity.START);
         bp.setMargins(PremiumUi.dp(a, 12), 0, 0, PremiumUi.dp(a, 8));
         stage.addView(backChip, bp);
         LinearLayout.LayoutParams stageLp = new LinearLayout.LayoutParams(-1, -2);
         stageLp.setMargins(-a.body.getPaddingLeft(), 0, -a.body.getPaddingRight(), PremiumUi.dp(a, 10));
         a.body.addView(stage, stageLp);
 
-        scrub = ActivityStage.scrub(a, mw.accent);
+        scrub = ActivityStage.scrub(a, PremiumUi.CREAM);
         scrub.setMax(Math.max(0, usable.size() - 1));
         scrub.setContentDescription(scrub.getContext().getString(R.string.cd_replay_position));
         scrub.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -288,7 +341,7 @@ final class MatchVideoScreen {
             private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
             private final android.graphics.Path drawScratch_d = new android.graphics.Path();
             @Override protected void onDraw(android.graphics.Canvas c) {
-                p.setColor(mw.accent);
+                p.setColor(PremiumUi.CREAM);
                 float pad = PremiumUi.dp(a, 16), y = getHeight() / 2f;
                 for (float t : tickAt) {
                     float x = pad + t * (getWidth() - 2 * pad), r = PremiumUi.dp(a, 5);
@@ -302,70 +355,74 @@ final class MatchVideoScreen {
         a.body.addView(ticks, new LinearLayout.LayoutParams(-1, PremiumUi.dp(a, 14)));
 
         // Moments
-        AnalyseUi.addSpaced(a, AnalyseUi.kicker(a, "MOMENTS"), 12);
-        momentLabel = MockUi.disp(a, "", 24, mw.fg);
+        roomLabel("momentsLabel");
+        momentLabel = MatchLabExhibit.head(a, MatchLabExhibit.filmWord("momentsLabel", german()));
         AnalyseUi.addSpaced(a, momentLabel, 4);
         LinearLayout nav = new LinearLayout(a);
         nav.setOrientation(LinearLayout.HORIZONTAL);
         nav.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        nav.addView(toolChip("\u2190 Previous", () -> stepMoment(-1)), chipLp(false));
-        nav.addView(toolChip("Next \u2192", () -> stepMoment(1)), chipLp(true));
+        nav.addView(toolAction("\u2190 Previous", () -> stepMoment(-1)), toolLp(false));
+        nav.addView(toolAction("Next \u2192", () -> stepMoment(1)), toolLp(true));
         AnalyseUi.addSpaced(a, nav, 8);
 
         // Sync and drawing: one row of tools, the explanation as a quiet caption underneath
         LinearLayout sync = new LinearLayout(a);
         sync.setOrientation(LinearLayout.HORIZONTAL);
-        sync.addView(toolChip("Board \u22121 s", () -> nudge(-NUDGE_MS)), chipLp(false));
-        sync.addView(toolChip("Board +1 s", () -> nudge(NUDGE_MS)), chipLp(false));
-        final TextView drawChip = toolChip("Draw arrow", null);
+        sync.addView(toolAction("Board \u22121 s", () -> nudge(-NUDGE_MS)), toolLp(false));
+        sync.addView(toolAction("Board +1 s", () -> nudge(NUDGE_MS)), toolLp(false));
+        final TextView drawChip = toolAction("Draw arrow", null);
         drawChip.setOnClickListener(v -> {
             replay.setDrawing(!replay.isDrawing());
             drawChip.setText(replay.isDrawing() ? R.string.lint_a_video_stop_drawing : R.string.lint_a_video_draw_arrow);
             replayStatus.setText(replay.isDrawing() ? a.getString(R.string.lint_a_video_drag_arrow) : replay.describeAtPlayhead());
         });
-        sync.addView(drawChip, chipLp(true));
+        sync.addView(drawChip, toolLp(true));
         AnalyseUi.addSpaced(a, sync, 6);
         AnalyseUi.addSpaced(a, AnalyseUi.body(a, "The board follows your video clock. Nudge it if it is early or late.", true), 6);
         AnalyseUi.addSpaced(a, replayStatus, 2);
 
         // Evidence
-        AnalyseUi.addSpaced(a, AnalyseUi.kicker(a, "EVIDENCE AT THIS MOMENT"), 14);
+        roomLabel("evidenceLabel");
         evidence = new LinearLayout(a);
         evidence.setOrientation(LinearLayout.VERTICAL);
-        evidence.setPadding(PremiumUi.dp(a, 16), PremiumUi.dp(a, 12), PremiumUi.dp(a, 16), PremiumUi.dp(a, 12));
-        evidence.setBackground(MockUi.stroke(mw.glass(), mw.controlRim(), 20, a));
+        evidence.setPadding(0, PremiumUi.dp(a, 12), 0, PremiumUi.dp(a, 12));
+        evidence.setBackground(MatchLabExhibit.hairlineTop(a));
+        evidence.setTag("matchlab-film-evidence-plaque");
         a.body.addView(evidence);
         AnalyseUi.addSpaced(a, AnalyseUi.body(a, "Measured comes straight from tracked positions. Detected is a rule's call: "
                 + "check it on the clip before you coach from it.", true), 6);
 
         // Save
-        AnalyseUi.addSpaced(a, AnalyseUi.kicker(a, "SAVE THIS MOMENT"), 14);
-        final EditText note = AnalyseUi.field(a, "What did you see?");
+        roomLabel("saveLabel");
+        final EditText note = writingLine(AnalyseUi.field(a, "What did you see?"));
         AnalyseUi.addSpaced(a, note, 6);
         final TextView status = AnalyseUi.body(a, "", true);
-        AnalyseUi.addSpaced(a, AnalyseUi.primary(a, "Save with evidence", () -> {
+        AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.primary(a, "Save with evidence", () -> {
             List<String> lines = new ArrayList<>();
             for (AnalyseEvidence.Row r : currentRows) lines.add(r.line());
             SavedAnalysisStore.Saved s = new SavedAnalysisStore(kv).add(System.currentTimeMillis(), selection.title,
                     "tracking", clock.getText().toString(), text(note), lines);
             status.setText(s == null ? a.getString(R.string.lint_a_write_note_first) : a.getResources().getQuantityString(R.plurals.lint_a_saved_evidence_lines, lines.size(), lines.size()));
             if (s != null) note.setText("");
-        }), 8);
+        })), 8);
         AnalyseUi.addSpaced(a, status, 4);
         AnalyseUi.addSpaced(a, AnalyseUi.body(a, clip.provenanceNote(), true), 10);
-        TextView srcNote = MockUi.mono(a, "Tracking data from the converted demo clip. No video pixels from any match are stored.", 10f, MockUi.alpha(mw.fg, 0.55f));
+        TextView srcNote = MatchLabExhibit.label(a, "Tracking data from the converted demo clip. No video pixels from any match are stored.");
         AnalyseUi.addSpaced(a, srcNote, 8);
 
         goToPosition(0, false);
         if (!moments.isEmpty()) stepMoment(1);
     }
 
-    /** Small pill used for the tool row under the timeline. */
-    private TextView toolChip(String label, Runnable run) {
-        TextView c = MockUi.chip(a, label, false, TrequoWorld.MATCH);
+    /** Plaque action for the tool row under the timeline:
+     *  serif words over a hairline, 56dp, no pill. */
+    private TextView toolAction(String label, Runnable run) {
+        TextView c = AnalyseUi.secondary(a, label, run == null ? () -> { } : run);
+        MatchLabExhibit.restylePlaqueAction(c);
+        c.setText(MatchLabExhibit.stripGlyphEdges(label));
         c.setGravity(android.view.Gravity.CENTER);
-        c.setMinHeight(PremiumUi.dp(a, 48));
-        c.setPadding(PremiumUi.dp(a, 14), 0, PremiumUi.dp(a, 14), 0);
+        c.setMinHeight(PremiumUi.dp(a, MatchLabExhibit.PLAQUE_MIN_DP));
+        c.setPadding(PremiumUi.dp(a, 8), PremiumUi.dp(a, 12), PremiumUi.dp(a, 8), PremiumUi.dp(a, 12));
         c.setClickable(true);
         TrequoA11y.buttonRole(c);
         MockUi.press(c);
@@ -373,8 +430,8 @@ final class MatchVideoScreen {
         return c;
     }
 
-    private LinearLayout.LayoutParams chipLp(boolean last) {
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, PremiumUi.dp(a, 48), 1f);
+    private LinearLayout.LayoutParams toolLp(boolean last) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, PremiumUi.dp(a, MatchLabExhibit.PLAQUE_MIN_DP), 1f);
         if (!last) lp.rightMargin = PremiumUi.dp(a, 8);
         return lp;
     }
@@ -480,8 +537,8 @@ final class MatchVideoScreen {
             if (i.id.equals(selection.importId)) imp = i;
         }
         if (imp == null) {
-            a.body.addView(TrequoUi.stateCard(a, "empty", "Clip not found",
-                    "This clip is no longer in your imports.", "Import a clip", () -> a.showPage("clipimport")));
+            emptyRoom("Clip not found",
+                    "This clip is no longer in your imports.", "Import a clip", () -> a.showPage("clipimport"));
             return;
         }
         final VideoImportModel.Import clipImport = imp;
@@ -522,25 +579,25 @@ final class MatchVideoScreen {
         if (clipImport.calibration == null) {
             measure.setVisibility(View.GONE);
             AnalyseUi.addSpaced(a, AnalyseUi.body(a, "The pitch is not marked yet, so nothing can be measured.", true), 8);
-            AnalyseUi.addSpaced(a, AnalyseUi.primary(a, "Mark the pitch corners", () -> a.showPage("clipimport")), 6);
+            AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.primary(a, "Mark the pitch corners", () -> a.showPage("clipimport"))), 6);
         } else {
             measure.setup(clipImport.calibration, clipImport.width, clipImport.height, reading::setText);
-            AnalyseUi.addSpaced(a, AnalyseUi.kicker(a, "MEASURE"), 12);
+            roomLabel("measureLabel");
             AnalyseUi.addSpaced(a, AnalyseUi.body(a, "Pause the clip, then tap two points on the pitch. The distance is read "
                     + "through the corners you marked, so it is only as exact as they are.", true), 4);
             AnalyseUi.addSpaced(a, reading, 4);
-            AnalyseUi.addSpaced(a, AnalyseUi.secondary(a, "Clear points", () -> {
+            AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.secondary(a, "Clear points", () -> {
                 measure.reset();
                 reading.setText("");
-            }), 4);
+            })), 4);
         }
-        AnalyseUi.addSpaced(a, AnalyseUi.kicker(a, "YOUR NOTE"), 14);
-        final EditText moment = AnalyseUi.field(a, "Time, for example 12:40");
-        final EditText note = AnalyseUi.field(a, "What did you see?");
+        roomLabel("noteLabel");
+        final EditText moment = writingLine(AnalyseUi.field(a, "Time, for example 12:40"));
+        final EditText note = writingLine(AnalyseUi.field(a, "What did you see?"));
         AnalyseUi.addSpaced(a, moment, 6);
         AnalyseUi.addSpaced(a, note, 6);
         final TextView status = AnalyseUi.body(a, "", true);
-        AnalyseUi.addSpaced(a, AnalyseUi.primary(a, "Save this moment", () -> {
+        AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.primary(a, "Save this moment", () -> {
             List<String> lines = new ArrayList<>();
             double d = measure.getVisibility() == View.VISIBLE ? measure.distanceM() : -1;
             if (d >= 0) {
@@ -550,7 +607,7 @@ final class MatchVideoScreen {
                     "tracking", text(moment), text(note), lines);
             status.setText(s == null ? R.string.lint_a_write_note_first : R.string.lint_a_saved_profile);
             if (s != null) note.setText("");
-        }), 8);
+        })), 8);
         AnalyseUi.addSpaced(a, status, 4);
         AnalyseUi.addSpaced(a, AnalyseUi.body(a, clipImport.displayName + " stays on this device. Trequo does not upload it.", true), 10);
     }
@@ -566,7 +623,7 @@ final class MatchVideoScreen {
         LinearLayout row = new LinearLayout(a);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        final TextView play = AnalyseUi.secondary(a, "Play", () -> { });
+        final TextView play = plaqueAction(AnalyseUi.secondary(a, "Play", () -> { }));
         final TextView clock = AnalyseUi.mono(a, "0:00.0 / 0:00.0", 13f,
                 AnalyseUi.muted(a));
         final SeekBar bar = ActivityStage.scrub(a);

@@ -1177,4 +1177,86 @@ public class MatchLabSimulatorExhibitTest {
                 room.getMeasuredHeight() > 0);
         assertPlaqueGrammar(room, "guided-room-320xl-de");
     }
+
+    @Test public void filmWordsEnDeWholeLoopVisible() {
+        assertEquals("Analyse \u00b7 Film room",
+                MatchLabExhibit.filmWord("roomLabel", false));
+        assertTrue(MatchLabExhibit.filmWord("readBody", false)
+                .contains("withheld rather than invented"));
+        assertTrue(MatchLabExhibit.filmWord("readBody", true)
+                .contains("zur\u00fcckgehalten statt erfunden"));
+        assertTrue(MatchLabExhibit.filmWord("loopBody", false)
+                .contains("Game Lab stress-tests the model"));
+        assertTrue(MatchLabExhibit.filmWord("loopBody", false)
+                .contains("no note stays dead text"));
+        assertTrue(MatchLabExhibit.filmWord("loopBody", true)
+                .contains("keine Notiz bleibt toter Text"));
+        assertEquals("selected",
+                MatchLabExhibit.filmWord("selected", false));
+        assertEquals("ausgew\u00e4hlt",
+                MatchLabExhibit.filmWord("selected", true));
+    }
+
+    @Test public void filmRoomReadLoopAboveEvidenceSelectedVisible() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout room = MatchLabExhibit.plaque(c);
+        room.addView(MatchLabExhibit.label(c,
+                MatchLabExhibit.filmWord("roomLabel", false)));
+        room.addView(MatchLabExhibit.displayHead(c, "France v Croatia"));
+        room.addView(MatchLabExhibit.plaqueLine(c,
+                MatchLabExhibit.filmWord("readLabel", false),
+                MatchLabExhibit.filmWord("readBody", false)));
+        room.addView(MatchLabExhibit.loopPlaque(c, false));
+        TextView chosen = MatchLabExhibit.choiceTab(c,
+                "Moment 1 \u00b7 " + MatchLabExhibit.filmWord(
+                        "selected", false), true, false, () -> { });
+        room.addView(chosen);
+        room.addView(MatchLabExhibit.dataRow(c,
+                MatchLabExhibit.filmWord("figuresSpoken", false),
+                "3"));
+        room.addView(MatchLabExhibit.emptyPlaque(c,
+                MatchLabExhibit.filmWord("emptyHead", false),
+                MatchLabExhibit.filmWord("nextStep", false)));
+        assertPlaqueGrammar(room, "film-room");
+        assertTrue(String.valueOf(chosen.getText())
+                .contains("selected"));
+        int loopAt = -1, dataAt = -1, at = 0;
+        for (View v : all(room)) {
+            if ("matchlab-gamelab-loop-plaque".equals(v.getTag())
+                    && loopAt < 0) loopAt = at;
+            if ("matchlab-data-row".equals(v.getTag()) && dataAt < 0) {
+                dataAt = at;
+            }
+            at++;
+        }
+        assertTrue("loop above counted evidence",
+                loopAt >= 0 && loopAt < dataAt);
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp", fontScale = 2.0f)
+    public void filmRoomSurvives320XlDe() {
+        Context c = RuntimeEnvironment.getApplication();
+        LinearLayout room = MatchLabExhibit.plaque(c);
+        room.addView(MatchLabExhibit.label(c,
+                MatchLabExhibit.filmWord("studyLabel", true)));
+        room.addView(MatchLabExhibit.displayHead(c,
+                "Profispiele studieren"));
+        room.addView(MatchLabExhibit.plaqueLine(c,
+                MatchLabExhibit.filmWord("readLabel", true),
+                MatchLabExhibit.filmWord("readBody", true)));
+        room.addView(MatchLabExhibit.loopPlaque(c, true));
+        room.addView(MatchLabExhibit.choiceTab(c,
+                "Moment 1 \u00b7 " + MatchLabExhibit.filmWord(
+                        "selected", true), true, true, () -> { }));
+        room.measure(View.MeasureSpec.makeMeasureSpec(
+                        Math.round(320 * c.getResources()
+                                .getDisplayMetrics().density),
+                        View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0,
+                        View.MeasureSpec.UNSPECIFIED));
+        assertTrue("320XL DE film room has height",
+                room.getMeasuredHeight() > 0);
+        assertPlaqueGrammar(room, "film-room-320xl-de");
+    }
 }

@@ -490,6 +490,126 @@ final class GlobalSearchScreen {
         return body.isEmpty() ? head : head + ". " + body;
     }
 
+    /** The word you wrote is lit on the wall (search18): the
+        catalogue answered a query with unmarked text, so on a
+        text-dense wall the learner could not see why an exhibit
+        was hung there or find their own word again in the
+        title, snippet, nomatch concepts, prove title or verdict
+        why. One grammar every room the query reaches: a word
+        that carries the query (exact, prefix, or the query
+        carrying the word, diacritics folded EN+DE) is lit
+        cream-bold-underlined, like light pooled on one word of
+        a plaque. Never gold (the cover rule stays the one
+        gold), never in the prove question or options (light
+        there would cue the answer), never for stopwords or
+        fragments under three letters (light on "the"/"der" is
+        noise, not wayfinding). Pure, pinned. */
+    static final int MATCH_MIN_TERM = 3;
+
+    private static char foldMatchChar(char c) {
+        char lower = Character.toLowerCase(c);
+        switch (lower) {
+            case '\u00e4': case '\u00e0': case '\u00e1':
+            case '\u00e2': return 'a';
+            case '\u00f6': case '\u00f3': case '\u00f4':
+                return 'o';
+            case '\u00fc': case '\u00fa': case '\u00f9':
+                return 'u';
+            case '\u00e9': case '\u00e8': case '\u00ea':
+                return 'e';
+            case '\u00ed': case '\u00ef': return 'i';
+            case '\u00df': return 's';
+            case '\u00e7': return 'c';
+            case '\u00f1': return 'n';
+            default: return lower;
+        }
+    }
+
+    private static String foldMatchWord(String word) {
+        StringBuilder out = new StringBuilder(word.length());
+        for (int i = 0; i < word.length(); i++) {
+            out.append(foldMatchChar(word.charAt(i)));
+        }
+        return out.toString();
+    }
+
+    private static boolean matchStopword(String term) {
+        switch (term) {
+            case "the": case "and": case "for": case "with":
+            case "der": case "die": case "das": case "und":
+            case "mit": case "von": case "den": case "ein":
+            case "eine": case "einer": case "einem":
+                return true;
+            default: return false;
+        }
+    }
+
+    /** Lit ranges of the query's words inside one wall text,
+        as start/end pairs over the original string. Pure. */
+    static List<int[]> matchRanges(String text, String query) {
+        List<int[]> ranges = new ArrayList<>();
+        if (text == null || query == null) return ranges;
+        List<String> terms = new ArrayList<>();
+        int i = 0;
+        while (i < query.length()) {
+            if (!Character.isLetterOrDigit(query.charAt(i))) {
+                i++;
+                continue;
+            }
+            int start = i;
+            while (i < query.length()
+                    && Character.isLetterOrDigit(query.charAt(i))) i++;
+            String term = foldMatchWord(query.substring(start, i));
+            if (term.length() >= MATCH_MIN_TERM
+                    && !matchStopword(term) && !terms.contains(term)) {
+                terms.add(term);
+            }
+        }
+        if (terms.isEmpty()) return ranges;
+        i = 0;
+        while (i < text.length()) {
+            if (!Character.isLetterOrDigit(text.charAt(i))) {
+                i++;
+                continue;
+            }
+            int start = i;
+            while (i < text.length()
+                    && Character.isLetterOrDigit(text.charAt(i))) i++;
+            String word = foldMatchWord(text.substring(start, i));
+            for (String term : terms) {
+                if (word.startsWith(term)
+                        || (word.length() >= 4
+                                && term.startsWith(word))) {
+                    ranges.add(new int[] {start, i});
+                    break;
+                }
+            }
+        }
+        return ranges;
+    }
+
+    /** One wall text with the query's words lit. Pure apart
+        from the spans; the words themselves never change, so
+        TalkBack names and ellipsising stay truthful. */
+    static CharSequence litText(String text, String query) {
+        String value = text == null ? "" : text;
+        List<int[]> ranges = matchRanges(value, query);
+        if (ranges.isEmpty()) return value;
+        SpannableString lit = new SpannableString(value);
+        for (int[] range : ranges) {
+            lit.setSpan(new ForegroundColorSpan(TrequoTheme.TEXT),
+                    range[0], range[1],
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            lit.setSpan(new StyleSpan(Typeface.BOLD),
+                    range[0], range[1],
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            lit.setSpan(new android.text.style.UnderlineSpan(),
+                    range[0], range[1],
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        return lit;
+    }
+
     /** Route as one line (search13): the three steps at full
         measure, joined by a dash, wrapping whole in DE at
         320dp/XL instead of three squeezed third-width columns.
@@ -1538,7 +1658,7 @@ final class GlobalSearchScreen {
                 // Negative index encodes history position (-1-i):
                 // concepts stay >= 0, returns keep their place.
                 results.addView(suggestionRow("\u21ba", past, past, -1 - i,
-                        history.size()));
+                        history.size(), ""));
             }
         }
         if (limit > 0) {
@@ -1549,7 +1669,7 @@ final class GlobalSearchScreen {
                 results.addView(suggestionRow(
                         String.format(Locale.ROOT, "%02d", i + 1),
                         conceptLabel(concepts.get(i), german), concepts.get(i), i,
-                        shown));
+                        shown, ""));
             }
             // No fading-suggestions paragraph: the head sequence
             // teaches the route and the wall stays exhibits only.
@@ -1567,10 +1687,17 @@ final class GlobalSearchScreen {
 
     /** Empty state teaches instead of dead-ending: nearest concept + its lesson. */
     private void renderEmpty(String query) {
-        results.addView(plaque(0, ui("No match", "Kein Treffer"),
+        View nomatchPlaque = plaque(0, ui("No match", "Kein Treffer"),
                 ui("Nothing for \u201c", "Nichts zu \u201e") + query + "\u201d.",
                 ui("One word from the idea — pressing, scanning, compact.",
-                        "Ein Wort aus der Idee — Pressing, Scannen, kompakt.")));
+                        "Ein Wort aus der Idee — Pressing, Scannen, kompakt."));
+        TextView nomatchHead = (TextView) nomatchPlaque
+                .findViewWithTag("search-plaque-headline");
+        if (nomatchHead != null) {
+            nomatchHead.setText(litText(
+                    nomatchHead.getText().toString(), query));
+        }
+        results.addView(nomatchPlaque);
         GlobalSearchIndex.Entry nearest = index.nearest(query);
         if (nearest != null) {
             addGroupLabel(ui("Nearest", "Am nächsten"), 1);
@@ -1584,7 +1711,7 @@ final class GlobalSearchScreen {
                 results.addView(suggestionRow(
                         String.format(Locale.ROOT, "%02d", i + 1),
                         conceptLabel(concepts.get(i), german), concepts.get(i), i,
-                        shown));
+                        shown, query));
             }
         }
         addWallEnd(wallEndNomatchLabel(nearest != null, shown,
@@ -1652,7 +1779,7 @@ final class GlobalSearchScreen {
         concept at full measure, number in the destination line
         under it. No number column, no card. */
     private View suggestionRow(String number, String label, String query, int index,
-                               int total) {
+                               int total, String litQuery) {
         LinearLayout col = new LinearLayout(a);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setTag(index == 0 ? "search-concept-plate" : "search-concept-quiet");
@@ -1676,6 +1803,9 @@ final class GlobalSearchScreen {
                 index < 0 ? TrequoTheme.TEXT_SECONDARY
                         : TrequoTheme.TEXT, false);
         if (index == 0) title.setTag("search-concept-featured");
+        // Nomatch concepts carry the query's light (search18);
+        // guided and history rows pass no query and stay quiet.
+        title.setText(litText(label, litQuery));
         title.setTypeface(TrequoType.headlineUpright(a));
         title.setIncludeFontPadding(true);
         title.setLineSpacing(0f, 1.05f);
@@ -1882,6 +2012,7 @@ final class GlobalSearchScreen {
                 kick.setContentDescription(kicker + a.getString(
                         R.string.cd_search_finish_first, entry.unlockTitle));
             }
+            kick.setText(litText(kicker, query));
             content.addView(kick, new LinearLayout.LayoutParams(-1, -2));
         }
         TextView title = a.text(entry.title,
@@ -1889,6 +2020,8 @@ final class GlobalSearchScreen {
                         featuredEntry(number) ? 30f : 22f, widthDp(),
                         a.getResources().getConfiguration().fontScale),
                 TrequoTheme.TEXT, false);
+        title.setTag("search-entry-title");
+        title.setText(litText(entry.title, query));
         title.setTypeface(TrequoType.headlineUpright(a));
         title.setIncludeFontPadding(true);
         title.setLineSpacing(0f, 1.08f);
@@ -1917,6 +2050,8 @@ final class GlobalSearchScreen {
         if (!snippet.isEmpty() && !snippet.equalsIgnoreCase(entry.title)) {
             TextView snip = a.text(snippet, capped(TrequoTheme.TEXT_CAPTION, 16f),
                     TrequoTheme.TEXT_SECONDARY, false);
+            snip.setTag("search-entry-snippet");
+            snip.setText(litText(snippet, query));
             snip.setMaxLines(SNIPPET_MAX_LINES);
             snip.setEllipsize(android.text.TextUtils.TruncateAt.END);
             snip.setLineSpacing(0f, 1.2f);
@@ -2138,6 +2273,7 @@ final class GlobalSearchScreen {
         entryTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
         entryTitle.setLineSpacing(0f, 1.1f);
         entryTitle.setPadding(0, PremiumUi.dp(a, 2), 0, 0);
+        entryTitle.setText(litText(entry.title, query));
         entryTitle.setContentDescription(entry.title);
         TextView clock = a.text(clockVisibleLabel(PROVE_SECONDS, german),
                 capped(TrequoTheme.TEXT_CAPTION, 16f),
@@ -2336,6 +2472,8 @@ final class GlobalSearchScreen {
             verdictCol.addView(whyLabel);
             TextView why = a.text(check.why, capped(15f, 19f),
                     TrequoTheme.TEXT_SECONDARY, false);
+            why.setTag("search-verdict-why");
+            why.setText(litText(check.why, query));
             why.setLineSpacing(0f, 1.25f);
             verdictCol.addView(why);
         }

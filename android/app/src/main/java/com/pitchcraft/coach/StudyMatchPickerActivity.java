@@ -11,7 +11,12 @@ package com.pitchcraft.coach;
    oEmbed endpoint on a background thread (see StudyMatchVerification) and the cards update
    in place. Confirmed-dead entries are hidden from the grid — a footer line says how many
    — but they stay in the cached record, so a later refresh can revive them if the video
-   returns. Mismatched or blocked entries stay visible with a short warning under the pill;
+   returns. Exhibit study room (matchlab18): muted label, huge
+   serif title, read + Game Lab loop plaques EN+DE above the grid,
+   stills as framed artwork over hairlines, serif teams, muted
+   kind/source words, plaque actions, writing line, gold nowhere,
+   no accent/cream filled buttons, boxed field, gold pill or
+   warning colour. Mismatched or blocked entries stay visible with a short warning under the kind word;
    verified cards stay clean and an unreachable network leaves the saved list as-is, with
    one line at the top saying so. Nothing here is downloaded or hosted. */
 
@@ -121,14 +126,17 @@ public class StudyMatchPickerActivity extends Activity {
         col.setPadding(pad, pad, pad, pad);
         col.setBackgroundColor(TrequoTheme.BG);
 
-        TextView kicker = TrequoUi.text(this, "ANALYSE \u00b7 STUDY PRO MATCHES", TrequoTheme.TEXT_CAPTION, EditorialUi.CREAM, true);
-        kicker.setLetterSpacing(0.12f);
-        col.addView(kicker);
-        TextView title = TrequoUi.text(this, getString(R.string.uiux_picker_title), TrequoTheme.TEXT_TITLE, TrequoTheme.TEXT, true);
-        title.setTypeface(TrequoType.display(this));
-        col.addView(title);
+        boolean german = "de".equals(java.util.Locale.getDefault().getLanguage());
+        col.addView(MatchLabExhibit.label(this,
+                MatchLabExhibit.filmWord("studyLabel", german)));
+        col.addView(MatchLabExhibit.displayHead(this,
+                getString(R.string.uiux_picker_title)));
         col.addView(TrequoUi.text(this, "Full matches and tactical breakdowns from official channels. The still is the match — tap it to watch.",
                 TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_SECONDARY, false));
+        col.addView(MatchLabExhibit.plaqueLine(this,
+                MatchLabExhibit.filmWord("readLabel", german),
+                MatchLabExhibit.filmWord("readBody", german)));
+        col.addView(MatchLabExhibit.loopPlaque(this, german));
 
         // Match search-and-import (5 Dec 2026): find any match, import its event data,
         // pair the official video. Only matches in the free StatsBomb catalogue import
@@ -140,7 +148,7 @@ public class StudyMatchPickerActivity extends Activity {
         search.setMinHeight(Math.round(48 * getResources().getDisplayMetrics().density));
         search.setClickable(true);
         TrequoA11y.buttonRole(search);
-        search.setBackground(TrequoUi.fill(this, TrequoTheme.accent(), 6, 0, 0));
+        MatchLabExhibit.restylePlaqueAction(search);
         search.setOnClickListener(v -> MatchSearchActivity.open(this));
         LinearLayout.LayoutParams searchLp = new LinearLayout.LayoutParams(-1, -2);
         searchLp.topMargin = TrequoTheme.space(this, 3);
@@ -149,6 +157,8 @@ public class StudyMatchPickerActivity extends Activity {
         refreshLine = TrequoUi.text(this, "", TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false);
         refreshLine.setTag(TAG_REFRESH);
         refreshLine.setVisibility(View.GONE);
+        refreshLine.setEllipsize(null);
+        refreshLine.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         col.addView(refreshLine);
 
         if (StudyMatches.state() != StudyMatches.State.READY) {
@@ -168,11 +178,12 @@ public class StudyMatchPickerActivity extends Activity {
         hiddenLine = TrequoUi.text(this, "", TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false);
         hiddenLine.setTag(TAG_HIDDEN);
         hiddenLine.setVisibility(View.GONE);
+        hiddenLine.setEllipsize(null);
         col.addView(hiddenLine);
 
         buildGrid();
 
-        TextView pasteLabel = TrequoUi.text(this, "Or open any YouTube link", TrequoTheme.TEXT_HEADING, TrequoTheme.TEXT, true);
+        TextView pasteLabel = MatchLabExhibit.head(this, "Or open any YouTube link");
         LinearLayout.LayoutParams pasteLp = new LinearLayout.LayoutParams(-1, -2);
         pasteLp.topMargin = TrequoTheme.space(this, 4);
         col.addView(pasteLabel, pasteLp);
@@ -185,7 +196,10 @@ public class StudyMatchPickerActivity extends Activity {
         input.setSingleLine(true);
         input.setMinHeight(Math.round(48 * getResources().getDisplayMetrics().density));
         input.setPadding(TrequoTheme.space(this, 2), TrequoTheme.space(this, 2), TrequoTheme.space(this, 2), TrequoTheme.space(this, 2));
-        input.setBackground(TrequoUi.fill(this, TrequoTheme.FIELD_FILL, 6, TrequoTheme.FIELD_BORDER, 1));
+        input.setBackground(MatchLabExhibit.hairlineBottom(this));
+        input.setTextColor(PremiumUi.CREAM);
+        input.setMinHeight(PremiumUi.dp(this, MatchLabExhibit.PLAQUE_MIN_DP));
+        input.setContentDescription(input.getHint());
         col.addView(input);
         final TextView error = TrequoUi.text(this, "", TrequoTheme.TEXT_BODY, TrequoTheme.ERROR, false);
         error.setTag(TAG_URL_ERROR);
@@ -198,7 +212,7 @@ public class StudyMatchPickerActivity extends Activity {
         open.setMinHeight(Math.round(48 * getResources().getDisplayMetrics().density));
         open.setClickable(true);
         TrequoA11y.buttonRole(open);
-        open.setBackground(TrequoUi.fill(this, EditorialUi.CREAM, 6, 0, 0));
+        MatchLabExhibit.restylePlaqueAction(open);
         open.setOnClickListener(v -> {
             String id = YouTubeUrl.extract(input.getText() == null ? "" : input.getText().toString());
             if (id == null) {
@@ -213,7 +227,8 @@ public class StudyMatchPickerActivity extends Activity {
         openLp.topMargin = TrequoTheme.space(this, 2);
         col.addView(open, openLp);
 
-        TextView back = TrequoUi.text(this, "\u2190 Back to Analyse", TrequoTheme.TEXT_BODY, EditorialUi.GOLD, true);
+        TextView back = TrequoUi.text(this, "Back to Analyse", TrequoTheme.TEXT_BODY, PremiumUi.CREAM, true);
+        MatchLabExhibit.restylePlaqueAction(back);
         back.setGravity(Gravity.CENTER);
         back.setMinHeight(Math.round(48 * getResources().getDisplayMetrics().density));
         back.setClickable(true);
@@ -346,10 +361,10 @@ public class StudyMatchPickerActivity extends Activity {
 
     /** One section header, spanning both columns of the grid. */
     private View groupHeader(String group) {
-        TextView header = TrequoUi.text(this, StudyMatches.Match.groupLabel(group),
-                TrequoTheme.TEXT_HEADING, TrequoTheme.TEXT, true);
+        TextView header = MatchLabExhibit.head(this,
+                StudyMatches.Match.groupLabel(group));
         header.setTag(groupHeaderTag(group));
-        header.setLetterSpacing(0.08f);
+        header.setBackground(MatchLabExhibit.hairlineTop(this));
         header.setPadding(TrequoTheme.space(this, 2), TrequoTheme.space(this, 3),
                 TrequoTheme.space(this, 2), 0);
         return header;
@@ -369,7 +384,7 @@ public class StudyMatchPickerActivity extends Activity {
         float d = getResources().getDisplayMetrics().density;
         FrameLayout frame = new FrameLayout(this);
         frame.setTag(cardTag(m.id));
-        frame.setBackground(TrequoUi.fill(this, TrequoTheme.SURFACE, 3, TrequoTheme.BORDER, 1));
+        frame.setBackground(MatchLabExhibit.hairlineTop(this));
         frame.setClickable(true);
         TrequoA11y.buttonRole(frame);
         frame.setContentDescription(m.title() + ", " + m.competition);
@@ -386,6 +401,8 @@ public class StudyMatchPickerActivity extends Activity {
 
         TextView teams = TrequoUi.text(this, m.title(), TrequoTheme.TEXT_HEADING, TrequoTheme.TEXT, true);
         teams.setTypeface(TrequoType.display(this));
+        teams.setTextColor(PremiumUi.CREAM);
+        teams.setEllipsize(null);
         teams.setPadding(TrequoTheme.space(this, 2), TrequoTheme.space(this, 2), TrequoTheme.space(this, 2), 0);
         inner.addView(teams);
         if (!m.competition.isEmpty()) {
@@ -398,19 +415,19 @@ public class StudyMatchPickerActivity extends Activity {
             date.setPadding(TrequoTheme.space(this, 2), 0, TrequoTheme.space(this, 2), 0);
             inner.addView(date);
         }
-        TextView pill = TrequoUi.text(this, m.kindLabel(), TrequoTheme.TEXT_CAPTION, EditorialUi.GOLD, true);
-        pill.setLetterSpacing(0.08f);
+        TextView pill = TrequoUi.text(this, m.kindLabel(), TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, true);
+        pill.setEllipsize(null);
         pill.setPadding(TrequoTheme.space(this, 2), TrequoTheme.space(this, 1), TrequoTheme.space(this, 2), TrequoTheme.space(this, 2));
         inner.addView(pill);
         String warning = StudyMatchVerification.warningLine(result);
         if (!warning.isEmpty()) {
-            TextView status = TrequoUi.text(this, warning, TrequoTheme.TEXT_CAPTION, TrequoTheme.WARNING, false);
+            TextView status = TrequoUi.text(this, warning, TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false);
             status.setTag(statusTag(m.id));
             status.setPadding(TrequoTheme.space(this, 2), 0, TrequoTheme.space(this, 2), TrequoTheme.space(this, 2));
             inner.addView(status);
         }
         if (!m.note.isEmpty()) {
-            TextView note = TrequoUi.text(this, m.note, TrequoTheme.TEXT_CAPTION, TrequoTheme.WARNING, false);
+            TextView note = TrequoUi.text(this, m.note, TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false);
             note.setPadding(TrequoTheme.space(this, 2), 0, TrequoTheme.space(this, 2), TrequoTheme.space(this, 2));
             inner.addView(note);
         }
@@ -424,7 +441,7 @@ public class StudyMatchPickerActivity extends Activity {
         float d = getResources().getDisplayMetrics().density;
         FrameLayout frame = new FrameLayout(this);
         frame.setTag(importedCardTag(rec.sourceId, rec.sourceMatchId));
-        frame.setBackground(TrequoUi.fill(this, TrequoTheme.SURFACE, 3, TrequoTheme.BORDER, 1));
+        frame.setBackground(MatchLabExhibit.hairlineTop(this));
         frame.setClickable(true);
         TrequoA11y.buttonRole(frame);
         frame.setContentDescription(rec.title() + ", imported from " + rec.sourceId);
@@ -442,6 +459,8 @@ public class StudyMatchPickerActivity extends Activity {
         }
         TextView teams = TrequoUi.text(this, rec.title(), TrequoTheme.TEXT_HEADING, TrequoTheme.TEXT, true);
         teams.setTypeface(TrequoType.display(this));
+        teams.setTextColor(PremiumUi.CREAM);
+        teams.setEllipsize(null);
         teams.setPadding(TrequoTheme.space(this, 2), TrequoTheme.space(this, 2), TrequoTheme.space(this, 2), 0);
         inner.addView(teams);
         if (!rec.competition.isEmpty() || !rec.date.isEmpty()) {
@@ -451,8 +470,8 @@ public class StudyMatchPickerActivity extends Activity {
             inner.addView(compView);
         }
         TextView pill = TrequoUi.text(this, "IMPORTED \u00b7 " + rec.sourceId.toUpperCase(java.util.Locale.ROOT),
-                TrequoTheme.TEXT_CAPTION, EditorialUi.GOLD, true);
-        pill.setLetterSpacing(0.08f);
+                TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, true);
+        pill.setEllipsize(null);
         pill.setPadding(TrequoTheme.space(this, 2), TrequoTheme.space(this, 1), TrequoTheme.space(this, 2), 0);
         inner.addView(pill);
         if (!rec.snapshotLabel.isEmpty()) {
@@ -475,7 +494,7 @@ public class StudyMatchPickerActivity extends Activity {
         inner.addView(dataLine);
         if (rec.scoreMismatch) {
             TextView warn = TrequoUi.text(this, "Note: the shot-goal count does not match the score.",
-                    TrequoTheme.TEXT_CAPTION, TrequoTheme.WARNING, false);
+                    TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false);
             warn.setPadding(TrequoTheme.space(this, 2), 0, TrequoTheme.space(this, 2), TrequoTheme.space(this, 2));
             inner.addView(warn);
         }

@@ -768,6 +768,48 @@ public class RedesignShotsTest {
         }
         org.junit.Assert.assertTrue("index takes focus",
                 index.isFocusable());
+        // Coachk18 one breathing rhythm: every room head
+        // stands under room air, wall paragraphs carry the
+        // wall leading, and the challenge exhibit hangs
+        // under exhibit air -- measured, not eyeballed.
+        for (int n = 1; n <= 5; n++) {
+            View head = findTag(root, "coach-room-head-0" + n);
+            org.junit.Assert.assertTrue("room air 0" + n,
+                    head.getPaddingTop()
+                            >= 36 * density - 1);
+            View programme = findTag(root,
+                    "coach-room-programme-0" + n);
+            org.junit.Assert.assertTrue(
+                    "programme wall leading 0" + n,
+                    programme instanceof android.widget.TextView
+                            && Math.abs(((android.widget.TextView)
+                                    programme)
+                                    .getLineSpacingMultiplier()
+                                    - 1.35f) < 0.01f);
+        }
+        for (String tag : new String[] {"coach-state-line",
+                "coach-viva-body",
+                "coachk-disclosure-intro"}) {
+            View para = findTag(root, tag);
+            org.junit.Assert.assertTrue(
+                    "wall leading " + tag,
+                    para instanceof android.widget.TextView
+                            && Math.abs(((android.widget.TextView)
+                                    para)
+                                    .getLineSpacingMultiplier()
+                                    - 1.35f) < 0.01f);
+        }
+        View hang = findTag(root, "coach-exhibit-challenge-hang");
+        org.junit.Assert.assertNotNull("challenge hang", hang);
+        View hangRule = ((ViewGroup) hang).getChildAt(0);
+        org.junit.Assert.assertTrue("exhibit air",
+                hangRule.getLayoutParams()
+                        instanceof android.view.ViewGroup
+                                .MarginLayoutParams
+                        && ((android.view.ViewGroup
+                                .MarginLayoutParams) hangRule
+                                .getLayoutParams()).topMargin
+                                >= 28 * density - 1);
         if (askBar != null && h / density >= 800) {
             org.junit.Assert.assertTrue("ask starts above dock top="
                     + absTop(askBar) + " dockTop=" + dockTop,
@@ -1184,6 +1226,50 @@ public class RedesignShotsTest {
                 "coach-ask-column");
         scrollToRoom(de, wall);
         shootSized(de, "edit-coach-wall-320de");
+    }
+
+    // Coachk18 frames: the breathing rhythm at the room
+    // 01 threshold, EN+DE, 411/320/XL/320-DE -- room air
+    // over the numeral, exhibit air over the challenge
+    // hang, wall leading on the programme.
+    @Test @Config(sdk = 34, qualifiers = "w411dp-h891dp-xxhdpi")
+    public void editorialCoachRhythm() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = coachPage(); assertCoachRoom(a);
+        View head = findTag(a.getWindow().getDecorView(),
+                "coach-room-head-01");
+        scrollToRoom(a, head);
+        shoot(a, "edit-coach-rhythm");
+    }
+
+    @Test @Config(sdk = 34, qualifiers = "de-w411dp-h891dp-xxhdpi")
+    public void editorialCoachRhythmDe() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity de = coachPage(); assertCoachRoom(de);
+        View head = findTag(de.getWindow().getDecorView(),
+                "coach-room-head-01");
+        scrollToRoom(de, head);
+        shootSized(de, "edit-coach-rhythm-de411");
+    }
+
+    @Test @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void editorialCoachRhythm320Xl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity xl = coachPage(); assertCoachRoom(xl);
+        View head = findTag(xl.getWindow().getDecorView(),
+                "coach-room-head-01");
+        scrollToRoom(xl, head);
+        shootSized(xl, "edit-coach-rhythm-320xl");
+    }
+
+    @Test @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void editorialCoachRhythm320De() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity de = coachPage(); assertCoachRoom(de);
+        View head = findTag(de.getWindow().getDecorView(),
+                "coach-room-head-01");
+        scrollToRoom(de, head);
+        shootSized(de, "edit-coach-rhythm-320de");
     }
 
     // Coachk4 (2026-12-30): the viva room had NO frame in any publish

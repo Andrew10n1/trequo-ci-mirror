@@ -18,6 +18,12 @@ import java.util.List;
  * two taps); the observation forms are desk work. Create keeps its chapter
  * plates and giant minute numerals, but route explanations, consistency
  * checks and model critique move behind "More". One primary per screen.
+ *
+ * <p>Exhibit room (Lesson13): every strip is a square hairline plaque on
+ * the room ground, never a rounded card; selection is cream frame + cream
+ * words named in full EN+DE, gold spent once per strip on the way-on
+ * (Open lesson) and nowhere else; 64dp floors; state in visible words,
+ * never colour or TalkBack alone.
  */
 final class PitchSideStrips {
 
@@ -26,6 +32,19 @@ final class PitchSideStrips {
     static final String TAG_QUICK_LOG = "pitchside.quickLog";
     static final String TAG_MORE_TOGGLE = "pitchside.moreToggle";
     static final String TAG_MORE_BODY = "pitchside.moreBody";
+    static final String TAG_QUICK_STATE = "pitchside.quickLogState";
+    static final String TAG_CHIP = "pitchside.chip";
+
+    private static boolean german() {
+        return "de".equals(java.util.Locale.getDefault().getLanguage());
+    }
+
+    /** Square hairline plaque frame on the room ground (no radius). */
+    private static android.graphics.drawable.GradientDrawable plaque(Context ctx) {
+        android.graphics.drawable.GradientDrawable bg = PitchSideCard.fill(TrequoTheme.BG, 0);
+        bg.setStroke(Math.max(1, PremiumUi.dp(ctx, 1)), TrequoTheme.BORDER);
+        return bg;
+    }
 
     private PitchSideStrips() {}
 
@@ -41,14 +60,14 @@ final class PitchSideStrips {
         LinearLayout card = new LinearLayout(ctx);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setTag(TAG_LEARN_CARD);
-        card.setBackground(PitchSideCard.fill(TrequoTheme.SURFACE, PremiumUi.dp(ctx, 18)));
+        card.setBackground(plaque(ctx));
         int pad = PremiumUi.dp(ctx, 18);
         card.setPadding(pad, pad, pad, pad);
-        card.setContentDescription("Next lesson: " + title);
+        card.setContentDescription((german() ? "N\u00e4chste Lektion: " : "Next lesson: ") + title);
 
         if (section != null && !section.trim().isEmpty()) {
             TextView kicker = PitchSideCard.text(ctx, section.trim(),
-                    12f, TrequoTheme.accent(), true);
+                    12f, TrequoTheme.TEXT_MUTED, true);
             card.addView(kicker);
         }
         TextView headline = PitchSideCard.text(ctx, title == null ? "" : title.trim(),
@@ -68,15 +87,17 @@ final class PitchSideStrips {
             card.addView(stand, sp);
         }
 
-        TextView open = PitchSideCard.text(ctx, "Open lesson", 16f, TrequoTheme.onAccent(), true);
+        TextView open = PitchSideCard.text(ctx,
+                german() ? "Lektion \u00f6ffnen" : "Open lesson",
+                16f, TrequoTheme.onAccent(), true);
         open.setTag(TAG_LEARN_OPEN);
         open.setGravity(Gravity.CENTER);
-        open.setBackground(PitchSideCard.fill(TrequoTheme.accent(), PremiumUi.dp(ctx, 999)));
-        open.setMinHeight(PremiumUi.dp(ctx, 52));
+        open.setBackground(PitchSideCard.fill(TrequoTheme.accent(), 0));
+        open.setMinHeight(PremiumUi.dp(ctx, 64));
         open.setClickable(true);
         TrequoA11y.buttonRole(open);
         open.setFocusable(true);
-        open.setContentDescription("Open lesson: " + title);
+        open.setContentDescription((german() ? "Lektion \u00f6ffnen: " : "Open lesson: ") + title);
         if (openLesson != null) open.setOnClickListener(v -> openLesson.run());
         LinearLayout.LayoutParams op = new LinearLayout.LayoutParams(-1, -2);
         op.topMargin = PremiumUi.dp(ctx, 16);
@@ -99,6 +120,7 @@ final class PitchSideStrips {
         private int minute = -1;
         private String tag;
         private int taps;
+        private String lastLogged;
 
         QuickLog(OnLog onLog) { this.onLog = onLog; }
 
@@ -120,6 +142,7 @@ final class PitchSideStrips {
             if (minute < 0 || tag == null) return;
             int m = minute;
             String t = tag;
+            lastLogged = m + " \u00b7 " + t;
             minute = -1;
             tag = null;
             if (onLog != null) onLog.logged(m, t);
@@ -128,6 +151,7 @@ final class PitchSideStrips {
         int selectedMinute() { return minute; }
         String selectedTag() { return tag; }
         int taps() { return taps; }
+        String lastLogged() { return lastLogged; }
         boolean awaitingTag() { return minute >= 0 && tag == null; }
         boolean awaitingMinute() { return tag != null && minute < 0; }
     }
@@ -143,17 +167,29 @@ final class PitchSideStrips {
         LinearLayout box = new LinearLayout(ctx);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setTag(TAG_QUICK_LOG);
-        box.setBackground(PitchSideCard.fill(TrequoTheme.SURFACE, PremiumUi.dp(ctx, 18)));
+        box.setBackground(plaque(ctx));
         int pad = PremiumUi.dp(ctx, 18);
         box.setPadding(pad, pad, pad, pad);
 
-        TextView prompt = PitchSideCard.text(ctx, "Log the moment", 20f, TrequoTheme.TEXT, true);
+        TextView prompt = PitchSideCard.text(ctx,
+                german() ? "Moment festhalten" : "Log the moment", 20f, TrequoTheme.TEXT, true);
         prompt.setTypeface(android.graphics.Typeface.SERIF, android.graphics.Typeface.BOLD);
         box.addView(prompt);
-        TextView hint = PitchSideCard.text(ctx, "Minute, then tag. Two taps.", 14f, TrequoTheme.TEXT_MUTED, false);
+        TextView hint = PitchSideCard.text(ctx, german()
+                ? "Minute, dann Marke. Zwei Tipper." : "Minute, then tag. Two taps.",
+                14f, TrequoTheme.TEXT_MUTED, false);
         LinearLayout.LayoutParams hintParams = new LinearLayout.LayoutParams(-1, -2);
         hintParams.topMargin = PremiumUi.dp(ctx, 4);
         box.addView(hint, hintParams);
+
+        // State in visible words: what is chosen, what is still owed,
+        // and what was just logged -- never colour alone.
+        TextView stateLine = PitchSideCard.text(ctx, "", 14f, TrequoTheme.TEXT_SECONDARY, true);
+        stateLine.setTag(TAG_QUICK_STATE);
+        stateLine.setEllipsize(null);
+        LinearLayout.LayoutParams stateParams = new LinearLayout.LayoutParams(-1, -2);
+        stateParams.topMargin = PremiumUi.dp(ctx, 8);
+        box.addView(stateLine, stateParams);
 
         LinearLayout minuteRow = chipRow(ctx);
         LinearLayout tagRow = chipRow(ctx);
@@ -161,16 +197,19 @@ final class PitchSideStrips {
         Runnable repaint = () -> {
             paintChips(ctx, minuteRow, state.selectedMinute() < 0 ? null : String.valueOf(state.selectedMinute()));
             paintChips(ctx, tagRow, state.selectedTag());
+            stateLine.setText(quickStateWords(state));
         };
         if (minutes != null) for (Integer m : minutes) {
             if (m == null) continue;
-            TextView chip = chip(ctx, String.valueOf(m), "Minute " + m);
+            TextView chip = chip(ctx, String.valueOf(m),
+                    (german() ? "Minute " : "Minute ") + m);
             chip.setOnClickListener(v -> { state.tapMinute(m); repaint.run(); });
             minuteRow.addView(chip);
         }
         if (tags != null) for (String t : tags) {
             if (t == null || t.trim().isEmpty()) continue;
-            TextView chip = chip(ctx, t.trim(), "Tag " + t.trim());
+            TextView chip = chip(ctx, t.trim(),
+                    (german() ? "Marke " : "Tag ") + t.trim());
             chip.setOnClickListener(v -> { state.tapTag(t); repaint.run(); });
             tagRow.addView(chip);
         }
@@ -178,6 +217,22 @@ final class PitchSideStrips {
         box.addView(tagRow);
         repaint.run();
         return box;
+    }
+
+    /** Quick-log state in full words EN+DE for the visible state line. */
+    static String quickStateWords(QuickLog state) {
+        boolean de = german();
+        if (state.awaitingTag())
+            return de ? "Minute " + state.selectedMinute() + " gew\u00e4hlt. Jetzt eine Marke w\u00e4hlen."
+                    : "Minute " + state.selectedMinute() + " chosen. Now choose a tag.";
+        if (state.awaitingMinute())
+            return de ? "Marke " + state.selectedTag() + " gew\u00e4hlt. Jetzt eine Minute w\u00e4hlen."
+                    : "Tag " + state.selectedTag() + " chosen. Now choose a minute.";
+        if (state.lastLogged() != null)
+            return de ? "Festgehalten: " + state.lastLogged() + ". N\u00e4chsten Moment w\u00e4hlen."
+                    : "Logged: " + state.lastLogged() + ". Choose the next moment.";
+        return de ? "Eine Minute und eine Marke w\u00e4hlen."
+                : "Choose a minute and a tag.";
     }
 
     private static LinearLayout chipRow(Context ctx) {
@@ -192,7 +247,8 @@ final class PitchSideStrips {
     private static TextView chip(Context ctx, String label, String description) {
         TextView chip = PitchSideCard.text(ctx, label, 16f, TrequoTheme.TEXT, true);
         chip.setGravity(Gravity.CENTER);
-        chip.setMinHeight(PremiumUi.dp(ctx, 52));
+        chip.setTag(TAG_CHIP);
+        chip.setMinHeight(PremiumUi.dp(ctx, 64));
         chip.setMinWidth(PremiumUi.dp(ctx, 64));
         chip.setPadding(PremiumUi.dp(ctx, 14), 0, PremiumUi.dp(ctx, 14), 0);
         chip.setClickable(true);
@@ -211,9 +267,20 @@ final class PitchSideStrips {
             if (!(child instanceof TextView)) continue;
             TextView chip = (TextView) child;
             boolean on = selected != null && selected.equals(chip.getText().toString());
-            chip.setBackground(PitchSideCard.fill(
-                    on ? TrequoTheme.accent() : TrequoTheme.SURFACE_RAISED, PremiumUi.dp(ctx, 999)));
-            chip.setTextColor(on ? TrequoTheme.onAccent() : TrequoTheme.TEXT);
+            chip.setSelected(on);
+            // Square index cell: selected = cream frame + cream words,
+            // gold 0 here; state also named for TalkBack.
+            android.graphics.drawable.GradientDrawable bg =
+                    PitchSideCard.fill(TrequoTheme.BG, 0);
+            bg.setStroke(Math.max(1, PremiumUi.dp(ctx, on ? 2 : 1)),
+                    on ? PremiumUi.CREAM : TrequoTheme.BORDER);
+            chip.setBackground(bg);
+            chip.setTextColor(on ? PremiumUi.CREAM : TrequoTheme.TEXT);
+            String base = chip.getContentDescription() == null ? ""
+                    : chip.getContentDescription().toString()
+                            .replace(", selected", "").replace(", ausgew\u00e4hlt", "");
+            chip.setContentDescription(on
+                    ? base + (german() ? ", ausgew\u00e4hlt" : ", selected") : base);
         }
     }
 
@@ -232,13 +299,17 @@ final class PitchSideStrips {
         body.setOrientation(LinearLayout.VERTICAL);
         body.setTag(TAG_MORE_BODY);
         body.setVisibility(View.GONE);
-        addMoreSection(ctx, body, "Route", route);
-        addMoreSection(ctx, body, "Consistency", consistency);
-        addMoreSection(ctx, body, "Critique", critique);
+        addMoreSection(ctx, body, german() ? "Weg" : "Route", route);
+        addMoreSection(ctx, body, german() ? "Stimmigkeit" : "Consistency", consistency);
+        addMoreSection(ctx, body, german() ? "Kritik" : "Critique", critique);
 
-        TextView toggle = PitchSideCard.text(ctx, "More", 15f, TrequoTheme.TEXT_MUTED, true);
+        TextView toggle = PitchSideCard.text(ctx,
+                german() ? "Mehr" : "More", 15f, TrequoTheme.TEXT, true);
         toggle.setTag(TAG_MORE_TOGGLE);
-        toggle.setMinHeight(PremiumUi.dp(ctx, 48));
+        toggle.setMinHeight(PremiumUi.dp(ctx, 64));
+        toggle.setBackground(plaque(ctx));
+        toggle.setPadding(PremiumUi.dp(ctx, 16), 0, PremiumUi.dp(ctx, 16), 0);
+        toggle.setEllipsize(null);
         toggle.setGravity(Gravity.CENTER_VERTICAL);
         toggle.setClickable(true);
         TrequoA11y.buttonRole(toggle);
@@ -259,7 +330,7 @@ final class PitchSideStrips {
     private static void addMoreSection(Context ctx, LinearLayout body, String label, String text) {
         if (text == null || text.trim().isEmpty()) return;
         TextView head = PitchSideCard.text(ctx, label,
-                12f, TrequoTheme.accent(), true);
+                12f, TrequoTheme.TEXT_MUTED, true);
         LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(-1, -2);
         hp.topMargin = PremiumUi.dp(ctx, 14);
         body.addView(head, hp);
@@ -306,7 +377,8 @@ final class PitchSideStrips {
             boolean last = index == steps.size() - 1;
             View diagram = diagrams == null ? null : diagrams.diagramFor(index, steps.get(index));
             addView(PitchSideCard.create(getContext(), steps.get(index), diagram,
-                    last ? "Finish" : "Next",
+                    last ? (german() ? "Fertig" : "Finish")
+                            : (german() ? "Weiter" : "Next"),
                     () -> {
                         if (last) { if (onFinish != null) onFinish.run(); }
                         else show(index + 1);

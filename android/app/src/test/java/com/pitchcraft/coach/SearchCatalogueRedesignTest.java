@@ -2328,4 +2328,151 @@ public class SearchCatalogueRedesignTest {
         assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
         AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
     }
+
+    /** Search match-light redesign (2026-12-31, base 91827d87):
+        the catalogue answered a query with unmarked text, so the
+        learner could not see why an exhibit was hung or find
+        their own word on the wall. Pins the pure lit ranges
+        EN+DE; frames judged same train it lands. */
+    private static String rangeText(String text, int[] range) {
+        return text.substring(range[0], range[1]);
+    }
+
+    @Test public void matchLightRules() {
+        assertEquals(3, GlobalSearchScreen.MATCH_MIN_TERM);
+        List<int[]> exact = GlobalSearchScreen.matchRanges(
+                "Pressing together", "pressing");
+        assertEquals(1, exact.size());
+        assertEquals("Pressing", rangeText("Pressing together",
+                exact.get(0)));
+        List<int[]> prefix = GlobalSearchScreen.matchRanges(
+                "Pressing together", "press");
+        assertEquals(1, prefix.size());
+        assertEquals("Pressing", rangeText("Pressing together",
+                prefix.get(0)));
+        List<int[]> carried = GlobalSearchScreen.matchRanges(
+                "Press the ball", "pressing");
+        assertEquals(1, carried.size());
+        assertEquals("Press", rangeText("Press the ball",
+                carried.get(0)));
+        List<int[]> german = GlobalSearchScreen.matchRanges(
+                "Gemeinsam pressen", "pressen");
+        assertEquals(1, german.size());
+        assertEquals("pressen", rangeText("Gemeinsam pressen",
+                german.get(0)));
+        List<int[]> folded = GlobalSearchScreen.matchRanges(
+                "Übung am Flügel", "ubung flugel");
+        assertEquals(2, folded.size());
+        assertEquals("Übung", rangeText("Übung am Flügel",
+                folded.get(0)));
+        assertEquals("Flügel", rangeText("Übung am Flügel",
+                folded.get(1)));
+        assertTrue("stopwords never lit", GlobalSearchScreen
+                .matchRanges("The press and the cover", "the and")
+                .isEmpty());
+        assertTrue("fragments never lit", GlobalSearchScreen
+                .matchRanges("Pressing", "pr").isEmpty());
+        assertTrue("null text", GlobalSearchScreen
+                .matchRanges(null, "pressing").isEmpty());
+        assertTrue("null query", GlobalSearchScreen
+                .matchRanges("Pressing", null).isEmpty());
+        assertEquals("Pressing together", GlobalSearchScreen
+                .litText("Pressing together", "pressing").toString());
+        assertEquals("", GlobalSearchScreen
+                .litText(null, "pressing").toString());
+    }
+
+    private static int litSpanCount(View view) {
+        if (!(view instanceof TextView)) return 0;
+        CharSequence text = ((TextView) view).getText();
+        if (!(text instanceof android.text.Spanned)) return 0;
+        return ((android.text.Spanned) text).getSpans(0,
+                text.length(),
+                android.text.style.UnderlineSpan.class).length;
+    }
+
+    /** Render assertions (411): results carry the query's
+        light in entry titles, prove question and options carry
+        none (no cue), gold once. */
+    @Test public void matchLightRenders411() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        field.setText("pressing");
+        ShadowLooper.idleMainLooper();
+        List<View> titles = tagged(a, "search-entry-title");
+        assertFalse("entry titles render", titles.isEmpty());
+        int lit = 0;
+        for (View title : titles) lit += litSpanCount(title);
+        assertTrue("query word lit in results: " + lit, lit >= 1);
+        for (View prove : tagged(a, "search-action-prove")) {
+            prove.performClick();
+            ShadowLooper.idleMainLooper();
+            if (a.body.findViewWithTag("search-prove-frame") != null) break;
+        }
+        View question = a.body.findViewWithTag("search-prove-question");
+        assertNotNull("prove question", question);
+        assertEquals("question never cued", 0, litSpanCount(question));
+        for (View option : tagged(a, "search-prove-option")) {
+            assertEquals("option never cued", 0, litSpanCount(option));
+        }
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (320dp/XL): lit titles hold in the
+        narrow room, concept index starts, gold once. */
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void matchLightRenders320Xl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        assertTrue(tagged(a, "search-concept-row").size() >= 3);
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        field.setText("pressing");
+        ShadowLooper.idleMainLooper();
+        int lit = 0;
+        for (View title : tagged(a, "search-entry-title")) {
+            lit += litSpanCount(title);
+        }
+        assertTrue("query word lit narrow: " + lit, lit >= 1);
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (DE 320dp): German cover, lit results
+        under it, gold once, never silent English. */
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void matchLightRendersDe320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        for (int i = 0; i < 100
+                && tagged(a, "search-concept-row").size() < 3; i++) {
+            ShadowLooper.idleMainLooper();
+            Thread.sleep(100);
+        }
+        assertTrue("DE 320 concept index settled",
+                tagged(a, "search-concept-row").size() >= 3);
+        TextView headline = (TextView) a.body
+                .findViewWithTag("search-headline");
+        assertEquals("Finde es. Beweise es.",
+                headline.getText().toString());
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        field.setText("pressing");
+        ShadowLooper.idleMainLooper();
+        int lit = 0;
+        for (View title : tagged(a, "search-entry-title")) {
+            lit += litSpanCount(title);
+        }
+        assertTrue("query word lit DE room: " + lit, lit >= 1);
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+    }
 }

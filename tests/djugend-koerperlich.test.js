@@ -46,7 +46,7 @@ test("koerperlich pool is 29/88, 28 released, blocked drill stays blocked", () =
     for (const area of m.areas) counts[area] = (counts[area] || 0) + 1;
   }
   assert.deepEqual(counts, {
-    kognitiv: 54, "technisch-koordinativ": 50, sozial: 28,
+    kognitiv: 54, "technisch-koordinativ": 50, sozial: 36,
     koerperlich: 29, mental: 32,
   });
 });
