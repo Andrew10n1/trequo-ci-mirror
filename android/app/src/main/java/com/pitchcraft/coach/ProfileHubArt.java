@@ -112,7 +112,8 @@ final class ProfileHubArt {
                     -2));
             LinearLayout words = new LinearLayout(c);
             words.setOrientation(VERTICAL);
-            TextView title = TrequoUi.text(c, name, 20,
+            TextView title = TrequoUi.text(c, name,
+                    ProfileDeepExhibit.doorTitleSp(20, 0, scale),
                     TrequoTheme.TEXT, true);
             title.setTypeface(TrequoType.headline(c));
             title.setImportantForAccessibility(
@@ -214,7 +215,8 @@ final class ProfileHubArt {
                     -2));
             LinearLayout words = new LinearLayout(c);
             words.setOrientation(VERTICAL);
-            TextView title = TrequoUi.text(c, name, 20,
+            TextView title = TrequoUi.text(c, name,
+                    ProfileDeepExhibit.doorTitleSp(20, 0, scale),
                     TrequoTheme.TEXT, true);
             title.setTypeface(TrequoType.headline(c));
             title.setImportantForAccessibility(

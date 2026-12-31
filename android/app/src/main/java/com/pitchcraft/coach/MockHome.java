@@ -358,9 +358,11 @@ final class MockHome {
             if (out.length() > 0) out.append(' ');
             out.append(word);
         }
+        // Redesign22: a first word longer than the
+        // budget (DE compound) stays whole and wraps
+        // on the poster -- never cut mid-word.
         return out.length() == 0
-                ? t.substring(0, ORBIT_LABEL_MAX_CHARS).trim()
-                : out.toString();
+                ? t.split("\\s+")[0] : out.toString();
     }
 
     /** Stable identity of an orbit topic for the Qatar swap. Pure. */
@@ -396,6 +398,19 @@ final class MockHome {
                 .scrim(homeScrimColors(), HOME_SCRIM_POS);
         photo.setTag("home-session-photo");
         return photo;
+    }
+
+    /** Hero art, never a void (redesign22): the photo
+     *  where its bitmap exists, else the pitch-linework
+     *  fallback plate INSTEAD of it -- behind it, the
+     *  photo's opaque ground would paint the plate out. */
+    private static View heroArt(MainActivity a, String name) {
+        int res = MockUi.photoRes(a, name);
+        if (HomeExhibit.heroFallbackNeeded(res,
+                res != 0 && MockUi.bitmap(a, res) != null)) {
+            return HomeExhibit.heroFallbackPlate(a);
+        }
+        return heroPhoto(a, name);
     }
 
     // Redesign11: the dead orbit ring/arc grammar is
@@ -445,7 +460,7 @@ final class MockHome {
         // assembly is ExhibitRoom.homeExhibit (shared grammar).
         FrameLayout photoHolder = new FrameLayout(a);
         photoHolder.setTag("home-session-photo-holder");
-        photoHolder.addView(heroPhoto(a, photoName), MockUi.fl(-1, -1));
+        photoHolder.addView(heroArt(a, photoName), MockUi.fl(-1, -1));
         // No reflection layer (redesign3): flat quiet room, the
         // framed work and the headline carry the viewport.
         FrameLayout exhibit = ExhibitRoom.homeExhibit(a, photoHolder,
@@ -623,7 +638,7 @@ final class MockHome {
         boolean swap = a.pilot.heroTopicChanged("home", topicKey);
         String prevArt = a.pilot.previousHeroArt("home");
         View outgoing = swap && !prevArt.isEmpty() && !prevArt.equals(photoName)
-                ? heroPhoto(a, prevArt) : null;
+                ? heroArt(a, prevArt) : null;
         HeroTopicSwap.Stack stack = HeroTopicSwap.stack(a, cover, outgoing, swap);
         stack.mask.setTag("home-hero-mask");
         // Redesign20: one named motion pose per state
@@ -853,12 +868,24 @@ final class MockHome {
         // Same plate grade as every Home photograph below
         // the hero (redesign11): near-full desaturation +
         // violet wash, never a raw green pitch poster.
-        MockUi.Photo p = MockUi.photo(a, photoName, W).radius(0)
-                .grade(0.85f, HomeExhibit.plateWash())
-                .scrim(new int[]{MockUi.alpha(W.bg, 0.90f),
-                        MockUi.alpha(W.bg, 0.55f), MockUi.alpha(W.bg, 0f)},
-                        new float[]{0f, 0.55f, 1f});
-        f.addView(p, MockUi.fl(-1, -1));
+        int posterRes = MockUi.photoRes(a, photoName);
+        if (HomeExhibit.heroFallbackNeeded(posterRes,
+                posterRes != 0
+                        && MockUi.bitmap(a, posterRes) != null)) {
+            // Redesign22: poster plate, never a void.
+            f.addView(HomeExhibit.heroFallbackPlate(a),
+                    MockUi.fl(-1, -1));
+        } else {
+            MockUi.Photo p = MockUi.photo(a, photoName, W)
+                    .radius(0)
+                    .grade(0.85f, HomeExhibit.plateWash())
+                    .scrim(new int[]{
+                            MockUi.alpha(W.bg, 0.90f),
+                            MockUi.alpha(W.bg, 0.55f),
+                            MockUi.alpha(W.bg, 0f)},
+                            new float[]{0f, 0.55f, 1f});
+            f.addView(p, MockUi.fl(-1, -1));
+        }
         // Label at the card TOP, inside the 11%H peek above the
         // dock (was bottom-anchored: the held frame showed an
         // unlabelled sliver and the dock cut the titles). Meta +

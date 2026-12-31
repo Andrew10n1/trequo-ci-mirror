@@ -208,6 +208,24 @@ final class ProfileDeepExhibit {
         return Math.max(floor, stepped);
     }
 
+    /** Profile22: every serif door/record title steps at
+     *  XL like the plate above it. Profile21 stepped the
+     *  headline and plate caps, but door titles stayed
+     *  fixed 24/20sp: at 320-DE-XL a door read 31sp
+     *  effective over a 27sp plate -- hierarchy inverted,
+     *  DE door names wrapped an unreserved line. A 24sp
+     *  door title is a sub-plate and takes its cap; a
+     *  20sp row title takes the shared step-down. 1.0x
+     *  sizes unchanged at every width. Pure. */
+    static int doorTitleSp(int baseSp, int widthDp,
+            float fontScale) {
+        if (baseSp >= SUB_PLATE_TITLE_SP) {
+            return plateTitleSp(widthDp, true, fontScale);
+        }
+        return ProfileExhibitGeometry.steppedCap(
+                baseSp, fontScale);
+    }
+
     /** EN/DE pair picker for Profile-owned copy. Pure. */
     static String label(String en, String de, boolean german) {
         return german ? de : en;

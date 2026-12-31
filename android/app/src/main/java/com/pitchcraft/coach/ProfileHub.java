@@ -52,6 +52,17 @@ final class ProfileHub {
         return ProfileDeepExhibit.label(en, de, german());
     }
 
+    /** Profile22: room width for stepped door titles. */
+    private int widthDp() {
+        return Math.round(a.getResources().getDisplayMetrics()
+                .widthPixels
+                / a.getResources().getDisplayMetrics().density);
+    }
+
+    private float fontScale() {
+        return a.getResources().getConfiguration().fontScale;
+    }
+
     /** Exhibit plate head for a deep room: hairline, muted numeral, headline title. No card, no gold. */
     private LinearLayout exhibitPlate(String label) {
         return exhibitPlate(label, false);
@@ -97,7 +108,9 @@ final class ProfileHub {
         float scale = a.getResources().getConfiguration().fontScale;
         row.setMinimumHeight(PremiumUi.dp(a, ProfileDeepExhibit.plaqueRowDp(scale)));
         LinearLayout words = a.column(a);
-        TextView t = TrequoUi.text(a, title, 20, TrequoTheme.TEXT, true);
+        TextView t = TrequoUi.text(a, title,
+                ProfileDeepExhibit.doorTitleSp(20, widthDp(),
+                        fontScale()), TrequoTheme.TEXT, true);
         t.setTypeface(TrequoType.headline(a));
         // Profile18: the door is one TalkBack stop; its words
         // and arrow never speak as fragments beside it.
@@ -163,8 +176,11 @@ final class ProfileHub {
         door.setMinimumHeight(PremiumUi.dp(a,
                 ProfileDeepExhibit.plaqueRowDp(scale)));
         LinearLayout words = a.column(a);
-        TextView t = TrequoUi.text(a, title, 24, TrequoTheme.TEXT, true);
-        ExhibitRoom.exhibitHeadline(t, 24);
+        int doorSp = ProfileDeepExhibit.doorTitleSp(24,
+                widthDp(), fontScale());
+        TextView t = TrequoUi.text(a, title, doorSp,
+                TrequoTheme.TEXT, true);
+        ExhibitRoom.exhibitHeadline(t, doorSp);
         t.setImportantForAccessibility(
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         words.addView(t);
@@ -324,9 +340,11 @@ final class ProfileHub {
             int actionRes, Runnable action) {
         LinearLayout room = plaqueBody();
         room.setTag("profile-plaque-empty");
+        int emptySp = ProfileDeepExhibit.doorTitleSp(24,
+                widthDp(), fontScale());
         TextView title = TrequoUi.text(a, a.getString(titleRes),
-                24, TrequoTheme.TEXT, true);
-        ExhibitRoom.exhibitHeadline(title, 24);
+                emptySp, TrequoTheme.TEXT, true);
+        ExhibitRoom.exhibitHeadline(title, emptySp);
         TrequoA11y.heading(title);
         room.addView(title);
         TextView body = EditorialUi.italic(a,
@@ -350,8 +368,9 @@ final class ProfileHub {
         LinearLayout wrap = a.column(a);
         wrap.setTag("profile-plaque-edit");
         wrap.addView(AnalyseHubArt.rule(a));
-        TextView head = TrequoUi.text(a, label, 18,
-                TrequoTheme.TEXT, true);
+        TextView head = TrequoUi.text(a, label,
+                ProfileDeepExhibit.doorTitleSp(18, widthDp(),
+                        fontScale()), TrequoTheme.TEXT, true);
         head.setTypeface(TrequoType.headline(a));
         head.setPadding(0, PremiumUi.dp(a, 12), 0,
                 PremiumUi.dp(a, 4));
@@ -674,8 +693,11 @@ final class ProfileHub {
                 a.getResources().getConfiguration().fontScale);
         toggle.setMinimumHeight(PremiumUi.dp(a, foldDp));
         LinearLayout words = a.column(a);
-        TextView title = TrequoUi.text(a, roomLabel, 24, TrequoTheme.TEXT, true);
-        ExhibitRoom.exhibitHeadline(title, 24);
+        int foldSp = ProfileDeepExhibit.doorTitleSp(24,
+                widthDp(), fontScale());
+        TextView title = TrequoUi.text(a, roomLabel, foldSp,
+                TrequoTheme.TEXT, true);
+        ExhibitRoom.exhibitHeadline(title, foldSp);
         title.setImportantForAccessibility(
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         words.addView(title);
@@ -701,7 +723,27 @@ final class ProfileHub {
                 ProfileDeepExhibit.foldSpoken(roomLabel, false, german));
         toggle.setOnClickListener(v -> {
             boolean show = group.getVisibility() != View.VISIBLE;
+            // Profile22: the folded room rises into place
+            // like the plaque drawer (16dp, 260ms, end
+            // state exact); it no longer snaps open while
+            // its sibling doors move.
+            group.animate().cancel();
             group.setVisibility(show ? View.VISIBLE : View.GONE);
+            if (show) {
+                group.setAlpha(0f);
+                group.setTranslationY(PremiumUi.dp(a,
+                        ProfileExhibitGeometry.DRAWER_RISE_DP));
+                group.animate().alpha(1f).translationY(0f)
+                        .setDuration(ProfileExhibitGeometry
+                                .DRAWER_SETTLE_MS)
+                        .setInterpolator(
+                                new android.view.animation
+                                        .DecelerateInterpolator())
+                        .start();
+            } else {
+                group.setAlpha(1f);
+                group.setTranslationY(0f);
+            }
             state.setText(ProfileDeepExhibit.foldStateWord(show, german));
             glyph.setText(ProfileDeepExhibit.foldGlyph(show));
             toggle.setContentDescription(
@@ -909,7 +951,8 @@ final class ProfileHub {
         TextView axisHead = TrequoUi.text(a,
                 ProfileDeepExhibit.domainName(axis.domain, german())
                         + lab(" \u00B7 evidence reveal", " \u00B7 Nachweis-Enth\u00FCllung"),
-                18, TrequoTheme.TEXT, true);
+                ProfileDeepExhibit.doorTitleSp(18, widthDp(),
+                        fontScale()), TrequoTheme.TEXT, true);
         axisHead.setTypeface(TrequoType.headline(a));
         host.addView(axisHead);
         String lastDate = java.text.DateFormat.getDateInstance(
@@ -1152,7 +1195,9 @@ final class ProfileHub {
                     PremiumUi.dp(a, ProfileDeepExhibit.NUMERAL_WIDTH_DP), -2));
             LinearLayout copy = a.column(a);
             copy.setPadding(PremiumUi.dp(a, 12), 0, 0, 0);
-            TextView stepTitle = TrequoUi.text(a, steps[i], 22, TrequoTheme.TEXT, true);
+            TextView stepTitle = TrequoUi.text(a, steps[i],
+                    ProfileDeepExhibit.doorTitleSp(22, widthDp(),
+                            fontScale()), TrequoTheme.TEXT, true);
             stepTitle.setTypeface(TrequoType.headline(a));
             copy.addView(stepTitle);
             if (held == null) {
@@ -1515,8 +1560,11 @@ final class ProfileHub {
         int[] levels = a.snapshotProgress().levels;
         LinearLayout masteryCard = plaqueBody();
         masteryCard.setTag("profile-mastery-plaque");
-        TextView masteryTitle = TrequoUi.text(a, plate("mastery"), 24, TrequoTheme.TEXT, true);
-        ExhibitRoom.exhibitHeadline(masteryTitle, 24);
+        int masterySp = ProfileDeepExhibit.doorTitleSp(24,
+                widthDp(), fontScale());
+        TextView masteryTitle = TrequoUi.text(a, plate("mastery"),
+                masterySp, TrequoTheme.TEXT, true);
+        ExhibitRoom.exhibitHeadline(masteryTitle, masterySp);
         TrequoA11y.heading(masteryTitle);
         masteryCard.addView(masteryTitle);
         masteryCard.addView(new PremiumVisuals.MasteryChart(a, levels),
@@ -1646,9 +1694,12 @@ final class ProfileHub {
             // latest cycle stays open under a serif headline.
             // Same stored text, fields and assess door below.
             LinearLayout cycleCard = plaqueBody();
+            int problemSp = ProfileDeepExhibit.doorTitleSp(24,
+                    widthDp(), fontScale());
             TextView problem = TrequoUi.text(a,
-                    saved.optString("problem"), 24, TrequoTheme.TEXT, true);
-            ExhibitRoom.exhibitHeadline(problem, 24);
+                    saved.optString("problem"), problemSp,
+                    TrequoTheme.TEXT, true);
+            ExhibitRoom.exhibitHeadline(problem, problemSp);
             TrequoA11y.heading(problem);
             cycleCard.addView(problem);
             TextView reflectionLine = EditorialUi.italic(a,

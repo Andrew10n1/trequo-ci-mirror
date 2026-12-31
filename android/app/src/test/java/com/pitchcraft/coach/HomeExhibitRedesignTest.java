@@ -715,4 +715,48 @@ public class HomeExhibitRedesignTest {
         assertEquals(15, HomeExhibit.ROOM_COUNT);
         assertEquals(0, HomeExhibit.PLAQUE_RADIUS_DP);
     }
+
+    @Test public void redesign22NeverVoidPins() {
+        // Ceiling absolute: budget floors at 0, absence
+        // caption budgeted whole/short/silent, total
+        // above-fold words never past 25 EN+DE.
+        assertEquals(0, HomeExhibit.captionWordBudget(
+                "one two three four five six seven eight"
+                        + " nine ten eleven twelve",
+                "thirteen fourteen fifteen sixteen"
+                        + " seventeen eighteen"));
+        assertEquals(HomeExhibit.heroAbsenceCaption(true),
+                HomeExhibit.absenceCaptionWithin(5, true));
+        assertEquals("Noch keine Einheit",
+                HomeExhibit.absenceCaptionWithin(3, true));
+        assertEquals("", HomeExhibit.absenceCaptionWithin(
+                2, false));
+        String cap = HomeExhibit.heroCaption("",
+                "one two three four five six seven eight"
+                        + " nine ten eleven",
+                "zwoelf dreizehn vierzehn fuenfzehn"
+                        + " sechzehn siebzehn", true, 320, 1.3f);
+        assertTrue(HomeExhibit.aboveFoldWords(
+                "one two three four five six seven eight"
+                        + " nine ten eleven", cap,
+                "zwoelf dreizehn vierzehn fuenfzehn"
+                        + " sechzehn siebzehn") <= 25);
+        assertEquals(17, HomeExhibit.aboveFoldWords(
+                "See the game.", "Pressing triggers",
+                "Start \u00B7 20 min"));
+        // Fallback replaces a missing/undecodable photo;
+        // ink is label lavender, never gold.
+        assertTrue(HomeExhibit.heroFallbackNeeded(0, true));
+        assertTrue(HomeExhibit.heroFallbackNeeded(7, false));
+        assertTrue(!HomeExhibit.heroFallbackNeeded(7, true));
+        assertEquals(HomeExhibit.INK_LABEL,
+                HomeExhibit.FALLBACK_INK);
+        // Poster short label: long DE first word whole,
+        // never cut mid-word at the char budget.
+        assertEquals("Gegenpressingausl\u00F6ser",
+                MockHome.orbitShortLabel(
+                        "Gegenpressingausl\u00F6ser kompakt halten"));
+        assertEquals(15, HomeExhibit.ROOM_COUNT);
+        assertEquals(0, HomeExhibit.PLAQUE_RADIUS_DP);
+    }
 }

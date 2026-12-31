@@ -40,7 +40,11 @@ import java.util.List;
  * so the DE headline stays one whole line inside its
  * reserve at 320/411; fold doors rise into place
  * (movement, not alpha alone); disclosure summaries
- * read whole, family ellipsis sites 1 -> 0. */
+ * read whole, family ellipsis sites 1 -> 0.
+ * Profile22 (2026-12-31): every serif door/record title
+ * in the family steps at XL with its plate (no door
+ * over its plate, DE names whole); the two fold doors
+ * that still snapped open now rise like the drawer. */
 final class MockProfile {
     private MockProfile() {
     }
@@ -424,7 +428,11 @@ final class MockProfile {
         // 132dp and ellipsised ("Ungemessen" clipped at XL).
         LinearLayout words = MockUi.col(a);
         words.setPadding(PremiumUi.dp(a, 18), 0, 0, 0);
-        TextView t = MockUi.disp(a, title, 24, W.fg);
+        TextView t = MockUi.disp(a, title,
+                ProfileDeepExhibit.doorTitleSp(24,
+                        HeroState.windowWidthDp(a),
+                        a.getResources().getConfiguration()
+                                .fontScale), W.fg);
         t.setTypeface(TrequoType.headlineUpright(a));
         t.setLetterSpacing(0f);
         t.setImportantForAccessibility(

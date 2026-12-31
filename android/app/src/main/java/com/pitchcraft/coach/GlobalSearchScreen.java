@@ -646,6 +646,32 @@ final class GlobalSearchScreen {
         return android.text.Layout.HYPHENATION_FREQUENCY_NONE;
     }
 
+    /** The plate hangs off the wall (search20): search19 lit
+        every plate, but a lit plate painted flush on the page
+        ground still reads as a flat form panel, not a framed
+        exhibit in a dark room -- no shadow falls under it, so
+        cover, state plaque, lead concept, featured entry,
+        prove question and verdict all sit ON the wall instead
+        of hanging in front of it. One hanging grammar every
+        room: every framed plate lifts the same small distance
+        off the ground and casts one deep-violet shadow (the
+        room's own darkness, never black-grey Material shadow,
+        never gold), square outline following the plate frame.
+        No height, word, handler, name, padding or gold count
+        changes -- elevation is paint, not layout -- so the
+        dock, the <=25-word cover and TalkBack are untouched.
+        Pure, pinned. */
+    static final int PLATE_HANG_DP = 6;
+    static final int PLATE_SHADOW = 0xFF120A24;
+
+    static int plateHangDp() {
+        return PLATE_HANG_DP;
+    }
+
+    static int plateShadowColor() {
+        return PLATE_SHADOW;
+    }
+
     /** Route as one line (search13): the three steps at full
         measure, joined by a dash, wrapping whole in DE at
         320dp/XL instead of three squeezed third-width columns.
@@ -1201,6 +1227,14 @@ final class GlobalSearchScreen {
         int padV = PremiumUi.dp(a, platePadVerticalDp(compact()));
         plate.setBackground(plateBackground());
         plate.setPadding(pad, padV, pad, padV);
+        // Hang the plate off the wall (search20): one lift and
+        // one deep-violet shadow for every framed plate in the
+        // family, outline following the square plate frame.
+        plate.setElevation(PremiumUi.dp(a, plateHangDp()));
+        if (android.os.Build.VERSION.SDK_INT >= 28) {
+            plate.setOutlineAmbientShadowColor(plateShadowColor());
+            plate.setOutlineSpotShadowColor(plateShadowColor());
+        }
     }
 
     /** Light the current route step in the one route line and

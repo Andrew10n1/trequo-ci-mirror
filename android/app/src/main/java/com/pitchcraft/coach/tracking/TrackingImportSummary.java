@@ -228,6 +228,11 @@ public final class TrackingImportSummary {
             headline = "That tracking file is too large for one import.";
             fix = "Shorten the window (cap " + TrackingImport.MAX_FRAMES
                     + " frames / 16 MB), then import again.";
+        } else if (lower.contains("timed out") || lower.contains("cancelled")) {
+            headline = lower.contains("cancelled")
+                    ? "That import was cancelled."
+                    : "The file provider stopped sending data, so the import timed out.";
+            fix = "Pick the file again; a local copy imports fastest.";
         } else if (lower.contains("idsse xml") || lower.contains("matchinformation")) {
             headline = "IDSSE XML needs its matchinformation file for team sides.";
             fix = "Open the bundled IDSSE snippet, or import clip JSON / CSV instead.";
@@ -287,6 +292,11 @@ public final class TrackingImportSummary {
             headline = "Diese Trackingdatei ist zu groß für einen Import.";
             fix = "Verkürze das Fenster (Grenze " + TrackingImport.MAX_FRAMES
                     + " Frames / 16 MB) und importiere erneut.";
+        } else if (lower.contains("timed out") || lower.contains("cancelled")) {
+            headline = lower.contains("cancelled")
+                    ? "Dieser Import wurde abgebrochen."
+                    : "Der Dateianbieter hat aufgehört, Daten zu senden; der Import ist abgelaufen.";
+            fix = "Wähle die Datei erneut; eine lokale Kopie importiert am schnellsten.";
         } else if (lower.contains("idsse xml") || lower.contains("matchinformation")) {
             headline = "IDSSE-XML braucht seine Matchinformation-Datei für die Teamseiten.";
             fix = "Öffne den mitgelieferten IDSSE-Ausschnitt oder importiere "

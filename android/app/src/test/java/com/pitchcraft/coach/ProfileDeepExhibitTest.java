@@ -505,6 +505,27 @@ public class ProfileDeepExhibitTest {
         assertEquals(0, ProfileDeepExhibit.GOLD_BELOW_FIRST_ROOM);
     }
 
+    @Test public void profile22DoorTitlesStepWithPlate() {
+        // 1.0x door sizes unchanged at both widths.
+        assertEquals(24, ProfileDeepExhibit.doorTitleSp(24, 411, 1f));
+        assertEquals(24, ProfileDeepExhibit.doorTitleSp(24, 320, 1f));
+        assertEquals(20, ProfileDeepExhibit.doorTitleSp(20, 411, 1f));
+        assertEquals(20, ProfileDeepExhibit.doorTitleSp(20, 320, 1f));
+        // XL: 24sp door = sub-plate cap, 20sp row steps;
+        // effective size still grows, never over its plate.
+        assertEquals(20, ProfileDeepExhibit.doorTitleSp(24, 411, 1.3f));
+        assertEquals(18, ProfileDeepExhibit.doorTitleSp(24, 320, 1.3f));
+        assertEquals(16, ProfileDeepExhibit.doorTitleSp(20, 320, 1.3f));
+        assertEquals(16, ProfileDeepExhibit.doorTitleSp(20, 411, 2f));
+        assertTrue(ProfileDeepExhibit.doorTitleSp(24, 320, 1.3f)
+                <= ProfileDeepExhibit.plateTitleSp(320, false, 1.3f));
+        assertTrue(ProfileDeepExhibit.doorTitleSp(24, 320, 1.3f) * 1.3f
+                > 24f);
+        assertTrue(ProfileDeepExhibit.doorTitleSp(20, 320, 1.3f) * 1.3f
+                > 20f);
+        assertEquals(0, ProfileDeepExhibit.GOLD_BELOW_FIRST_ROOM);
+    }
+
     @Test public void unavailableRoomSpeaksBothLanguages() {
         // Profile16: one failed room stands as an honest
         // unavailable plaque EN+DE, never the whole-family

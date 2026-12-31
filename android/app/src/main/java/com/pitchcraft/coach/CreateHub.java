@@ -246,6 +246,30 @@ final class CreateHub {
         return painting;
     }
 
+    /** Closing-room plaque head (iteration 21): painting
+     *  beside a weighted wall-label column -- cycle problem,
+     *  critique, scenarios and related-drill empty states
+     *  were the last text-only plaques in Create. Words wrap
+     *  whole beside the work at 320/XL/320-DE; the plaque
+     *  keeps its one spoken stop, painting decorative. */
+    private LinearLayout galleryHead(String tag, String kind,
+                                     LinearLayout copy) {
+        LinearLayout head = CreateStudiosUi.row(a);
+        head.setGravity(Gravity.TOP);
+        head.addView(catalogue(tag, kind));
+        head.addView(copy, new LinearLayout.LayoutParams(0, -2, 1));
+        return head;
+    }
+
+    /** Serif head words never break mid-word (DE rule). */
+    private static TextView wholeWords(TextView t) {
+        t.setSingleLine(false);
+        t.setEllipsize(null);
+        t.setHyphenationFrequency(
+                android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+        return t;
+    }
+
     /** Pure: folded detail settles open in 180ms (iteration
      *  19, search17 room grammar); closing and reduced
      *  motion rest at once, never a dim captured frame. */
@@ -1311,13 +1335,18 @@ final class CreateHub {
         JSONObject cycle = a.analyse.activeWorkflow();
         if (cycle == null) return;
         a.body.addView(PremiumUi.sectionHead(a, a.getString(R.string.create_hub_coaching_cycle)));
-        a.body.addView(CreateStudiosUi.label(a, a.getString(R.string.create_hub_session_plan), TrequoTheme.TEXT_MUTED));
-        // Signature: the problem stands as a serif pull-quote — the words the
-        // plan is answering, not a caption under the section title.
-        TextView cycleProblem = a.text(cycle.optString("problem"), PremiumUi.TITLE_SP, TrequoTheme.TEXT, true);
+        // Closing room (iteration 21): the problem pull-quote
+        // hangs the work its own words describe, label above
+        // it in the wall-label column -- no text-only plaque.
+        LinearLayout cycleCopy = a.column(a);
+        cycleCopy.addView(CreateStudiosUi.label(a, a.getString(R.string.create_hub_session_plan), TrequoTheme.TEXT_MUTED));
+        TextView cycleProblem = wholeWords(a.text(cycle.optString("problem"), PremiumUi.TITLE_SP, TrequoTheme.TEXT, true));
         cycleProblem.setTypeface(EditorialUi.display(a));
         cycleProblem.setPadding(0, PremiumUi.dp(a, 4), 0, PremiumUi.dp(a, 8));
-        a.body.addView(cycleProblem);
+        cycleCopy.addView(cycleProblem);
+        a.body.addView(galleryHead("create-closing-cycle-session",
+                CreateBentoView.detailKind(cycle.optString("problem")),
+                cycleCopy));
         a.analyse.renderCycleEvidence(cycle, 2);
         a.body.addView(CreateStudiosUi.caption(a, a.getString(R.string.create_hub_plan_caption)));
         EditText rationale = a.edit(a.getString(R.string.create_field_rationale));
@@ -1401,13 +1430,38 @@ final class CreateHub {
             String chosen = chosenAt[0] >= 0 ? names.get(chosenAt[0]) : "";
             a.store.put("cycle.drillFocus", chosen);
             if (chosen.isEmpty()) {
-                list.addView(CreateStudiosUi.caption(a,
+                // Empty state hangs the empty frame (iteration
+                // 21), never words over a void.
+                LinearLayout emptyCopy = a.column(a);
+                emptyCopy.addView(CreateStudiosUi.caption(a,
                         a.getString(R.string.create_hub_choose_idea)));
+                LinearLayout emptyPlaque = CreateStudiosUi.plate(a, false);
+                emptyPlaque.setTag("create-closing-related-choose");
+                emptyPlaque.addView(galleryHead(
+                        "create-closing-related-choose-work",
+                        "gap", emptyCopy));
+                emptyPlaque.setFocusable(true);
+                emptyPlaque.setContentDescription(
+                        a.getString(R.string.create_hub_choose_idea));
+                hideChildren(emptyPlaque);
+                list.addView(emptyPlaque);
                 return;
             }
             java.util.List<DrillLibraryData.Match> found = DrillLibraryData.forConcept(chosen);
             if (found.isEmpty()) {
-                list.addView(CreateStudiosUi.caption(a, a.getString(R.string.create_hub_no_drill_idea)));
+                LinearLayout noneCopy = a.column(a);
+                noneCopy.addView(CreateStudiosUi.caption(a,
+                        a.getString(R.string.create_hub_no_drill_idea)));
+                LinearLayout nonePlaque = CreateStudiosUi.plate(a, false);
+                nonePlaque.setTag("create-closing-related-none");
+                nonePlaque.addView(galleryHead(
+                        "create-closing-related-none-work",
+                        CreateBentoView.detailKind(chosen), noneCopy));
+                nonePlaque.setFocusable(true);
+                nonePlaque.setContentDescription(
+                        a.getString(R.string.create_hub_no_drill_idea));
+                hideChildren(nonePlaque);
+                list.addView(nonePlaque);
                 return;
             }
             for (int i = 0; i < found.size(); i++) {
@@ -1541,15 +1595,16 @@ final class CreateHub {
         if (snapshots.length() == 0) {
             LinearLayout emptyPlaque = CreateStudiosUi.plate(a, false);
             emptyPlaque.setTag("create-scenarios-empty");
-            TextView emptyHead = a.text(
+            TextView emptyHead = wholeWords(a.text(
                     a.getString(R.string.create_scenarios_empty),
-                    PremiumUi.TITLE_SP, MainActivity.NAVY, true);
+                    PremiumUi.TITLE_SP, MainActivity.NAVY, true));
             emptyHead.setTypeface(EditorialUi.display(a));
-            emptyHead.setSingleLine(false);
-            emptyHead.setEllipsize(null);
-            emptyPlaque.addView(emptyHead);
-            emptyPlaque.addView(CreateStudiosUi.caption(a,
+            LinearLayout emptyCopy = a.column(a);
+            emptyCopy.addView(emptyHead);
+            emptyCopy.addView(CreateStudiosUi.caption(a,
                     a.getString(R.string.create_scenarios_empty_next)));
+            emptyPlaque.addView(galleryHead(
+                    "create-closing-scenarios-empty", "gap", emptyCopy));
             emptyPlaque.setFocusable(true);
             emptyPlaque.setContentDescription(
                     a.getString(R.string.create_scenarios_empty) + ". "
@@ -1557,29 +1612,30 @@ final class CreateHub {
             hideChildren(emptyPlaque);
             a.body.addView(emptyPlaque);
         } else {
-            TextView scenarioCount = a.text(a.getResources().getQuantityString(
+            TextView scenarioCount = wholeWords(a.text(a.getResources().getQuantityString(
                             R.plurals.create_hub_scenarios_count,
                             snapshots.length(), snapshots.length()),
-                    PremiumUi.TITLE_SP, MainActivity.NAVY, true);
+                    PremiumUi.TITLE_SP, MainActivity.NAVY, true));
             scenarioCount.setTypeface(EditorialUi.display(a));
-            scenarioCount.setSingleLine(false);
-            scenarioCount.setEllipsize(null);
             a.body.addView(scenarioCount);
             for (int i = 0; i < snapshots.length(); i++) {
                 JSONObject snapshot = snapshots.optJSONObject(i);
                 if (snapshot == null) continue;
                 LinearLayout row = CreateStudiosUi.plate(a, false);
                 row.setTag("create-scenario-" + i);
-                row.addView(CreateStudiosUi.label(a,
+                LinearLayout snapCopy = a.column(a);
+                snapCopy.addView(CreateStudiosUi.label(a,
                         CreateStudiosUi.numeral(i) + " \u00b7 "
                                 + snapshot.optString("phase"),
                         TrequoTheme.TEXT_MUTED));
-                TextView snapName = a.text(snapshot.optString("name"),
-                        PremiumUi.TITLE_SP, MainActivity.NAVY, true);
+                TextView snapName = wholeWords(a.text(snapshot.optString("name"),
+                        PremiumUi.TITLE_SP, MainActivity.NAVY, true));
                 snapName.setTypeface(EditorialUi.display(a));
-                snapName.setSingleLine(false);
-                snapName.setEllipsize(null);
-                row.addView(snapName);
+                snapCopy.addView(snapName);
+                row.addView(galleryHead("create-closing-scenario-" + i,
+                        CreateBentoView.detailKind(
+                                snapshot.optString("phase"),
+                                snapshot.optString("name")), snapCopy));
                 row.setContentDescription(a.getString(
                         R.string.create_scenario_spoken, i + 1,
                         snapshot.optString("phase"),
@@ -1712,21 +1768,23 @@ final class CreateHub {
         // a quiet door; no slab, no gold, no green/amber fill.
         LinearLayout plaque = CreateStudiosUi.plate(a, false);
         plaque.setTag("create-critique-plaque");
-        plaque.addView(CreateStudiosUi.label(a, a.getString(
+        LinearLayout critiqueCopy = a.column(a);
+        critiqueCopy.addView(CreateStudiosUi.label(a, a.getString(
                 "loading".equals(kind) ? R.string.create_critique_state_loading
                         : "error".equals(kind) ? R.string.create_critique_state_error
                         : R.string.create_critique_state_ready),
                 TrequoTheme.TEXT_MUTED));
-        TextView head = a.text(title, PremiumUi.TITLE_SP, MainActivity.NAVY, true);
+        TextView head = wholeWords(a.text(title, PremiumUi.TITLE_SP, MainActivity.NAVY, true));
         head.setTypeface(EditorialUi.display(a));
-        head.setSingleLine(false);
-        head.setEllipsize(null);
-        plaque.addView(head);
+        critiqueCopy.addView(head);
+        plaque.addView(galleryHead("create-closing-critique",
+                "coach", critiqueCopy));
         plaque.addView(CreateStudiosUi.caption(a, detail));
         plaque.setContentDescription(title + ". " + detail);
         plaque.setFocusable(true);
         hideChildren(plaque);
         modelCritiqueBox.addView(plaque);
+        settleDetail(plaque);
         if (retry != null) {
             modelCritiqueBox.addView(CreateStudiosUi.door(a,
                     a.getString(R.string.create_hub_try_again), "",
@@ -1738,14 +1796,15 @@ final class CreateHub {
         JSONObject cycle = a.analyse.activeWorkflow();
         if (cycle == null) return;
         a.body.addView(PremiumUi.sectionHead(a, a.getString(R.string.create_hub_coaching_cycle)));
-        a.body.addView(CreateStudiosUi.label(a, a.getString(R.string.create_hub_model_link), TrequoTheme.TEXT_MUTED));
-        // Signature (coordinator): the problem stands as a serif pull-quote,
-        // same treatment as the session-plan workflow above — the words the
-        // principle is answering, not a caption under the section title.
-        TextView cycleProblem = a.text(cycle.optString("problem"), TrequoTheme.TEXT_HEADING, TrequoTheme.TEXT, true);
+        LinearLayout cycleCopy = a.column(a);
+        cycleCopy.addView(CreateStudiosUi.label(a, a.getString(R.string.create_hub_model_link), TrequoTheme.TEXT_MUTED));
+        TextView cycleProblem = wholeWords(a.text(cycle.optString("problem"), TrequoTheme.TEXT_HEADING, TrequoTheme.TEXT, true));
         cycleProblem.setTypeface(EditorialUi.display(a));
         cycleProblem.setPadding(0, PremiumUi.dp(a, 4), 0, PremiumUi.dp(a, 8));
-        a.body.addView(cycleProblem);
+        cycleCopy.addView(cycleProblem);
+        a.body.addView(galleryHead("create-closing-cycle-model",
+                CreateBentoView.detailKind(cycle.optString("problem")),
+                cycleCopy));
         a.analyse.renderCycleEvidence(cycle, 3);
         a.body.addView(CreateStudiosUi.caption(a, a.getString(R.string.create_hub_principle_caption)));
         // Visible phase index, no spinner (iteration 12): the

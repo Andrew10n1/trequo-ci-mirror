@@ -2620,4 +2620,101 @@ public class SearchCatalogueRedesignTest {
         assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
         AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
     }
+
+    @Test public void hungPlateRules() {
+        assertEquals(6, GlobalSearchScreen.PLATE_HANG_DP);
+        assertEquals(6, GlobalSearchScreen.plateHangDp());
+        assertEquals(0xFF120A24, GlobalSearchScreen.PLATE_SHADOW);
+        assertEquals(0xFF120A24,
+                GlobalSearchScreen.plateShadowColor());
+        assertTrue("hang lifts, never flush",
+                GlobalSearchScreen.plateHangDp() > 0);
+        assertTrue("shadow is room darkness, never gold",
+                GlobalSearchScreen.plateShadowColor()
+                        != PremiumUi.GOLD);
+        assertEquals(56, GlobalSearchScreen.GOLD_RULE_DP);
+        assertEquals(180L, GlobalSearchScreen.roomSettleMs(false, false));
+    }
+
+    private static boolean hungPlate(android.app.Activity a, View view) {
+        return view != null
+                && view.getElevation() == PremiumUi.dp(a,
+                        GlobalSearchScreen.plateHangDp())
+                && view.getBackground()
+                        instanceof android.graphics.drawable
+                                .GradientDrawable;
+    }
+
+    /** Render assertions (411): cover/featured/question/
+        verdict plates hang lit off the wall, gold once. */
+    @Test public void hungPlateRenders411() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        assertTrue("cover plate hangs",
+                hungPlate(a, a.body.findViewWithTag("search-head-frame")));
+        EditText field = (EditText) a.body.findViewWithTag("search-field");
+        field.setText("pressing");
+        ShadowLooper.idleMainLooper();
+        assertTrue("featured plate hangs", hungPlate(a,
+                a.body.findViewWithTag("search-entry-featured")));
+        for (View prove : tagged(a, "search-action-prove")) {
+            prove.performClick();
+            ShadowLooper.idleMainLooper();
+            if (a.body.findViewWithTag("search-prove-frame") != null) break;
+        }
+        assertTrue("question plate hangs", hungPlate(a,
+                a.body.findViewWithTag("search-prove-frame")));
+        List<View> options = tagged(a, "search-prove-option");
+        assertFalse("prove options render", options.isEmpty());
+        options.get(0).performClick();
+        ShadowLooper.idleMainLooper();
+        assertTrue("verdict plate hangs", hungPlate(a,
+                a.body.findViewWithTag("search-verdict-frame")));
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (320dp/XL): cover hangs narrow,
+        concept index starts whole, gold once. */
+    @Test
+    @Config(sdk = 34, qualifiers = "w320dp-h640dp-xxhdpi", fontScale = 2.0f)
+    public void hungPlateRenders320Xl() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        awaitIndex(a);
+        assertTrue("cover plate hangs narrow", hungPlate(a,
+                a.body.findViewWithTag("search-head-frame")));
+        assertTrue(tagged(a, "search-concept-row").size() >= 3);
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+    }
+
+    /** Render assertions (DE 320dp): German headline whole,
+        cover hangs, gold once, never silent English. */
+    @Test
+    @Config(sdk = 34, qualifiers = "de-w320dp-h640dp-xxhdpi")
+    public void hungPlateRendersDe320() throws Exception {
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.DE);
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("search");
+        ShadowLooper.idleMainLooper();
+        for (int i = 0; i < 100
+                && tagged(a, "search-concept-row").size() < 3; i++) {
+            ShadowLooper.idleMainLooper();
+            Thread.sleep(100);
+        }
+        assertTrue("DE 320 concept index settled",
+                tagged(a, "search-concept-row").size() >= 3);
+        assertTrue("DE cover plate hangs", hungPlate(a,
+                a.body.findViewWithTag("search-head-frame")));
+        TextView headline = (TextView) a.body
+                .findViewWithTag("search-headline");
+        assertEquals("Finde es. Beweise es.",
+                headline.getText().toString());
+        assertEquals("gold once", 1, tagged(a, "search-gold-rule").size());
+        AppLanguage.set(RuntimeEnvironment.getApplication(), AppLanguage.EN);
+    }
 }

@@ -106,7 +106,10 @@ final class ProfileSyncSection {
                         a.getResources().getConfiguration()
                                 .fontScale)));
         LinearLayout words = a.column(a);
-        TextView t = TrequoUi.text(a, title, 20,
+        TextView t = TrequoUi.text(a, title,
+                ProfileDeepExhibit.doorTitleSp(20, 0,
+                        a.getResources().getConfiguration()
+                                .fontScale),
                 TrequoTheme.TEXT, true);
         t.setTypeface(TrequoType.headline(a));
         t.setImportantForAccessibility(
@@ -154,7 +157,10 @@ final class ProfileSyncSection {
                         a.getResources().getConfiguration()
                                 .fontScale)));
         LinearLayout words = a.column(a);
-        TextView t = TrequoUi.text(a, title, 20,
+        TextView t = TrequoUi.text(a, title,
+                ProfileDeepExhibit.doorTitleSp(20, 0,
+                        a.getResources().getConfiguration()
+                                .fontScale),
                 TrequoTheme.TEXT, true);
         t.setTypeface(TrequoType.headline(a));
         t.setImportantForAccessibility(
@@ -188,7 +194,25 @@ final class ProfileSyncSection {
                 title, false, german()));
         door.setOnClickListener(v -> {
             boolean open = content.getVisibility() != View.VISIBLE;
+            // Profile22: sync fold rises like every other
+            // family door (16dp, 260ms, end state exact).
+            content.animate().cancel();
             content.setVisibility(open ? View.VISIBLE : View.GONE);
+            if (open) {
+                content.setAlpha(0f);
+                content.setTranslationY(PremiumUi.dp(a,
+                        ProfileExhibitGeometry.DRAWER_RISE_DP));
+                content.animate().alpha(1f).translationY(0f)
+                        .setDuration(ProfileExhibitGeometry
+                                .DRAWER_SETTLE_MS)
+                        .setInterpolator(
+                                new android.view.animation
+                                        .DecelerateInterpolator())
+                        .start();
+            } else {
+                content.setAlpha(1f);
+                content.setTranslationY(0f);
+            }
             state.setText(ProfileDeepExhibit.foldStateWord(
                     open, german()));
             glyph.setText(ProfileDeepExhibit.foldGlyph(open));

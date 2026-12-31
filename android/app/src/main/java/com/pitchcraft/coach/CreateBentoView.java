@@ -624,6 +624,35 @@ final class CreateBentoView {
             }
         }
         String t = sb.toString().toLowerCase(java.util.Locale.ROOT);
+        // Closing rooms (iteration 21): the twelve coaching
+        // ideas and four model phases each hang their own
+        // work -- past a press is not pressing, compact is
+        // not generic defending, build-up/overlap/switching/
+        // third-man/scanning/overload were all falling back
+        // to the session timeline. EN+DE, order matters:
+        // specific phrases before the generic stems below.
+        if (t.contains("past a press") || t.contains("pressing \u00fcberspielen")
+                || t.contains("durchs pressing")
+                || t.contains("pressing l\u00f6sen"))
+            return "breakpress";
+        if (t.contains("compact") || t.contains("kompakt"))
+            return "compact";
+        if (t.contains("building up") || t.contains("build-up")
+                || t.contains("build up") || t.contains("aufbau")
+                || t.contains("spielaufbau")) return "buildup";
+        if (t.contains("overlap") || t.contains("hinterlauf")
+                || t.contains("fl\u00fcgel")) return "overlap";
+        if (t.contains("switching") || t.contains("seitenwechsel")
+                || t.contains("spielverlagerung")) return "switching";
+        if (t.contains("third-man") || t.contains("third man")
+                || t.contains("dritter mann")
+                || t.contains("kombination")) return "thirdman";
+        if (t.contains("scanning") || t.contains("scannen")
+                || t.contains("schulterblick")) return "scanning";
+        if (t.contains("overload") || t.contains("\u00fcberzahl")
+                || t.contains("ueberzahl")) return "overload";
+        if (t.contains("attack") || t.contains("angriff"))
+            return "finishing";
         if (t.contains("press")) return "pressing";
         if (t.contains("rondo") || t.contains("possession")
                 || t.contains("ballbesitz") || t.contains("pass"))
@@ -1032,6 +1061,89 @@ final class CreateBentoView {
                         c.drawRect(x, b - h * hs[i], x + w * 0.12f,
                                 b, p);
                     }
+                    break;
+                }
+                case "breakpress": { // lane through the press line
+                    float[] xs = {0.28f, 0.50f, 0.72f};
+                    for (float x : xs) disc(c, w * x, h * 0.38f,
+                            4f * u, false, u);
+                    c.drawLine(l, h * 0.38f, r, h * 0.38f, p);
+                    disc(c, w * 0.39f, h * 0.78f, 3.5f * u, true, u);
+                    arrow(c, w * 0.39f, h * 0.78f, w * 0.39f,
+                            h * 0.18f, u);
+                    break;
+                }
+                case "compact": { // narrow block, lines close
+                    c.drawRect(w * 0.34f, t, w * 0.66f, b, p);
+                    c.drawLine(w * 0.34f, h * 0.38f, w * 0.66f,
+                            h * 0.38f, p);
+                    c.drawLine(w * 0.34f, h * 0.62f, w * 0.66f,
+                            h * 0.62f, p);
+                    disc(c, w * 0.50f, h * 0.50f, 3.5f * u, true, u);
+                    disc(c, l, h * 0.50f, 3.5f * u, false, u);
+                    disc(c, r, h * 0.50f, 3.5f * u, false, u);
+                    break;
+                }
+                case "buildup": { // back line, arrows step up
+                    disc(c, w * 0.24f, h * 0.72f, 4f * u, true, u);
+                    disc(c, w * 0.50f, h * 0.78f, 4f * u, true, u);
+                    disc(c, w * 0.76f, h * 0.72f, 4f * u, true, u);
+                    arrow(c, w * 0.24f, h * 0.68f, w * 0.40f,
+                            h * 0.34f, u);
+                    arrow(c, w * 0.76f, h * 0.68f, w * 0.60f,
+                            h * 0.34f, u);
+                    disc(c, w * 0.50f, h * 0.26f, 3.5f * u, false, u);
+                    break;
+                }
+                case "overlap": { // wing run around the holder
+                    disc(c, w * 0.36f, h * 0.62f, 4f * u, true, u);
+                    disc(c, w * 0.62f, h * 0.62f, 4f * u, false, u);
+                    arcRect.set(w * 0.20f, h * 0.14f, w * 0.86f,
+                            h * 0.86f);
+                    c.drawArc(arcRect, 140f, 190f, false, p);
+                    arrow(c, w * 0.80f, h * 0.30f, w * 0.86f,
+                            h * 0.20f, u);
+                    break;
+                }
+                case "switching": { // diagonal to the far side
+                    disc(c, l, h * 0.78f, 4f * u, true, u);
+                    disc(c, w * 0.50f, h * 0.50f, 3.5f * u, false, u);
+                    disc(c, r, h * 0.22f, 4f * u, true, u);
+                    arrow(c, l, h * 0.74f, r, h * 0.26f, u);
+                    c.drawLine(l, t, l, b, p);
+                    c.drawLine(r, t, r, b, p);
+                    break;
+                }
+                case "thirdman": { // triangle, third receives
+                    disc(c, w * 0.22f, h * 0.72f, 4f * u, true, u);
+                    disc(c, w * 0.56f, h * 0.34f, 4f * u, false, u);
+                    disc(c, w * 0.82f, h * 0.72f, 4f * u, true, u);
+                    c.drawLine(w * 0.22f, h * 0.72f, w * 0.56f,
+                            h * 0.34f, p);
+                    arrow(c, w * 0.56f, h * 0.38f, w * 0.80f,
+                            h * 0.68f, u);
+                    break;
+                }
+                case "scanning": { // shoulder-check arcs
+                    disc(c, w * 0.50f, h * 0.56f, 4.5f * u, true, u);
+                    arcRect.set(w * 0.22f, h * 0.10f, w * 0.78f,
+                            h * 0.92f);
+                    c.drawArc(arcRect, 200f, 110f, false, p);
+                    arcRect.set(w * 0.30f, h * 0.20f, w * 0.70f,
+                            h * 0.82f);
+                    c.drawArc(arcRect, 215f, 90f, false, p);
+                    disc(c, l, h * 0.30f, 3f * u, false, u);
+                    disc(c, r, h * 0.30f, 3f * u, false, u);
+                    break;
+                }
+                case "overload": { // three against two, spare free
+                    disc(c, w * 0.20f, h * 0.34f, 4f * u, true, u);
+                    disc(c, w * 0.20f, h * 0.70f, 4f * u, true, u);
+                    disc(c, w * 0.84f, h * 0.52f, 4f * u, true, u);
+                    disc(c, w * 0.52f, h * 0.34f, 4f * u, false, u);
+                    disc(c, w * 0.52f, h * 0.70f, 4f * u, false, u);
+                    arrow(c, w * 0.26f, h * 0.52f, w * 0.78f,
+                            h * 0.52f, u);
                     break;
                 }
                 default: { // constraint: pitch box, narrowed band

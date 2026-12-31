@@ -825,6 +825,12 @@ public final class MainActivity extends ShellWidgets {
         }
         if (requestCode == TrackingClipScreen.REQ_TRACKING) {
             showPage("trackingclip");
+            if (resultCode != RESULT_OK) {
+                // Picker cancel is a stated outcome, never silence that
+                // could read as a successful import.
+                ActivityStage.banner(this,
+                        "Import cancelled. Nothing on this device was changed.");
+            }
             if (resultCode == RESULT_OK) {
                 final Intent picked = data;
                 runImportWork("Importing tracking file…",
@@ -839,6 +845,10 @@ public final class MainActivity extends ShellWidgets {
         }
         if (requestCode == ClipImportScreen.REQ_PICK) {
             showPage("clipimport");
+            if (resultCode != RESULT_OK) {
+                ActivityStage.banner(this,
+                        "Import cancelled. Nothing on this device was changed.");
+            }
             if (resultCode == RESULT_OK) {
                 final Intent picked = data;
                 runImportWork("Reading video clip…",
@@ -852,7 +862,12 @@ public final class MainActivity extends ShellWidgets {
             return;
         }
         if (requestCode == BackupActions.REQ_EXPORT || requestCode == BackupActions.REQ_IMPORT) {
-            if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
+            if (resultCode != RESULT_OK || data == null || data.getData() == null) {
+                ActivityStage.banner(this, requestCode == BackupActions.REQ_EXPORT
+                        ? "Backup export cancelled. Nothing was written."
+                        : "Import cancelled. Nothing on this device was changed.");
+                return;
+            }
             final android.net.Uri uri = data.getData();
             if (requestCode == BackupActions.REQ_EXPORT) {
                 runImportWork("Saving backup…",

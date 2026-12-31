@@ -261,18 +261,11 @@ final class TrackingClipScreen {
             }
             byte[] bytes;
             try (java.io.InputStream in = a.getContentResolver().openInputStream(data.getData())) {
-                if (in == null) return importProblem( "Tracking file could not be opened.");
-                java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
-                byte[] buf = new byte[8192];
-                int n;
-                while ((n = in.read(buf)) > 0) {
-                    out.write(buf, 0, n);
-                    if (out.size() > MAX_IMPORT_BYTES) {
-                        return importProblem("Tracking file is over 16 MB; "
-                                + "shorten the window and import again.");
-                    }
-                }
-                bytes = out.toByteArray();
+                // Guarded read: 16 MB cap, provider-stall timeout and
+                // cancel all refuse honestly; nothing partial is parsed
+                // or stored (ImportReadGuard, P2 import fuzz).
+                bytes = ImportReadGuard.readCapped(in, MAX_IMPORT_BYTES,
+                        "Tracking file");
             }
             String text = new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
             String trimmed = text.trim();

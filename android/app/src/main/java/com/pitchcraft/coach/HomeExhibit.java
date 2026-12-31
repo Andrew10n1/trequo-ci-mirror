@@ -1,6 +1,8 @@
 package com.pitchcraft.coach;
 
 import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
 import android.view.Gravity;
@@ -329,9 +331,31 @@ final class HomeExhibit {
      *  headline, plaque and dock have spoken. Pure. */
     static int captionWordBudget(String headline,
                                  String plaque) {
-        return Math.max(2, ABOVE_FOLD_MAX_WORDS
+        return Math.max(0, ABOVE_FOLD_MAX_WORDS
                 - DOCK_WORDS - wordCount(headline)
                 - wordCount(plaque));
+    }
+
+    /** Visible above-fold words, dock included: the
+     *  one count the ceiling is judged by. Pure. */
+    static int aboveFoldWords(String headline,
+                              String caption, String plaque) {
+        return wordCount(headline) + wordCount(caption)
+                + wordCount(plaque) + DOCK_WORDS;
+    }
+
+    /** Absence caption inside a word budget: full line,
+     *  else its whole short form, else silence -- the
+     *  ceiling is absolute, never floored past 25 by a
+     *  long headline/plaque (redesign22). Pure. */
+    static String absenceCaptionWithin(int budget,
+                                       boolean german) {
+        String full = heroAbsenceCaption(german);
+        if (wordCount(full) <= budget) return full;
+        String shortForm = german ? "Noch keine Einheit"
+                : "No session yet";
+        return wordCount(shortForm) <= budget
+                ? shortForm : "";
     }
 
     /** Honest empty-hero caption EN+DE: no invented
@@ -361,11 +385,11 @@ final class HomeExhibit {
      *  and whole in room 01. Pure. */
     static String heroCaption(String title, String headline,
                               String plaque, boolean german) {
+        int budget = captionWordBudget(headline, plaque);
         if (title == null || title.trim().isEmpty()) {
-            return heroAbsenceCaption(german);
+            return absenceCaptionWithin(budget, german);
         }
         String t = title.trim();
-        int budget = captionWordBudget(headline, plaque);
         if (wordCount(t) <= budget) return t;
         for (String sep : new String[]{": ", ", ",
                 " \u2014 ", " - "}) {
@@ -378,7 +402,7 @@ final class HomeExhibit {
                 }
             }
         }
-        return heroAbsenceCaption(german);
+        return absenceCaptionWithin(budget, german);
     }
 
     /** Plaque spoken words: label plus the full real
@@ -460,11 +484,11 @@ final class HomeExhibit {
     static String heroCaption(String title, String headline,
                               String plaque, boolean german,
                               int widthDp, float fontScale) {
+        int budget = captionWordBudget(headline, plaque);
         if (title == null || title.trim().isEmpty()) {
-            return heroAbsenceCaption(german);
+            return absenceCaptionWithin(budget, german);
         }
         String t = title.trim();
-        int budget = captionWordBudget(headline, plaque);
         int measure = Math.max(80, widthDp - 40 - MEASURE_DP);
         int maxLines = captionMaxLines(widthDp, fontScale);
         if (wordCount(t) <= budget && estimatedLines(t,
@@ -485,7 +509,7 @@ final class HomeExhibit {
                 }
             }
         }
-        return heroAbsenceCaption(german);
+        return absenceCaptionWithin(budget, german);
     }
 
     /** Plaque lines the reserve must hold: the width rule
@@ -540,6 +564,70 @@ final class HomeExhibit {
     static int heroMotionDp(String pose) {
         return "home-pose-swap".equals(pose) ? 18
                 : "home-pose-empty".equals(pose) ? 10 : 0;
+    }
+
+    // Redesign22 (whole family, never a void): a missing
+    // or undecodable hero/poster photo drew only its
+    // ground colour -- the framed work became an empty
+    // violet void (train74 stub frames), and a fallback
+    // hung BEHIND the photo would still be painted over
+    // by that opaque ground. Now the plate replaces the
+    // photo when no bitmap exists: the pitch itself as
+    // lavender linework on the room ground, no words
+    // (ceiling untouched), no gold (frame hairline stays
+    // the once), decorative for TalkBack. The word
+    // ceiling also became absolute (budget floored at 0,
+    // absence caption budgeted), the poster short label
+    // stopped cutting a long DE first word mid-word,
+    // and the closing-index caption wraps whole instead
+    // of clipping on one line.
+
+    /** Fallback needed when the photo resource is
+     *  missing or its bitmap failed to decode. Pure. */
+    static boolean heroFallbackNeeded(int photoRes,
+                                      boolean hasBitmap) {
+        return photoRes == 0 || !hasBitmap;
+    }
+
+    /** Fallback ink: label lavender, never gold. Pure. */
+    static final int FALLBACK_INK = INK_LABEL;
+
+    /** The framed work when no photo exists: pitch
+     *  linework (touchlines, halfway line, centre
+     *  circle, both boxes) in lavender hairlines on
+     *  the exhibit ground. Square, wordless. */
+    static View heroFallbackPlate(Context c) {
+        View plate = new View(c) {
+            private final Paint line = new Paint(
+                    Paint.ANTI_ALIAS_FLAG);
+            @Override protected void onDraw(Canvas cv) {
+                int w = getWidth(), h = getHeight();
+                if (w == 0 || h == 0) return;
+                cv.drawColor(ExhibitRoom.GROUND);
+                float m = PremiumUi.dp(getContext(), 18);
+                float pw = w - 2 * m, ph = h - 2 * m;
+                if (pw <= 0 || ph <= 0) return;
+                line.setStyle(Paint.Style.STROKE);
+                line.setStrokeWidth(Math.max(1f,
+                        PremiumUi.dp(getContext(), 1)));
+                line.setColor(FALLBACK_INK);
+                cv.drawRect(m, m, m + pw, m + ph, line);
+                cv.drawLine(m + pw / 2f, m,
+                        m + pw / 2f, m + ph, line);
+                float r = Math.min(pw, ph) * 0.16f;
+                cv.drawCircle(m + pw / 2f, m + ph / 2f,
+                        r, line);
+                float bw = pw * 0.16f, bh = ph * 0.52f;
+                float by = m + (ph - bh) / 2f;
+                cv.drawRect(m, by, m + bw, by + bh, line);
+                cv.drawRect(m + pw - bw, by,
+                        m + pw, by + bh, line);
+            }
+        };
+        plate.setTag("home-hero-fallback");
+        plate.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        return plate;
     }
 
     /** Room 10 meta: the mission's real minutes when the
@@ -1616,9 +1704,9 @@ final class HomeExhibit {
         caption.setTextSize(INDEX_TITLE_SP);
         voice(caption);
         caption.setTextColor(INK_TITLE);
-        caption.setSingleLine(true);
-        caption.setMaxLines(1);
-        caption.setEllipsize(null);
+        // Redesign22: wraps whole (DE compound at
+        // 320/XL), never one clipped line mid-word.
+        wholeWords(caption);
         int widthDp = Math.round(c.getResources()
                 .getDisplayMetrics().widthPixels
                 / c.getResources().getDisplayMetrics().density);

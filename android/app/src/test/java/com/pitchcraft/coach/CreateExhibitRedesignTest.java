@@ -817,4 +817,62 @@ public class CreateExhibitRedesignTest {
                                 "create-detail-session-empty")
                                 != null);
     }
+
+    @Test
+    public void closingGalleryHangsEveryClosingRoom() {
+        // Iteration 21: twelve coaching ideas + model phases
+        // each hang their own work, EN+DE; specific phrases
+        // beat generic stems (past a press != pressing).
+        assertEquals("breakpress", CreateBentoView.detailKind(
+                "Getting past a press"));
+        assertEquals("breakpress", CreateBentoView.detailKind(
+                "Pressing \u00fcberspielen"));
+        assertEquals("compact", CreateBentoView.detailKind(
+                "Compact defensive shape"));
+        assertEquals("compact", CreateBentoView.detailKind(
+                "Kompakt verteidigen"));
+        assertEquals("buildup", CreateBentoView.detailKind(
+                "Building up from the back"));
+        assertEquals("buildup", CreateBentoView.detailKind(
+                "Spielaufbau"));
+        assertEquals("overlap", CreateBentoView.detailKind(
+                "Overlapping runs on the wing"));
+        assertEquals("switching", CreateBentoView.detailKind(
+                "Seitenwechsel"));
+        assertEquals("thirdman", CreateBentoView.detailKind(
+                "Third-man and combination play"));
+        assertEquals("scanning", CreateBentoView.detailKind(
+                "Scanning and quick decisions"));
+        assertEquals("overload", CreateBentoView.detailKind(
+                "Passing under an overload"));
+        assertEquals("overload", CreateBentoView.detailKind(
+                "\u00dcberzahl ausspielen"));
+        assertEquals("finishing", CreateBentoView.detailKind(
+                "Angriff"));
+        assertEquals("pressing", CreateBentoView.detailKind(
+                "Pressing together"));
+        // Model room: saved-scenario empty state hangs the
+        // empty frame (or scenario rows hang their works),
+        // decorative, exact catalogue size, never a target.
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("model");
+        View work = a.body.findViewWithTag(
+                "create-closing-scenarios-empty");
+        if (work == null) {
+            work = a.body.findViewWithTag(
+                    "create-closing-scenario-0");
+        }
+        assertTrue("closing scenario work present", work != null);
+        assertTrue("closing work decorative",
+                work.getImportantForAccessibility()
+                        == View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                        || work.getImportantForAccessibility()
+                        == View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        assertTrue("closing work not a target",
+                !work.isClickable() && !work.isFocusable());
+        assertEquals(PremiumUi.dp(a, 84),
+                work.getLayoutParams().width);
+        assertEquals(PremiumUi.dp(a, 56),
+                work.getLayoutParams().height);
+    }
 }
