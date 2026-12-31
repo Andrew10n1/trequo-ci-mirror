@@ -111,7 +111,7 @@ final class MatchLibrary {
         // to the authored EN rather than inventing a translation.
         private String[] germanMission() {
             switch ((int) matchId) {
-                case 3869685L:
+                case 3869685:
                     return new String[] {
                         "Das Finale, das zweimal kippte: Kontrolle, dann Chaos, dann Nerven.",
                         "Wie Argentinien die Mitte sch\u00fctzt, w\u00e4hrend Messi zwischen den Linien frei bleibt.",
@@ -119,7 +119,7 @@ final class MatchLibrary {
                         "Vergleiche danach die Schusskarte mit deinen Gefahrenrufen: Kamen die Chancen von dort, wohin du gezeigt hast?",
                         "Beispiel: Lies das erste Tor auf dem Feld zur\u00fcck \u2014 der Elfmeter kam aus einem Lauf in den Strafraum, nicht aus Dauerdruck. Gefahr kann ein Lauf sein, nicht zehn P\u00e4sse.",
                     };
-                case 3943043L:
+                case 3943043:
                     return new String[] {
                         "Positionsspiel mit Fl\u00fcgelspielern, die wirklich au\u00dfen gehen \u2014 die moderne Vorlage.",
                         "Wie Spaniens Au\u00dfenspieler die Au\u00dfenverteidiger binden, damit die Halbr\u00e4ume aufgehen.",
@@ -127,7 +127,7 @@ final class MatchLibrary {
                         "Pr\u00fcfe die Passkarte: Wie viele spanische P\u00e4sse enden in den Halbr\u00e4umen, die du vorhergesagt hast?",
                         "Beispiel: Spaniens erstes Tor ist ein Fl\u00fcgelspieler, der au\u00dfen annimmt, dann der R\u00fcckpass \u2014 erst Breite, dann Gefahr. Suche diese Reihenfolge.",
                     };
-                case 3906390L:
+                case 3906390:
                     return new String[] {
                         "Ein 1:0-Finale, gewonnen durch Kontrolle: eine F\u00fchrung sch\u00fctzen, ohne sich einzuigeln.",
                         "Was Spanien in den f\u00fcnf Minuten nach dem Tor tut \u2014 pressen, Ball halten oder fallen lassen?",
@@ -135,7 +135,7 @@ final class MatchLibrary {
                         "Pr\u00fcfe die Zeitb\u00e4nder: Wo h\u00e4uften sich Englands Sch\u00fcsse, und hat Spaniens Kontrolle sie wirklich begrenzt?",
                         "Beispiel: Eine Ein-Tor-F\u00fchrung ist ein Spielstand, kein Ergebnis \u2014 beobachte Spaniens ersten Ballbesitz nach dem Tor und benenne seine Absicht.",
                     };
-                case 18236L:
+                case 18236:
                     return new String[] {
                         "Guardiolas Barcelona auf dem H\u00f6hepunkt \u2014 die Referenz f\u00fcr positionelle Dominanz.",
                         "Wo Messi steht, wenn Barcelona aufbaut, und wen das aus der Position zieht.",
@@ -143,7 +143,7 @@ final class MatchLibrary {
                         "Pr\u00fcfe das Passnetz: Ist der freie Mann, den du genannt hast, wirklich die Drehscheibe, die die Daten zeigen?",
                         "Beispiel: Die falsche Neun ist keine Position, sie ist eine Frage \u2014 frage bei jedem Stopp, wer sie beantworten muss.",
                     };
-                case 2302764L:
+                case 2302764:
                     return new String[] {
                         "Istanbul: 0:3 zur Halbzeit, in sechs Minuten ausgeglichen \u2014 Spielstand als Waffe.",
                         "Was sich an Liverpools Form und Risiko nach der Halbzeit \u00e4ndert.",
@@ -151,7 +151,7 @@ final class MatchLibrary {
                         "Pr\u00fcfe die Schuss-Zeitlinie: Wie gedr\u00e4ngt war die Aufholjagd, und was hat Milan aufgeh\u00f6rt zu tun?",
                         "Beispiel: Aufholjagden sind selten eine \u00c4nderung \u2014 z\u00e4hle die \u00c4nderungen (Form, Tempo, Risiko) vor dem ersten Anschlusstor.",
                     };
-                case 18240L:
+                case 18240:
                     return new String[] {
                         "Klopps Dortmund gegen Heynckes' Bayern: Pressing gegen Kontrolle, beide in voller St\u00e4rke.",
                         "Wann Dortmund zum Pressen springt und wann es h\u00e4lt \u2014 was ist der Ausl\u00f6ser?",
@@ -159,7 +159,7 @@ final class MatchLibrary {
                         "Pr\u00fcfe die Pressing-Hitze: Wo hat Dortmund wirklich gewonnen, verglichen mit deiner Ausl\u00f6ser-Vorhersage?",
                         "Beispiel: Ein Pressing ist eine Falle mit Ausl\u00f6ser \u2014 benenne den Ausl\u00f6ser laut, bevor der Stopp endet.",
                     };
-                case 22912L:
+                case 22912:
                     return new String[] {
                         "Ein fr\u00fcher Elfmeter, dann Spielverwaltung: Wie Klopps Liverpool ein Finale schloss.",
                         "Wie Liverpool eine F\u00fchrung verteidigt, ohne Tottenham das Spiel zu geben, das es will.",
@@ -167,7 +167,7 @@ final class MatchLibrary {
                         "Pr\u00fcfe die Schusskarte: Waren Tottenhams Chancen die Art, die Liverpool gern zugesteht?",
                         "Beispiel: Eine F\u00fchrung verteidigen hei\u00dft w\u00e4hlen, welche Chancen du zul\u00e4sst \u2014 beurteile die Chancen, nicht nur die Zahl.",
                     };
-                case 18244L:
+                case 18244:
                     return new String[] {
                         "Ein Finale zweier Halbzeiten: Juventus presst, Real Madrid passt sich an und zieht davon.",
                         "Was Real Madrid nach der Halbzeit \u00e4ndert \u2014 Positionen, Tempo oder Risiko?",
