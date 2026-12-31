@@ -83,6 +83,16 @@ final class MockCoach {
     }
 
     /** Numbered plaque-index title for a Coach K section. Pure. */
+    /** Coachk20: hero chrome words (kicker + caption +
+     *  ask row) stay a caption, never a paragraph -- the
+     *  authored question/options are the exhibit itself.
+     *  Pure pins. */
+    static String heroCounter(int index, int total) {
+        return total <= 0 ? "0 / 0" : (index + 1) + " / " + total;
+    }
+    static String heroChrome(boolean german) {
+        return "Coach K " + (german ? "Coach K fragen" : "Ask Coach K");
+    }
     static String sectionTitle(int number, boolean german) {
         String title;
         switch (number) {
@@ -180,12 +190,15 @@ final class MockCoach {
             counter.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
             counter.setSingleLine(true);
             counter.setPadding(PremiumUi.dp(a, 16), 0, 0, 0);
-            counter.setText(qs.isEmpty() ? a.getString(R.string.lint_a_mock_no_question) : a.getResources().getQuantityString(qs.size() > 1 ? R.plurals.lint_a_mock_question_of_today_more : R.plurals.lint_a_mock_question_of_today, qs.size(), idx[0] + 1, qs.size()));
+            counter.setText(heroCounter(idx[0], qs.size()));
             counter.setMinHeight(PremiumUi.dp(a, 48));
             counter.setMinimumHeight(PremiumUi.dp(a, 48));
             counter.setFocusable(qs.size() > 1);
             counter.setContentDescription(a.getString(
-                    R.string.lint_a_mock_question_cd, idx[0] + 1, qs.size()));
+                    R.string.lint_a_mock_question_cd, idx[0] + 1, qs.size())
+                    + (qs.size() > 1 ? (german
+                            ? ". N\u00e4chste Situation anzeigen."
+                            : ". Show the next situation.") : ""));
             TrequoA11y.buttonRole(counter);
             counter.setOnClickListener(qs.size() > 1 ? v -> {
                 idx[0] = (idx[0] + 1) % qs.size();
@@ -330,8 +343,10 @@ final class MockCoach {
         // Reserved INVISIBLE, never GONE: picking an answer
         // must not shove the ask row down (coachk3).
         defend.setVisibility(onDecide == null ? View.GONE : View.INVISIBLE);
-        final TextView fb = MockUi.sans(a,
-                german ? "Wähle eine. Ich sage dir, warum." : "Pick one. I will tell you why.",
+        // Coachk20: verdict space reserved blank -- no
+        // instruction paragraph competing with the question;
+        // the live region speaks only a real verdict.
+        final TextView fb = MockUi.sans(a, "",
                 14f, MockUi.alpha(W.fg, 0.7f), false);
         fb.setTag("coach-feedback");
         // Reserved verdict block: fixed lines + min height so

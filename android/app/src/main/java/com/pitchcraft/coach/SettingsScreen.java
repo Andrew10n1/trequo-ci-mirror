@@ -32,12 +32,16 @@ final class SettingsScreen {
     private SettingsScreen() {
     }
 
-    // Whole-family exhibit redesign 2026-12-30: index is ONE room
-    // (framed duotone artwork, huge serif, gold rule once) with the
-    // numbered plaque index below it; every section page opens in
-    // the same room grammar instead of a flat text list. Pure
-    // geometry for SettingsExhibitRedesignTest; frames judged on
-    // the train it lands (411/320/XL/320-DE).
+    // Settings22 whole-family redesign 2026-12-31: index and all
+    // seven section pages are one exhibit room each (framed
+    // duotone artwork grown, void shrunk, plate, huge serif,
+    // gold once per page), numbered plaque index under the index
+    // room, wall-label body type below every room. Deterministic
+    // longest-word type fit (SettingsExhibit) ends the train74
+    // DE mid-word breaks Erscheinung/sbild, Benachrichti/gungen,
+    // Einstellun/gen at 320-DE/XL. No pills, cards or gradients;
+    // routes, handlers, tags, storage keys and TalkBack labels
+    // unchanged. Frames judged same train it lands.
 
     /** EN/DE copy for the section pages (SettingsCopy owns the
      *  index + language tables). German is the Settings choice,
@@ -82,27 +86,31 @@ final class SettingsScreen {
                 index ? SettingsCopy.C_BACK_PROFILE : SettingsCopy.C_BACK_SETTINGS), onBack);
         back.setBackground(null);
         body.addView(back);
-        // Index word budget (proof matrix 2026-12-29: ~32 > 25 at
-        // XL): the overline repeats back+title on the index, so
-        // it lives on section pages only. EN+DE same cut.
-        if (!index) {
-            TextView overline = TrequoUi.text(c, SettingsCopy.copy(german, SettingsCopy.C_OVERLINE), TrequoTokens.OVERLINE_SP, TrequoTheme.TEXT_SECONDARY, true);
-            overline.setLetterSpacing(0f);
-            overline.setTypeface(TrequoType.monoMedium(c));
-            body.addView(overline, match(c, 0, 0, 0, 1));
-        }
+        // No overline on any Settings page (settings22): it
+        // repeated back + plate + title and spent the <=25
+        // above-fold word budget on chrome. EN+DE same cut.
         String titleText = SettingsCopy.copy(german, SettingsCopy.C_TITLE);
         for (int j = 0; j < SECTIONS.length; j++) {
             if (SECTIONS[j][0].equals(section)) {
                 titleText = SettingsCopy.copy(german, SettingsCopy.sectionNameIndex(j));
             }
         }
-        // Huge serif exhibit headline (owner reference
-        // 2026-12-29), complete at 411/320/XL/320-DE: autosize
-        // shrinks the one word instead of wrapping/ellipsising
-        // it ("Einstellungen" broke mid-word at 320-DE before).
-        TextView title = TrequoA11y.heading(TrequoUi.text(c, titleText, index ? 56 : 44, TrequoTheme.TEXT, true));
+        // Huge serif exhibit headline, complete whole at
+        // 411/320/XL/320-DE: sized deterministically from the
+        // longest word + real width + fontScale, autosize OFF.
+        // Autosize alone still split Einstellungen /
+        // Benachrichtigungen / Erscheinungsbild mid-word in the
+        // train74 320-DE frames; the fit cannot.
+        int widthDp = c.getResources().getConfiguration().screenWidthDp;
+        float fontScale = c.getResources().getConfiguration().fontScale;
+        int headlineSp = SettingsExhibit.headlineSp(titleText, widthDp,
+                fontScale, index ? 56 : 44);
+        TextView title = TrequoA11y.heading(TrequoUi.text(c, titleText, headlineSp, TrequoTheme.TEXT, true));
         ExhibitRoom.exhibitHeadline(title, index ? 56 : 44);
+        title.setAutoSizeTextTypeWithDefaults(
+                android.widget.TextView.AUTO_SIZE_TEXT_TYPE_NONE);
+        title.setTextSize(headlineSp);
+        title.setMaxLines(2);
         title.setLineSpacing(0, 1.02f);
         if (index) {
             // Exhibit header: framed stadium artwork in a dark
@@ -119,7 +127,6 @@ final class SettingsScreen {
             // the first viewport and the plaque index starts
             // below it. XL letterboxes frame+room as type grows
             // so the rope never crosses plate/title.
-            float fontScale = c.getResources().getConfiguration().fontScale;
             int frameHeightDp = SettingsExhibit.frameHeightDp(fontScale);
             MockUi.Photo reflection = MockUi.photo(c, "nightstadium",
                     TrequoWorld.PROFILE)
@@ -207,17 +214,18 @@ final class SettingsScreen {
     }
 
     /** Section-page exhibit header: same gallery room as the
-     *  index (framed duotone artwork, plate, huge serif low-left),
-     *  shorter band so the plaque controls start in the first
-     *  viewport. No gold here: each section spends its one gold
-     *  on its selected/primary mark, or not at all. */
+     *  index (framed duotone artwork, plate, huge serif low-left).
+     *  The room fills the first viewport (settings22: 460dp,
+     *  painting 232dp) so the page opens as an exhibit, not a
+     *  form; wall-label controls start below it. No gold here:
+     *  each section spends its one gold on its selected/primary
+     *  mark, or not at all. */
     private static void sectionHeader(android.app.Activity c, LinearLayout body,
                                       TextView title, String section, boolean german) {
         body.setClipToPadding(false);
         android.widget.FrameLayout band = new android.widget.FrameLayout(c);
         band.setTag("settings-section-exhibit");
         float fontScale = c.getResources().getConfiguration().fontScale;
-        int xlShrink = Math.round(56f * Math.max(0f, Math.min(1f, fontScale - 1f)));
         MockUi.Photo reflection = MockUi.photo(c, "nightstadium", TrequoWorld.PROFILE)
                 .focus(0.5f, 0.45f).grade(SettingsExhibit.ART_DESAT,
                         PremiumUi.withAlpha(TrequoWorld.PROFILE.bg, 0.22f))
@@ -235,7 +243,7 @@ final class SettingsScreen {
                         new float[]{0f, 0.4f, 1f});
         ExhibitPainter.mountExhibitBand(band, c, TrequoWorld.PROFILE.bg,
                 TrequoWorld.PROFILE.fg, PremiumUi.dp(c, 16),
-                SettingsExhibit.SECTION_FRAME_DP - xlShrink, img, reflection);
+                SettingsExhibit.sectionFrameHeightDp(fontScale), img, reflection);
         LinearLayout titleBox = new LinearLayout(c);
         titleBox.setOrientation(LinearLayout.VERTICAL);
         titleBox.setPadding(PremiumUi.dp(c, 24), 0,
@@ -256,7 +264,7 @@ final class SettingsScreen {
         titleBox.addView(title);
         band.addView(titleBox, MockUi.fl(-1, -2, Gravity.BOTTOM | Gravity.START));
         LinearLayout.LayoutParams bandLp = new LinearLayout.LayoutParams(
-                -1, PremiumUi.dp(c, SettingsExhibit.SECTION_ROOM_DP - xlShrink));
+                -1, PremiumUi.dp(c, SettingsExhibit.sectionRoomHeightDp(fontScale)));
         bandLp.setMargins(-body.getPaddingLeft(), 0,
                 -body.getPaddingRight(), PremiumUi.dp(c, 8));
         body.addView(band, bandLp);
@@ -292,15 +300,23 @@ final class SettingsScreen {
             numeral.setImportantForAccessibility(
                     View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(
-                    Math.round(44 * den), -2);
+                    Math.round(40 * den), -2);
             row.addView(numeral, nlp);
             LinearLayout texts = new LinearLayout(c);
             texts.setOrientation(LinearLayout.VERTICAL);
             String sectionName = SettingsCopy.copy(german, SettingsCopy.sectionNameIndex(j));
             String sectionSub = SettingsCopy.copy(german, SettingsCopy.sectionNameIndex(j) + 1);
-            TextView name = TrequoUi.text(c, sectionName, 21, TrequoTheme.TEXT, true);
+            // Name fitted whole (settings22): 21sp unfitted split
+            // Erscheinungsbild / Benachrichtigungen mid-word at
+            // 320-DE/XL in train74 frames.
+            int nameSp = SettingsExhibit.plaqueNameSp(sectionName,
+                    c.getResources().getConfiguration().screenWidthDp,
+                    c.getResources().getConfiguration().fontScale);
+            TextView name = TrequoUi.text(c, sectionName, nameSp, TrequoTheme.TEXT, true);
             name.setTypeface(TrequoType.headlineUpright(c));
             name.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+            name.setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_SIMPLE);
+            name.setMaxLines(2);
             texts.addView(name);
             // Sub behind the tap (section-T above-fold <=25 words;
             // index counted ~45 with subs). TalkBack keeps name+sub
@@ -337,13 +353,13 @@ final class SettingsScreen {
         card.addView(TrequoA11y.heading(PremiumUi.mastheadKicker(c,
                 SettingsCopy.copy(german, SettingsCopy.C_LANGUAGE_KICKER))));
         card.addView(TrequoUi.text(c, SettingsCopy.copy(german, SettingsCopy.C_LANGUAGE_INTRO),
-                13, TrequoTheme.TEXT_MUTED, false), match(c, 0, 1, 0, 3));
+                15, TrequoTheme.TEXT_MUTED, false), match(c, 0, 1, 0, 3));
         card.addView(languageOption(c, german, AppLanguage.EN,
                 SettingsCopy.C_ENGLISH_NAME, SettingsCopy.C_ENGLISH_SUB));
         card.addView(languageOption(c, german, AppLanguage.DE,
                 SettingsCopy.C_GERMAN_NAME, SettingsCopy.C_GERMAN_SUB));
         card.addView(TrequoUi.text(c, SettingsCopy.copy(german, SettingsCopy.C_LANGUAGE_NOTE),
-                13, TrequoTheme.TEXT_MUTED, false), match(c, 0, 3, 0, 0));
+                15, TrequoTheme.TEXT_MUTED, false), match(c, 0, 3, 0, 0));
         body.addView(card, match(c, 0, 0, 0, 3));
     }
 
@@ -367,7 +383,7 @@ final class SettingsScreen {
         name.setTypeface(TrequoType.sansSemibold(c));
         texts.addView(name);
         texts.addView(TrequoUi.text(c, SettingsCopy.copy(german, subIndex),
-                13, TrequoTheme.TEXT_MUTED, false));
+                15, TrequoTheme.TEXT_MUTED, false));
         row.addView(texts, new LinearLayout.LayoutParams(0, -2, 1f));
         TextView mark = TrequoUi.text(c, selected ? "\u2713" : "", 20, PremiumUi.MARK_GOLD, true);
         mark.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -390,7 +406,7 @@ final class SettingsScreen {
         card.addView(TrequoUi.text(c, c.getString(R.string.settings_accent_worlds) + " "
                 + t(german, "Pitch, team, arrow and status colours never change.",
                         "Spielfeld-, Team-, Pfeil- und Statusfarben ändern sich nie."),
-                13, TrequoTheme.TEXT_MUTED, false), match(c, 0, 1, 0, 3));
+                15, TrequoTheme.TEXT_MUTED, false), match(c, 0, 1, 0, 3));
 
         LinearLayout grid = new LinearLayout(c);
         grid.setOrientation(LinearLayout.VERTICAL);
@@ -441,7 +457,7 @@ final class SettingsScreen {
         a11y.addView(TrequoUi.text(c, c.getString(reduced
                         ? R.string.a11y_reduced_motion_on : R.string.a11y_reduced_motion_off)
                         + " " + c.getString(R.string.a11y_text_size_current, textPercent),
-                13, TrequoTheme.TEXT_MUTED, false), match(c, 0, 1, 0, 3));
+                15, TrequoTheme.TEXT_MUTED, false), match(c, 0, 1, 0, 3));
         a11y.addView(settingsAction(c, c.getString(R.string.a11y_open_accessibility), () ->
                 openSystemSettings(c, android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)), match(c, 0, 0, 0, 2));
         a11y.addView(settingsAction(c, c.getString(R.string.a11y_open_display), () ->
@@ -465,7 +481,7 @@ final class SettingsScreen {
                 + "when a lesson recall check comes due, so a due lesson is not missed. No account, no server.",
                 "Standardmäßig aus. Eingeschaltet sendet Trequo eine lokale Benachrichtigung, "
                 + "wenn eine Wiederholung fällig wird. Kein Konto, kein Server."),
-                13, TrequoTheme.TEXT, false), match(c, 0, 1, 0, 3));
+                15, TrequoTheme.TEXT, false), match(c, 0, 1, 0, 3));
         boolean remindersOn = ReviewReminders.isEnabled(store);
         reminders.addView(settingsAction(c,
                 remindersOn ? t(german, "Reminders on — turn off", "Erinnerungen an — ausschalten") : t(german, "Turn on reminders", "Erinnerungen einschalten"), () -> {
@@ -494,7 +510,7 @@ final class SettingsScreen {
                 "Getrennt wählbar: die heutige Einheit, fällige Wiederholungen "
                 + "und eine Mission. Wartet nichts, wird nichts gesendet. Listet das Briefing "
                 + "fällige Lektionen, ersetzt es die Erinnerung dieses Tages."),
-                13, TrequoTheme.TEXT, false), match(c, 0, 1, 0, 3));
+                15, TrequoTheme.TEXT, false), match(c, 0, 1, 0, 3));
         reminders.addView(settingsAction(c,
                 briefingOn ? t(german, "Briefing on — turn off", "Briefing an — ausschalten") : t(german, "Turn on daily briefing", "Tagesbriefing einschalten"), () -> {
                     if (ReviewReminders.isBriefingEnabled(store)) {
@@ -526,7 +542,7 @@ final class SettingsScreen {
                     + "evening is yours to ask for.",
                     "Zugestellt wird um die gewählte Stunde, nicht auf die "
                     + "Minute. Höchstens eine Erinnerung und ein Briefing pro Tag."),
-                    13, TrequoTheme.TEXT_MUTED, false), match(c, 0, 2, 0, 0));
+                    15, TrequoTheme.TEXT_MUTED, false), match(c, 0, 2, 0, 0));
         }
         body.addView(reminders, match(c, 0, 0, 0, 3));
     }
@@ -560,14 +576,14 @@ final class SettingsScreen {
         // Signature, backup entry (10/10 polish, 4 Dec 2026): the file the picker will suggest,
         // named here so the export is never a surprise. Same date and name BackupActions builds.
         String stamp = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
-        data.addView(TrequoUi.text(c, t(german, "File: trequo-backup-", "Datei: trequo-backup-") + stamp + ".json", 12, TrequoTheme.TEXT_MUTED, false),
+        data.addView(TrequoUi.text(c, t(german, "File: trequo-backup-", "Datei: trequo-backup-") + stamp + ".json", 13, TrequoTheme.TEXT_MUTED, false),
                 match(c, 0, 2, 0, 0));
         // Backup health card + guided first reading (12 Dec 2026): last
         // export time/size, restore-test result, plain status + next step.
         // The guide fades to one line once a backup or sync exists.
         if (main != null) {
             for (String line : BackupHealth.guideLines(main.store)) {
-                data.addView(TrequoUi.text(c, line, 13, TrequoTheme.TEXT_MUTED, false),
+                data.addView(TrequoUi.text(c, line, 15, TrequoTheme.TEXT_MUTED, false),
                         match(c, 0, 2, 0, 0));
             }
             long currentBytes = 0;
@@ -584,7 +600,7 @@ final class SettingsScreen {
             }), match(c, 0, 2, 0, 0));
         }
         if (main != null && main.lastBackupMessage != null) {
-            data.addView(TrequoUi.text(c, main.lastBackupMessage, 13, TrequoTheme.TEXT_MUTED, false),
+            data.addView(TrequoUi.text(c, main.lastBackupMessage, 15, TrequoTheme.TEXT_MUTED, false),
                     match(c, 0, 2, 0, 0));
         }
         if (main != null && BackupActions.canUndo(main.store)) {
@@ -597,7 +613,7 @@ final class SettingsScreen {
         // Portfolio data stays out of the general backup either way (portfolio.v1 exclusion).
         data.addView(TrequoA11y.heading(PremiumUi.mastheadKicker(c, t(german, "Cloud sync", "Cloud-Sync"))), match(c, 0, 3, 0, 1));
         data.addView(TrequoUi.text(c, t(german, "Back up to a sync service you control. Endpoint and token stay on this device.", "Sichere auf einen Sync-Dienst unter deiner Kontrolle. Endpunkt und Token bleiben auf diesem Gerät."),
-                13, TrequoTheme.TEXT_MUTED, false), match(c, 0, 0, 0, 2));
+                15, TrequoTheme.TEXT_MUTED, false), match(c, 0, 0, 0, 2));
         if (main != null) {
             data.addView(settingsAction(c, t(german, "Open Cloud Sync \u2192", "Cloud-Sync öffnen \u2192"), () -> main.showPage("sync")),
                     match(c, 0, 0, 0, 0));
@@ -630,9 +646,9 @@ final class SettingsScreen {
                                         diagnosticCount == 1 ? " Eintrag" : " Einträge")
                                 + t(german, " stored.", " gespeichert."))
                         : t(german, "Diagnostics off.", "Diagnose aus."),
-                13, TrequoTheme.TEXT_MUTED, false), match(c, 0, 2, 0, 0));
+                15, TrequoTheme.TEXT_MUTED, false), match(c, 0, 2, 0, 0));
         for (String line : DiagnosticsLog.recentLines(c, 3)) {
-            diagnostics.addView(TrequoUi.text(c, line, 12, TrequoTheme.TEXT_MUTED, false), match(c, 0, 0, 0, 0));
+            diagnostics.addView(TrequoUi.text(c, line, 13, TrequoTheme.TEXT_MUTED, false), match(c, 0, 0, 0, 0));
         }
         if (diagnosticCount > 0) {
             // Route audit (b) slice 8 remainder: clearing the log is
@@ -667,7 +683,7 @@ final class SettingsScreen {
         LinearLayout erase = settingsSection(c);
         erase.addView(TrequoA11y.heading(PremiumUi.mastheadKicker(c, c.getString(R.string.erase_all_heading))));
         erase.addView(TrequoUi.text(c, c.getString(R.string.erase_all_card_body),
-                13, TrequoTheme.TEXT, false), match(c, 0, 1, 0, 2));
+                15, TrequoTheme.TEXT, false), match(c, 0, 1, 0, 2));
         TextView eraseButton = settingsAction(c,
                 c.getString(R.string.erase_all_button), () -> confirmEraseAll(c));
         eraseButton.setContentDescription(c.getString(R.string.erase_all_button_desc));
@@ -704,7 +720,7 @@ final class SettingsScreen {
                     eraseInFlight = true;
                     TextView progressBody = TrequoUi.text(c,
                             c.getString(R.string.erase_all_progress_body),
-                            13, TrequoTheme.TEXT, false);
+                            15, TrequoTheme.TEXT, false);
                     progressBody.setAccessibilityLiveRegion(
                             View.ACCESSIBILITY_LIVE_REGION_POLITE);
                     Dialog progress = PremiumShell.sheet(c,
@@ -747,7 +763,7 @@ final class SettingsScreen {
         quietToggle.setContentDescription(c.getString(quietOn ? R.string.quiet_turn_off : R.string.quiet_turn_on));
         quiet.addView(quietToggle, match(c, 0, 0, 0, 0));
         if (quietOn) {
-            quiet.addView(TrequoUi.text(c, c.getString(R.string.quiet_on_note), 13, TrequoTheme.TEXT_MUTED, false), match(c, 0, 2, 0, 0));
+            quiet.addView(TrequoUi.text(c, c.getString(R.string.quiet_on_note), 15, TrequoTheme.TEXT_MUTED, false), match(c, 0, 2, 0, 0));
         }
         body.addView(quiet, match(c, 0, 0, 0, 3));
 
@@ -769,7 +785,7 @@ final class SettingsScreen {
         if (soundOn) {
             sound.addView(TrequoUi.text(c, c.getString(quietOn
                     ? R.string.sound_quiet_note : R.string.sound_on_note),
-                    13, TrequoTheme.TEXT_MUTED, false), match(c, 0, 2, 0, 0));
+                    15, TrequoTheme.TEXT_MUTED, false), match(c, 0, 2, 0, 0));
         }
         body.addView(sound, match(c, 0, 0, 0, 3));
     }
@@ -797,14 +813,14 @@ final class SettingsScreen {
         body.addView(TrequoUi.text(c, t(german, "Coach K is an AI estimate drawn from the evidence you enter. Check it against "
                 + "your own judgement and your club's policy before acting on it.",
                 "Coach K ist eine KI-Schätzung aus den Belegen, die du eingibst. Prüfe sie gegen "
-                + "dein eigenes Urteil und die Regeln deines Vereins, bevor du danach handelst."), 13, TrequoTheme.TEXT_MUTED, false),
+                + "dein eigenes Urteil und die Regeln deines Vereins, bevor du danach handelst."), 15, TrequoTheme.TEXT_MUTED, false),
                 match(c, 0, 0, 0, 3));
         body.addView(TrequoUi.text(c, t(german, "Match events, plans, reflections and lesson progress stay on this device "
                 + "unless you export a backup yourself. Only a Coach K question, with the short context shown beside it, "
                 + "leaves the device.",
                 "Spielereignisse, Pläne, Reflexionen und Lernfortschritt bleiben auf diesem Gerät, "
                 + "außer du exportierst selbst eine Sicherung. Nur eine Coach-K-Frage mit dem kurzen "
-                + "Kontext daneben verlässt das Gerät."), 13, TrequoTheme.TEXT_MUTED, false),
+                + "Kontext daneben verlässt das Gerät."), 15, TrequoTheme.TEXT_MUTED, false),
                 match(c, 0, 0, 0, 0));
     }
 
@@ -818,7 +834,7 @@ final class SettingsScreen {
                         "Coach K ist mit dem auf diesem Gerät gespeicherten Tutor-Endpunkt verbunden.")
                 : t(german, "Coach K is not connected. Without an endpoint there is no reply: nothing is faked.",
                         "Coach K ist nicht verbunden. Ohne Endpunkt gibt es keine Antwort: nichts wird vorgetäuscht."),
-                13, TrequoTheme.TEXT, false), match(c, 0, 1, 0, 3));
+                15, TrequoTheme.TEXT, false), match(c, 0, 1, 0, 3));
         if (main != null) {
             status.addView(settingsAction(c, connected ? t(german, "Open Coach K", "Coach K öffnen") : t(german, "Connect Coach K", "Coach K verbinden"),
                     () -> main.showPage("coach")), match(c, 0, 0, 0, 0));
@@ -839,7 +855,7 @@ final class SettingsScreen {
         body.addView(TrequoUi.text(c, t(german, "Coach K is an AI estimate drawn from the evidence you enter. Check it against "
                 + "your own judgement and your club's policy before acting on it.",
                 "Coach K ist eine KI-Schätzung aus den Belegen, die du eingibst. Prüfe sie gegen "
-                + "dein eigenes Urteil und die Regeln deines Vereins, bevor du danach handelst."), 13, TrequoTheme.TEXT_MUTED, false),
+                + "dein eigenes Urteil und die Regeln deines Vereins, bevor du danach handelst."), 15, TrequoTheme.TEXT_MUTED, false),
                 match(c, 0, 0, 0, 0));
     }
 
@@ -853,13 +869,13 @@ final class SettingsScreen {
             version = "";
         }
         card.addView(TrequoUi.text(c, version.isEmpty() ? t(german, "Version not available", "Version nicht verfügbar") : t(german, "Version ", "Version ") + version,
-                13, TrequoTheme.TEXT, false), match(c, 0, 1, 0, 2));
+                15, TrequoTheme.TEXT, false), match(c, 0, 1, 0, 2));
         card.addView(TrequoUi.text(c, t(german, "Type: Bodoni Moda, Hanken Grotesk, IBM Plex Mono, Source Serif 4 and Noto Serif "
                 + "Display, all under the SIL Open Font License 1.1. Licence texts ship in the app's fonts folder.",
                 "Schriften: Bodoni Moda, Hanken Grotesk, IBM Plex Mono, Source Serif 4 und Noto Serif "
                 + "Display, alle unter der SIL Open Font License 1.1. Lizenztexte liegen im Schriften-Ordner der App."),
-                13, TrequoTheme.TEXT_MUTED, false), match(c, 0, 0, 0, 2));
-        card.addView(TrequoUi.text(c, t(german, "Photo credits: tap the i on any photograph.", "Fotonachweise: tippe auf das i an einem Foto."), 13, TrequoTheme.TEXT_MUTED, false),
+                15, TrequoTheme.TEXT_MUTED, false), match(c, 0, 0, 0, 2));
+        card.addView(TrequoUi.text(c, t(german, "Photo credits: tap the i on any photograph.", "Fotonachweise: tippe auf das i an einem Foto."), 15, TrequoTheme.TEXT_MUTED, false),
                 match(c, 0, 0, 0, 0));
         body.addView(card, match(c, 0, 0, 0, 3));
     }
@@ -901,10 +917,13 @@ final class SettingsScreen {
         // name (non-colour cue), never a filled card (section G).
         cell.setBackground(null);
         View dot = new View(c);
-        dot.setBackground(TrequoUi.fill(c, p.accent, 0, 0, 0)); // square exhibit tile
-        int size = Math.round(28 * c.getResources().getDisplayMetrics().density);
+        // Square framed tile (settings22): the accent options
+        // read as small framed colour studies on the wall, not
+        // loose dots; hairline frame, radius 0, no pill.
+        dot.setBackground(TrequoUi.fill(c, p.accent, 0, TrequoTheme.BORDER, 1));
+        int size = Math.round(40 * c.getResources().getDisplayMetrics().density);
         cell.addView(dot, new LinearLayout.LayoutParams(size, size));
-        TextView name = TrequoUi.text(c, p.name, 12, selected ? TrequoTheme.TEXT : TrequoTheme.TEXT_SECONDARY, selected);
+        TextView name = TrequoUi.text(c, p.name, 13, selected ? TrequoTheme.TEXT : TrequoTheme.TEXT_SECONDARY, selected);
         if (selected) {
             name.setPaintFlags(name.getPaintFlags() | android.graphics.Paint.UNDERLINE_TEXT_FLAG);
             name.setTextColor(PremiumUi.MARK_GOLD); // this page's one gold
@@ -912,7 +931,7 @@ final class SettingsScreen {
         name.setGravity(Gravity.CENTER);
         name.setPadding(0, TrequoTheme.space(c, 1), 0, 0);
         cell.addView(name);
-        cell.setMinimumHeight(Math.round(72 * c.getResources().getDisplayMetrics().density));
+        cell.setMinimumHeight(Math.round(84 * c.getResources().getDisplayMetrics().density));
         cell.setClickable(true);
         TrequoA11y.buttonRole(cell);
         cell.setFocusable(true);
@@ -966,10 +985,17 @@ final class SettingsScreen {
         return layers;
     };
 
-    /** Plaque action: hairline above, sentence-case label, 64dp target. */
+    /** Plaque action: hairline above, sentence-case label fitted
+     *  whole at 320-DE/XL (settings22), 64dp target. */
     private static TextView settingsAction(Context c, String label, Runnable run) {
-        TextView t = TrequoUi.text(c, label, 16, TrequoTheme.TEXT, true);
+        int actionSp = SettingsExhibit.actionSp(label,
+                c.getResources().getConfiguration().screenWidthDp,
+                c.getResources().getConfiguration().fontScale);
+        TextView t = TrequoUi.text(c, label, actionSp, TrequoTheme.TEXT, true);
         t.setTypeface(TrequoType.sansSemibold(c));
+        t.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+        t.setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_SIMPLE);
+        t.setLineSpacing(0, 1.15f);
         float den = c.getResources().getDisplayMetrics().density;
         t.setMinHeight(Math.round(SettingsExhibit.ACTION_DP * den));
         t.setGravity(Gravity.CENTER_VERTICAL);

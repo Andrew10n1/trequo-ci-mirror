@@ -504,6 +504,45 @@ public class CoachKExhibitRedesignTest {
     }
 
     @Test
+    public void decisionIsTheExhibitCoachk20() {
+        // Hero chrome is a caption; counter is a numeral.
+        assertEquals("1 / 5", MockCoach.heroCounter(0, 5));
+        assertEquals("0 / 0", MockCoach.heroCounter(0, 0));
+        assertTrue(CoachKScreen.wordCount(
+                MockCoach.heroChrome(false)) <= 6);
+        assertTrue(CoachKScreen.wordCount(
+                MockCoach.heroChrome(true)) <= 6);
+        // Every programme <=8 words EN+DE, keywords kept.
+        for (int n = 1; n <= 5; n++)
+            for (boolean german : new boolean[]{false, true})
+                assertTrue("programme " + n + german,
+                        CoachKScreen.wordCount(
+                                CoachKScreen.programmeLine(german, n)) <= 8);
+        assertTrue(CoachKScreen.programmeLine(false, 1)
+                .contains("the thread"));
+        assertTrue(CoachKScreen.programmeLine(true, 3)
+                .contains("Belegtafel"));
+        assertTrue(CoachKScreen.programmeLine(true, 5)
+                .contains("Sitzungsbauer"));
+        // Viva entrance honest, short, no EN leak in DE;
+        // offline still says nothing is a Coach K reply.
+        assertTrue(CoachKScreen.wordCount(
+                CoachKVivaScreen.vivaEntranceLine(false)) <= 12);
+        assertTrue(CoachKScreen.wordCount(
+                CoachKVivaScreen.vivaEntranceLine(true)) <= 12);
+        assertTrue(CoachKVivaScreen.vivaEntranceLine(true)
+                .contains("keine Lizenzpr\u00fcfung"));
+        assertFalse(CoachKVivaScreen.vivaEntranceLine(true)
+                .contains("Preparation"));
+        assertTrue(CoachKScreen.tutorStateLabel(true, false)
+                .contains("nichts wird gesendet"));
+        // Entrance wall still <=25 words whole.
+        for (boolean german : new boolean[]{false, true})
+            for (boolean ready : new boolean[]{false, true})
+                assertTrue(CoachKScreen.entranceWords(german, ready) <= 25);
+    }
+
+    @Test
     public void plaqueIndexIsNumberedAndGerman() {
         assertEquals("01  Work through this moment", MockCoach.sectionTitle(1, false));
         assertEquals("01  Diesen Moment durcharbeiten", MockCoach.sectionTitle(1, true));

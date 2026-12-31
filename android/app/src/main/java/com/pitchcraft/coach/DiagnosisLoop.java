@@ -28,7 +28,7 @@ import java.util.Map;
  *       lesson-to-theme mapping and the same miss-rate/minimum-n gate as the quiz surface, plus
  *       recency: entries whose {@code at} timestamp is older than 90 days no longer signal
  *       (entries without a timestamp cannot be aged and are kept).</li>
- *   <li>GameLab exposed principles: read from {@code gamelab.results.v1} (see
+ *   <li>GameLab exposed principles: read from {@code gamelab.evidence.v1} (see
  *       {@link #GAMELAB_RESULTS_KEY} for the contract). When the store is absent or empty this
  *       surface contributes nothing; it is never faked from the in-memory model.</li>
  *   <li>Match Review self-marks ({@code matchreview.v1}): a saved review names a problem, and the
@@ -44,7 +44,7 @@ import java.util.Map;
  */
 final class DiagnosisLoop {
     /** GameLab result store — the read contract for the GameLab-persistence lane (audit P1 #8). */
-    static final String GAMELAB_RESULTS_KEY = "gamelab.results.v1";
+    static final String GAMELAB_RESULTS_KEY = "gamelab.evidence.v1";
     /** Retrieval log key (LearnRetrieval.LOG_KEY); the log exists, this aggregation is new. */
     static final String RETRIEVAL_LOG_KEY = "retrieval.log.v1";
     /** Match Review store key (MatchReviewEngine.KEY). */
@@ -354,7 +354,7 @@ final class DiagnosisLoop {
     }
 
     /**
-     * GameLab surface: reads {@code gamelab.results.v1} —
+     * GameLab surface: reads {@code gamelab.evidence.v1} —
      * {"results": [{"scenarioId", "status": "exposed"|"partial"|"covered", "at"}]} (a bare
      * array is accepted too). "exposed" is the weak signal; "partial"/"covered" are not weakness.
      * When the store is absent or empty there is no GameLab evidence at all — never inferred

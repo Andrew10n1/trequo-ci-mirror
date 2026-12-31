@@ -424,8 +424,32 @@ public class TrequoVideoInstrumentation extends Instrumentation {
                 "transition_animation_scale", "animator_duration_scale"}) {
             android.os.ParcelFileDescriptor fd = getUiAutomation()
                     .executeShellCommand("settings put global " + k + " " + v);
-            if (fd != null) fd.close();
+            // Drain to EOF before closing: closing the read end at
+            // once can kill the settings process before the write
+            // lands, leaving scale 0 and every sequence a jump cut
+            // (mirror 52890718259 exhibit-reveal midLast=0.0).
+            if (fd != null) {
+                try (java.io.InputStream in =
+                        new android.os.ParcelFileDescriptor.AutoCloseInputStream(fd)) {
+                    byte[] buf = new byte[256];
+                    while (in.read(buf) >= 0) { }
+                } catch (Throwable ignored) { }
+            }
         }
+        // Verify, do not assume: poll the animator scale the app
+        // gates on until it reads back as set (5s), log the value.
+        float want = Float.parseFloat(v);
+        long end = SystemClock.uptimeMillis() + 5000;
+        float got = -1f;
+        while (SystemClock.uptimeMillis() < end) {
+            got = android.provider.Settings.Global.getFloat(
+                    target.getContentResolver(),
+                    android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f);
+            if (got == want) break;
+            SystemClock.sleep(200);
+        }
+        logFlip("AUDIT-MOTION animScale want=" + want + " got=" + got);
+        if (got != want) infra("animator scale not applied want=" + want + " got=" + got);
         SystemClock.sleep(300);
     }
 
@@ -462,9 +486,12 @@ public class TrequoVideoInstrumentation extends Instrumentation {
         return (double) sum / a.length;
     }
 
-    /** Capture 5 frames at 0/120/300/700/1200ms after trigger. */
+    /** Capture 5 frames at 0/80/160/400/1200ms after trigger. Mid
+     *  is 160ms: page settle is 880ms on a front-loaded emphasized
+     *  curve, so a 300ms mid is already near rest and mid->last
+     *  diff collapses under the floor even when motion ran. */
     private int[][] captureSeq(String seq, Runnable trigger) {
-        int[] at = {0, 120, 300, 700, 1200};
+        int[] at = {0, 80, 160, 400, 1200};
         int[][] frames = new int[at.length][];
         trigger.run();
         long start = SystemClock.uptimeMillis();
@@ -569,11 +596,10 @@ public class TrequoVideoInstrumentation extends Instrumentation {
             if (v[0] == null) throw new AssertionError();
         }, 5000);
         if (found) { runOnMainSync(() -> v[0].performClick()); return; }
-        try {
-            clickRunStress(a);
-        } catch (AssertionError e) {
-            clickButtonText(a, GameLabScreenCopy.copy(true, GameLabScreenCopy.C_RUN_ONE));
-        }
+        // Chain runs in EN (AppLanguage.EN above); the old fallback
+        // recursed into clickRunStress (unbounded) and then looked
+        // for the DE copy, so it could never click.
+        clickButtonText(a, GameLabScreenCopy.copy(false, GameLabScreenCopy.C_RUN_ONE));
     }
     private String loopSteps(Activity a) {
         final String[] s = {""};
@@ -669,8 +695,14 @@ public class TrequoVideoInstrumentation extends Instrumentation {
             out.add(n);
         } else if (n.isImportantForAccessibility() && n.isVisibleToUser()
                 && (n.isClickable() || n.isFocusable())
-                && label.length() == 0) {
-            out.add(n); // unlabelled actionable: focusWalk fails naming it
+                && label.length() == 0
+                && !(n.isScrollable() && !n.isClickable())) {
+            // Unlabelled actionable: focusWalk fails naming it. A
+            // pure scroll container (not clickable, no label) is not
+            // a TalkBack stop -- its labelled children are, and it
+            // only lends them scroll actions; the shell pageScroll
+            // also drops input focus in MainActivity (redfix75).
+            out.add(n);
         }
         for (int i = 0; i < n.getChildCount(); i++) {
             collectFocusable(n.getChild(i), out);
@@ -1090,7 +1122,8 @@ public class TrequoVideoInstrumentation extends Instrumentation {
             PitchCraftStore store = new PitchCraftStore(target);
             String[] chainKeys = {"notebook.entries", "notebook.note", "notebook.tags",
                     GameModelStore.KEY, GameModelStore.LEGACY_GAMELAB,
-                    GameLabResults.KEY, GameLabLoop.REVISION_KEY,
+                    GameLabResults.KEY, GameLabEngine.RESULTS_KEY,
+                    GameLabLoop.REVISION_KEY,
                     "gamelab.sparring.v1", "coach.endpoint"};
             java.util.Map<String, String> snapshot = new java.util.HashMap<>();
             for (String k : chainKeys)
@@ -1409,18 +1442,38 @@ public class TrequoVideoInstrumentation extends Instrumentation {
                         .setNegativeButton("Close", null)
                         .show();
             });
-            SystemClock.sleep(700);
-            android.view.accessibility.AccessibilityNodeInfo root =
-                    getUiAutomation().getRootInActiveWindow();
-            if (root == null) infra("no accessibility root in dialog");
+            // Poll the active-window root until the dialog actions
+            // appear (5s): a single 700ms read can still see the
+            // route window. Button text may read back all-caps
+            // (textAllCaps), so match case-insensitively -- mirror
+            // 52890718259 keep=false close=false with the dialog up.
             java.util.List<android.view.accessibility.AccessibilityNodeInfo> nodes =
                     new java.util.ArrayList<>();
-            collectFocusable(root, nodes);
             boolean sawKeep = false, sawClose = false;
+            StringBuilder dump = new StringBuilder();
+            long dlgEnd = SystemClock.uptimeMillis() + 5000;
+            while (true) {
+                android.view.accessibility.AccessibilityNodeInfo root =
+                        getUiAutomation().getRootInActiveWindow();
+                if (root == null) infra("no accessibility root in dialog");
+                nodes.clear();
+                collectFocusable(root, nodes);
+                sawKeep = false; sawClose = false; dump.setLength(0);
+                for (android.view.accessibility.AccessibilityNodeInfo n : nodes) {
+                    String label = nodeLabel(n);
+                    if ("Keep".equalsIgnoreCase(label)) sawKeep = true;
+                    if ("Close".equalsIgnoreCase(label)) sawClose = true;
+                    if (dump.length() < 400) {
+                        if (dump.length() > 0) dump.append(" | ");
+                        dump.append(label);
+                    }
+                }
+                if ((sawKeep && sawClose)
+                        || SystemClock.uptimeMillis() >= dlgEnd) break;
+                SystemClock.sleep(300);
+            }
             for (android.view.accessibility.AccessibilityNodeInfo n : nodes) {
                 String label = nodeLabel(n);
-                if ("Keep".equals(label)) sawKeep = true;
-                if ("Close".equals(label)) sawClose = true;
                 // Trap: no focusable node may belong to the route
                 // behind the dialog while it is modal.
                 if (label.toLowerCase(java.util.Locale.ROOT)
@@ -1430,7 +1483,7 @@ public class TrequoVideoInstrumentation extends Instrumentation {
             }
             if (!sawKeep || !sawClose) {
                 fail("dialog actions not focusable keep=" + sawKeep
-                        + " close=" + sawClose);
+                        + " close=" + sawClose + " labels=[" + dump + "]");
             }
             logFlip("AUDIT-TALKBACK-DIALOG focusable=" + nodes.size()
                     + " keep=" + sawKeep + " close=" + sawClose);

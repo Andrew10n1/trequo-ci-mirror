@@ -1,0 +1,9 @@
+# Trequo signer cert SHA-256 pin (APK identity gate).
+# Integrator: record the fingerprint from the first verified
+# install APK here, exactly as printed by:
+#   apksigner verify --print-certs app.apk
+#   (Signer #1 certificate SHA-256 digest)
+# Until a 64-hex fingerprint is recorded below, the gate fails
+# closed by design. Never invent or copy a fingerprint from
+# another app/key. One line, 64 hex chars:
+# PIN_NOT_RECORDED

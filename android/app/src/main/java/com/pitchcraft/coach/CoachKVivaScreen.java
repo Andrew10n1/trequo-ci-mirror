@@ -120,6 +120,14 @@ final class CoachKVivaScreen {
     }
 
     /** Coachk7 pure pin: viva unavailable-state copy EN/DE. */
+    /** Coachk20: entrance honest line <=12 words; the
+     *  full disclosure hangs in the evidence room, never
+     *  deleted. Pure pin. */
+    static String vivaEntranceLine(boolean german) {
+        return german
+                ? "Vorbereitung, keine Lizenzpr\u00fcfung. KI-Fragen gekennzeichnet."
+                : "Preparation, not a licence. AI questions labelled.";
+    }
     static String noQuestionText(boolean german) {
         return german ? "Coach K lieferte keine Frage. "
                 : "Coach K returned no question. ";
@@ -230,7 +238,8 @@ final class CoachKVivaScreen {
         hero.addView(headline);
         // Coachk8: honesty was a loose caption under the headline;
         // it is a labelled passage in the room grammar now.
-        passage(a, hero, tr(a, "What this is", "Was das ist"), honesty(a), false);
+        passage(a, hero, tr(a, "What this is", "Was das ist"),
+                vivaEntranceLine(AppLanguage.german(a)), false);
         String followUp = CoachKViva.openFollowUp(kv);
         if (!followUp.isEmpty()) {
             passage(a, hero, tr(a, "Tested next time", "Beim nächsten Mal geprüft"),
@@ -571,6 +580,7 @@ final class CoachKVivaScreen {
                     TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_SECONDARY, false));
             room.addView(entry);
         }
+        passage(a, room, tr(a, "What this is", "Was das ist"), honesty(a), false);
         passage(a, room, tr(a, "Reading the record", "Die Akte lesen"), tr(a,
                 "Sample sizes are shown because one viva is practice, not a level. "
                 + "Scaffolding fades per decision type on this evidence; a new type starts guided.",

@@ -241,6 +241,13 @@ final class CoachKScreen {
         // hang as labelled plaques with no gold, and every
         // wall plus the reply/error plaques settle in with
         // one reveal pose that always rests at alpha 1.
+        // Coachk20 whole-family (decision is the exhibit):
+        // hero chrome cut to a caption (numeral counter,
+        // blank reserved verdict), programmes <=8 words,
+        // foot rows one word, gold once per room (thread
+        // file row demoted -- challenge row is room 01's
+        // gold), viva entrance short honest plaque with
+        // full disclosure kept in its evidence room.
         paintEntrance(german);
         // Coachk10 whole-family (gallery plan, one wall per
         // room): the open gallery was a long undifferentiated
@@ -598,7 +605,8 @@ final class CoachKScreen {
             final int next = number + 1;
             String nextTitle = MockCoach.sectionTitle(next, german);
             Button nextRow = plaqueButton(button(a,
-                    nextTitle + " \u2192", false, () -> {
+                    "0" + next + " \u00b7 " + indexLabel(german, next)
+                            + " \u2192", false, () -> {
                         View target = roomWalls[next] != null
                                 ? roomWalls[next] : galleryIndex;
                         scrollToSection(target);
@@ -633,34 +641,24 @@ final class CoachKScreen {
      *  drops the repeated prefix -- the programme is wall
      *  text, not a labelled field). Pure pin. */
     static String programmeLine(boolean german, int number) {
+        // Coachk20: one short wall line per room (<=8
+        // words EN+DE), whole words only at 320-DE.
         switch (number) {
             case 1: return german
-                    ? "Der Moment, der gef\u00fchrte "
-                            + "Gang, deine Herausforderung, der Faden."
-                    : "The moment, the guided walk, "
-                            + "your challenge, the thread.";
+                    ? "Moment, gef\u00fchrter Gang, Herausforderung, Faden."
+                    : "Moment, guided walk, challenge, the thread.";
             case 2: return german
-                    ? "Eine Entscheidung, laut "
-                            + "verteidigt, Zug um Zug."
-                    : "One decision, defended out "
-                            + "loud, turn by turn.";
+                    ? "Eine Entscheidung, laut verteidigt, Zug um Zug."
+                    : "One decision, defended aloud, turn by turn.";
             case 3: return german
-                    ? "Was gemerkt ist und was die "
-                            + "Belegtafel wei\u00df."
-                    : "What is remembered, and what "
-                            + "the evidence board knows.";
+                    ? "Gemerkte Worte und die Belegtafel."
+                    : "Remembered words and the evidence board.";
             case 4: return german
-                    ? "Dein Endpunkt, dein Token "
-                            + "und was geteilt wird."
-                    : "Your endpoint, your token, "
-                            + "and what is shared.";
+                    ? "Dein Endpunkt, Token und geteilte Worte."
+                    : "Your endpoint, token, and shared words.";
             default: return german
-                    ? "Die Herausforderung von "
-                            + "heute und der Sitzungsbauer, eine "
-                            + "Entscheidung zum Festlegen."
-                    : "Today's challenge and the "
-                            + "session builder, one decision to "
-                            + "commit to.";
+                    ? "Heutige Herausforderung und der Sitzungsbauer."
+                    : "Today's challenge and the session builder.";
         }
     }
 
@@ -1907,8 +1905,10 @@ final class CoachKScreen {
         // Coachk14: gold once per room -- room 01's gold row
         // is Challenge me above; filing stays a full plaque
         // row, quiet, same handler and words.
+        // Coachk20: quiet row -- room 01's one gold is
+        // the challenge commit, never two golds one wall.
         Button fileRow = plaqueButton(button(a, tr("File revision as evidence",
-                "Revision als Beleg ablegen"), true, () -> {
+                "Revision als Beleg ablegen"), false, () -> {
             thread.revision = revision.getText().toString().trim();
             if (thread.revision.isEmpty()) {
                 PremiumUi.toast(a, tr("Write a revision first.", "Schreibe zuerst eine Revision."));

@@ -249,7 +249,7 @@ public class DiagnosisLoopTest {
 
     @Test public void gameLabSurfaceReadsThePersistenceContract() throws Exception {
         MapKv kv = new MapKv();
-        kv.put("gamelab.results.v1", new JSONObject().put("results", new JSONArray()
+        kv.put("gamelab.evidence.v1", new JSONObject().put("results", new JSONArray()
                 .put(new JSONObject().put("scenarioId", "hp-buildup").put("status", "exposed").put("at", T))
                 .put(new JSONObject().put("scenarioId", "hp-buildup").put("status", "exposed").put("at", T + 1))
                 .put(new JSONObject().put("scenarioId", "hp-buildup").put("status", "partial").put("at", T + 2))
@@ -379,7 +379,7 @@ public class DiagnosisLoopTest {
         MapKv kv = new MapKv();
         kv.put("decision.v1", "not json at all");
         kv.put("retrieval.log.v1", "{broken");
-        kv.put("gamelab.results.v1", "[]");
+        kv.put("gamelab.evidence.v1", "[]");
         kv.put("matchreview.v1", "[]");
         List<DiagnosisLoop.ThemeVerdict> vs = DiagnosisLoop.themeVerdicts(
                 scenarios(scenario("s1", "Pressing")), tracks("Pressing", new String[]{"l1"}), null, kv);

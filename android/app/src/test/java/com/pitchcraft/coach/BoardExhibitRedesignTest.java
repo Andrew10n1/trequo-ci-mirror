@@ -917,6 +917,74 @@ public class BoardExhibitRedesignTest {
                 !board.isPlaybackPoseShown());
     }
 
+    @Test public void poseMorphNoTeleportOnReplace() {
+        // Board20: formation/undo/redo/library/import
+        // teleported every marker; entry reveal could
+        // burn before attach (train74 exhibit-reveal
+        // jump cut). Now the pose travels and the room
+        // reveal starts on the first attached frame.
+        MainActivity a = HubSmokeSupport.boot();
+        android.provider.Settings.Global.putFloat(
+                a.getContentResolver(),
+                android.provider.Settings.Global
+                        .ANIMATOR_DURATION_SCALE, 1f);
+        android.provider.Settings.Global.putFloat(
+                a.getContentResolver(),
+                android.provider.Settings.Global
+                        .TRANSITION_ANIMATION_SCALE, 1f);
+        a.showPage("board");
+        PitchBoardView board = null;
+        View stage = null;
+        View plaqueTitle = null;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            if (v instanceof PitchBoardView) {
+                board = (PitchBoardView) v;
+            }
+            if ("board-exhibit-stage".equals(v.getTag())) {
+                stage = v;
+            }
+            if ("board-plaque-title-room".equals(v.getTag())) {
+                plaqueTitle = v;
+            }
+        }
+        HubSmokeSupport.nonNull("board", board);
+        HubSmokeSupport.nonNull("exhibit stage", stage);
+        HubSmokeSupport.nonNull("plaque title room",
+                plaqueTitle);
+        // Reveal has not settled before attach/first
+        // frame: the room is still travelling or lit
+        // only part-way, never a settled jump cut.
+        assertTrue("reveal in progress at entry",
+                stage.getAlpha() < 1f
+                        || plaqueTitle.getAlpha() < 1f);
+        // Formation replace travels, destination stored
+        // at once, editing intent lands it.
+        board.applyTemplate(BoardFormations
+                .templatePhases("4-4-2", true, "4-4-2"), true);
+        assertTrue("formation morphs", board.isMorphing());
+        assertEquals("destination phase stored", 0,
+                board.activePhase());
+        assertTrue("pose shown while travelling",
+                board.isPlaybackPoseShown());
+        board.finishPoseMorph();
+        assertTrue("morph landed", !board.isMorphing());
+        assertTrue("editing unlocked after morph",
+                !board.isPlaybackPoseShown());
+        // Undo and redo travel too, never teleport.
+        assertTrue("undo available", board.canUndo());
+        assertTrue(board.undo());
+        assertTrue("undo morphs", board.isMorphing());
+        board.finishPoseMorph();
+        assertTrue(board.redo());
+        assertTrue("redo morphs", board.isMorphing());
+        board.finishPoseMorph();
+        // Re-applying the same pose does not fake motion.
+        board.applyTemplate(BoardFormations
+                .templatePhases("4-4-2", true, "4-4-2"), true);
+        assertTrue("identical pose holds still",
+                !board.isMorphing());
+    }
+
     private static void collect(View v, java.util.List<View> out) {
         out.add(v);
         if (v instanceof android.view.ViewGroup) {

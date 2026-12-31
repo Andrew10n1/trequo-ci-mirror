@@ -96,6 +96,52 @@ final class StudyReaderStage {
         return wordCount(value) <= HEADLINE_BUDGET_WORDS;
     }
 
+    /** Longest single word; German compounds must wrap whole, never mid-word. */
+    static int longestWord(String value) {
+        int longest = 0;
+        if (value != null) {
+            for (String word : value.trim().split("\\s+")) {
+                longest = Math.max(longest, word.length());
+            }
+        }
+        return longest;
+    }
+
+    /** Cap headline size so a long German compound fits one whole-word line. */
+    static float headlineSpFor(String value, float sp) {
+        int longest = longestWord(value);
+        if (longest > 18) return Math.min(sp, 30f);
+        if (longest > 14) return Math.min(sp, 34f);
+        return sp;
+    }
+
+    /** Visible words capped; the full text stays in the content description. */
+    static String visibleWords(String value, int maxWords) {
+        String text = value == null ? "" : value.trim().replaceAll("\\s+", " ");
+        if (wordCount(text) <= maxWords) return text;
+        String[] words = text.split(" ");
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < maxWords; i++) {
+            if (i > 0) out.append(' ');
+            out.append(words[i]);
+        }
+        return out.append("\u2026").toString();
+    }
+
+    /** Scene position in full words, EN+DE, state named not colour-only. */
+    static String sceneWords(boolean german, int number, int total, boolean current) {
+        String base = german ? "Szene " + number + " von " + total
+                : "Scene " + number + " of " + total;
+        return current ? base + (german ? ", aktuelle Szene" : ", current scene") : base;
+    }
+
+    /** Whole-word wrapping only: no hyphenation, balanced lines (DE breaks 0). */
+    private static void wholeWords(TextView view) {
+        view.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+        view.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_BALANCED);
+        view.setIncludeFontPadding(true);
+    }
+
     // ------------------------------------------------------------------ Study cover rail
 
     /**
@@ -105,21 +151,24 @@ final class StudyReaderStage {
     static View issueRail(Context context, int tracks, int lessons, int mastered) {
         FrameLayout stage = new FrameLayout(context);
         stage.setTag("r2.study.issue-rail");
-        stage.setContentDescription(tracks + " tracks, " + lessons + " lessons, "
-                + mastered + " mastered");
+        boolean de = AppLanguage.german(context);
+        stage.setBackground(fill(TrequoTheme.SURFACE_DEEP, 0, TrequoTheme.BORDER, 1));
+        stage.setContentDescription(de
+                ? tracks + " Wege, " + lessons + " Lektionen, " + mastered + " gemeistert"
+                : tracks + " tracks, " + lessons + " lessons, " + mastered + " mastered");
         stage.addView(new PitchBackdrop(context), new FrameLayout.LayoutParams(-1, -1));
 
         LinearLayout content = column(context);
         content.setPadding(PremiumUi.dp(context, PremiumUi.PAGE_PAD_DP), PremiumUi.dp(context, TrequoTokens.CARD_PAD_DP), PremiumUi.dp(context, PremiumUi.PAGE_PAD_DP), PremiumUi.dp(context, TrequoTokens.CARD_PAD_DP));
-        TextView kicker = label(context, "THE ACADEMY  ·  ISSUE INDEX", TrequoTheme.accent());
+        TextView kicker = label(context, de ? "Akademie \u00b7 Index" : "Academy \u00b7 Index", TrequoTheme.TEXT_MUTED);
         content.addView(kicker);
 
         content.addView(PremiumUi.statRow(context, new String[][]{
-                {String.format(Locale.ROOT, "%02d", tracks), "TRACKS"},
-                {String.valueOf(lessons), "LESSONS"},
-                {String.valueOf(mastered), "MASTERED"}}));
+                {String.format(Locale.ROOT, "%02d", tracks), de ? "Wege" : "Tracks"},
+                {String.valueOf(lessons), de ? "Lektionen" : "Lessons"},
+                {String.valueOf(mastered), de ? "Gemeistert" : "Mastered"}}));
         content.addView(PremiumUi.momentumBar(context,
-                lessons <= 0 ? 0f : mastered / (float) lessons, "MASTERY"));
+                lessons <= 0 ? 0f : mastered / (float) lessons, de ? "Fortschritt" : "Mastery"));
         stage.addView(content, new FrameLayout.LayoutParams(-1, -2));
         entrance(stage, 0);
         return stage;
@@ -134,12 +183,12 @@ final class StudyReaderStage {
         int filled = Math.round(safeSegments * Math.min(1f, Math.max(0f, done / (float) safeTotal)));
         for (int i = 0; i < safeSegments; i++) {
             View segment = new View(context);
-            segment.setBackgroundColor(i < filled ? TrequoTheme.accent() : PremiumUi.RAISED_LIGHT);
+            segment.setBackgroundColor(i < filled ? PremiumUi.PAPER_CREAM : PremiumUi.RAISED_LIGHT);
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, PremiumUi.dp(context, i == filled - 1 ? 7 : 4), 1f);
             if (i > 0) p.leftMargin = PremiumUi.dp(context, 3);
             rail.addView(segment, p);
         }
-        rail.setContentDescription(done + " of " + total);
+        rail.setContentDescription(AppLanguage.german(context) ? done + " von " + total : done + " of " + total);
         return rail;
     }
 
@@ -162,26 +211,27 @@ final class StudyReaderStage {
         ghost.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         FrameLayout.LayoutParams ghostParams = new FrameLayout.LayoutParams(-2, -2,
                 Gravity.TOP | Gravity.END);
-        ghostParams.topMargin = -PremiumUi.dp(context, TrequoTokens.CARD_PAD_DP);
-        ghostParams.rightMargin = -PremiumUi.dp(context, 8);
+        ghostParams.topMargin = PremiumUi.dp(context, 4);
+        ghostParams.rightMargin = PremiumUi.dp(context, 12);
         stage.addView(ghost, ghostParams);
 
         LinearLayout copy = column(context);
         copy.setPadding(0, PremiumUi.dp(context, TrequoTokens.CARD_PAD_DP), PremiumUi.dp(context, 54), PremiumUi.dp(context, 8));
         if (kicker != null && !kicker.trim().isEmpty()) {
-            copy.addView(label(context, kicker, TrequoTheme.accent()));
+            copy.addView(label(context, kicker, TrequoTheme.TEXT_MUTED));
         }
-        TextView title = text(context, headline == null ? "" : headline.trim(), PremiumUi.DISPLAY_SP,
-                TrequoTheme.TEXT, true);
+        String headlineText = headline == null ? "" : headline.trim();
+        TextView title = text(context, headlineText,
+                headlineSpFor(headlineText, PremiumUi.DISPLAY_SP), TrequoTheme.TEXT, true);
         title.setTypeface(TrequoType.display(context));
         title.setLineSpacing(0, .96f);
-        title.setIncludeFontPadding(false);
+        wholeWords(title);
         LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(-1, -2);
         titleParams.topMargin = PremiumUi.dp(context, TrequoTokens.SPACE_ROW_DP);
         copy.addView(title, titleParams);
 
         View rule = new View(context);
-        rule.setBackgroundColor(TrequoTheme.accent());
+        rule.setBackgroundColor(PremiumUi.PAPER_CREAM);
         LinearLayout.LayoutParams ruleParams = new LinearLayout.LayoutParams(PremiumUi.dp(context, 72), PremiumUi.dp(context, 3));
         ruleParams.topMargin = PremiumUi.dp(context, TrequoTokens.CARD_PAD_DP);
         copy.addView(rule, ruleParams);
@@ -191,7 +241,7 @@ final class StudyReaderStage {
         if (standfirst != null && !standfirst.trim().isEmpty()
                 && !repeatsText(shortCaption(standfirst), headline)
                 && !repeatsText(standfirst, headline)) {
-            TextView stand = EditorialUi.italic(context, shortCaption(standfirst), 18,
+            TextView stand = EditorialUi.italic(context, visibleWords(shortCaption(standfirst), 8), 18,
                     TrequoTheme.TEXT_SECONDARY);
             stand.setLineSpacing(0, 1.18f);
             stand.setMaxLines(3);
@@ -218,7 +268,8 @@ final class StudyReaderStage {
         stage.setTag("r2.scene-stage");
         stage.setBackground(fill(TrequoTheme.SURFACE_DEEP, 0, TrequoTheme.BORDER, 1));
         stage.setClipToPadding(false);
-        stage.setContentDescription("Scene " + number + " of " + total
+        boolean de = AppLanguage.german(context);
+        stage.setContentDescription(sceneWords(de, number, total, false)
                 + (caption == null || caption.trim().isEmpty() ? "" : ": " + caption.trim()));
         stage.addView(new PitchBackdrop(context), new FrameLayout.LayoutParams(-1, -1));
 
@@ -229,26 +280,42 @@ final class StudyReaderStage {
         ghost.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         FrameLayout.LayoutParams ghostParams = new FrameLayout.LayoutParams(-2, -2,
                 Gravity.TOP | Gravity.END);
-        ghostParams.setMargins(0, -PremiumUi.dp(context, 12), PremiumUi.dp(context, 8), 0);
+        ghostParams.setMargins(0, PremiumUi.dp(context, 8), PremiumUi.dp(context, 12), 0);
         stage.addView(ghost, ghostParams);
 
+        // Framed artwork with a mat; no visual still gets a framed caption
+        // plaque, so the hero is never an empty void.
+        FrameLayout frame = new FrameLayout(context);
+        frame.setTag("r2.scene-visual-frame");
+        frame.setBackground(fill(TrequoTheme.SURFACE, 0, PremiumUi.PAPER_CREAM, 1));
+        frame.setPadding(PremiumUi.dp(context, 12), PremiumUi.dp(context, 12),
+                PremiumUi.dp(context, 12), PremiumUi.dp(context, 12));
         if (visual != null) {
-            FrameLayout.LayoutParams visualParams = new FrameLayout.LayoutParams(-1, -1);
-            visualParams.setMargins(PremiumUi.dp(context, 14), PremiumUi.dp(context, 34), PremiumUi.dp(context, 14), PremiumUi.dp(context, 76));
-            stage.addView(visual, visualParams);
+            frame.addView(visual, new FrameLayout.LayoutParams(-1, -1));
+        } else {
+            TextView plaque = text(context, visibleWords(shortCaption(caption), 10),
+                    PremiumUi.BODY_SP + 4, TrequoTheme.TEXT, true);
+            plaque.setTypeface(TrequoType.display(context));
+            plaque.setGravity(Gravity.CENTER);
+            wholeWords(plaque);
+            frame.addView(plaque, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
         }
+        FrameLayout.LayoutParams visualParams = new FrameLayout.LayoutParams(-1, -1);
+        visualParams.setMargins(PremiumUi.dp(context, 14), PremiumUi.dp(context, 34), PremiumUi.dp(context, 14), PremiumUi.dp(context, 76));
+        stage.addView(frame, visualParams);
 
         LinearLayout lowerThird = row(context);
         lowerThird.setGravity(Gravity.CENTER_VERTICAL);
         lowerThird.setPadding(PremiumUi.dp(context, 16), PremiumUi.dp(context, 10), PremiumUi.dp(context, 16), PremiumUi.dp(context, 12));
-        lowerThird.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[]{PremiumUi.DEEP_95, PremiumUi.DEEP_70, PremiumUi.GROUND_FADE}));
+        lowerThird.setTag("r2.scene-caption-plaque");
+        lowerThird.setBackground(fill(TrequoTheme.SURFACE_DEEP, 0, TrequoTheme.BORDER, 1));
         TextView index = text(context, String.format(Locale.ROOT, "%02d/%02d", number, total),
-                13, TrequoTheme.accent(), true);
+                13, PremiumUi.PAPER_CREAM, true);
         index.setFontFeatureSettings("tnum");
         lowerThird.addView(index);
-        TextView cap = text(context, shortCaption(caption), PremiumUi.BODY_SP, TrequoTheme.TEXT, true);
+        TextView cap = text(context, visibleWords(shortCaption(caption), 10), PremiumUi.BODY_SP, TrequoTheme.TEXT, true);
         cap.setTypeface(TrequoType.display(context));
+        wholeWords(cap);
         cap.setMaxLines(2);
         cap.setEllipsize(TextUtils.TruncateAt.END);
         cap.setPadding(PremiumUi.dp(context, 14), 0, 0, 0);
@@ -272,23 +339,24 @@ final class StudyReaderStage {
             final int index = i;
             boolean active = i == current;
             TextView frame = text(context, String.format(Locale.ROOT, "%02d", i + 1),
-                    active ? 24 : 16, active ? TrequoTheme.onAccent() : TrequoTheme.TEXT_MUTED, true);
+                    active ? 24 : 16, active ? TrequoTheme.SURFACE_DEEP : TrequoTheme.TEXT_MUTED, true);
             frame.setGravity(Gravity.CENTER);
-            frame.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
-            frame.setBackground(fill(active ? TrequoTheme.accent() : TrequoTheme.SURFACE,
-                    2, active ? 0 : TrequoTheme.BORDER, active ? 0 : 1));
-            frame.setContentDescription("Scene " + (i + 1) + " of " + total
-                    + (active ? ", current" : ""));
+            frame.setTypeface(TrequoType.display(context));
+            frame.setBackground(fill(active ? PremiumUi.PAPER_CREAM : TrequoTheme.SURFACE,
+                    0, active ? PremiumUi.PAPER_CREAM : TrequoTheme.BORDER, 1));
+            frame.setContentDescription(sceneWords(AppLanguage.german(context), i + 1, total, active));
+            frame.setSelected(active);
             frame.setClickable(onSelect != null);
             frame.setFocusable(onSelect != null);
             TrequoA11y.buttonRole(frame);
             if (onSelect != null) frame.setOnClickListener(v -> onSelect.accept(index));
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
-                    PremiumUi.dp(context, active ? 64 : 48), PremiumUi.dp(context, 52));
+                    PremiumUi.dp(context, 64), PremiumUi.dp(context, 64));
             if (i > 0) p.leftMargin = PremiumUi.dp(context, 8);
             rail.addView(frame, p);
         }
         scroll.addView(rail);
+        entrance(scroll, 0);
         return scroll;
     }
 
@@ -312,27 +380,31 @@ final class StudyReaderStage {
                            boolean expandedInitially) {
         LinearLayout box = column(context);
         box.setTag("r2.detail");
-        box.setPadding(0, PremiumUi.dp(context, 14), 0, PremiumUi.dp(context, 14));
+        box.setBackground(fill(TrequoTheme.SURFACE, 0, TrequoTheme.BORDER, 1));
+        box.setPadding(PremiumUi.dp(context, 16), PremiumUi.dp(context, 8),
+                PremiumUi.dp(context, 16), PremiumUi.dp(context, 14));
 
         LinearLayout head = row(context);
         head.setGravity(Gravity.CENTER_VERTICAL);
-        head.setMinimumHeight(PremiumUi.dp(context, PremiumUi.TOUCH_DP));
+        head.setMinimumHeight(PremiumUi.dp(context, 64));
         LinearLayout copy = column(context);
         if (kicker != null && !kicker.trim().isEmpty()) {
-            copy.addView(label(context, kicker, TrequoTheme.accent()));
+            copy.addView(label(context, kicker, TrequoTheme.TEXT_MUTED));
         }
-        TextView title = text(context, shortCaption(headline), 19, TrequoTheme.TEXT, true);
+        TextView title = text(context, visibleWords(shortCaption(headline), 10),
+                headlineSpFor(headline, 19f), TrequoTheme.TEXT, true);
         title.setTypeface(TrequoType.display(context));
+        wholeWords(title);
         // No line cap: the drawer headline is short by contract, and an ellipsis at large
         // text sizes hides authored text (LargerTextScanTest at 1.3x).
         copy.addView(title);
         head.addView(copy, new LinearLayout.LayoutParams(0, -2, 1f));
 
-        TextView toggle = text(context, expandedInitially ? "−" : "+", 28,
-                TrequoTheme.accent(), false);
+        TextView toggle = text(context, expandedInitially ? "\u2212" : "+", 28,
+                PremiumUi.PAPER_CREAM, false);
         toggle.setGravity(Gravity.CENTER);
         toggle.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        head.addView(toggle, new LinearLayout.LayoutParams(PremiumUi.dp(context, PremiumUi.TOUCH_DP), PremiumUi.dp(context, PremiumUi.TOUCH_DP)));
+        head.addView(toggle, new LinearLayout.LayoutParams(PremiumUi.dp(context, 64), PremiumUi.dp(context, 64)));
         box.addView(head);
 
         View detailBody = bodyView == null ? new View(context) : bodyView;
@@ -372,7 +444,7 @@ final class StudyReaderStage {
         for (int i = 0; i < cues.size(); i++) {
             String cue = cues.get(i) == null ? "" : cues.get(i).trim();
             if (cue.isEmpty()) continue;
-            deck.addView(detail(context, "CUE " + String.format(Locale.ROOT, "%02d", i + 1),
+            deck.addView(detail(context, (AppLanguage.german(context) ? "Hinweis " : "Cue ") + String.format(Locale.ROOT, "%02d", i + 1),
                     cue, cue, i == 0));
         }
         return deck;
@@ -391,15 +463,16 @@ final class StudyReaderStage {
             LinearLayout chapter = column(context);
             chapter.setPadding(PremiumUi.dp(context, 2), PremiumUi.dp(context, 10), PremiumUi.dp(context, 8), PremiumUi.dp(context, 8));
             TextView number = text(context, String.format(Locale.ROOT, "%02d", i + 1),
-                    selected ? 30 : 18, selected ? TrequoTheme.accent() : TrequoTheme.TEXT_MUTED, true);
-            number.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+                    selected ? 30 : 18, selected ? PremiumUi.PAPER_CREAM : TrequoTheme.TEXT_MUTED, true);
+            number.setTypeface(TrequoType.display(context));
             number.setIncludeFontPadding(false);
             chapter.addView(number);
             TextView label = label(context, labels[i],
                     selected ? TrequoTheme.TEXT : TrequoTheme.TEXT_MUTED);
+            wholeWords(label);
             chapter.addView(label);
             View underline = new View(context);
-            underline.setBackgroundColor(selected ? TrequoTheme.accent() : TrequoTheme.BORDER);
+            underline.setBackgroundColor(selected ? PremiumUi.PAPER_CREAM : TrequoTheme.BORDER);
             LinearLayout.LayoutParams underlineParams = new LinearLayout.LayoutParams(-1,
                     PremiumUi.dp(context, selected ? 3 : 1));
             underlineParams.topMargin = PremiumUi.dp(context, 8);
@@ -408,12 +481,14 @@ final class StudyReaderStage {
             TrequoA11y.buttonRole(chapter);
             chapter.setFocusable(true);
             chapter.setMinimumHeight(PremiumUi.dp(context, 64));
-            chapter.setContentDescription(labels[i] + (selected ? ", selected" : ""));
+            chapter.setContentDescription(labels[i] + (selected ? (AppLanguage.german(context) ? ", ausgew\u00e4hlt" : ", selected") : ""));
+            chapter.setSelected(selected);
             chapter.setOnClickListener(v -> onSelect.accept(mode));
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1f);
             if (i > 0) p.leftMargin = PremiumUi.dp(context, 12);
             rail.addView(chapter, p);
         }
+        entrance(rail, 0);
         return rail;
     }
 
@@ -421,14 +496,15 @@ final class StudyReaderStage {
     static View scoreboard(Context context, String label, int value, int total, String state) {
         FrameLayout stage = new FrameLayout(context);
         stage.setTag("r2.scoreboard");
+        stage.setBackground(fill(TrequoTheme.SURFACE_DEEP, 0, TrequoTheme.BORDER, 1));
         stage.addView(new PitchBackdrop(context), new FrameLayout.LayoutParams(-1, -1));
         LinearLayout content = column(context);
         content.setPadding(PremiumUi.dp(context, 20), PremiumUi.dp(context, TrequoTokens.CARD_PAD_DP), PremiumUi.dp(context, 20), PremiumUi.dp(context, TrequoTokens.CARD_PAD_DP));
-        content.addView(label(context, label, TrequoTheme.accent()));
+        content.addView(label(context, label, TrequoTheme.TEXT_MUTED));
         LinearLayout score = row(context);
         score.setGravity(Gravity.BOTTOM);
         TextView fraction = text(context, value + " / " + total, PremiumUi.NUMERAL_SP + 14, TrequoTheme.TEXT, true);
-        fraction.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+        fraction.setTypeface(TrequoType.display(context));
         fraction.setIncludeFontPadding(false);
         fraction.setFontFeatureSettings("tnum");
         score.addView(fraction);
@@ -446,7 +522,8 @@ final class StudyReaderStage {
         content.addView(score, scoreParams);
         content.addView(progressSegments(context, value, Math.max(1, total), 18), spaced(context, 14, 0));
         stage.addView(content, new FrameLayout.LayoutParams(-1, -2));
-        stage.setContentDescription(label + ": " + value + " of " + total
+        stage.setContentDescription(label + ": " + value
+                + (AppLanguage.german(context) ? " von " : " of ") + total
                 + (state == null || state.trim().isEmpty() ? "" : ". " + state.trim()));
         entrance(stage, 0);
         return stage;
@@ -457,8 +534,10 @@ final class StudyReaderStage {
     static void entrance(View view, long delayMs) {
         if (view == null || TrequoTheme.reduceMotion(view.getContext())) return;
         view.setAlpha(0f);
-        view.setTranslationY(PremiumUi.dp(view.getContext(), 18));
-        view.animate().alpha(1f).translationY(0f)
+        view.setTranslationY(PremiumUi.dp(view.getContext(), 28));
+        view.setScaleX(.985f);
+        view.setScaleY(.985f);
+        view.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
                 .setStartDelay(Math.max(0, delayMs))
                 .setDuration(TrequoTheme.MOTION_PAGE_MS)
                 .start();
@@ -490,6 +569,7 @@ final class StudyReaderStage {
         // Quiet label grammar: sentence case, untracked (was tracked caps).
         TextView view = text(context, PremiumUi.sentenceCase(value), 11, color, true);
         view.setLetterSpacing(0f);
+        wholeWords(view);
         return view;
     }
 
@@ -553,7 +633,7 @@ final class StudyReaderStage {
             canvas.drawRect(inset, h * .28f, w * .18f, h * .72f, paint);
             canvas.drawRect(w * .82f, h * .28f, w - inset, h * .72f, paint);
 
-            paint.setColor(PremiumUi.MARK_GOLD_40);
+            paint.setColor(PremiumUi.PITCH_LINE_18);
             paint.setStrokeWidth(Math.max(1f, PremiumUi.dp(getContext(), 2)));
             Path scan = drawScratch_scan; scan.reset();
             scan.moveTo(w * .08f, h);

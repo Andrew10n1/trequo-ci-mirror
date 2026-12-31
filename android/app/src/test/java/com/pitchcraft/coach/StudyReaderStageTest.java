@@ -49,6 +49,19 @@ public class StudyReaderStageTest {
         assertFalse(StudyReaderStage.repeatsText(problem, null));
     }
 
+    @Test public void stageIsExhibitGoldFreeWordsCappedDeWhole() {
+        // DE compounds cap the headline instead of breaking mid-word.
+        assertEquals(44f, StudyReaderStage.headlineSpFor("Press the first pass", 44f), 0f);
+        assertEquals(34f, StudyReaderStage.headlineSpFor("Gegenpressingausloeser erkennen", 44f), 0f);
+        assertEquals(30f, StudyReaderStage.headlineSpFor("Verteidigungsverbundverhalten steuern", 44f), 0f);
+        // Visible copy stays inside the above-fold word budget.
+        assertTrue(StudyReaderStage.wordCount(StudyReaderStage.visibleWords(
+                "one two three four five six seven eight nine ten eleven", 8)) <= 8);
+        assertEquals("Szene 2 von 5, aktuelle Szene",
+                StudyReaderStage.sceneWords(true, 2, 5, true));
+        assertEquals("Scene 2 of 5", StudyReaderStage.sceneWords(false, 2, 5, false));
+    }
+
     @Test public void headlineBudgetIsExplicit() {
         assertTrue(StudyReaderStage.withinHeadlineBudget("See the game before the pass"));
         assertFalse(StudyReaderStage.withinHeadlineBudget(

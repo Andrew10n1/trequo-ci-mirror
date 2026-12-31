@@ -999,6 +999,13 @@ public final class MainActivity extends ShellWidgets {
         scroll.setVerticalFadingEdgeEnabled(true);
         scroll.setFadingEdgeLength(PremiumUi.dp(this, 24));
         scroll.setFillViewport(true);
+        // Not a TalkBack/keyboard stop: the shell scroll container is
+        // unlabelled and its children are the stops (mirror run
+        // 52890718259 check16 livematchday unlabelled focusable
+        // ScrollView). Touch scroll and accessibility scroll actions
+        // on the container are unaffected by input focus.
+        scroll.setFocusable(false);
+        scroll.setFocusableInTouchMode(false);
         scroll.setClipToPadding(false);
         body = column(this);
         // ScreenLayout page pad, actually applied by the shell (audit
@@ -1967,19 +1974,14 @@ public final class MainActivity extends ShellWidgets {
         // The reader expand/reverse swap suppresses it: the shared element
         // is the entrance, a whole-body fade/rise under it would double
         // the motion and break the exact-bounds read.
-        // Hero routes (home/learn/analysehome) enter through their
-        // mask/camera grammar; a whole-body fade+rise over it fades
-        // the hero world and moves it 12dp while the dock stays fixed,
-        // and replays on same-topic re-entry where the Qatar hold is
-        // settled. Utility routes keep the 250ms entrance.
-        // Board/Create/Analyse-study are hero worlds too (pitch is
-        // the screen): whole-body fade made the gold CTA render
-        // muddy-brown mid-transition in every shot.
-        boolean heroRoute = "home".equals(next) || "learn".equals(next)
-                || "analysehome".equals(next) || "create".equals(next)
-                || "boardpro".equals(next) || "analyse".equals(next)
-                || "study".equals(next);
-        if (readerExpand.suppressTransitionOnce || heroRoute) {
+        // Hero routes settle too (redfix75): the hero exemption left
+        // learn/boardpro with no entrance motion at all -- the hero
+        // mask/camera grammar it deferred to renders settled, so
+        // exhibit-reveal captured a jump cut (mirror 52890718259
+        // firstMid=14.85 midLast=0.0). settlePage is legible-alpha
+        // (0.92) + 0.985 scale + 12dp rise, dock outside body stays
+        // fixed; only the reader-expand swap suppresses it.
+        if (readerExpand.suppressTransitionOnce) {
             readerExpand.suppressTransitionOnce = false;
             body.animate().cancel();
             body.setAlpha(1f);

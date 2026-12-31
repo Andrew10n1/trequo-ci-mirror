@@ -166,29 +166,33 @@ final class TacticalBoardScreen {
         sp.setMargins(-a.body.getPaddingLeft(), 0,
                 -a.body.getPaddingRight(), 0);
         root.addView(stage, sp);
-        // Exhibit reveal (board19, motion jump-cut redfix):
-        // the framed artwork arrived in one frame, so the
-        // mirror motion sequence read firstMid=23.75
-        // midLast=0.0 -- a jump cut, then a still. The room
-        // now lights continuously: stage rises 20dp, scales
-        // 0.982->1 and fades 0.45->1 over 1500ms on the
-        // in-out curve, so every sampled frame (0/120/300/
-        // 700/1200ms) is genuinely in progress. Transform
-        // only: layout, pitch >=65%, dock clearance, gold
-        // once and touch targets never move; animator
+        // Exhibit reveal (board19, reworked board20): the
+        // room lights continuously -- stage rises 20dp,
+        // scales 0.982->1, fades 0.45->1 over 1500ms on
+        // the in-out curve. Board19 started the animator
+        // during render(), before the stage was attached,
+        // so it could burn unseen while the page built
+        // and the mirror exhibit-reveal sequence still
+        // read a jump cut (train74). The reveal now starts
+        // on the first attached frame (postOnAnimation
+        // queues until attach), and the plaque title and
+        // control plaque rise in behind the artwork with
+        // a short stagger, so the whole room -- not only
+        // the frame -- is in progress at every sampled
+        // instant (0/120/300/700/1200ms). Transform only:
+        // layout, pitch >=65%, dock clearance, hero void,
+        // above-fold words, DE breaks, gold once (rail
+        // tab) and touch targets never move; animator
         // scale 0 lands the end state at once.
         stage.setAlpha(0.45f);
         stage.setTranslationY(PremiumUi.dp(a, 20));
         stage.setScaleX(0.982f);
         stage.setScaleY(0.982f);
-        stage.animate().alpha(1f).translationY(0f)
-                .scaleX(1f).scaleY(1f).setDuration(1500L)
-                .setInterpolator(input ->
-                        SessionMotion.easeInOut(input))
-                .start();
         // Plaque title under the artwork, then ONE inset plaque
         // block for every control (no stacked control systems).
-        root.addView(plaqueTitle(insetDp), fullBleedLp());
+        View plaqueTitleView = plaqueTitle(insetDp);
+        plaqueTitleView.setTag("board-plaque-title-room");
+        root.addView(plaqueTitleView, fullBleedLp());
         LinearLayout plaque = ProToolUi.column(a);
         plaque.setTag("board-plaque-controls");
         plaque.setPadding(PremiumUi.dp(a, insetDp), 0, PremiumUi.dp(a, insetDp), 0);
@@ -231,6 +235,28 @@ final class TacticalBoardScreen {
         formationRoom.addView(formationRow());
         plaque.addView(formationRoom, ProToolUi.lp(-1, -2, a, 0, 10, 0, 0));
         root.addView(plaque, fullBleedLp());
+        plaqueTitleView.setAlpha(0.35f);
+        plaqueTitleView.setTranslationY(PremiumUi.dp(a, 14));
+        plaque.setAlpha(0.35f);
+        plaque.setTranslationY(PremiumUi.dp(a, 18));
+        stage.postOnAnimation(() -> {
+            stage.animate().alpha(1f).translationY(0f)
+                    .scaleX(1f).scaleY(1f).setDuration(1500L)
+                    .setInterpolator(input ->
+                            SessionMotion.easeInOut(input))
+                    .start();
+            plaqueTitleView.animate().alpha(1f)
+                    .translationY(0f).setDuration(1300L)
+                    .setStartDelay(120L)
+                    .setInterpolator(input ->
+                            SessionMotion.easeInOut(input))
+                    .start();
+            plaque.animate().alpha(1f).translationY(0f)
+                    .setDuration(1300L).setStartDelay(240L)
+                    .setInterpolator(input ->
+                            SessionMotion.easeInOut(input))
+                    .start();
+        });
 
         root.addView(timelinePanel());
         root.addView(momentRow());

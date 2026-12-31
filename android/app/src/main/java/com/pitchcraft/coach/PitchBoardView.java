@@ -96,6 +96,17 @@ final class PitchBoardView extends View {
     private boolean gliding;
     private float glideFrom, glideTo;
     private long glideStartNanos, glideDurationMs;
+    // Board20 pose morph: replacing the whole board
+    // (formation, library load, import, undo, redo) used
+    // to teleport every marker in one frame -- the last
+    // jump cuts in the family after board19's step glide.
+    // The displayed pose now travels to the new board
+    // through the same blend; stored phases, persistence
+    // and undo truth are the destination at once.
+    private boolean morphing;
+    private JSONObject morphFrom;
+    private long morphStartNanos;
+    private static final long MORPH_DURATION_MS = 800L;
     private float speed = 1f;
     private long lastFrameNanos;
     private long lastNotifyNanos;
@@ -323,6 +334,7 @@ final class PitchBoardView extends View {
         if (templatePhases == null || templatePhases.length() == 0) return false;
         if (corruptBoard && !confirmedOverCorrupt) return false;
         if (corruptBoard) corruptBoard = false;
+        JSONObject poseBefore = displayedPose();
         String before = stateString();
         try {
             JSONArray built = new JSONArray();
@@ -358,6 +370,7 @@ final class PitchBoardView extends View {
         phaseIndex = 0;
         clearSelection();
         commitChange(before);
+        startPoseMorph(poseBefore);
         return true;
     }
 
@@ -413,18 +426,22 @@ final class PitchBoardView extends View {
 
     boolean undo() {
         if (undoStack.isEmpty()) return false;
+        JSONObject poseBefore = displayedPose();
         String snap = undoStack.remove(undoStack.size() - 1);
         store.put(UNDO_KEY, undoStack.isEmpty() ? "" : undoStack.get(undoStack.size() - 1));
         redoStack.add(stateString(PitchBoardStateHelpers.carriesIdentity(snap)));
         restore(snap);
+        startPoseMorph(poseBefore);
         return true;
     }
 
     boolean redo() {
         if (redoStack.isEmpty()) return false;
+        JSONObject poseBefore = displayedPose();
         String snap = redoStack.remove(redoStack.size() - 1);
         undoStack.add(stateString(PitchBoardStateHelpers.carriesIdentity(snap)));
         restore(snap);
+        startPoseMorph(poseBefore);
         return true;
     }
 
@@ -544,6 +561,7 @@ final class PitchBoardView extends View {
         JSONObject o = library().optJSONObject(index);
         JSONArray loaded = o == null ? null : o.optJSONArray("phases");
         if (loaded == null || loaded.length() == 0) return false;
+        JSONObject poseBefore = displayedPose();
         String before = stateString(true);
         try { phases = new JSONArray(loaded.toString()); } catch (JSONException e) { return false; }
         phaseIndex = 0;
@@ -552,6 +570,7 @@ final class PitchBoardView extends View {
         workflow = wf == null ? new JSONObject() : wf;
         clearSelection();
         commitChange(before);
+        startPoseMorph(poseBefore);
         return true;
     }
 
@@ -610,6 +629,7 @@ final class PitchBoardView extends View {
     boolean importScenarioJson(String raw) {
         JSONObject o = CoachingHandoffs.parseScenarioImport(raw);
         if (o == null) return false;
+        JSONObject poseBefore = displayedPose();
         String before = stateString(true);
         try {
             phases = new JSONArray(o.getJSONArray("phases").toString());
@@ -623,6 +643,7 @@ final class PitchBoardView extends View {
         workflow = wf == null ? new JSONObject() : wf;
         clearSelection();
         commitChange(before);
+        startPoseMorph(poseBefore);
         return true;
     }
 
@@ -782,6 +803,8 @@ final class PitchBoardView extends View {
         dragging = false;
         clearSelection();
         gliding = false;
+        morphing = false;
+        morphFrom = null;
         playing = true;
         lastFrameNanos = 0;
         frame = buildFrame(playPos);
@@ -795,6 +818,7 @@ final class PitchBoardView extends View {
     /** Pauses on the current pose. The stored phase is not changed until settle() or stopPlayback(). */
     void pausePlayback() {
         if (gliding) { finishPhaseGlide(); return; }
+        if (morphing) { finishPoseMorph(); return; }
         if (!playing) return;
         playing = false;
         removeCallbacks(ticker);
@@ -819,6 +843,8 @@ final class PitchBoardView extends View {
         if (phases.length() < 2) return;
         target = Math.max(0, Math.min(phases.length() - 1, target));
         float from = playbackPosition();
+        morphing = false;
+        morphFrom = null;
         playing = false;
         removeCallbacks(ticker);
         phaseIndex = target;
@@ -857,10 +883,95 @@ final class PitchBoardView extends View {
         invalidate();
     }
 
+    boolean isMorphing() { return morphing; }
+
+    /** Copy of the pose on screen right now (playback
+     * blend included), for a board-replacing change to
+     * travel from. Null when unreadable. */
+    private JSONObject displayedPose() {
+        try {
+            JSONObject shown = frame != null ? frame : current();
+            return shown == null ? null
+                    : new JSONObject(shown.toString());
+        } catch (JSONException e) {
+            return null;
+        }
+    }
+
+    /** Travel from {@code from} to the stored active
+     * phase (board20). Skipped when motion is off, when
+     * either pose is empty (a blend from nothing would
+     * pop at the halfway swap; the entry reveal covers
+     * a fresh board) or when the poses already match.
+     * Editing intent finishes it instantly (touch and
+     * centre-place/nudge), so it never taxes the coach. */
+    private void startPoseMorph(JSONObject from) {
+        morphing = false;
+        morphFrom = null;
+        if (from == null || !motionEnabled()) return;
+        JSONArray fromObjects = from.optJSONArray("objects");
+        JSONArray toObjects = current().optJSONArray("objects");
+        if (fromObjects == null || toObjects == null
+                || fromObjects.length() == 0
+                || toObjects.length() == 0
+                || fromObjects.toString()
+                        .equals(toObjects.toString())) {
+            return;
+        }
+        morphing = true;
+        morphFrom = from;
+        morphStartNanos = System.nanoTime();
+        playPos = phaseIndex;
+        frame = blendPose(from, current(), 0f);
+        invalidate();
+        removeCallbacks(ticker);
+        postOnAnimation(ticker);
+    }
+
+    /** Land the morph on the stored board now. */
+    void finishPoseMorph() {
+        if (!morphing) return;
+        morphing = false;
+        morphFrom = null;
+        removeCallbacks(ticker);
+        frame = null;
+        playPos = phaseIndex;
+        notifyPlayback();
+        invalidate();
+    }
+
+    /** One blended pose, same base/other swap the phase
+     * blend uses, so matched markers travel the whole
+     * way and unmatched ones swap at the midpoint. */
+    private JSONObject blendPose(JSONObject from,
+            JSONObject to, float t) {
+        JSONObject base = t < 0.5f ? from : to;
+        JSONObject other = t < 0.5f ? to : from;
+        float tt = t < 0.5f ? t : 1f - t;
+        JSONObject out = new JSONObject();
+        PitchBoardStateHelpers.put(out, "name",
+                to.optString("name", ""));
+        PitchBoardStateHelpers.put(out, "objects",
+                PitchFrameBlender.blendObjects(
+                        base.optJSONArray("objects"),
+                        other.optJSONArray("objects"), tt));
+        PitchBoardStateHelpers.put(out, "arrows",
+                PitchFrameBlender.blendArrows(
+                        base.optJSONArray("arrows"),
+                        other.optJSONArray("arrows"), tt));
+        PitchBoardStateHelpers.put(out, "zones",
+                PitchFrameBlender.blendZones(
+                        base.optJSONArray("zones"),
+                        other.optJSONArray("zones"), tt));
+        return out;
+    }
+
     /** Leaves playback and returns to the stored active phase. */
     void stopPlayback() {
         boolean was = playing || frame != null;
         gliding = false;
+        morphing = false;
+        morphFrom = null;
         playing = false;
         removeCallbacks(ticker);
         frame = null;
@@ -882,6 +993,8 @@ final class PitchBoardView extends View {
     void seekPlayback(float position) {
         if (phases.length() < 2) return;
         gliding = false;
+        morphing = false;
+        morphFrom = null;
         playing = false;
         removeCallbacks(ticker);
         playPos = Float.isNaN(position) ? 0f : Math.max(0f, Math.min(phases.length() - 1, position));
@@ -891,6 +1004,16 @@ final class PitchBoardView extends View {
     }
 
     private void tick() {
+        if (morphing) {
+            float u = (System.nanoTime() - morphStartNanos)
+                    / (MORPH_DURATION_MS * 1_000_000f);
+            if (u >= 1f) { finishPoseMorph(); return; }
+            frame = blendPose(morphFrom, current(),
+                    SessionMotion.easeInOut(u));
+            invalidate();
+            postOnAnimation(ticker);
+            return;
+        }
         if (gliding) {
             float u = (System.nanoTime() - glideStartNanos)
                     / (glideDurationMs * 1_000_000f);
@@ -1002,6 +1125,7 @@ final class PitchBoardView extends View {
 
     /** Moves the selected object by whole board units (about one metre each). Arrows tied to it follow. Undoable. */
     boolean nudgeSelected(int dx, int dy) {
+        if (morphing) finishPoseMorph();
         if (selKind != 1 || frame != null) return false;
         JSONObject item = objectAt(selIndex);
         if (item == null) return false;
@@ -1020,6 +1144,7 @@ final class PitchBoardView extends View {
 
     /** Places an object for the current placement tool at the pitch centre, offset when occupied. */
     boolean placeAtCentre() {
+        if (morphing) finishPoseMorph();
         if (!isPlaceTool(tool) || frame != null) return false;
         float x = 50f, y = 30f;
         // Step by a full marker diameter (~7 units, BoardFormations
@@ -1820,6 +1945,9 @@ final class PitchBoardView extends View {
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
+        // Coach intent lands a travelling pose at once;
+        // the morph never locks the board (board20).
+        if (morphing) finishPoseMorph();
         if (frame != null || playing) return true;
         // A second finger must not teleport the drag: ignore non-primary
         // pointers, and treat pointer-up of the primary as a clean cancel.

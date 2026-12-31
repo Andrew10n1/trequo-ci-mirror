@@ -36,7 +36,14 @@ import java.util.Map;
  * <p>Pure Java, no Android imports — plain-JUnit testable like DecisionEngine.
  */
 final class GameLabResults {
-    static final String KEY = "gamelab.results.v1";
+    // Own key, NOT GameLabEngine.RESULTS_KEY ("gamelab.results.v1"):
+    // that key holds the per-scenario JSONObject written by
+    // GameLabScreen.saveResult, this log is a JSONArray. Sharing one
+    // key meant saveResult (called right after recordStressTest)
+    // overwrote the evidence log with an object, read() then parsed
+    // it as an empty array -- mirror run 52890718259 chain evidence
+    // [] with the run button found and clicked.
+    static final String KEY = "gamelab.evidence.v1";
     static final int LOG_LIMIT = 200;
 
     static final String KIND_STRESS = "stress";
