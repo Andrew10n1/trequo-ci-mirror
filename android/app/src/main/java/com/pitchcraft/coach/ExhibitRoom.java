@@ -654,10 +654,11 @@ final class ExhibitPainter extends View {
                 p.setStrokeWidth(Math.max(1f, u));
                 p.setColor(PremiumUi.withAlpha(fg, 0.55f));
                 c.drawRect(il, it, ir, ib, p);
-                float cx = (il + ir) / 2f, cy = (it + ib) / 2f;
-                c.drawLine(cx, it, cx, ib, p);
-                oval.set(cx - (ib - it) * 0.18f, cy - (ib - it) * 0.18f,
-                        cx + (ib - it) * 0.18f, cy + (ib - it) * 0.18f);
+                float pcx = (il + ir) / 2f, pcy = (it + ib) / 2f;
+                c.drawLine(pcx, it, pcx, ib, p);
+                android.graphics.RectF oval = new android.graphics.RectF(
+                        pcx - (ib - it) * 0.18f, pcy - (ib - it) * 0.18f,
+                        pcx + (ib - it) * 0.18f, pcy + (ib - it) * 0.18f);
                 c.drawOval(oval, p);
                 p.setStyle(android.graphics.Paint.Style.FILL);
                 p.setColor(PremiumUi.withAlpha(fg, 0.85f));
@@ -763,10 +764,11 @@ final class BoardExhibitRoom extends View {
                 p.setStrokeWidth(Math.max(1f, u));
                 p.setColor(PremiumUi.withAlpha(fg, 0.55f));
                 c.drawRect(il, it, ir, ib, p);
-                float cx = (il + ir) / 2f, cy = (it + ib) / 2f;
-                c.drawLine(cx, it, cx, ib, p);
-                oval.set(cx - (ib - it) * 0.18f, cy - (ib - it) * 0.18f,
-                        cx + (ib - it) * 0.18f, cy + (ib - it) * 0.18f);
+                float pcx = (il + ir) / 2f, pcy = (it + ib) / 2f;
+                c.drawLine(pcx, it, pcx, ib, p);
+                android.graphics.RectF oval = new android.graphics.RectF(
+                        pcx - (ib - it) * 0.18f, pcy - (ib - it) * 0.18f,
+                        pcx + (ib - it) * 0.18f, pcy + (ib - it) * 0.18f);
                 c.drawOval(oval, p);
                 p.setStyle(android.graphics.Paint.Style.FILL);
                 p.setColor(PremiumUi.withAlpha(fg, 0.85f));
@@ -887,10 +889,11 @@ final class AnalyseExhibitRoom extends View {
                 p.setStrokeWidth(Math.max(1f, u));
                 p.setColor(PremiumUi.withAlpha(fg, 0.55f));
                 c.drawRect(il, it, ir, ib, p);
-                float cx = (il + ir) / 2f, cy = (it + ib) / 2f;
-                c.drawLine(cx, it, cx, ib, p);
-                oval.set(cx - (ib - it) * 0.18f, cy - (ib - it) * 0.18f,
-                        cx + (ib - it) * 0.18f, cy + (ib - it) * 0.18f);
+                float pcx = (il + ir) / 2f, pcy = (it + ib) / 2f;
+                c.drawLine(pcx, it, pcx, ib, p);
+                android.graphics.RectF oval = new android.graphics.RectF(
+                        pcx - (ib - it) * 0.18f, pcy - (ib - it) * 0.18f,
+                        pcx + (ib - it) * 0.18f, pcy + (ib - it) * 0.18f);
                 c.drawOval(oval, p);
                 p.setStyle(android.graphics.Paint.Style.FILL);
                 p.setColor(PremiumUi.withAlpha(fg, 0.85f));
