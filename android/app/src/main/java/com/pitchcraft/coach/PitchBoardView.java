@@ -508,6 +508,15 @@ final class PitchBoardView extends View {
 
     boolean deleteSelected() {
         if (selKind == 0 || selIndex < 0) return false;
+        // Board23: the deleted marker fades where it
+        // stood instead of popping out in one frame
+        // (eraser tap and edit-row Delete alike).
+        // Stored board is final at once; touch lands
+        // the morph instantly, so erase chains never
+        // wait. During playback the pose is the
+        // sequence's, so no morph hijacks it.
+        JSONObject poseBefore = playing ? null
+                : displayedPose();
         String before = stateString();
         String key = selKind == 1 ? "objects" : selKind == 2 ? "arrows" : selKind == 3 ? "zones" : "doodles";
         JSONArray source = current().optJSONArray(key);
@@ -515,6 +524,7 @@ final class PitchBoardView extends View {
         PitchBoardStateHelpers.put(current(), key, PitchBoardStateHelpers.without(source, selIndex));
         clearSelection();
         commitChange(before);
+        if (poseBefore != null) startPoseMorph(poseBefore);
         return true;
     }
 
@@ -1015,60 +1025,34 @@ final class PitchBoardView extends View {
         return true;
     }
 
-    /** One blended pose, same base/other swap the phase
-     * blend uses, so matched markers travel the whole
-     * way and unmatched ones swap at the midpoint.
-     * Doodles ride the blend (board21). When one side
-     * is empty the other side's pose stays whole and
-     * fades across the full morph -- no halfway pop. */
+    /** One blended pose, board23 crossfade: matched
+     *  markers travel the whole way, unmatched markers,
+     *  arrows, zones and doodles fade in place -- the
+     *  old base/other midpoint swap popped every
+     *  unmatched item halfway through a morph, restart
+     *  or settle. An empty side needs no special case:
+     *  every item on the full side fades whole. */
     private JSONObject blendPose(JSONObject from,
             JSONObject to, float t) {
         JSONObject out = new JSONObject();
         PitchBoardStateHelpers.put(out, "name",
                 to.optString("name", ""));
-        boolean fromEmpty = poseEmpty(from);
-        boolean toEmpty = poseEmpty(to);
-        if (fromEmpty != toEmpty) {
-            JSONObject shown = fromEmpty ? to : from;
-            PitchBoardStateHelpers.put(out, "objects",
-                    PitchFrameBlender.blendObjects(
-                            shown.optJSONArray("objects"),
-                            null, 0f));
-            PitchBoardStateHelpers.put(out, "arrows",
-                    PitchFrameBlender.blendArrows(
-                            shown.optJSONArray("arrows"),
-                            null, 0f));
-            PitchBoardStateHelpers.put(out, "zones",
-                    PitchFrameBlender.blendZones(
-                            shown.optJSONArray("zones"),
-                            null, 0f));
-            PitchBoardStateHelpers.put(out, "doodles",
-                    PitchFrameBlender.blendDoodles(
-                            shown.optJSONArray("doodles"),
-                            null));
-            PitchBoardStateHelpers.put(out, "fade",
-                    toEmpty ? 1f - t : t);
-            return out;
-        }
-        JSONObject base = t < 0.5f ? from : to;
-        JSONObject other = t < 0.5f ? to : from;
-        float tt = t < 0.5f ? t : 1f - t;
         PitchBoardStateHelpers.put(out, "objects",
-                PitchFrameBlender.blendObjects(
-                        base.optJSONArray("objects"),
-                        other.optJSONArray("objects"), tt));
+                PitchFrameBlender.crossfadeObjects(
+                        from.optJSONArray("objects"),
+                        to.optJSONArray("objects"), t));
         PitchBoardStateHelpers.put(out, "arrows",
-                PitchFrameBlender.blendArrows(
-                        base.optJSONArray("arrows"),
-                        other.optJSONArray("arrows"), tt));
+                PitchFrameBlender.crossfadeArrows(
+                        from.optJSONArray("arrows"),
+                        to.optJSONArray("arrows"), t));
         PitchBoardStateHelpers.put(out, "zones",
-                PitchFrameBlender.blendZones(
-                        base.optJSONArray("zones"),
-                        other.optJSONArray("zones"), tt));
+                PitchFrameBlender.crossfadeZones(
+                        from.optJSONArray("zones"),
+                        to.optJSONArray("zones"), t));
         PitchBoardStateHelpers.put(out, "doodles",
-                PitchFrameBlender.blendDoodles(
-                        base.optJSONArray("doodles"),
-                        other.optJSONArray("doodles")));
+                PitchFrameBlender.crossfadeDoodles(
+                        from.optJSONArray("doodles"),
+                        to.optJSONArray("doodles"), t));
         return out;
     }
 
@@ -1331,6 +1315,13 @@ final class PitchBoardView extends View {
         if (selKind != 1 || frame != null) return false;
         JSONObject item = objectAt(selIndex);
         if (item == null) return false;
+        // Board23: an accessible nudge travels the
+        // marker (and its tied arrows) through the pose
+        // blend instead of teleporting it one metre.
+        // The stored position is final at once and the
+        // next nudge lands this morph first, so rapid
+        // TalkBack nudges never queue or lag.
+        JSONObject poseBefore = displayedPose();
         String before = stateString();
         collectAttached(selIndex);
         double ox = item.optDouble("x", 50), oy = item.optDouble("y", 30);
@@ -1340,6 +1331,7 @@ final class PitchBoardView extends View {
         moveAttached(nx - ox, ny - oy);
         attached.clear();
         commitChange(before);
+        if (poseBefore != null) startPoseMorph(poseBefore);
         announce(describeSelection());
         return true;
     }
@@ -1356,8 +1348,13 @@ final class PitchBoardView extends View {
             x += 7f;
             if (x > 90f) { x = 50f; y += 7f; if (y > 53f) y = 16f; }
         }
+        // Board23: the placed marker fades in at the
+        // centre instead of popping into existence;
+        // stored board and selection are final at once.
+        JSONObject poseBefore = displayedPose();
         dragBefore = stateString();
         addObject(x, y);
+        if (poseBefore != null) startPoseMorph(poseBefore);
         announce(describeSelection());
         return true;
     }
@@ -1952,7 +1949,7 @@ final class PitchBoardView extends View {
         for (int i = 0; i < zones.length(); i++) {
             JSONObject z = zones.optJSONObject(i);
             if (z != null) shapeDraw.drawZone(canvas, z.optString("type", "zone"), z.optDouble("x1"), z.optDouble("y1"),
-                    z.optDouble("x2"), z.optDouble("y2"), 255, interactive && selKind == 3 && selIndex == i);
+                    z.optDouble("x2"), z.optDouble("y2"), itemAlpha(z), interactive && frame == null && selKind == 3 && selIndex == i);
         }
         JSONArray arrows = phase.optJSONArray("arrows");
         JSONArray objects = phase.optJSONArray("objects");
@@ -1963,19 +1960,36 @@ final class PitchBoardView extends View {
             JSONArray to = a.optJSONArray("to");
             if (from == null || to == null || from.length() < 2 || to.length() < 2) continue;
             shapeDraw.drawArrow(canvas, a.optString("type", "pass"), px(from.optDouble(0)), py(from.optDouble(1)),
-                    px(to.optDouble(0)), py(to.optDouble(1)), objects, 255, interactive && selKind == 2 && selIndex == i);
+                    px(to.optDouble(0)), py(to.optDouble(1)), objects, itemAlpha(a), interactive && frame == null && selKind == 2 && selIndex == i);
         }
         JSONArray committedDoodles = phase.optJSONArray("doodles");
         if (committedDoodles != null) {
             for (int i = 0; i < committedDoodles.length(); i++) {
                 JSONObject d = committedDoodles.optJSONObject(i);
-                if (d != null) shapeDraw.drawDoodle(canvas, d, 255, interactive && selKind == 4 && selIndex == i);
+                if (d != null) shapeDraw.drawDoodle(canvas, d, itemAlpha(d), interactive && frame == null && selKind == 4 && selIndex == i);
             }
         }
         drawHybrid(canvas, phase, objects, interactive);
         for (int i = 0; i < objects.length(); i++) {
             JSONObject item = objects.optJSONObject(i);
-            if (item != null) drawObject(canvas, item, interactive && selKind == 1 && selIndex == i);
+            if (item == null) continue;
+            // Board23 crossfade alpha: a marker entering
+            // or leaving fades as one piece. The selection
+            // ring belongs to the stored pose only -- a
+            // blended frame's order is the union order, so
+            // ringing selIndex there could ring the wrong
+            // marker mid-morph.
+            double alpha = item.optDouble("alpha", 1.0);
+            int layer = -1;
+            if (alpha < 0.999) {
+                layer = canvas.saveLayerAlpha(0f, 0f, w, h,
+                        (int) Math.round(255.0
+                                * Math.max(0.0, alpha)));
+            }
+            drawObject(canvas, item, interactive
+                    && frame == null && selKind == 1
+                    && selIndex == i);
+            if (layer >= 0) canvas.restoreToCount(layer);
         }
         if (fadeLayer >= 0) canvas.restoreToCount(fadeLayer);
         if (interactive && draft && frame == null) {
@@ -1989,6 +2003,13 @@ final class PitchBoardView extends View {
         if (interactive) PaintQuality.drawCinematicFinish(canvas, boardRect, 18, paint, 10);
         if (interactive && frame == null && !chromeHidden) drawChrome(canvas);
         paint.setStyle(Paint.Style.FILL); paint.setPathEffect(null);
+    }
+
+    /** Crossfade alpha of one blended item, 0..255. */
+    private static int itemAlpha(JSONObject item) {
+        double alpha = item.optDouble("alpha", 1.0);
+        return (int) Math.round(255.0
+                * Math.max(0.0, Math.min(1.0, alpha)));
     }
 
     /* Compact visual tool control drawn on the pitch; no separate toolbar wall. */

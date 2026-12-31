@@ -1163,6 +1163,143 @@ public class BoardExhibitRedesignTest {
         board.setLoop(false);
     }
 
+    @Test public void crossfadeAndRoomOrderNotTeleport()
+            throws Exception {
+        // Board23: unmatched markers popped at the blend
+        // midpoint, delete/nudge/place teleported, room
+        // 10's panels rendered below room 11, and the
+        // entry wall arrived settled. Crossfade in
+        // place, accessible edits travel, panels adopted
+        // in index order, entry lights with the room.
+        org.json.JSONArray from = new org.json.JSONArray()
+                .put(new org.json.JSONObject()
+                        .put("type", "player").put("team", "us")
+                        .put("label", "1").put("x", 10)
+                        .put("y", 30))
+                .put(new org.json.JSONObject()
+                        .put("type", "player").put("team", "us")
+                        .put("label", "2").put("x", 20)
+                        .put("y", 30));
+        org.json.JSONArray to = new org.json.JSONArray()
+                .put(new org.json.JSONObject()
+                        .put("type", "player").put("team", "us")
+                        .put("label", "1").put("x", 30)
+                        .put("y", 30))
+                .put(new org.json.JSONObject()
+                        .put("type", "player").put("team", "us")
+                        .put("label", "3").put("x", 40)
+                        .put("y", 30));
+        org.json.JSONArray mid = PitchFrameBlender
+                .crossfadeObjects(from, to, 0.5f);
+        assertEquals("union, no midpoint swap", 3,
+                mid.length());
+        assertEquals("matched travels", 20.0,
+                mid.optJSONObject(0).optDouble("x"), 0.001);
+        assertEquals(1.0, mid.optJSONObject(0)
+                .optDouble("alpha"), 0.001);
+        assertEquals("leaving fades", 0.5,
+                mid.optJSONObject(1).optDouble("alpha"),
+                0.001);
+        assertEquals("entering fades", 0.5,
+                mid.optJSONObject(2).optDouble("alpha"),
+                0.001);
+        assertTrue("stored poses never written",
+                !from.optJSONObject(0).has("alpha")
+                        && !to.optJSONObject(0).has("alpha"));
+        org.json.JSONArray strokes =
+                new org.json.JSONArray().put(
+                        new org.json.JSONObject()
+                                .put("x", new org.json.JSONArray()
+                                        .put(1)));
+        assertEquals("identical doodles stay whole", 1,
+                PitchFrameBlender.crossfadeDoodles(
+                        strokes, strokes, 0.5f).length());
+        assertEquals("changed doodles crossfade", 2,
+                PitchFrameBlender.crossfadeDoodles(
+                        strokes, new org.json.JSONArray()
+                                .put(new org.json.JSONObject()
+                                        .put("x",
+                                                new org.json.JSONArray()
+                                                        .put(2))),
+                        0.5f).length());
+
+        MainActivity a = HubSmokeSupport.boot();
+        android.provider.Settings.Global.putFloat(
+                a.getContentResolver(),
+                android.provider.Settings.Global
+                        .ANIMATOR_DURATION_SCALE, 1f);
+        android.provider.Settings.Global.putFloat(
+                a.getContentResolver(),
+                android.provider.Settings.Global
+                        .TRANSITION_ANIMATION_SCALE, 1f);
+        a.showPage("board");
+        PitchBoardView board = null;
+        View back = null;
+        int analyseHeadAt = -1, analysePanelAt = -1;
+        int lessonHeadAt = -1;
+        java.util.List<View> all =
+                HubSmokeSupport.all(a.body);
+        for (int i = 0; i < all.size(); i++) {
+            View v = all.get(i);
+            if (v instanceof PitchBoardView) {
+                board = (PitchBoardView) v;
+            }
+            if ("board-back".equals(v.getTag())) back = v;
+            if ("board-room-10".equals(v.getTag())) {
+                analyseHeadAt = i;
+            }
+            if ("board-analyse-panel".equals(v.getTag())
+                    && analysePanelAt < 0) {
+                analysePanelAt = i;
+            }
+            if ("board-room-11".equals(v.getTag())) {
+                lessonHeadAt = i;
+            }
+        }
+        HubSmokeSupport.nonNull("board", board);
+        HubSmokeSupport.nonNull("back row", back);
+        assertTrue("entry wall still lighting",
+                back.getAlpha() < 1f
+                        || back.getTranslationY() > 0f);
+        assertTrue("room 10 head present",
+                analyseHeadAt >= 0);
+        assertTrue("room 10 panels adopted after head",
+                analysePanelAt > analyseHeadAt);
+        assertTrue("room 10 panels before room 11",
+                lessonHeadAt < 0
+                        || analysePanelAt < lessonHeadAt);
+        board.applyTemplate(BoardFormations
+                .templatePhases("4-4-2", true, "4-4-2"), true);
+        board.finishPoseMorph();
+        int objects = board.snapshot()
+                .optJSONArray("phases").optJSONObject(0)
+                .optJSONArray("objects").length();
+        // Accessible nudge travels, stored pose final.
+        assertTrue(board.selectNextObject(true));
+        assertTrue(board.nudgeSelected(5, 0));
+        assertTrue("nudge travels, not teleports",
+                board.isMorphing());
+        board.finishPoseMorph();
+        // Delete fades the marker where it stood.
+        assertTrue(board.selectNextObject(true));
+        assertTrue(board.deleteSelected());
+        assertTrue("delete fades, not pops",
+                board.isMorphing());
+        assertEquals("stored board final at once",
+                objects - 1, board.snapshot()
+                        .optJSONArray("phases")
+                        .optJSONObject(0)
+                        .optJSONArray("objects").length());
+        board.finishPoseMorph();
+        assertTrue("editing unlocked after delete",
+                !board.isPlaybackPoseShown());
+        // Centre place fades in.
+        assertTrue(board.placeAtCentre());
+        assertTrue("place fades in, not pops",
+                board.isMorphing());
+        board.finishPoseMorph();
+    }
+
     private static void collect(View v, java.util.List<View> out) {
         out.add(v);
         if (v instanceof android.view.ViewGroup) {

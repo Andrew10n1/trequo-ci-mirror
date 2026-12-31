@@ -642,6 +642,63 @@ public class CoachKExhibitRedesignTest {
     }
 
     @Test
+    public void everyStateSpeaksCoachk23() {
+        // Empty programme follows the ask row's truth.
+        assertEquals("Ask Coach K below.",
+                MockCoach.emptyProgramme(false, true));
+        assertEquals("Set up Coach K below.",
+                MockCoach.emptyProgramme(false, false));
+        assertEquals("Frage Coach K unten.",
+                MockCoach.emptyProgramme(true, true));
+        assertEquals("Coach K unten einrichten.",
+                MockCoach.emptyProgramme(true, false));
+        for (boolean german : new boolean[]{false, true})
+            for (boolean ready : new boolean[]{false, true})
+                assertTrue(CoachKScreen.wordCount(
+                        MockCoach.emptyProgramme(german, ready)) <= 5);
+        // Counter is an action only with a next situation;
+        // its caption never promises one at one or none.
+        assertTrue(MockCoach.counterIsAction(5));
+        assertTrue(!MockCoach.counterIsAction(1));
+        assertTrue(!MockCoach.counterIsAction(0));
+        assertEquals("Question 1 of 1.",
+                MockCoach.counterDescription(false, 0, 1));
+        assertEquals("Frage 1 von 1.",
+                MockCoach.counterDescription(true, 0, 1));
+        assertEquals("No situation loaded.",
+                MockCoach.counterDescription(false, 0, 0));
+        assertEquals("Keine Situation geladen.",
+                MockCoach.counterDescription(true, 0, 0));
+        // Viva endpoint state as provable in that room:
+        // ready / saved-unproven / none-or-invalid.
+        assertEquals(2, CoachKVivaScreen.endpointKind(
+                "https://example.invalid/api/tutor"));
+        assertEquals(1, CoachKVivaScreen.endpointKind(
+                "https://example.invalid/other"));
+        assertEquals(0, CoachKVivaScreen.endpointKind(""));
+        assertEquals(0, CoachKVivaScreen.endpointKind(
+                "http://example.invalid/api/tutor"));
+        assertEquals(0, CoachKVivaScreen.endpointKind("not a url"));
+        // Saved-unproven is neither set-up nor offline.
+        assertTrue(CoachKVivaScreen.questionSourceLine(
+                false, false, 1).contains("endpoint is saved"));
+        assertTrue(CoachKVivaScreen.questionSourceLine(
+                true, false, 1).contains("Endpunkt ist"));
+        assertTrue(!CoachKVivaScreen.questionSourceLine(
+                false, false, 1).contains("is set up"));
+        assertTrue(CoachKVivaScreen.questionSourceLine(
+                false, false, 2).contains("Coach K is set up"));
+        assertEquals(CoachKVivaScreen.offlineLabelText(false),
+                CoachKVivaScreen.questionSourceLine(false, false, 0));
+        assertEquals(CoachKVivaScreen.offlineLabelText(true),
+                CoachKVivaScreen.questionSourceLine(true, false, 0));
+        // Entrance budget untouched.
+        for (boolean german : new boolean[]{false, true})
+            for (boolean ready : new boolean[]{false, true})
+                assertTrue(CoachKScreen.entranceWords(german, ready) <= 25);
+    }
+
+    @Test
     public void plaqueIndexIsNumberedAndGerman() {
         assertEquals("01  Work through this moment", MockCoach.sectionTitle(1, false));
         assertEquals("01  Diesen Moment durcharbeiten", MockCoach.sectionTitle(1, true));

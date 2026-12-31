@@ -136,12 +136,40 @@ final class CoachKVivaScreen {
      *  Pure pin. */
     static String questionSourceLine(boolean german,
             boolean aiQuestion, boolean configured) {
+        return questionSourceLine(german, aiQuestion,
+                configured ? 2 : 0);
+    }
+
+    /** Endpoint state as this room can prove it (coachk23):
+     *  2 = ready (valid tutor endpoint, install token
+     *  mints), 1 = saved but unproven here (valid endpoint
+     *  that needs a token this room cannot see), 0 = none
+     *  or invalid. The old endpoint-nonempty test called
+     *  an invalid address "set up" and promised an examiner
+     *  that could never answer. Pure pin. */
+    static int endpointKind(String endpoint) {
+        CoachApi.Setup setup = CoachApi.setupState(endpoint, "", "");
+        if (CoachApi.isReady(setup)) return 2;
+        return setup == CoachApi.Setup.MISSING_TOKEN ? 1 : 0;
+    }
+
+    static String questionSourceLine(boolean german,
+            boolean aiQuestion, int endpointKind) {
         if (aiQuestion) return german
                 ? "Coach K (KI-Pr\u00fcfer) \u2014 KI-generiert und ungepr\u00fcft. Er befragt die "
                 + "Worte, die du festgelegt hast; er hat weder das Spiel noch die "
                 + "Einheit noch dich als Trainer gesehen."
                 : CoachKViva.AI_LABEL;
-        if (!configured) return offlineLabelText(german);
+        if (endpointKind <= 0) return offlineLabelText(german);
+        if (endpointKind == 1) return german
+                ? "Diese Pr\u00fcferfrage kommt aus Trequos eigenen Regeln, gerichtet auf "
+                + "die schw\u00e4chste Stelle deiner letzten Antwort. Ein Endpunkt ist "
+                + "gespeichert; ob Coach K damit antworten kann, zeigt erst das Fragen "
+                + "unten. Nichts hier ist eine Antwort von Coach K."
+                : "This examiner question comes from Trequo's own rules, aimed at "
+                + "the weakest part of your last answer. An endpoint is saved; whether "
+                + "Coach K can answer through it is only proven by asking below. "
+                + "Nothing here is a Coach K reply.";
         return german
                 ? "Diese Pr\u00fcferfrage kommt aus Trequos eigenen Regeln, gerichtet auf "
                 + "die schw\u00e4chste Stelle deiner letzten Antwort. Coach K ist "
@@ -341,6 +369,10 @@ final class CoachKVivaScreen {
             android.widget.Button row = action(a, picker, c.title,
                     false, () -> {
                         stopListening();
+                        // Coachk23: a late examiner reply from
+                        // an earlier viva never lands here.
+                        coachToken++;
+                        askingCoach = false;
                         draft = "";
                         voiceRaw = "";
                         voiceStatus = "";
@@ -387,7 +419,7 @@ final class CoachKVivaScreen {
                 session.pendingQuestion, true);
         passage(a, room, tr(a, "Question source", "Fragenquelle"),
                 questionSourceLine(AppLanguage.german(a),
-                        aiQuestion, configured(kv)), false);
+                        aiQuestion, endpointKind(kv)), false);
 
         if (session.scaffold != CoachKViva.Scaffold.UNAIDED) {
             StringBuilder starters = new StringBuilder();
@@ -410,6 +442,12 @@ final class CoachKVivaScreen {
                 a.edit(tr(a, "Your defence — speak it or type it, then edit before committing…",
                         "Deine Verteidigung — sprich oder tippe sie, dann bearbeite sie, bevor du dich festlegst…"))));
         draftView().setTag("viva-draft");
+        // Coachk23: the draft is named like every other
+        // field in the family -- a hint alone vanishes as
+        // a label once words stand in the box.
+        draftView().setContentDescription(tr(a,
+                "Your defence, spoken or typed, editable before committing",
+                "Deine Verteidigung, gesprochen oder getippt, vor dem Festlegen bearbeitbar"));
         draftView().setMinLines(4);
         draftView().setText(draft);
         draftView().setSelection(draftView().getText().length());
@@ -460,6 +498,11 @@ final class CoachKVivaScreen {
                         "Diese Verteidigung konnte nicht festgelegt werden."));
                 return;
             }
+            // Coachk23: committing ends any examiner ask
+            // in flight -- its late question must not
+            // overwrite the next turn's question.
+            coachToken++;
+            askingCoach = false;
             draft = "";
             voiceRaw = "";
             voiceStatus = "";
@@ -468,11 +511,19 @@ final class CoachKVivaScreen {
         });
         commit.setTag("viva-commit");
         if (!aiQuestion) {
-            action(a, room, askingCoach
+            android.widget.Button askExaminer = action(a, room, askingCoach
                     ? tr(a, "Asking Coach K…", "Coach K wird gefragt…")
                     : tr(a, "Ask Coach K (AI) to examine instead",
                             "Stattdessen Coach K (KI) prüfen lassen"),
                     false, () -> askCoachExaminer(a, kv, coach, session));
+            // Coachk23: asking is a state you can see and
+            // hear -- the row rests disabled, never a live
+            // button whose tap silently does nothing.
+            askExaminer.setTag("viva-ask-examiner");
+            if (askingCoach) {
+                askExaminer.setEnabled(false);
+                askExaminer.setTextColor(TrequoTheme.TEXT_SECONDARY);
+            }
         }
         if (!coachError.isEmpty()) {
             passage(a, room, tr(a, "Coach K unavailable", "Coach K nicht verfügbar"),
@@ -481,6 +532,8 @@ final class CoachKVivaScreen {
         action(a, room, tr(a, "Abandon this viva (nothing is filed)",
                 "Dieses Viva abbrechen (nichts wird abgelegt)"), false, () -> {
             stopListening();
+            coachToken++;
+            askingCoach = false;
             CoachKViva.abandon(kv);
             draft = "";
             voiceRaw = "";
@@ -591,11 +644,16 @@ final class CoachKVivaScreen {
                     "Coach Ks Schlusslesart (KI-Urteil)"), session.aiJudgement, false);
             passage(a, room, tr(a, "Source", "Quelle"), aiLabel(a), false);
         } else {
-            action(a, room, askingCoach
+            android.widget.Button askJudgement = action(a, room, askingCoach
                     ? tr(a, "Asking Coach K\u2026", "Coach K wird gefragt\u2026")
                     : tr(a, "Ask Coach K (AI) for a closing reading",
                             "Coach K (KI) um eine Schlusslesart bitten"),
                     false, () -> askCoachJudgement(a, kv, coach, session));
+            askJudgement.setTag("viva-ask-judgement");
+            if (askingCoach) {
+                askJudgement.setEnabled(false);
+                askJudgement.setTextColor(TrequoTheme.TEXT_SECONDARY);
+            }
         }
         if (!coachError.isEmpty()) {
             passage(a, room, tr(a, "Coach K unavailable", "Coach K nicht verf\u00fcgbar"),
@@ -638,14 +696,15 @@ final class CoachKVivaScreen {
 
     // --------------------------------------------------------------- Coach K (AI)
 
-    private static boolean configured(KeyValueStore kv) {
-        return kv != null && !kv.get("coach.endpoint", "").trim().isEmpty();
+    private static int endpointKind(KeyValueStore kv) {
+        return kv == null ? 0
+                : endpointKind(kv.get("coach.endpoint", ""));
     }
 
     private static void askCoachExaminer(MainActivity a, KeyValueStore kv, CoachAsk coach,
                                          CoachKViva.Session session) {
         if (askingCoach) return;
-        if (coach == null || !configured(kv)) {
+        if (coach == null || endpointKind(kv) == 0) {
             coachError = CoachKAvailability.title(CoachKAvailability.State.NOT_CONFIGURED, AppLanguage.german(a))
                     + " — " + CoachKAvailability.message(CoachKAvailability.State.NOT_CONFIGURED, AppLanguage.german(a))
                     + "\n" + offlineLabel(a);
@@ -683,7 +742,7 @@ final class CoachKVivaScreen {
     private static void askCoachJudgement(MainActivity a, KeyValueStore kv, CoachAsk coach,
                                           CoachKViva.Session session) {
         if (askingCoach) return;
-        if (coach == null || !configured(kv)) {
+        if (coach == null || endpointKind(kv) == 0) {
             coachError = CoachKAvailability.title(CoachKAvailability.State.NOT_CONFIGURED, AppLanguage.german(a))
                     + " — " + CoachKAvailability.message(CoachKAvailability.State.NOT_CONFIGURED, AppLanguage.german(a))
                     + tr(a, "\nThe deterministic rubric above stands on its own; no AI reading was produced.",

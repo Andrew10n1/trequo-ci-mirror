@@ -25,6 +25,14 @@ final class LearnModel {
         return OTHER_STAGE;
     }
 
+    /** Stage name to show: the translated stageLabel when the track
+        metadata overlay supplied one, else the structural stage. Grouping
+        always uses stageOf, so display language never reorders tracks. */
+    static String stageLabelOf(JSONObject track) {
+        String label = track == null ? "" : track.optString("stageLabel", "").trim();
+        return label.isEmpty() ? stageOf(track) : label;
+    }
+
     /** Tracks ordered by stage (Foundation, Application, Analysis, Mastery, then others), keeping source order inside a stage. */
     static List<JSONObject> orderByStage(JSONArray tracks) {
         List<JSONObject> out = new ArrayList<>();

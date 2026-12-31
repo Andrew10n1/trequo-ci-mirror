@@ -339,7 +339,7 @@ final class LearnHub {
         a.body.addView(search, searchParams);
         LinearLayout trackList = a.column(a);
         a.body.addView(trackList);
-        JSONArray tracks = a.curriculum.tracks();
+        JSONArray tracks = TrackTranslations.forView(a, a.curriculum.tracks());
         java.util.List<JSONObject> ordered = LearnModel.orderByStage(tracks);
         // Catalogue room: no FM column header. The stage section
         // heads label the index groups; each track row carries
@@ -352,7 +352,8 @@ final class LearnHub {
                 shownStage = stage;
                 // The stage name is the group's title; the count is catalogue chrome (icon-first).
                 LinearLayout stageHeader = PremiumUi.sectionHead(a,
-                        String.format(Locale.ROOT, "%02d", tableRow + 1), stage);
+                        String.format(Locale.ROOT, "%02d", tableRow + 1),
+                        LearnModel.stageLabelOf(track));
                 stageHeader.setTag("stage-header");
                 trackList.addView(stageHeader);
             }
@@ -656,7 +657,8 @@ final class LearnHub {
      */
     private void addCoverStrip() {
         java.util.List<LearnCoverBinding.Entry> entries = LearnCoverBinding.entries(
-                a.curriculum.tracks(), id -> a.store.getInt("mastery." + id, 0));
+                TrackTranslations.forView(a, a.curriculum.tracks()),
+                id -> a.store.getInt("mastery." + id, 0));
         if (entries.isEmpty()) return;
         JSONObject next = a.nextLesson();
         JSONObject nextTrack = next == null ? null : trackOfLesson(next.optString("id"));
@@ -1205,7 +1207,7 @@ final class LearnHub {
             /* Only the due lessons are read, one copy each — not the whole tree. */
             JSONObject lesson = a.curriculum == null ? null : a.curriculum.lesson(id);
             if (lesson == null) continue;
-            JSONObject track = a.curriculum.findTrackForLesson(id);
+            JSONObject track = trackOfLesson(id);
             String title = lesson.optString("title", id);
             String trackName = track == null ? "" : track.optString("name");
             TextView go = TrequoUi.secondaryButton(a, "\u21BB  " + title,
@@ -1956,7 +1958,11 @@ final class LearnHub {
         lesson -> track index (lane 5): the old code re-scanned every track and lesson on each
         call, from the continue card, the lesson index and the revision prompt. */
     JSONObject trackOfLesson(String lessonId) {
-        return a.curriculum.findTrackForLesson(lessonId);
+        // Track metadata in the view language (translations/djugend.json
+        // tracks overlay): journey title/purpose, revision advice and
+        // every other track read through here follow EN/DE, with the
+        // primary text as fallback for tracks without an overlay yet.
+        return TrackTranslations.forView(a, a.curriculum.findTrackForLesson(lessonId));
     }
 
     /** Adjacent tracks' existing names for the labelled neighbour
@@ -1964,7 +1970,7 @@ final class LearnHub {
     String[] adjacentTrackNames(String lessonId) {
         String[] out = {"", ""};
         JSONObject track = trackOfLesson(lessonId);
-        org.json.JSONArray tracks = a.curriculum.tracks();
+        org.json.JSONArray tracks = TrackTranslations.forView(a, a.curriculum.tracks());
         if (track == null || tracks == null) return out;
         for (int i = 0; i < tracks.length(); i++) {
             JSONObject t = tracks.optJSONObject(i);
@@ -3899,7 +3905,7 @@ final class LearnHub {
 
     /** Shows the track's own revision advice (lane I metadata) once; nothing is added when the track has none. */
     private void addRevisionPrompt() {
-        JSONObject track = a.curriculum.findTrackForLesson(a.lessonId);
+        JSONObject track = trackOfLesson(a.lessonId);
         String revision = track == null ? "" : track.optString("revision", "");
         if (!revision.isEmpty()) lessonDisclosure(a.body, a.chrome("Revise this later", "Später wiederholen"), revision, "quiz-result-revision");
     }

@@ -73,15 +73,26 @@ final class StudyLogScreen {
         activity.showPage("studylog");
     }
 
+    private boolean german() {
+        return "de".equals(java.util.Locale.getDefault().getLanguage());
+    }
+
     void render() {
         a.body.removeAllViews();
         a.addButtonExplicit("\u2190 Analyse", false, () -> a.showPageBack("analyse"));
-        a.addTitle("Study log");
+        a.addTitle(german() ? "Studienprotokoll" : "Study log");
+        // Exhibit order (matchlab22): chain, uncertainty and
+        // capability as framed plaques above pitch, timeline
+        // and logged figures, EN+DE, gold nowhere added.
+        a.body.addView(MatchLabExhibit.chainStrip(a, german()));
+        a.body.addView(MatchLabExhibit.uncertaintyPlaque(a, german(), null));
+        a.body.addView(MatchLabExhibit.capabilityPlaque(a, german()));
         current = logs.current();
         if (current == null) {
             a.body.addView(TrequoUi.stateCard(a, "empty", a.getString(R.string.uiux_nopromatch_title),
-                    "Pick a pro match to study first — the video study list sets it — then come back here and log what you see by tapping the pitch.",
-                    "Back to Analyse", () -> a.showPageBack("analyse")));
+                    german() ? "W\u00e4hle zuerst ein Profispiel zum Studieren \u2014 die Videostudienliste setzt es \u2014 und protokolliere dann hier durch Tippen auf das Feld, was du siehst."
+                            : "Pick a pro match to study first — the video study list sets it — then come back here and log what you see by tapping the pitch.",
+                    german() ? "Zur\u00fcck zu Analyse" : "Back to Analyse", () -> a.showPageBack("analyse")));
             return;
         }
         paintMatchLine();
@@ -94,9 +105,12 @@ final class StudyLogScreen {
     }
 
     private void paintMatchLine() {
-        String title = current.title.isEmpty() ? "Pro match study" : current.title;
+        String title = current.title.isEmpty()
+                ? (german() ? "Profispiel-Studie" : "Pro match study") : current.title;
         a.body.addView(text(a, title, TrequoTheme.TEXT_BODY, INK, true));
-        a.body.addView(text(a, "Tap the pitch where it happens, pick the moment, save. The time comes from the video clock.",
+        a.body.addView(text(a, german()
+                        ? "Tippe auf dem Feld, wo es geschieht, w\u00e4hle den Moment, speichere. Die Zeit kommt von der Videouhr."
+                        : "Tap the pitch where it happens, pick the moment, save. The time comes from the video clock.",
                 TrequoTheme.TEXT_CAPTION, MUTED, false));
     }
 
@@ -112,7 +126,7 @@ final class StudyLogScreen {
             refreshSaveState();
         });
         card.addView(pitchView, new LinearLayout.LayoutParams(-1, PremiumUi.dp(a, 260)));
-        pendingCaption = text(a, "Tap the pitch to set the spot.", TrequoTheme.TEXT_CAPTION, MUTED, false);
+        pendingCaption = text(a, german() ? "Tippe auf das Feld, um den Ort zu setzen." : "Tap the pitch to set the spot.", TrequoTheme.TEXT_CAPTION, MUTED, false);
         card.addView(pendingCaption);
     }
 
@@ -140,8 +154,12 @@ final class StudyLogScreen {
                     ? TrequoUi.fill(a, t.colour, 6, 0, 0)
                     : TrequoUi.fill(a, TrequoTheme.SURFACE, 6, t.colour, 1));
             chip.setPadding(PremiumUi.dp(a, 12), PremiumUi.dp(a, 8), PremiumUi.dp(a, 12), PremiumUi.dp(a, 8));
+            chip.setMinHeight(PremiumUi.dp(a, 48));
+            chip.setMinimumHeight(PremiumUi.dp(a, 48));
+            chip.setGravity(android.view.Gravity.CENTER_VERTICAL);
             chip.setSelected(selected);
-            chip.setContentDescription(t.name + (selected ? ", selected" : ""));
+            chip.setContentDescription(t.name + (selected
+                    ? (german() ? ", ausgew\u00e4hlt" : ", selected") : ""));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
             lp.setMargins(0, 0, PremiumUi.dp(a, 8), 0);
             TrequoA11y.buttonRole(chip);
@@ -152,9 +170,13 @@ final class StudyLogScreen {
             });
             chipRow.addView(chip, lp);
         }
-        TextView add = TrequoUi.text(a, "+ New type", TrequoTheme.TEXT_BODY, TrequoTheme.accent(), false);
+        TextView add = TrequoUi.text(a, german() ? "+ Neuer Typ" : "+ New type",
+                TrequoTheme.TEXT_BODY, TrequoTheme.accent(), false);
         add.setBackground(TrequoUi.fill(a, TrequoTheme.SURFACE, 6, TrequoTheme.accent(), 1));
         add.setPadding(PremiumUi.dp(a, 12), PremiumUi.dp(a, 8), PremiumUi.dp(a, 12), PremiumUi.dp(a, 8));
+        add.setMinHeight(PremiumUi.dp(a, 48));
+        add.setMinimumHeight(PremiumUi.dp(a, 48));
+        add.setGravity(android.view.Gravity.CENTER_VERTICAL);
         TrequoA11y.buttonRole(add);
         add.setOnClickListener(v -> {
             newTypeRow.setVisibility(newTypeRow.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
@@ -165,9 +187,11 @@ final class StudyLogScreen {
     private void paintNewTypeRow() {
         newTypeRow = column(a);
         newTypeRow.setVisibility(View.GONE);
-        newTypeRow.addView(text(a, "Name the moment you keep seeing — one short name is enough.",
+        newTypeRow.addView(text(a, german()
+                        ? "Benenne den Moment, den du immer wieder siehst \u2014 ein kurzer Name gen\u00fcgt."
+                        : "Name the moment you keep seeing — one short name is enough.",
                 TrequoTheme.TEXT_CAPTION, MUTED, false));
-        newTypeName = edit(a, "e.g. cutback, third-man run", "", 1);
+        newTypeName = edit(a, german() ? "z. B. R\u00fcckpass, Dritter-Mann-Lauf" : "e.g. cutback, third-man run", "", 1);
         newTypeRow.addView(newTypeName);
         swatchRow = column(a);
         swatchRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -175,11 +199,11 @@ final class StudyLogScreen {
         paintSwatches();
         LinearLayout actions = column(a);
         actions.setOrientation(LinearLayout.HORIZONTAL);
-        actions.addView(button(a, "Add type", true, () -> {
+        actions.addView(button(a, german() ? "Typ hinzuf\u00fcgen" : "Add type", true, () -> {
             CustomEventTypeStore.EventType added = types.add(newTypeName.getText().toString(),
                     CustomEventTypeStore.PALETTE[newTypeColourIndex % CustomEventTypeStore.PALETTE.length]);
             if (added == null) {
-                PremiumUi.toast(a, "Give the type a short name first");
+                PremiumUi.toast(a, german() ? "Gib dem Typ zuerst einen kurzen Namen" : "Give the type a short name first");
                 return;
             }
             selectedTypeId = added.id;
@@ -188,7 +212,7 @@ final class StudyLogScreen {
             paintChipButtons();
             refreshSaveState();
         }));
-        actions.addView(button(a, "Cancel", false, () -> newTypeRow.setVisibility(View.GONE)));
+        actions.addView(button(a, german() ? "Abbrechen" : "Cancel", false, () -> newTypeRow.setVisibility(View.GONE)));
         newTypeRow.addView(actions);
         a.body.addView(newTypeRow);
     }
@@ -207,8 +231,9 @@ final class StudyLogScreen {
             dot.setMinimumHeight(PremiumUi.dp(a, 48));
             dot.setGravity(android.view.Gravity.CENTER);
             dot.setSelected(i == newTypeColourIndex);
-            dot.setContentDescription("Colour " + (i + 1)
-                    + (i == newTypeColourIndex ? ", selected" : ""));
+            dot.setContentDescription((german() ? "Farbe " : "Colour ") + (i + 1)
+                    + (i == newTypeColourIndex
+                            ? (german() ? ", ausgew\u00e4hlt" : ", selected") : ""));
             TrequoA11y.buttonRole(dot);
             dot.setOnClickListener(v -> {
                 newTypeColourIndex = index;
@@ -241,19 +266,22 @@ final class StudyLogScreen {
         long videoMs = tappedVideoMs != null ? tappedVideoMs : clock.currentPositionMs();
         int minute = StudyLogTap.matchMinuteFor(videoMs, current.kickoffOffsetMs);
         String when = videoMs < 0
-                ? "Video --:-- \u00b7 no clock connected yet"
-                : "Video " + StudyLogTap.clockLabel(videoMs) + (tappedVideoMs != null ? " (tapped)" : " (now)");
+                ? (german() ? "Video --:-- \u00b7 noch keine Uhr verbunden"
+                        : "Video --:-- \u00b7 no clock connected yet")
+                : "Video " + StudyLogTap.clockLabel(videoMs) + (tappedVideoMs != null
+                        ? (german() ? " (angetippt)" : " (tapped)")
+                        : (german() ? " (jetzt)" : " (now)"));
         timeCaption.setText(timeCaption.getContext().getString(R.string.lint_b_match_time, when,
                 minute <= 0 ? timeCaption.getContext().getString(R.string.lint_b_match_minute_unknown)
                         : timeCaption.getContext().getString(R.string.lint_b_match_minute, minute)));
     }
 
     private void paintSaveRow() {
-        labelEdit = edit(a, "One-word note (optional)", "", 1);
+        labelEdit = edit(a, german() ? "Ein-Wort-Notiz (optional)" : "One-word note (optional)", "", 1);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
         lp.setMargins(0, PremiumUi.dp(a, 12), 0, 0);
         a.body.addView(labelEdit, lp);
-        saveButton = button(a, "Save log", true, () -> {
+        saveButton = button(a, german() ? "Protokoll speichern" : "Save log", true, () -> {
             if (pendingX == null || pendingY == null || selectedTypeId == null) return;
             CustomEventTypeStore.EventType type = types.byId(selectedTypeId);
             if (type == null) return;
@@ -262,7 +290,7 @@ final class StudyLogScreen {
             StudyLogStore.Entry saved = logs.add(current.id, current.youtubeVideoId, type,
                     pendingX, pendingY, videoMs, minute, labelEdit.getText().toString());
             if (saved == null) {
-                PremiumUi.toast(a, "That moment was not saved");
+                PremiumUi.toast(a, german() ? "Dieser Moment wurde nicht gespeichert" : "That moment was not saved");
                 return;
             }
             render();
@@ -279,9 +307,11 @@ final class StudyLogScreen {
     private void paintLogged() {
         List<StudyLogStore.Entry> mine = logs.forMatch(current.id);
         LinearLayout card = card(a, a.body, TrequoTheme.accent());
-        card.addView(text(a, "Logged moments", TrequoTheme.TEXT_LABEL, INK, true));
+        card.addView(text(a, german() ? "Protokollierte Momente" : "Logged moments", TrequoTheme.TEXT_LABEL, INK, true));
         if (mine.isEmpty()) {
-            card.addView(text(a, "Nothing logged yet. Markers will sit on the pitch and the timeline above as you log them.",
+            card.addView(text(a, german()
+                            ? "Noch nichts protokolliert. Markierungen erscheinen auf Feld und Zeitleiste oben, sobald du protokollierst."
+                            : "Nothing logged yet. Markers will sit on the pitch and the timeline above as you log them.",
                     TrequoTheme.TEXT_BODY, MUTED, false));
             return;
         }
@@ -298,13 +328,16 @@ final class StudyLogScreen {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
             lp.setMargins(PremiumUi.dp(a, 8), 0, PremiumUi.dp(a, 8), 0);
             row.addView(line, lp);
-            row.addView(button(a, "Remove", false, () ->
+            row.addView(button(a, german() ? "Entfernen" : "Remove", false, () ->
                 // Destructive, no undo (route audit (b) slice 7): confirm
                 // first, naming the logged moment that goes.
-                ActivityStage.confirmSheetDestructive(a, "Remove this logged moment?",
+                ActivityStage.confirmSheetDestructive(a,
+                        german() ? "Diesen protokollierten Moment entfernen?" : "Remove this logged moment?",
                         StudyLogStore.line(e)
-                                + "\n\nIt leaves this match's study log. This cannot be undone.",
-                        "Remove", "Keep moment", () -> {
+                                + (german() ? "\n\nEr verl\u00e4sst das Studienprotokoll dieses Spiels. Das kann nicht r\u00fcckg\u00e4ngig gemacht werden."
+                                        : "\n\nIt leaves this match's study log. This cannot be undone."),
+                        german() ? "Entfernen" : "Remove",
+                        german() ? "Moment behalten" : "Keep moment", () -> {
                             logs.remove(e.id);
                             render();
                         })));
@@ -329,6 +362,10 @@ final class StudyLogScreen {
         private long playheadMs = -1;
         private float downX;
         private final AccessibilityNodeProvider a11yProvider;
+
+        private boolean german() {
+            return "de".equals(java.util.Locale.getDefault().getLanguage());
+        }
 
         TimelineStripView(android.content.Context context) {
             super(context);
@@ -379,15 +416,15 @@ final class StudyLogScreen {
                 Rect bounds = CompositeA11y.around(cx, getHeight() / 2f, half);
                 if (stop[1] >= 0) {
                     StudyLogStore.Entry e = entries.get((int) stop[1]);
-                    String label = "Logged moment " + clock(ms)
+                    String label = (german() ? "Protokollierter Moment " : "Logged moment ") + clock(ms)
                             + (e.typeName != null && !e.typeName.isEmpty()
                                     ? " " + e.typeName : "")
-                            + ". Set log time to " + clock(ms);
+                            + (german() ? ". Protokollzeit setzen auf " : ". Set log time to ") + clock(ms);
                     out.add(CompositeA11y.Item.button(label, bounds,
                             () -> { if (listener != null) listener.onTimelineTap(ms); }));
                 } else {
                     out.add(CompositeA11y.Item.button(
-                            "Set log time to " + clock(ms), bounds,
+                            (german() ? "Protokollzeit setzen auf " : "Set log time to ") + clock(ms), bounds,
                             () -> { if (listener != null) listener.onTimelineTap(ms); }));
                 }
             }
@@ -399,12 +436,16 @@ final class StudyLogScreen {
             canvas-only "clock not connected" line is spoken too. */
         private void refreshDescription() {
             if (durationMs <= 0) {
-                setContentDescription("Video timeline. Video clock not connected yet"
-                        + " \u2014 tap the pitch to log the spot, time stays blank.");
+                setContentDescription(german()
+                        ? "Video-Zeitleiste. Videouhr noch nicht verbunden \u2014 tippe auf das Feld, um den Ort zu protokollieren, die Zeit bleibt leer."
+                        : "Video timeline. Video clock not connected yet"
+                                + " \u2014 tap the pitch to log the spot, time stays blank.");
                 return;
             }
-            StringBuilder sb = new StringBuilder("Video timeline, ")
-                    .append(clock(durationMs)).append(" long. Tap to set the log time.");
+            StringBuilder sb = new StringBuilder(german() ? "Video-Zeitleiste, " : "Video timeline, ")
+                    .append(clock(durationMs)).append(german()
+                            ? " lang. Tippen, um die Protokollzeit zu setzen."
+                            : " long. Tap to set the log time.");
             int ticks = 0;
             StringBuilder moments = new StringBuilder();
             for (StudyLogStore.Entry e : entries) {
@@ -417,14 +458,16 @@ final class StudyLogScreen {
                 }
             }
             if (ticks == 0) {
-                sb.append(" No logged moments on the timeline yet.");
+                sb.append(german() ? " Noch keine protokollierten Momente auf der Zeitleiste." : " No logged moments on the timeline yet.");
             } else {
                 sb.append(" ").append(ticks)
-                        .append(ticks == 1 ? " logged moment: " : " logged moments: ")
+                        .append(ticks == 1
+                                ? (german() ? " protokollierter Moment: " : " logged moment: ")
+                                : (german() ? " protokollierte Momente: " : " logged moments: "))
                         .append(moments).append(".");
             }
             if (playheadMs >= 0) {
-                sb.append(" Playhead at ").append(clock(Math.min(playheadMs, durationMs))).append(".");
+                sb.append(german() ? " Abspielkopf bei " : " Playhead at ").append(clock(Math.min(playheadMs, durationMs))).append(".");
             }
             setContentDescription(sb.toString());
         }
@@ -477,7 +520,7 @@ final class StudyLogScreen {
             if (durationMs <= 0) {
                 paint.setColor(TrequoTheme.TEXT_MUTED);
                 paint.setTextSize(PremiumUi.LABEL_SP * getResources().getDisplayMetrics().scaledDensity);
-                String msg = "Video clock not connected yet — tap the pitch to log the spot, time stays blank.";
+                String msg = german() ? "Videouhr noch nicht verbunden \u2014 tippe auf das Feld, Zeit bleibt leer." : "Video clock not connected yet — tap the pitch to log the spot, time stays blank.";
                 canvas.drawText(msg, left, top + trackH + paint.getTextSize() + 4f, paint);
                 return;
             }

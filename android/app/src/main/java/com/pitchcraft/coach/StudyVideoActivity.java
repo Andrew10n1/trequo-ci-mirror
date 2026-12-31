@@ -180,16 +180,22 @@ public class StudyVideoActivity extends Activity implements StudyVideoClock {
         int pad = TrequoTheme.space(this, 4);
         col.setPadding(pad, pad, pad, pad);
 
-        TextView kicker = TrequoUi.text(this, "STUDY \u00b7 PRO MATCH", TrequoTheme.TEXT_CAPTION, EditorialUi.CREAM, true);
+        TextView kicker = TrequoUi.text(this, german() ? "STUDIE \u00b7 PROFISPIEL" : "STUDY \u00b7 PRO MATCH", TrequoTheme.TEXT_CAPTION, EditorialUi.CREAM, true);
         kicker.setLetterSpacing(0.12f);
         col.addView(kicker);
-        TextView heading = TrequoUi.text(this, title == null || title.isEmpty() ? "Pro match" : title,
+        TextView heading = TrequoUi.text(this, title == null || title.isEmpty() ? (german() ? "Profispiel" : "Pro match") : title,
                 TrequoTheme.TEXT_TITLE, TrequoTheme.TEXT, true);
         heading.setTypeface(TrequoType.display(this));
         col.addView(heading);
         String source = (channel == null || channel.isEmpty() ? "YouTube" : channel + " \u00b7 YouTube")
-                + " \u00b7 streamed from YouTube, never downloaded";
+                + (german() ? " \u00b7 von YouTube gestreamt, nie heruntergeladen"
+                        : " \u00b7 streamed from YouTube, never downloaded");
         col.addView(TrequoUi.text(this, source, TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false));
+        // Exhibit order (matchlab22): chain, uncertainty and
+        // capability plaques above player, clock and mission.
+        col.addView(MatchLabExhibit.chainStrip(this, german()));
+        col.addView(MatchLabExhibit.uncertaintyPlaque(this, german(), null));
+        col.addView(MatchLabExhibit.capabilityPlaque(this, german()));
 
         FrameLayout stage = new FrameLayout(this);
         stage.setBackgroundColor(PremiumUi.BLACK);
@@ -268,7 +274,7 @@ public class StudyVideoActivity extends Activity implements StudyVideoClock {
         renderMissionBriefing(title);
         restoreMission(savedInstanceState);
 
-        TextView open = action("Open in YouTube", v -> {
+        TextView open = action(german() ? "In YouTube \u00f6ffnen" : "Open in YouTube", v -> {
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(YouTubeUrl.watchUrl(videoId))));
             } catch (ActivityNotFoundException e) {
@@ -276,14 +282,13 @@ public class StudyVideoActivity extends Activity implements StudyVideoClock {
             }
         });
         open.setTag(TAG_OPEN_YOUTUBE);
-        open.setTextColor(TrequoTheme.onAccent());
         open.setGravity(Gravity.CENTER);
-        open.setBackground(TrequoUi.fill(this, EditorialUi.CREAM, 6, 0, 0));
+        open.setBackground(MatchLabExhibit.hairlineTop(this));
         LinearLayout.LayoutParams openLp = new LinearLayout.LayoutParams(-1, -2);
         openLp.topMargin = TrequoTheme.space(this, 3);
         col.addView(open, openLp);
 
-        TextView leave = action("Back to matches", v -> TrequoTheme.finishScreen(this));
+        TextView leave = action(german() ? "Zur\u00fcck zu den Spielen" : "Back to matches", v -> TrequoTheme.finishScreen(this));
         leave.setTag(TAG_BACK);
         leave.setGravity(Gravity.CENTER);
         col.addView(leave);
@@ -299,8 +304,42 @@ public class StudyVideoActivity extends Activity implements StudyVideoClock {
         web.loadDataWithBaseURL("https://www.youtube.com", buildPlayerHtml(videoId), "text/html", "utf-8", null);
     }
 
+    private boolean german() {
+        return "de".equals(java.util.Locale.getDefault().getLanguage());
+    }
+
+    /** Display label for a coded value EN+DE; the stored
+        code itself never changes with language. */
+    private String codedLabel(String value) {
+        if (!german() || value == null) return value;
+        switch (value) {
+            case "Chance created": return "Chance entstanden";
+            case "Turnover": return "Ballverlust";
+            case "Reset / keep ball": return "Neuaufbau / Ball halten";
+            case "Foul / dead ball": return "Foul / ruhender Ball";
+            case "Goal": return "Tor";
+            case "Nothing \u2014 shape holds": return "Nichts \u2014 Form h\u00e4lt";
+            case "Bad touch": return "Schlechte Ber\u00fchrung";
+            case "Back pass": return "R\u00fcckpass";
+            case "Switch of play": return "Seitenwechsel";
+            case "Line break": return "Linienbruch";
+            case "Full-back inverts": return "Au\u00dfenverteidiger r\u00fcckt ein";
+            case "Runner behind": return "L\u00e4ufer dahinter";
+            case "Set piece": return "Standardsituation";
+            case "Second ball": return "Zweiter Ball";
+            case "In possession": return "In Ballbesitz";
+            case "Out of possession": return "Ohne Ballbesitz";
+            case "Attacking transition": return "Offensivumschalten";
+            case "Defensive transition": return "Defensivumschalten";
+            default: return value;
+        }
+    }
+
     private TextView action(String label, View.OnClickListener l) {
-        TextView t = TrequoUi.text(this, label, TrequoTheme.TEXT_BODY, EditorialUi.GOLD, true);
+        // Gold once in this family: actions are cream words
+        // over a hairline, never gold text everywhere.
+        TextView t = TrequoUi.text(this, label, TrequoTheme.TEXT_BODY, EditorialUi.CREAM, true);
+        t.setBackground(MatchLabExhibit.hairlineTop(this));
         t.setMinHeight(Math.round(48 * getResources().getDisplayMetrics().density));
         t.setMinWidth(Math.round(48 * getResources().getDisplayMetrics().density));
         t.setGravity(Gravity.CENTER_VERTICAL);
@@ -543,12 +582,12 @@ public class StudyVideoActivity extends Activity implements StudyVideoClock {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         for (String v : values) {
-            TextView chip = action(phaseChips ? StudyMission.phaseLabel(v) : v, view -> {
+            TextView chip = action(codedLabel(phaseChips
+                    ? StudyMission.phaseLabel(v) : v), view -> {
                 pick.pick(v);
                 renderMissionPause();
             });
-            chip.setBackground(TrequoUi.fill(this, EditorialUi.CREAM, 6, 0, 0));
-            chip.setTextColor(TrequoTheme.onAccent());
+            chip.setBackground(MatchLabExhibit.hairlineTop(this));
             row.addView(chip, cell());
         }
         android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(this);
@@ -562,20 +601,26 @@ public class StudyVideoActivity extends Activity implements StudyVideoClock {
         int evidence = StudyMission.evidenceCount(missionStore);
         StudyMission.Mission m = buildMission();
         missionRun = new StudyMission.Run(m, evidence);
-        missionBox.addView(missionText("STUDY MISSION · "
+        missionBox.addView(missionText((german() ? "STUDIENMISSION \u00b7 " : "STUDY MISSION · ")
                 + StudyMission.stageLabel(missionRun.stage), true));
         missionBox.addView(missionText(m.title + " — " + m.purpose, false));
         missionBox.addView(missionText(StudyMission.promptFor(m, missionRun.stage), false));
         if (StudyMission.preShowModel(evidence)) {
-            missionBox.addView(missionText("Worked example (first mission, model pre-shown): "
+            missionBox.addView(missionText((german()
+                    ? "Durchgerechnetes Beispiel (erste Mission, Modell vorab gezeigt): "
+                    : "Worked example (first mission, model pre-shown): ")
                     + m.modelAnswer, false));
         }
-        missionBox.addView(missionText("The player will pause at seeded moments. Predict and "
-                + "code each one below the player; nothing covers the video.", false));
-        TextView start = action("Start mission, then press play", v -> {
+        missionBox.addView(missionText(german()
+                ? "Der Player pausiert an gesetzten Momenten. Sage jeden voraus und kodiere ihn unter dem Player; nichts verdeckt das Video."
+                : "The player will pause at seeded moments. Predict and "
+                        + "code each one below the player; nothing covers the video.", false));
+        TextView start = action(german() ? "Mission starten, dann abspielen" : "Start mission, then press play", v -> {
             missionRun.start();
             missionBox.removeAllViews();
-            missionBox.addView(missionText("Mission running — watch for the pause. "
+            missionBox.addView(missionText((german()
+                    ? "Mission l\u00e4uft \u2014 achte auf die Pause. "
+                    : "Mission running — watch for the pause. ")
                     + StudyMission.promptFor(missionRun.mission, missionRun.stage), false));
         });
         start.setTag(TAG_MISSION_START);
@@ -585,19 +630,28 @@ public class StudyVideoActivity extends Activity implements StudyVideoClock {
     private void renderMissionPause() {
         if (missionBox == null || missionRun == null) return;
         missionBox.removeAllViews();
-        missionBox.addView(missionText("Paused at " + VideoAnalysisModel.clock(positionMs)
-                + " — your prediction: "
-                + (missionRun.prediction.isEmpty() ? "not chosen" : missionRun.prediction)
-                + " · phase: " + (missionRun.phaseCode.isEmpty() ? "not coded"
-                        : StudyMission.phaseLabel(missionRun.phaseCode))
-                + " · trigger: " + (missionRun.triggerCode.isEmpty() ? "not coded"
-                        : missionRun.triggerCode), true));
-        chipRow("Predict what happens next", StudyMission.OUTCOMES, false,
-                v -> missionRun.prediction = v);
-        chipRow("Code the phase", StudyMission.PHASES, true, v -> missionRun.phaseCode = v);
-        chipRow("Code the trigger", StudyMission.TRIGGERS, false, v -> missionRun.triggerCode = v);
+        missionBox.addView(missionText((german() ? "Pausiert bei " : "Paused at ")
+                + VideoAnalysisModel.clock(positionMs)
+                + (german() ? " \u2014 deine Vorhersage: " : " — your prediction: ")
+                + (missionRun.prediction.isEmpty()
+                        ? (german() ? "nicht gew\u00e4hlt" : "not chosen")
+                        : codedLabel(missionRun.prediction))
+                + (german() ? " \u00b7 Phase: " : " · phase: ")
+                + (missionRun.phaseCode.isEmpty()
+                        ? (german() ? "nicht kodiert" : "not coded")
+                        : codedLabel(StudyMission.phaseLabel(missionRun.phaseCode)))
+                + (german() ? " \u00b7 Ausl\u00f6ser: " : " · trigger: ")
+                + (missionRun.triggerCode.isEmpty()
+                        ? (german() ? "nicht kodiert" : "not coded")
+                        : codedLabel(missionRun.triggerCode)), true));
+        chipRow(german() ? "Sage voraus, was als N\u00e4chstes geschieht" : "Predict what happens next",
+                StudyMission.OUTCOMES, false, v -> missionRun.prediction = v);
+        chipRow(german() ? "Kodiere die Phase" : "Code the phase",
+                StudyMission.PHASES, true, v -> missionRun.phaseCode = v);
+        chipRow(german() ? "Kodiere den Ausl\u00f6ser" : "Code the trigger",
+                StudyMission.TRIGGERS, false, v -> missionRun.triggerCode = v);
         if (missionRun.canReveal()) {
-            TextView reveal = action("Reveal", v -> {
+            TextView reveal = action(german() ? "Aufdecken" : "Reveal", v -> {
                 if (missionRun.reveal()) {
                     StudyMission.fileEvidence(missionStore, videoId, missionRun.mission,
                             missionRun, System.currentTimeMillis());
@@ -608,7 +662,7 @@ public class StudyVideoActivity extends Activity implements StudyVideoClock {
             });
             missionBox.addView(reveal);
         }
-        TextView skip = action("Skip this moment (no evidence filed)", v -> {
+        TextView skip = action(german() ? "Diesen Moment \u00fcberspringen (kein Beleg abgelegt)" : "Skip this moment (no evidence filed)", v -> {
             missionRun.skip();
             runJs("studyPlay()");
             renderMissionWatchingOrDone();
@@ -619,24 +673,29 @@ public class StudyVideoActivity extends Activity implements StudyVideoClock {
     private void renderMissionReveal() {
         missionBox.removeAllViews();
         StudyMission.Mission m = missionRun.mission;
-        missionBox.addView(missionText("Your prediction: " + missionRun.prediction
-                + " · coded " + StudyMission.phaseLabel(missionRun.phaseCode)
-                + (missionRun.triggerCode.isEmpty() ? "" : " · " + missionRun.triggerCode), true));
+        missionBox.addView(missionText((german() ? "Deine Vorhersage: " : "Your prediction: ")
+                + codedLabel(missionRun.prediction)
+                + (german() ? " \u00b7 kodiert " : " · coded ")
+                + codedLabel(StudyMission.phaseLabel(missionRun.phaseCode))
+                + (missionRun.triggerCode.isEmpty() ? ""
+                        : " \u00b7 " + codedLabel(missionRun.triggerCode)), true));
         missionBox.addView(missionText(m.revealLabel() + ": " + m.revealText(), false));
         if (!StudyMission.preShowModel(StudyMission.evidenceCount(missionStore) - 1)) {
             missionBox.addView(missionText(m.modelAnswer, false));
         }
         missionBox.addView(missionText(StudyMission.rubricLine(missionRun.phaseCode), false));
-        missionBox.addView(missionText("Evidence filed to your competency profile ("
+        missionBox.addView(missionText((german()
+                ? "Beleg in deinem Kompetenzprofil abgelegt ("
+                : "Evidence filed to your competency profile (")
                 + StudyMission.competencyFor(missionRun.phaseCode) + ").", false));
-        TextView coachK = action("File a Coach K challenge on this moment", v -> {
+        TextView coachK = action(german() ? "Coach-K-Herausforderung zu diesem Moment ablegen" : "File a Coach K challenge on this moment", v -> {
             boolean filed = StudyMission.fileCoachKChallenge(missionStore,
                     StudyMission.coachKChallenge(m, missionRun));
             status.setText(getString(filed ? R.string.lint_b_coachk_challenge_filed
                     : R.string.lint_b_coachk_challenge_file_failed));
         });
         missionBox.addView(coachK);
-        TextView resume = action("Resume and see what actually happens", v -> {
+        TextView resume = action(german() ? "Fortsetzen und sehen, was wirklich geschieht" : "Resume and see what actually happens", v -> {
             missionRun.resume();
             runJs("studyPlay()");
             renderMissionWatchingOrDone();
@@ -647,10 +706,14 @@ public class StudyVideoActivity extends Activity implements StudyVideoClock {
     private void renderMissionWatchingOrDone() {
         missionBox.removeAllViews();
         if (missionRun.state == StudyMission.State.DONE) {
-            missionBox.addView(missionText("Mission complete — " + missionRun.codedMoments
-                    + " coded moment(s) filed. " + StudyMission.latestProofLine(missionStore), true));
+            missionBox.addView(missionText((german() ? "Mission abgeschlossen \u2014 " : "Mission complete — ")
+                    + missionRun.codedMoments
+                    + (german() ? " kodierte Momente abgelegt. " : " coded moment(s) filed. ")
+                    + StudyMission.latestProofLine(missionStore), true));
         } else {
-            missionBox.addView(missionText("Mission running — watch for the next pause.", false));
+            missionBox.addView(missionText(german()
+                    ? "Mission l\u00e4uft \u2014 achte auf die n\u00e4chste Pause."
+                    : "Mission running — watch for the next pause.", false));
         }
     }
 
@@ -660,11 +723,17 @@ public class StudyVideoActivity extends Activity implements StudyVideoClock {
         public void onPlayerError(final int code) {
             final String message;
             if (code == 101 || code == 150) {
-                message = "The publisher blocks embedding for this video — use Open in YouTube.";
+                message = german()
+                        ? "Der Anbieter blockiert die Einbettung dieses Videos \u2014 nutze In YouTube \u00f6ffnen."
+                        : "The publisher blocks embedding for this video — use Open in YouTube.";
             } else if (code == 100) {
-                message = "This video is no longer available on YouTube.";
+                message = german()
+                        ? "Dieses Video ist auf YouTube nicht mehr verf\u00fcgbar."
+                        : "This video is no longer available on YouTube.";
             } else {
-                message = "The YouTube player reported an error (" + code + "). Use Open in YouTube.";
+                message = german()
+                        ? "Der YouTube-Player meldete einen Fehler (" + code + "). Nutze In YouTube \u00f6ffnen."
+                        : "The YouTube player reported an error (" + code + "). Use Open in YouTube.";
             }
             handler.post(() -> {
                 if (!destroyed && status != null) status.setText(message);

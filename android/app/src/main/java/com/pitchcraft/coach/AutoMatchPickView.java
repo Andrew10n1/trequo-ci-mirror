@@ -33,7 +33,7 @@ final class AutoMatchPickView {
         indexRows.addAll(AnalyseHomeScreen.deserialiseIndexRows(
                 store.get(AnalyseHomeScreen.WYSCOUT_INDEX_KEY, "")));
         FixtureAutoMatch.Result result = FixtureAutoMatch.match(picked, indexRows);
-        col.addView(TrequoUi.text(a, result.nextStep(),
+        col.addView(TrequoUi.text(a, result.nextStep(german),
                 TrequoTheme.TEXT_BODY, TrequoTheme.TEXT_SECONDARY, false));
         for (FixtureAutoMatch.Candidate c : result.candidates) {
             if (!c.exact && !c.key().equals(confirmedKey)) {

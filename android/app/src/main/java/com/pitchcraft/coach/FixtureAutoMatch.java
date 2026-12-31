@@ -81,25 +81,49 @@ final class FixtureAutoMatch {
 
         /** Plain-words next step; every state has one (zero dead ends). */
         String nextStep() {
+            return nextStep(false);
+        }
+
+        /** Next step EN+DE (matchlab22): uncertainty in words
+            for fuzzy/multiple/none, no data invented. */
+        String nextStep(boolean german) {
             switch (state) {
                 case SINGLE_EXACT:
-                    return "Event data found: " + candidates.get(0).identityLabel()
-                            + ". Tap Import to bring it onto this device "
-                            + "(personal research, attribution shown).";
+                    return german
+                            ? "Ereignisdaten gefunden: " + candidates.get(0).identityLabel()
+                                    + ". Tippe auf Importieren, um sie auf dieses Ger\u00e4t zu bringen "
+                                    + "(pers\u00f6nliche Forschung, Quellenangabe gezeigt)."
+                            : "Event data found: " + candidates.get(0).identityLabel()
+                                    + ". Tap Import to bring it onto this device "
+                                    + "(personal research, attribution shown).";
                 case SINGLE_FUZZY:
-                    return "Possible event data, not certain: "
-                            + candidates.get(0).identityLabel()
-                            + ". Confirm this is the same fixture before "
-                            + "importing, or continue guided video-only.";
+                    return german
+                            ? "M\u00f6gliche Ereignisdaten, nicht sicher: "
+                                    + candidates.get(0).identityLabel()
+                                    + ". Best\u00e4tige vor dem Import, dass es dasselbe Spiel ist, "
+                                    + "oder fahre gef\u00fchrt nur mit Video fort."
+                            : "Possible event data, not certain: "
+                                    + candidates.get(0).identityLabel()
+                                    + ". Confirm this is the same fixture before "
+                                    + "importing, or continue guided video-only.";
                 case MULTIPLE:
-                    return candidates.size() + " possible event-data matches. "
-                            + "Pick the one that is this fixture, or decline "
-                            + "all and continue guided video-only.";
+                    return german
+                            ? candidates.size() + " m\u00f6gliche Ereignisdaten-Treffer. "
+                                    + "W\u00e4hle den, der dieses Spiel ist, oder lehne alle ab "
+                                    + "und fahre gef\u00fchrt nur mit Video fort."
+                            : candidates.size() + " possible event-data matches. "
+                                    + "Pick the one that is this fixture, or decline "
+                                    + "all and continue guided video-only.";
                 default:
-                    return "No event data for this fixture in the on-device "
-                            + "StatsBomb/Wyscout indexes. Next: guided "
-                            + "video-only analysis, official clip search, or "
-                            + "11footy below — no data will be invented.";
+                    return german
+                            ? "Keine Ereignisdaten f\u00fcr dieses Spiel in den StatsBomb-/Wyscout-"
+                                    + "Verzeichnissen auf dem Ger\u00e4t. Weiter: gef\u00fchrte Nur-Video-"
+                                    + "Analyse, offizielle Clip-Suche oder 11footy unten \u2014 "
+                                    + "keine Daten werden erfunden."
+                            : "No event data for this fixture in the on-device "
+                                    + "StatsBomb/Wyscout indexes. Next: guided "
+                                    + "video-only analysis, official clip search, or "
+                                    + "11footy below — no data will be invented.";
             }
         }
     }

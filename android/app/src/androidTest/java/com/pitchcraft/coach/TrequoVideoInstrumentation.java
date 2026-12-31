@@ -902,6 +902,20 @@ public class TrequoVideoInstrumentation extends Instrumentation {
                 + shell("settings get secure enabled_accessibility_services").trim());
     }
 
+    private boolean talkBackBoundInDumpsys() {
+        boolean inBound = false;
+        for (String line : shell("dumpsys accessibility").split("\n")) {
+            String t = line.trim();
+            if (t.startsWith("Bound services:")) { inBound = true; continue; }
+            if (t.startsWith("Binding services:")
+                    || t.startsWith("Crashed services:")
+                    || t.startsWith("Enabled services:")) inBound = false;
+            if (inBound && t.contains("com.google.android.marvin.talkback"))
+                return true;
+        }
+        return false;
+    }
+
     private boolean ensureTalkBack() {
         if (accessibilityServiceEnabled()) return true;
         if (!shell("pm list packages com.google.android.marvin.talkback")
@@ -924,6 +938,7 @@ public class TrequoVideoInstrumentation extends Instrumentation {
                 + " unsuspend="
                 + shell("pm unsuspend --user 0"
                         + " com.google.android.marvin.talkback").trim());
+        clearSystemDialogs("pre-enable");
         String tb = discoverTalkBackComponent();
         logFlip("AUDIT-TALKBACK-ENABLE pmEnableComponent="
                 + shell("pm enable --user 0 " + tb).trim()
@@ -943,7 +958,22 @@ public class TrequoVideoInstrumentation extends Instrumentation {
                         + (SystemClock.uptimeMillis() - start));
                 return true;
             }
+            // AMS may have bound the service while this process's
+            // AccessibilityManager still reads disabled (stale
+            // per-process state after the settings toggle); the
+            // dumpsys Bound services line is the system truth.
+            // Only a TalkBack entry under Bound counts -- the
+            // walk's focus asserts still decide the pass.
+            if (SystemClock.uptimeMillis() - start > 4000
+                    && (SystemClock.uptimeMillis() - start) % 2000 < 500
+                    && talkBackBoundInDumpsys()) {
+                talkBackEnabledByUs = true;
+                logFlip("AUDIT-TALKBACK-ENABLE bound=true via=dumpsys"
+                        + " afterMs=" + (SystemClock.uptimeMillis() - start));
+                return true;
+            }
             if (SystemClock.uptimeMillis() >= nextRetoggle) {
+                clearSystemDialogs("bind-wait");
                 // AMS may have evaluated the first write before
                 // the pm-enabled component was visible to it;
                 // a fresh off->on write re-triggers evaluation.
@@ -1015,17 +1045,89 @@ public class TrequoVideoInstrumentation extends Instrumentation {
     private boolean dismissAnrIfPresent(
             android.view.accessibility.AccessibilityNodeInfo root) {
         if (root == null) return false;
-        String dump = dump(root);
-        if (!dump.contains("isn't responding")) return false;
+        // Normalise the typographic apostrophe Android system
+        // strings ship ("isn\u2019t responding") before matching
+        // (redfix80): train80 rootPkg=android labels=[Pixel
+        // Launcher isn't responding | Close app | Wait] for both
+        // checks, attempts=45/58 -- the redfix78 dismissal never
+        // landed. Two stacked causes: the title match can miss
+        // on the curly quote, and the "Wait" text node itself is
+        // not clickable (its parent is), so ACTION_CLICK on the
+        // text node returns false forever and the cap in
+        // focusWalk never even consumes. Match either quote,
+        // click the nearest clickable ancestor, and fall back
+        // to an injected tap at the Wait bounds centre (same
+        // sendPointerSync the dock seq uses). "Wait" only,
+        // never "Close app"; every assert after is unchanged
+        // and a returning ANR still fails naming it.
+        String dump = dump(root).replace('\u2019', '\'');
+        if (!dump.contains("isn't responding")
+                && !dump.contains("keeps stopping")) return false;
         android.view.accessibility.AccessibilityNodeInfo wait =
                 findNode(root, null, "Wait");
         if (wait == null) return false;
-        boolean clicked = wait.performAction(
-                android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK);
+        boolean clicked = false;
+        String method = "none";
+        android.view.accessibility.AccessibilityNodeInfo node = wait;
+        for (int depth = 0; node != null && depth < 5; depth++) {
+            if (node.isClickable() && node.performAction(
+                    android.view.accessibility.AccessibilityNodeInfo
+                            .ACTION_CLICK)) {
+                clicked = true;
+                method = "ancestor" + depth;
+                break;
+            }
+            node = node.getParent();
+        }
+        if (!clicked) {
+            android.graphics.Rect b = new android.graphics.Rect();
+            wait.getBoundsInScreen(b);
+            if (!b.isEmpty()) {
+                long t = SystemClock.uptimeMillis();
+                sendPointerSync(MotionEvent.obtain(t, t,
+                        MotionEvent.ACTION_DOWN, b.centerX(), b.centerY(), 0));
+                sendPointerSync(MotionEvent.obtain(t, t + 60,
+                        MotionEvent.ACTION_UP, b.centerX(), b.centerY(), 0));
+                clicked = true;
+                method = "tap" + b;
+            }
+        }
         logFlip("AUDIT-ANR-DISMISS clicked=" + clicked
+                + " method=" + method
                 + " rootPkg=" + root.getPackageName());
         if (clicked) SystemClock.sleep(700);
         return clicked;
+    }
+
+    // Fresh-root system-dialog sweep (redfix80): poll the active
+    // window, dismissing ANR dialogs, until the app window is
+    // root again or the budget ends. Run before TalkBack enable
+    // and inside its bind wait: a Pixel Launcher ANR up during
+    // enable leaves the launcher as rootPkg=android for the
+    // whole walk (train80) and the system busy enough that the
+    // service bind races it. Bounded, logged, never a pass by
+    // itself -- the walk asserts still run on the app root.
+    private void clearSystemDialogs(String where) {
+        long end = SystemClock.uptimeMillis() + 8000;
+        int dismissed = 0;
+        while (true) {
+            android.view.accessibility.AccessibilityNodeInfo root =
+                    getUiAutomation().getRootInActiveWindow();
+            if (root != null && dismissed < 4
+                    && dismissAnrIfPresent(root)) {
+                dismissed++;
+                continue;
+            }
+            String pkg = root == null ? "null"
+                    : String.valueOf(root.getPackageName());
+            if (!"android".equals(pkg)
+                    || SystemClock.uptimeMillis() >= end) {
+                logFlip("AUDIT-ANR-CLEAR where=" + where
+                        + " dismissed=" + dismissed + " rootPkg=" + pkg);
+                return;
+            }
+            SystemClock.sleep(300);
+        }
     }
 
     private int focusWalk(String route) {

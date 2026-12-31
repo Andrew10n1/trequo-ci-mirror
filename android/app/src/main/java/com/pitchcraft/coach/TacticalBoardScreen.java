@@ -44,7 +44,15 @@ final class TacticalBoardScreen {
         a.body.addView(root, new LinearLayout.LayoutParams(-1, -2));
         View statusGap = new View(a);
         root.addView(statusGap, new LinearLayout.LayoutParams(1, ShellInsets.lastTopPx));
-        root.addView(backRow());
+        // Board23: the entry wall lights with the room --
+        // back row and recovery room 00 used to arrive
+        // settled in one frame above a still-lighting
+        // artwork, the first jump cut of the visit.
+        java.util.List<View> entryRooms =
+                new java.util.ArrayList<>();
+        View back = backRow();
+        root.addView(back);
+        entryRooms.add(back);
         // A fresh board opens with a loaded 4-3-3 against a 4-4-2, as in the mockup; a saved board is left alone.
         // F-10: never auto-template over a corrupt saved board.
         if (board.isBlank() && !board.corruptBoardStashed()) { withOpponent = true; formation = "4-3-3"; board.applyTemplate(BoardFormations.templatePhases("4-3-3", true, "4-3-3")); }
@@ -55,18 +63,22 @@ final class TacticalBoardScreen {
             // the one board state outside the exhibit index.
             // Same words, handlers and confirmations; delete
             // carries the danger ink of room 07.
-            root.addView(BoardExhibit.sectionHead(a, "00",
+            View recoveryHead = BoardExhibit.sectionHead(a, "00",
                     BoardExhibit.word(a, "Recovery",
-                            "Wiederherstellung")),
+                            "Wiederherstellung"));
+            root.addView(recoveryHead,
                     ProToolUi.lp(-1, -2, a, 0, 16, 0, 4));
+            entryRooms.add(recoveryHead);
             if (board.corruptBoardStashed()) {
-                root.addView(BoardExhibit.plaqueAction(a, a.getString(R.string.coaching_board_corrupt),
+                View recoveryStart = BoardExhibit.plaqueAction(a, a.getString(R.string.coaching_board_corrupt),
                         a.getString(R.string.coaching_board_start_empty),
                         () -> { board.discardCorruptAndStartEmpty(); a.showPage("boardpro"); },
-                        PremiumUi.CREAM, "0.1"),
+                        PremiumUi.CREAM, "0.1");
+                root.addView(recoveryStart,
                         ProToolUi.lp(-1, -2, a, 0, 4, 0, 8));
+                entryRooms.add(recoveryStart);
             }
-            root.addView(BoardExhibit.plaqueAction(a, a.getString(R.string.coaching_board_export_corrupt),
+            View recoveryExport = BoardExhibit.plaqueAction(a, a.getString(R.string.coaching_board_export_corrupt),
                     a.getString(R.string.coaching_board_export_corrupt), () -> {
                         android.content.Intent send = new android.content.Intent(
                                 android.content.Intent.ACTION_SEND);
@@ -74,11 +86,13 @@ final class TacticalBoardScreen {
                         send.putExtra(android.content.Intent.EXTRA_TEXT, board.corruptBoardRaw());
                         a.startActivity(android.content.Intent.createChooser(send,
                                 a.getString(R.string.coaching_board_export_corrupt)));
-                    }, PremiumUi.CREAM, "0.2"),
+                    }, PremiumUi.CREAM, "0.2");
+            root.addView(recoveryExport,
                     ProToolUi.lp(-1, -2, a, 0, 4, 0, 8));
+            entryRooms.add(recoveryExport);
             // F-10: the kept unreadable copy can be deleted explicitly;
             // it is not kept forever with no way out.
-            root.addView(BoardExhibit.plaqueAction(a,
+            View recoveryDelete = BoardExhibit.plaqueAction(a,
                     a.getString(R.string.coaching_board_delete_corrupt),
                     a.getString(R.string.coaching_board_delete_corrupt), () ->
                             ActivityStage.confirmSheet(a,
@@ -89,8 +103,14 @@ final class TacticalBoardScreen {
                                         board.deleteCorruptStash();
                                         a.showPage("boardpro");
                                     }),
-                            PremiumUi.ERROR_TEXT, "0.3"),
+                            PremiumUi.ERROR_TEXT, "0.3");
+            root.addView(recoveryDelete,
                     ProToolUi.lp(-1, -2, a, 0, 4, 0, 8));
+            entryRooms.add(recoveryDelete);
+        }
+        for (View room : entryRooms) {
+            room.setAlpha(0.35f);
+            room.setTranslationY(PremiumUi.dp(a, 14));
         }
         // Portrait pitch, full width, as in the mockup: the landscape board is turned a quarter turn inside a frame.
         board.setBackground(new ColorDrawable(TrequoWorld.BOARD_PITCH));
@@ -240,6 +260,14 @@ final class TacticalBoardScreen {
         plaque.setAlpha(0.35f);
         plaque.setTranslationY(PremiumUi.dp(a, 18));
         stage.postOnAnimation(() -> {
+            for (int i = 0; i < entryRooms.size(); i++) {
+                entryRooms.get(i).animate().alpha(1f)
+                        .translationY(0f).setDuration(900L)
+                        .setStartDelay(80L * i)
+                        .setInterpolator(input ->
+                                SessionMotion.easeInOut(input))
+                        .start();
+            }
             stage.animate().alpha(1f).translationY(0f)
                     .scaleX(1f).scaleY(1f).setDuration(1500L)
                     .setInterpolator(input ->
@@ -326,9 +354,25 @@ final class TacticalBoardScreen {
         root.addView(analyseHead,
                 ProToolUi.lp(-1, -2, a, 0, 24, 0, 4));
         finalRooms.add(analyseHead);
-        a.analyse.addAccessibleControls(board);
-        a.analyse.renderBoardWorkflow(board);
-        a.learn.addPracticeAssessment("board", board::snapshot);
+        // Board23: room 10's panels and the lesson
+        // practice used to be appended to the activity
+        // body AFTER this whole root, so they rendered
+        // below room 11 and the dock spacer -- the room
+        // index read 08, 09, 10 head, 11, then room 10's
+        // own controls. Capture what those calls add to
+        // the body and adopt it into the root here, in
+        // index order, lighting with the final rooms.
+        // Same views, words, handlers and layout params;
+        // root carries no padding, so insets are the
+        // body's own, unchanged.
+        adoptPanels(captureBodyPanels(() -> {
+            a.analyse.addAccessibleControls(board);
+            a.analyse.renderBoardWorkflow(board);
+        }), finalRooms, "board-analyse-panel");
+        java.util.List<View> practicePanels =
+                captureBodyPanels(() ->
+                        a.learn.addPracticeAssessment(
+                                "board", board::snapshot));
         if (a.learn.hasLessonPractice("board")) {
             // Lesson exit is room 11 (board12): the return
             // row was an unnumbered plaque floating after
@@ -349,6 +393,11 @@ final class TacticalBoardScreen {
                     ProToolUi.lp(-1, -2, a, 0, 4, 0, 16));
             finalRooms.add(lessonRow);
         }
+        // Practice assessment completes room 11, after
+        // its head and return row -- never below the
+        // dock spacer as a foreign block.
+        adoptPanels(practicePanels, finalRooms,
+                "board-practice-panel");
         for (View room : finalRooms) {
             room.setAlpha(0.35f);
             room.setTranslationY(PremiumUi.dp(a, 18));
@@ -358,7 +407,8 @@ final class TacticalBoardScreen {
                 finalRooms.get(i).animate().alpha(1f)
                         .translationY(0f)
                         .setDuration(900L)
-                        .setStartDelay(620L + 80L * i)
+                        .setStartDelay(620L + 80L
+                                * Math.min(i, 7))
                         .setInterpolator(input ->
                                 SessionMotion.easeInOut(input))
                         .start();
@@ -381,6 +431,34 @@ final class TacticalBoardScreen {
             a.analyse.refreshBoardPanels(board);
         });
         sync();
+    }
+
+    /** Views a foreign panel call appends to the
+     *  activity body, detached in order (board23). */
+    private java.util.List<View> captureBodyPanels(
+            Runnable add) {
+        int before = a.body.getChildCount();
+        add.run();
+        java.util.List<View> panels =
+                new java.util.ArrayList<>();
+        for (int i = before; i < a.body.getChildCount(); i++) {
+            panels.add(a.body.getChildAt(i));
+        }
+        for (View panel : panels) a.body.removeView(panel);
+        return panels;
+    }
+
+    /** Adopt captured panels into the room root at the
+     *  current index position and light them with the
+     *  final rooms. Layout params ride along; a tag is
+     *  set only where the panel carries none. */
+    private void adoptPanels(java.util.List<View> panels,
+            java.util.List<View> reveal, String tag) {
+        for (View panel : panels) {
+            if (panel.getTag() == null) panel.setTag(tag);
+            root.addView(panel);
+            reveal.add(panel);
+        }
     }
 
     /**

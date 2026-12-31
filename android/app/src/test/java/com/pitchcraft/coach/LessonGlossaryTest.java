@@ -87,6 +87,23 @@ public class LessonGlossaryTest {
         assertNull(g.nextStepFor("legacy-001"));
     }
 
+    @Test public void glossaryWordsCappedDeWholeHeroSp() {
+        // Lesson18: visible caps whole (head 4 + hero prompt 8 +
+        // first index row 3x3 = 21 <= 25 above the fold; explainer
+        // title 4 + body 14; next-step head 3 + headline 8),
+        // DE compounds step the hero size down, never mid-word.
+        assertEquals("one two three\u2026",
+                LessonGlossaryPanel.visibleWords("one two three four", 3));
+        assertEquals("short",
+                LessonGlossaryPanel.visibleWords(" short ", 8));
+        assertEquals(24f, LessonGlossaryPanel.heroSpFor("Kurzer Begriff", 1f), 0.01f);
+        assertEquals(20f, LessonGlossaryPanel.heroSpFor(
+                "Pressingausloeser erkennen", 1f), 0.01f);
+        assertEquals(18f, LessonGlossaryPanel.heroSpFor(
+                "Verteidigungsverbundverschiebung erkennen", 1f), 0.01f);
+        assertTrue(LessonGlossaryPanel.heroSpFor("Begriff", 1.85f) < 24f);
+    }
+
     @Test public void malformedAssetsFailClosed() {
         LessonGlossary g = LessonGlossary.parse("{broken", null);
         assertTrue(g.allTerms().isEmpty());

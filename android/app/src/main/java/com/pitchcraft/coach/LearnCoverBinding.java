@@ -188,7 +188,7 @@ final class LearnCoverBinding {
             out.add(new Entry(trackId, num,
                     LearnHubText.str(track, "name", trackId),
                     track.optString("purpose"),
-                    LearnModel.stageOf(track),
+                    LearnModel.stageLabelOf(track),
                     total,
                     LearnJourneyModel.proficientCount(levels),
                     nextId, nextTitle, unlocked, blockerId,

@@ -94,7 +94,30 @@ final class MockCoach {
      *  still hangs a whole plaque -- headline, this line and
      *  the ask row, never a void under the frame. Pure. */
     static String emptyProgramme(boolean german) {
-        return german ? "Frage Coach K unten." : "Ask Coach K below.";
+        return emptyProgramme(german, true);
+    }
+    /** Empty programme says where the ask row goes
+     *  (coachk23): not set up, it said Ask over a set-up
+     *  scroll -- the coachk22 ask-row lie, one line up.
+     *  Pure pin. */
+    static String emptyProgramme(boolean german, boolean ready) {
+        if (ready) return german ? "Frage Coach K unten."
+                : "Ask Coach K below.";
+        return german ? "Coach K unten einrichten."
+                : "Set up Coach K below.";
+    }
+    /** The counter is an action only when there is a next
+     *  situation (coachk23): at one or none it was a
+     *  focusable button promising a next question that
+     *  does not exist ("Question 1 of 0"). Pure pins. */
+    static boolean counterIsAction(int total) { return total > 1; }
+    static String counterDescription(boolean german,
+            int index, int total) {
+        if (total <= 0) return german
+                ? "Keine Situation geladen."
+                : "No situation loaded.";
+        return german ? "Frage " + (index + 1) + " von " + total + "."
+                : "Question " + (index + 1) + " of " + total + ".";
     }
     static String heroChrome(boolean german) {
         return "Coach K " + (german ? "Coach K fragen" : "Ask Coach K");
@@ -121,8 +144,13 @@ final class MockCoach {
 
     /** Adds the exhibit room at the top of the Coach K page. {@code onAsk} scrolls to the ask field. */
     static void add(Activity a, LinearLayout body, KeyValueStore kv, Runnable onAsk, Runnable onDecide) {
-        add(a, body, kv, onAsk, onDecide,
-                kv != null && !kv.get("coach.endpoint", "").trim().isEmpty());
+        // Coachk23: provable readiness only -- a saved but
+        // invalid or tokenless endpoint is not "ready" over
+        // a set-up scroll (paint() passes the token-aware
+        // state; this legacy form has no token access).
+        add(a, body, kv, onAsk, onDecide, kv != null
+                && CoachApi.isReady(CoachApi.setupState(
+                        kv.get("coach.endpoint", ""), "", "")));
     }
 
     static void add(Activity a, LinearLayout body, KeyValueStore kv, Runnable onAsk, Runnable onDecide,
@@ -261,22 +289,28 @@ final class MockCoach {
             counter.setMinimumHeight(PremiumUi.dp(a, 48));
             counter.setMinWidth(PremiumUi.dp(a, 48));
             counter.setMinimumWidth(PremiumUi.dp(a, 48));
-            counter.setFocusable(qs.size() > 1);
-            counter.setContentDescription(a.getString(
-                    R.string.lint_a_mock_question_cd, idx[0] + 1, qs.size())
-                    + (qs.size() > 1 ? (german
-                            ? ". N\u00e4chste Situation anzeigen."
-                            : ". Show the next situation.") : ""));
-            TrequoA11y.buttonRole(counter);
-            counter.setOnClickListener(qs.size() > 1 ? v -> {
+            // Coachk23: one or no situation, the counter is
+            // a caption, never a button to nowhere -- no
+            // button role, no keyboard stop, no next promised.
+            boolean counterAction = counterIsAction(qs.size());
+            counter.setContentDescription(counterAction
+                    ? a.getString(R.string.lint_a_mock_question_cd,
+                            idx[0] + 1, qs.size())
+                            + (german
+                                    ? ". N\u00e4chste Situation anzeigen."
+                                    : ". Show the next situation.")
+                    : counterDescription(german, idx[0], qs.size()));
+            if (counterAction) TrequoA11y.buttonRole(counter);
+            counter.setFocusable(counterAction);
+            counter.setOnClickListener(counterAction ? v -> {
                 idx[0] = (idx[0] + 1) % qs.size();
                 show[0].run();
             } : null);
-            counter.setClickable(qs.size() > 1);
+            counter.setClickable(counterAction);
             caption.addView(counter);
             caption.setTag("coach-caption");
             cardHost.addView(caption, MockUi.lp(-1, -2));
-            cardHost.addView(card(a, s, german, verdictReserveDp, () -> {
+            cardHost.addView(card(a, s, german, ready, verdictReserveDp, () -> {
                 idx[0] = (idx[0] + 1) % qs.size();
                 show[0].run();
             }, onDecide));
@@ -369,7 +403,7 @@ final class MockCoach {
         return layers;
     }
 
-    private static View card(Activity a, JSONObject s, boolean german, int verdictReserveDp, Runnable next, Runnable onDecide) {
+    private static View card(Activity a, JSONObject s, boolean german, boolean ready, int verdictReserveDp, Runnable next, Runnable onDecide) {
         // Plaque below the frame: huge question on calm ground,
         // then three plaque rows. No slab panel, no glass.
         LinearLayout block = MockUi.col(a);
@@ -381,7 +415,7 @@ final class MockCoach {
                             HeroState.windowWidthDp(a), emptyScale), W.fg);
             TrequoA11y.heading(t);
             block.addView(t, withTop(a, 10));
-            TextView programme = MockUi.sans(a, emptyProgramme(german),
+            TextView programme = MockUi.sans(a, emptyProgramme(german, ready),
                     CoachKExhibitGeometry.steppedSp(16,
                             HeroState.windowWidthDp(a), emptyScale),
                     MockUi.alpha(W.fg, 0.85f), false);
@@ -448,6 +482,10 @@ final class MockCoach {
         fb.setMinHeight(PremiumUi.dp(a, verdictReserveDp));
         fb.setMinimumHeight(PremiumUi.dp(a, verdictReserveDp));
         final List<View> rows = new ArrayList<>();
+        // Coachk23: the chosen answer is a state, not only
+        // a gold bar -- radio semantics carry it to
+        // TalkBack, gold stays the one visual accent.
+        final int[] chosen = {-1};
         List<JSONObject> opts = three(s);
         String[] letters = {"A", "B", "C"};
         for (int i = 0; i < opts.size(); i++) {
@@ -476,14 +514,20 @@ final class MockCoach {
             // still carries the full label for TalkBack.
             label.setEllipsize(null);
             row.addView(label, new LinearLayout.LayoutParams(0, -2, 1f));
+            final int rowIndex = i;
             row.setClickable(true);
-            TrequoA11y.buttonRole(row);
+            TrequoA11y.checkableRole(row, true,
+                    () -> chosen[0] == rowIndex);
             row.setFocusable(true);
             row.setContentDescription(a.getString(
                     R.string.lint_a_mock_answer_cd, letters[i], labelText));
             MockUi.press(row);
             row.setOnClickListener(v -> {
-                for (View r : rows) r.setBackground(rowGround(a, 0));
+                chosen[0] = rowIndex;
+                for (View r : rows) {
+                    r.setBackground(rowGround(a, 0));
+                    r.setSelected(r == row);
+                }
                 String verdict = o.optString("v");
                 // Gold once, on the selected plaque row; the verdict
                 // word in the feedback carries strong/risky, so no

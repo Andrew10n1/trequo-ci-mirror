@@ -48,7 +48,8 @@ final class LearnCollectionsCard {
             for (String id : collection.lessonIds) {
                 JSONObject lesson = a.curriculum.lesson(id);
                 if (lesson == null) continue;
-                JSONObject track = a.curriculum.findTrackForLesson(id);
+                JSONObject track = TrackTranslations.forView(a,
+                        a.curriculum.findTrackForLesson(id));
                 ids.add(id);
                 titles.add(LearnHubText.str(lesson, "title", id));
                 trackNames.add(track == null ? "" : LearnHubText.str(track, "name", ""));
@@ -68,7 +69,7 @@ final class LearnCollectionsCard {
             hairline.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             card.addView(hairline, new LinearLayout.LayoutParams(-1, Math.max(1, PremiumUi.dp(a, 1))));
             a.body.addView(card);
-            TextView header = a.text(collection.title, 24, PremiumUi.CREAM, true);
+            TextView header = a.text(collectionTitle(collection), 24, PremiumUi.CREAM, true);
             header.setTypeface(TrequoType.display(a));
             header.setPadding(0, PremiumUi.dp(a, 16), 0, 0);
             card.addView(header);
@@ -83,7 +84,7 @@ final class LearnCollectionsCard {
             numerals.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             card.addView(numerals);
             card.setContentDescription(a.getResources().getQuantityString(R.plurals.collections_card_desc,
-                    ids.size(), collection.title, ids.size(), proficient));
+                    ids.size(), collectionTitle(collection), ids.size(), proficient));
             final int shownFirst = Math.min(3, ids.size());
             final java.util.List<TextView> rows = new java.util.ArrayList<>();
             for (int i = 0; i < ids.size(); i++) {
@@ -127,7 +128,7 @@ final class LearnCollectionsCard {
                 TrequoA11y.buttonRole(toggle);
                 toggle.setFocusable(true);
                 toggle.setContentDescription(a.getResources().getQuantityString(
-                        R.plurals.collections_show_all_desc, ids.size(), ids.size(), collection.title));
+                        R.plurals.collections_show_all_desc, ids.size(), ids.size(), collectionTitle(collection)));
                 toggle.setOnClickListener(v -> {
                     expanded[0] = !expanded[0];
                     for (int i = shownFirst; i < rows.size(); i++) {
@@ -141,12 +142,20 @@ final class LearnCollectionsCard {
             }
             if (!collection.workedMatchTitle.isEmpty()) {
                 TextView worked = a.text(a.getString(R.string.collections_worked_match,
-                        collection.workedMatchTitle),
+                        TrackTranslations.collectionText(a, collection.id,
+                                "workedMatchTitle", collection.workedMatchTitle)),
                         TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false);
                 worked.setPadding(0, PremiumUi.dp(a, 8), 0, 0);
                 card.addView(worked);
             }
         }
+    }
+
+    /** Collection title in the view language (collections overlay),
+        primary title until the overlay merges. */
+    private String collectionTitle(CollectionsModel.Collection collection) {
+        return TrackTranslations.collectionText(a, collection.id, "title",
+                collection.title);
     }
 
     /** "" when the lesson is unlocked in its home track, else the finish-first hint.

@@ -319,7 +319,21 @@ final class SessionMotion {
             body.animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0f)
                     .setStartDelay(0L)
                     .setDuration(MotionTokens.PAGE_SETTLE_MS)
-                    .setInterpolator(MotionTokens.EMPHASIZED)
+                    // Page pose interpolation (redfix80): EMPHASIZED
+                    // is 83% travelled by 25% of PAGE_SETTLE_MS and
+                    // ~87% by the motion mid pose, so on the flat
+                    // board the mid frame already reads settled --
+                    // train80 board-step firstMid=3.29 midLast=0.40
+                    // under the 0.5 floor, a jump-cut in effect
+                    // even though the animator ran. STANDARD
+                    // (cubic-bezier 0.2,0,0,1) is ~69% at that pose,
+                    // leaving a visible third of the travel for
+                    // mid->rest: the pose sequence interpolates
+                    // start/mid/rest instead of front-loading.
+                    // Duration, from-state, rest values and the
+                    // reduced-motion gate are unchanged; cards keep
+                    // EMPHASIZED (their stagger is the pacing).
+                    .setInterpolator(MotionTokens.STANDARD)
                     .withEndAction(() -> {
                         // Restore the default centre pivot so later press
                         // scaling on this container is not skewed.

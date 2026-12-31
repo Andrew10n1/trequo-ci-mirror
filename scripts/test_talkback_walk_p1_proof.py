@@ -17,7 +17,9 @@ class TalkBackWalkP1ProofTest(unittest.TestCase):
                   "AUDIT-ANR-DISMISS","pm enable ","AUDIT-TALKBACK-DUMPSYS",
                   "getInstalledAccessibilityServiceList",
                   "settings delete secure enabled_accessibility_services",
-                  "pm enable --user 0","retoggle"):
+                  "pm enable --user 0","retoggle","AUDIT-ANR-CLEAR",
+                  "clearSystemDialogs","talkBackBoundInDumpsys",
+                  "via=dumpsys","method="):
             self.assertIn(m, src)
         sh = read("scripts/talkback-emulator.sh")
         for m in ("enabled_accessibility_services","com.google.android.marvin.talkback",

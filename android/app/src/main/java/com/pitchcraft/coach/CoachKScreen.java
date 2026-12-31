@@ -255,6 +255,17 @@ final class CoachKScreen {
         // file row demoted -- challenge row is room 01's
         // gold), viva entrance short honest plaque with
         // full disclosure kept in its evidence room.
+        // Coachk23 whole-family (every state speaks):
+        // the chosen hero answer was a gold bar only, the
+        // counter a button to nowhere at one/no situation,
+        // the empty programme said Ask over a set-up
+        // scroll, viva called an invalid endpoint set up,
+        // its asking row stayed live-looking over a dead
+        // tap, a late examiner reply could land on the
+        // next turn, the viva draft was hint-labelled
+        // only, and sharing had no checked state. Now
+        // chosen/asking/sharing/endpoint states speak in
+        // words and semantics, gold once unchanged.
         // Coachk22 whole-family (every word whole, state
         // honest): DE answers (99 chars) ellipsised at two
         // lines, verdicts (185+) at three, theme and index
@@ -1053,7 +1064,11 @@ final class CoachKScreen {
 
     static Button plaqueButton(Activity a, Button button, boolean primary) {
         button.setBackground(plaqueGround(a, primary, false));
-        button.setTextColor(TrequoTheme.TEXT);
+        // Coachk23: a resting row looks rested -- disabled
+        // plaque rows take secondary ink, never live ink
+        // over a dead tap.
+        button.setTextColor(button.isEnabled()
+                ? TrequoTheme.TEXT : TrequoTheme.TEXT_SECONDARY);
         button.setAllCaps(false);
         button.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         button.setPadding(PremiumUi.dp(a, ROW_INSET_DP),
@@ -2296,6 +2311,10 @@ final class CoachKScreen {
                 button(a, shareLabel(), false, () -> { }), false);
         shareToggle.setTag("coachk-share-toggle");
         shareToggle.setContentDescription(shareLabel());
+        // Coachk23: sharing is a checked state, not only
+        // ON/OFF words in a button label.
+        TrequoA11y.checkableRole(shareToggle, false,
+                () -> "1".equals(kv.get(ProfileHub.COACH_SHARE_KEY, "0")));
         shareToggle.setOnClickListener(v -> {
             boolean on = "1".equals(kv.get(ProfileHub.COACH_SHARE_KEY, "0"));
             kv.put(ProfileHub.COACH_SHARE_KEY, on ? "0" : "1");
