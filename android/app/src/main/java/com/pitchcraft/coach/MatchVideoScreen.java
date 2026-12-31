@@ -136,7 +136,7 @@ final class MatchVideoScreen {
         boolean demo = "Tracked demo clip".equals(selection.competition);
         if (!demo || !selection.importId.isEmpty()) {
             AnalyseUi.addSpaced(a, plaqueAction(AnalyseUi.secondary(a, "Analyse", () -> a.showPage("analysehome"))), 4);
-            AnalyseUi.addSpaced(a, MatchLabExhibit.label(a), selection.competition.isEmpty() ? MatchLabExhibit.filmWord("roomLabel", german()) : selection.competition, 4);
+            AnalyseUi.addSpaced(a, MatchLabExhibit.label(a, selection.competition.isEmpty() ? MatchLabExhibit.filmWord("roomLabel", german()) : selection.competition), 4);
             AnalyseUi.addSpaced(a, MatchLabExhibit.displayHead(a, selection.title), 4);
             if (!selection.date.isEmpty()) AnalyseUi.addSpaced(a, AnalyseUi.body(a, selection.date, true), 2);
         }
