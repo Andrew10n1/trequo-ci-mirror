@@ -71,7 +71,7 @@ final class StudyMatchScreen {
             String line = StudyMatches.stateLine();
             a.body.addView(MatchLabExhibit.emptyPlaque(a, "No study matches listed",
                     line.isEmpty() ? "No study matches are listed yet." : line));
-            a.body.addView(MatchLabExhibit.restylePlaqueAction(button(a, "Back to Data & clips", false, () -> a.showPageBack("matchlab")))));
+            a.body.addView(MatchLabExhibit.restylePlaqueAction(button(a, "Back to Data & clips", false, () -> a.showPageBack("matchlab"))));
             return;
         }
         for (StudyMatches.Match m : StudyMatches.all()) {

@@ -40,7 +40,7 @@ jobs:
         id: unit
         if: always()
         working-directory: android
-        run: ./gradlew testDebugUnitTest 2>&1 | tee ../unit.log; test ${PIPESTATUS[0]} -eq 0
+        run: ./gradlew testDebugUnitTest -PtrequoTestForks=4 2>&1 | tee ../unit.log; test ${PIPESTATUS[0]} -eq 0
       - name: Lint + ratchet
         if: always()
         run: |
@@ -100,13 +100,21 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: Cache AVD snapshot
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-api34-pixel6-${{ runner.os }}
       - name: Connected instrumentation shard ${{ matrix.shard }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
           arch: x86_64
           profile: pixel_6
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -cores 4
+          force-avd-creation: false
           disable-animations: true
           script: cd android && ./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.trequoShard=${{ matrix.shard }} 2>&1 | tee ../emulator-shard${{ matrix.shard }}.log; test ${PIPESTATUS[0]} -eq 0
       - uses: actions/upload-artifact@v4
