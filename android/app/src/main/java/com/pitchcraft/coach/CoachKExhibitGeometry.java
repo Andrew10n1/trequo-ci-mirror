@@ -58,6 +58,26 @@ final class CoachKExhibitGeometry {
      *  tight serif leading everywhere. Pure. */
     static final float WALL_LEADING = 1.35f;
     static final float READING_LEADING = 1.45f;
+    /** One ink, one rule for the whole family (coachk27):
+     *  the hero wrote in four ink strengths (0.85 wall,
+     *  0.75 counter, 0.70 verdict, 0.55 index) while the
+     *  rooms ruled every wall in solid label lavender and
+     *  the hero framed/ruled in the world hairline; the
+     *  selected bar was 2dp in the hero (its own comment
+     *  said 3) and 3dp in the rooms, the hero alone spent
+     *  a 0.14 tint on selection, and the frame mat sat at
+     *  10dp, off the 4dp grid every other measure stands
+     *  on. Two ink tiers now: wall words at 0.85, label
+     *  words (kicker, counter, index) at 0.70, reading
+     *  words full ink; one 1dp hairline in the world
+     *  hairline ink on every wall; one 3dp bar for the
+     *  selected/primary/focused state and no tint, so
+     *  gold is spent exactly once; mat = row air. Pure. */
+    static final float WALL_INK_ALPHA = 0.85f;
+    static final float LABEL_INK_ALPHA = 0.70f;
+    static final int HAIRLINE_DP = 1;
+    static final int BAR_DP = 3;
+    static final int MAT_DP = ROW_AIR_DP;
     /** Caption plaque (theme + counter action), reserved
      *  at the touch floor so the counter never borrows
      *  height from the frame or the question. Pure. */

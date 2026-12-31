@@ -175,9 +175,21 @@ final class StudyMatchScreen {
             LinearLayout card = MatchLabExhibit.plaque(a);
             a.body.addView(card);
             card.addView(MatchLabExhibit.head(a, entry.title()));
-            card.addView(text(a, entry.label(), TrequoTheme.TEXT_CAPTION, MUTED, false));
-            card.addView(text(a, entry.why, TrequoTheme.TEXT_BODY, INK, false));
-            card.addView(text(a, entry.missionLine(), TrequoTheme.TEXT_CAPTION, MUTED, false));
+            card.addView(text(a, entry.label(german), TrequoTheme.TEXT_CAPTION, MUTED, false));
+            card.addView(text(a, entry.displayWhy(german), TrequoTheme.TEXT_BODY, INK, false));
+            // Mission as framed plaques, never a caption blob or
+            // cockpit: watch / predict / check / worked example each
+            // one hairline plaque line, words whole at 320/XL/DE,
+            // one TalkBack stop per plaque (plaqueLine groups it).
+            card.addView(MatchLabExhibit.plaqueLine(a,
+                    german ? "Beobachten" : "Watch", entry.displayWatch(german)));
+            card.addView(MatchLabExhibit.plaqueLine(a,
+                    german ? "Vorhersagen" : "Predict", entry.displayPredict(german)));
+            card.addView(MatchLabExhibit.plaqueLine(a,
+                    german ? "Pr\u00fcfen" : "Check", entry.displayCheck(german)));
+            card.addView(MatchLabExhibit.plaqueLine(a,
+                    german ? "Beispiel" : "Worked example",
+                    entry.displayWorkedExample(german)));
             if (data != null && !data.events.isEmpty()) {
                 card.addView(text(a, german ? "StatsBomb-Daten bereit \u00b7 " + data.events.size() + " Ereignisse" : "StatsBomb data ready · " + data.events.size() + " events",
                         TrequoTheme.TEXT_CAPTION, INK, false));

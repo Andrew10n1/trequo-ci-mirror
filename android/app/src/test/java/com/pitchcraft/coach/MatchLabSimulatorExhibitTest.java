@@ -1669,4 +1669,45 @@ public class MatchLabSimulatorExhibitTest {
                 room.getMeasuredHeight() > 0);
         assertPlaqueGrammar(room, "study-video-mission-320xl-de");
     }
+
+    @Test public void libraryMissionPlaquesSurvive320XlDe() {
+        // matchlab26: study-match library room, mission as framed
+        // plaques (watch/predict/check/example), DE whole, chain +
+        // uncertainty + capability above, gold nowhere added.
+        for (boolean german : new boolean[]{false, true}) {
+            Context c = RuntimeEnvironment.getApplication();
+            LinearLayout room = MatchLabExhibit.plaque(c);
+            room.addView(MatchLabExhibit.chainStrip(c, german));
+            room.addView(MatchLabExhibit.uncertaintyPlaque(c, german, null));
+            room.addView(MatchLabExhibit.capabilityPlaque(c, german));
+            for (MatchLibrary.Entry e : MatchLibrary.all()) {
+                room.addView(MatchLabExhibit.plaqueLine(c,
+                        german ? "Beobachten" : "Watch",
+                        e.displayWatch(german)));
+                room.addView(MatchLabExhibit.plaqueLine(c,
+                        german ? "Vorhersagen" : "Predict",
+                        e.displayPredict(german)));
+                room.addView(MatchLabExhibit.plaqueLine(c,
+                        german ? "Pr\u00fcfen" : "Check",
+                        e.displayCheck(german)));
+                room.addView(MatchLabExhibit.plaqueLine(c,
+                        german ? "Beispiel" : "Worked example",
+                        e.displayWorkedExample(german)));
+                if (german) {
+                    assertFalse(e.displayWhy(true).equals(e.why));
+                    assertTrue(e.label(true).contains("Finale"));
+                }
+            }
+            room.measure(View.MeasureSpec.makeMeasureSpec(
+                            Math.round(320 * c.getResources()
+                                    .getDisplayMetrics().density),
+                            View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0,
+                            View.MeasureSpec.UNSPECIFIED));
+            assertTrue("320XL library mission room has height",
+                    room.getMeasuredHeight() > 0);
+            assertPlaqueGrammar(room, german
+                    ? "library-mission-320xl-de" : "library-mission-320xl-en");
+        }
+    }
 }

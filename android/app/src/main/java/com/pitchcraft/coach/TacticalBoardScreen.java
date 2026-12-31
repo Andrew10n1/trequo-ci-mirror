@@ -566,9 +566,7 @@ final class TacticalBoardScreen {
                     if (board.isBlank() && !board.corruptBoardStashed()) doImport.run();
                     else ActivityStage.confirmSheetDestructive(a,
                             a.getString(R.string.coaching_board_replace_title),
-                            a.getResources().getQuantityString(
-                                    R.plurals.coaching_board_replace_body,
-                                    board.phaseCount(), board.phaseCount()),
+                            namedReplaceBody(),
                             a.getString(R.string.coaching_import),
                             a.getString(R.string.coaching_cancel), doImport);
                 }, a.getString(R.string.coaching_cancel));
@@ -625,9 +623,7 @@ final class TacticalBoardScreen {
     private void clearBoard() {
         ActivityStage.confirmSheetDestructive(a,
                 a.getString(R.string.coaching_board_replace_title),
-                a.getResources().getQuantityString(
-                        R.plurals.coaching_board_replace_body,
-                        board.phaseCount(), board.phaseCount()),
+                namedReplaceBody(),
                 a.getString(R.string.coaching_board_clear),
                 a.getString(R.string.coaching_cancel), () -> {
                     board.clearBoard();
@@ -707,9 +703,7 @@ final class TacticalBoardScreen {
                     if (board.isBlank() && !board.corruptBoardStashed()) apply.run();
                     else ActivityStage.confirmSheet(a,
                             a.getString(R.string.coaching_board_replace_title),
-                            a.getResources().getQuantityString(
-                                    R.plurals.coaching_board_replace_body,
-                                    board.phaseCount(), board.phaseCount()),
+                            namedReplaceBody(),
                             a.getString(R.string.coaching_import),
                             a.getString(R.string.coaching_cancel), apply);
                 }, null, null);
@@ -1000,9 +994,8 @@ final class TacticalBoardScreen {
             sync();
         };
         if (board.isBlank() && !board.corruptBoardStashed()) { apply.run(); return; }
-        int phases = board.phaseCount();
         ActivityStage.confirmSheetDestructive(a, a.getString(R.string.coaching_board_replace_title),
-                a.getResources().getQuantityString(R.plurals.coaching_board_replace_body, phases, phases),
+                namedReplaceBody(),
                 a.getString(R.string.coaching_board_replace_confirm),
                 a.getString(R.string.coaching_cancel), apply,
                 () -> { repaintFormations(); if (onCancel != null) onCancel.run(); });
@@ -1272,6 +1265,81 @@ final class TacticalBoardScreen {
                                         AppLanguage.german(a)));
     }
 
+    /** Board27: the work on the wall, named as the
+     *  plaque names it (display name, EN/DE quotes as
+     *  the save toast speaks them). Every sheet that
+     *  can erase or replace the artwork opens with
+     *  this name -- clear, new, formation, template
+     *  and import used to ask about a bare phase
+     *  count while the plaque title named a scenario
+     *  the sheet never mentioned, so a coach could
+     *  erase named work from an unnamed question.
+     *  Delete-phase joined first (board26); the rest
+     *  of the family joins here. */
+    private String workNamed() {
+        boolean german = AppLanguage.german(a);
+        return BoardExhibit.word(a, "\u201c", "\u201e")
+                + TacticalBoardTools.displayScenarioName(
+                        board.scenarioName(), german)
+                + "\u201d";
+    }
+
+    /** Replace-sheet body (board27): the named work
+     *  first, then the existing phase-count body
+     *  unchanged (EN/DE plurals untouched). */
+    private String namedReplaceBody() {
+        return workNamed() + ". "
+                + a.getResources().getQuantityString(
+                        R.plurals.coaching_board_replace_body,
+                        board.phaseCount(),
+                        board.phaseCount());
+    }
+
+    /** Selected marker spoken (board27): kind and
+     *  current label EN/DE, "" when nothing is
+     *  selected. Edit doorways and the label field
+     *  name this target; they used to say only
+     *  "selected marker/item" while the readout
+     *  named its position. */
+    private String selectionSpoken() {
+        String kind = board.selectedKind();
+        if (kind.isEmpty()) return "";
+        String who;
+        switch (kind) {
+            case "player":
+                who = BoardExhibit.word(a, "own player",
+                        "eigener Spieler");
+                break;
+            case "them":
+                who = BoardExhibit.word(a, "opponent",
+                        "Gegner");
+                break;
+            case "note":
+                who = BoardExhibit.word(a, "note", "Notiz");
+                break;
+            case "ball":
+                who = BoardExhibit.word(a, "ball", "Ball");
+                break;
+            case "cone":
+                who = BoardExhibit.word(a, "cone",
+                        "H\u00fctchen");
+                break;
+            case "arrow":
+                who = BoardExhibit.word(a, "arrow",
+                        "Pfeil");
+                break;
+            case "zone":
+                who = BoardExhibit.word(a, "zone", "Zone");
+                break;
+            default:
+                who = kind;
+                break;
+        }
+        String label = board.selectedLabel();
+        return label == null || label.trim().isEmpty()
+                ? who : who + " " + label.trim();
+    }
+
     /** Repaint strip selection in place (board25): the
      *  strip used to keep the active phase lit for the
      *  whole sequence while caption and artwork moved,
@@ -1452,6 +1520,29 @@ final class TacticalBoardScreen {
         String kind = board.selectedKind();
         BoardExhibit.stateEnabled(labelButton, "player".equals(kind) || "them".equals(kind) || "note".equals(kind));
         BoardExhibit.stateEnabled(deleteButton, !kind.isEmpty());
+        // Board27: edit doorways name their target
+        // (kind + label EN/DE), boundary reason when
+        // nothing is selected -- the transport grammar
+        // (board18/26) reaches room 03. Visible words,
+        // handlers, targets and gold unmoved.
+        String target = selectionSpoken();
+        labelButton.setContentDescription(
+                BoardExhibit.word(a,
+                        "Set the number or text of the selected marker",
+                        "Nummer oder Text des gew\u00e4hlten Markers setzen")
+                        + (target.isEmpty()
+                                ? BoardExhibit.word(a,
+                                        ", nothing selected",
+                                        ", nichts ausgew\u00e4hlt")
+                                : ", " + target));
+        deleteButton.setContentDescription(
+                BoardExhibit.word(a, "Delete the selected item",
+                        "Das gew\u00e4hlte Element l\u00f6schen")
+                        + (target.isEmpty()
+                                ? BoardExhibit.word(a,
+                                        ", nothing selected",
+                                        ", nichts ausgew\u00e4hlt")
+                                : ", " + target));
         playButton.setText(BoardExhibit.word(a,
                 board.isPlaying() ? "Pause" : "Play",
                 board.isPlaying() ? "Pause" : "Abspielen"));
@@ -1626,6 +1717,12 @@ final class TacticalBoardScreen {
                 : BoardExhibit.word(a, "Number (up to 3 characters)", "Nummer (bis zu 3 Zeichen)"));
         String cur = board.selectedLabel();
         input.setText(cur == null ? "" : cur);
+        // Board27: the field names the marker it
+        // labels (kind + current label), as rename
+        // phase names its phase (board26).
+        input.setContentDescription(
+                BoardExhibit.word(a, "Label", "Beschriftung")
+                        + ", " + selectionSpoken());
         ActivityStage.formSheet(a, BoardExhibit.word(a, "Label", "Beschriftung"), input,
                 BoardExhibit.word(a, "Save", "Speichern"),
                 () -> board.setSelectedLabel(input.getText().toString()),
@@ -1635,6 +1732,12 @@ final class TacticalBoardScreen {
     private void renameCurrent() {
         EditText input = a.edit(BoardExhibit.word(a, "Scenario name", "Szenarioname"));
         input.setText(board.scenarioName());
+        // Board27: the field names the scenario it
+        // renames, as the plaque title does.
+        input.setContentDescription(
+                BoardExhibit.word(a, "Scenario name",
+                        "Szenarioname")
+                        + ", " + workNamed());
         ActivityStage.formSheet(a, BoardExhibit.word(a, "Rename scenario", "Szenario umbenennen"), input,
                 BoardExhibit.word(a, "Save", "Speichern"), () -> {
             String name = input.getText().toString();
@@ -1658,7 +1761,7 @@ final class TacticalBoardScreen {
     private void confirmNew() {
         ActivityStage.confirmSheetDestructive(a,
                 BoardExhibit.word(a, "Start an empty scenario?", "Ein leeres Szenario beginnen?"),
-                BoardExhibit.word(a, "The board is cleared. Save first to keep the current one. Undo brings it back.",
+                workNamed() + ". " + BoardExhibit.word(a, "The board is cleared. Save first to keep the current one. Undo brings it back.",
                         "Die Tafel wird geleert. Zuerst speichern, um die aktuelle zu behalten. R\u00fcckg\u00e4ngig bringt sie zur\u00fcck."),
                 BoardExhibit.word(a, "Start empty", "Leer beginnen"),
                 BoardExhibit.word(a, "Cancel", "Abbrechen"),

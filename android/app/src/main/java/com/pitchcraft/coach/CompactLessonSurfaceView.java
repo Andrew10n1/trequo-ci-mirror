@@ -26,7 +26,7 @@ final class CompactLessonSurfaceView extends LessonTierSurfaceView {
     CompactLessonSurfaceView(Context context) {
         super(context);
         lockedLabel = new TextView(context);
-        lockedLabel.setMinHeight(minTargetPx());
+        exhibitPlaque(lockedLabel, true, "lesson-compact-locked");
         addView(lockedLabel);
         miniPitch = new TacticalPitchSurfaceView(context, false);
         miniPitch.setVideoParallax(true);
@@ -41,6 +41,7 @@ final class CompactLessonSurfaceView extends LessonTierSurfaceView {
         lockedLabel.setText(LessonSurfaceModel.Chrome.LOCKED.text(locale));
         lockedLabel.setContentDescription(lockedLabel.getText());
         if (locked) {
+            exhibitEntrance(lockedLabel, 0);
             TypeCadence.reveal(java.util.Collections.singletonList(lockedLabel));
         }
         boolean pitch = !locked && !data.players.isEmpty();

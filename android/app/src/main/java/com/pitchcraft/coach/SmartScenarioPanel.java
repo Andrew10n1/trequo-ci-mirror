@@ -69,6 +69,7 @@ final class SmartScenarioPanel extends LinearLayout {
     void refresh(PitchBoardView source) { this.board = source; refresh(); }
 
     private void refresh() {
+        boolean german = AppLanguage.german(getContext());
         removeAllViews();
         if (coachBand != null) addView(coachBand); // survives every board change
         match = SmartScenarioEngine.match(SmartScenarioData.templates(templates), problem,
@@ -81,20 +82,21 @@ final class SmartScenarioPanel extends LinearLayout {
         row.addView(rule, new LinearLayout.LayoutParams(PremiumUi.dp(getContext(), 3), -1));
         LinearLayout copy = new LinearLayout(getContext());
         copy.setOrientation(LinearLayout.VERTICAL);
-        copy.addView(TrequoUi.text(getContext(), "TREQUO INTELLIGENCE",
+        copy.addView(TrequoUi.text(getContext(), german ? "TREQUO INTELLIGENZ" : "TREQUO INTELLIGENCE",
                 TrequoTheme.TEXT_LABEL, TrequoTheme.INFO, true));
-        TextView why = TrequoUi.text(getContext(), "Why this scenario",
+        TextView why = TrequoUi.text(getContext(), german ? "Warum dieses Szenario" : "Why this scenario",
                 TrequoTheme.TEXT_BODY, TrequoTheme.TEXT, true);
         why.setTypeface(TrequoType.display(getContext()));
         copy.addView(why);
-        copy.addView(TrequoUi.text(getContext(), "Scenario fit — from authored board templates",
+        copy.addView(TrequoUi.text(getContext(), german ? "Szenario-Passung — aus autorisierten Tafel-Vorlagen" : "Scenario fit — from authored board templates",
                 TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false));
 
         if (match == null) {
-            copy.addView(TrequoUi.text(getContext(), "Nothing matched yet",
+            copy.addView(TrequoUi.text(getContext(), german ? "Noch keine Passung" : "Nothing matched yet",
                     TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false));
             copy.addView(TrequoUi.text(getContext(),
-                    "No authored board template matched this problem. Nothing was generated — choose a template yourself.",
+                    german ? "Keine autorisierte Tafel-Vorlage passt zu diesem Problem. Nichts wurde erzeugt — wähle selbst eine Vorlage."
+                            : "No authored board template matched this problem. Nothing was generated — choose a template yourself.",
                     TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false));
             row.addView(copy, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             addView(row);
@@ -102,11 +104,11 @@ final class SmartScenarioPanel extends LinearLayout {
         }
 
         copy.addView(TrequoUi.text(getContext(),
-                TacticalBoardTools.boardTemplateLabel(match.template.name,
-                        AppLanguage.german(getContext())) + " · "
-                        + String.join(", ", match.sharedTags),
+                TacticalBoardTools.boardTemplateLabel(match.template.name, german) + " · "
+                        + SmartScenarioEngine.themeLabels(match.sharedTags, german),
                 TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false));
-        TextView toggle = TrequoUi.text(getContext(), expanded ? "Hide the reading  ⌃" : "Show the reading  ⌄",
+        TextView toggle = TrequoUi.text(getContext(), expanded ? (german ? "Lesart ausblenden  ⌃" : "Hide the reading  ⌃")
+                        : (german ? "Lesart anzeigen  ⌄" : "Show the reading  ⌄"),
                 TrequoTheme.TEXT_CAPTION, TrequoTheme.INFO, true);
         toggle.setMinHeight(PremiumUi.dp(getContext(), 48));
         toggle.setContentDescription(expanded ? toggle.getContext().getString(R.string.cd_hide_scenario_reading) : toggle.getContext().getString(R.string.cd_show_scenario_reading));
@@ -119,26 +121,27 @@ final class SmartScenarioPanel extends LinearLayout {
         if (!expanded) return;
         SmartScenarioEngine.Phase setup = match.template.phases.isEmpty() ? null : match.template.phases.get(0);
         SmartScenarioEngine.Phase solution = SmartScenarioData.authoredPhase(match.template, 1);
-        show(SmartScenarioEngine.constraints(solution, null, 0), 3);
-        show(SmartScenarioEngine.opponentResponse(setup, solution), 3);
+        show(SmartScenarioEngine.constraints(solution, null, 0, german), 3);
+        show(SmartScenarioEngine.opponentResponse(setup, solution, german), 3);
         int activePhase = board != null ? board.activePhase() : 1;
         if (board != null) {
             int phase = board.activePhase();
             SmartScenarioEngine.Evaluation evaluation = SmartScenarioEngine.evaluate(
                     SmartScenarioData.authoredPhase(match.template, phase),
-                    SmartScenarioData.boardPhase(board.snapshot().optJSONArray("phases").optJSONObject(phase), phase));
+                    SmartScenarioData.boardPhase(board.snapshot().optJSONArray("phases").optJSONObject(phase), phase),
+                    german);
             show(evaluation.lines, 3);
         }
         // A decision question for the active phase (audit fix #28): cues, options from the
         // authored arrows, and a measurement — never a verdict — for the option picked.
-        SmartScenarioEngine.DecisionQuestion dq = SmartScenarioEngine.decisionQuestion(match.template, activePhase);
+        SmartScenarioEngine.DecisionQuestion dq = SmartScenarioEngine.decisionQuestion(match.template, activePhase, german);
         if (dq != null) {
             String key = match.template.name + "|" + activePhase;
             if (!key.equals(decisionKey)) {
                 decisionKey = key;
                 decisionPick = -1;
             }
-            addView(TrequoUi.text(getContext(), "Decide",
+            addView(TrequoUi.text(getContext(), german ? "Entscheide" : "Decide",
                     TrequoTheme.TEXT_BODY, TrequoTheme.TEXT, true));
             addView(TrequoUi.text(getContext(), dq.question,
                     TrequoTheme.TEXT_BODY, TrequoTheme.TEXT, false));
@@ -151,17 +154,19 @@ final class SmartScenarioPanel extends LinearLayout {
                 }));
             }
             if (decisionPick >= 0 && decisionPick < dq.feedback.size()) {
-                addView(TrequoUi.text(getContext(), "You chose: " + dq.options.get(decisionPick),
+                addView(TrequoUi.text(getContext(), (german ? "Du hast gewählt: " : "You chose: ") + dq.options.get(decisionPick),
                         TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT, true));
                 addView(TrequoUi.text(getContext(), dq.feedback.get(decisionPick),
                         TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false));
             }
             addView(TrequoUi.text(getContext(),
-                    "A measurement of the choice, not a verdict — the template shows a solution, it does not grade you.",
+                    german ? "Eine Messung der Wahl, kein Urteil — die Vorlage zeigt eine Lösung, sie bewertet dich nicht."
+                            : "A measurement of the choice, not a verdict — the template shows a solution, it does not grade you.",
                     TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false));
         }
         addView(TrequoUi.text(getContext(),
-                "Measured from stored coordinates, not a claim that a solution worked. No success or mastery is inferred.",
+                german ? "Gemessen aus gespeicherten Koordinaten, keine Behauptung, dass eine Lösung funktioniert hat. Kein Erfolg und kein Können wird abgeleitet."
+                        : "Measured from stored coordinates, not a claim that a solution worked. No success or mastery is inferred.",
                 TrequoTheme.TEXT_CAPTION, TrequoTheme.TEXT_MUTED, false));
     }
 

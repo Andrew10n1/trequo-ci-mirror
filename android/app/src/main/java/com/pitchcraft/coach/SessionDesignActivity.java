@@ -1201,33 +1201,39 @@ public final class SessionDesignActivity extends Activity {
        the plan's drills with that theme. Every line is selection or arithmetic over stored data;
        no weakness, scenario, player, match event or coaching outcome is invented here. */
     private void addSmartScenarioCard(SessionDesignEngine.Plan plan) {
+        boolean german = AppLanguage.german(this);
         LinearLayout card = card();
-        card.addView(text("Scenario fit — from authored board templates", TrequoTheme.TEXT_BODY, OWN, true));
+        card.addView(text(german ? "Szenario-Passung — aus autorisierten Tafel-Vorlagen"
+                : "Scenario fit — from authored board templates", TrequoTheme.TEXT_BODY, OWN, true));
         List<SmartScenarioEngine.Template> all = SmartScenarioData.templates(scenarioTemplates);
         String problem = lastInput == null ? "" : nz(lastInput.problem);
         SmartScenarioEngine.Match match = SmartScenarioEngine.match(all, problem,
                 DrillLinkData.problemTags(problem));
         if (match == null) {
-            card.addView(text("No authored board template matched this problem. Nothing was generated — choose a template in the Tactical Board yourself.",
+            card.addView(text(german ? "Keine autorisierte Tafel-Vorlage passt zu diesem Problem. Nichts wurde erzeugt — wähle selbst eine Vorlage auf der Taktischen Tafel."
+                    : "No authored board template matched this problem. Nothing was generated — choose a template in the Tactical Board yourself.",
                     TrequoTheme.TEXT_CAPTION, MUTED, false));
             planBox.addView(card);
             return;
         }
-        card.addView(text("Matched template: "
-                + TacticalBoardTools.boardTemplateLabel(match.template.name,
-                        AppLanguage.german(this)), TrequoTheme.TEXT_BODY, TEXT, true));
-        card.addView(text("Shared themes with your problem: " + String.join(", ", match.sharedTags),
+        card.addView(text((german ? "Passende Vorlage: " : "Matched template: ")
+                + TacticalBoardTools.boardTemplateLabel(match.template.name, german),
+                TrequoTheme.TEXT_BODY, TEXT, true));
+        card.addView(text((german ? "Gemeinsame Themen mit deinem Problem: "
+                        : "Shared themes with your problem: ")
+                        + SmartScenarioEngine.themeLabels(match.sharedTags, german),
                 TrequoTheme.TEXT_CAPTION, MUTED, false));
         SmartScenarioEngine.Phase setup = match.template.phases.isEmpty() ? null : match.template.phases.get(0);
         SmartScenarioEngine.Phase solution = SmartScenarioData.authoredPhase(match.template, 1);
         int squad = lastInput == null ? 0 : lastInput.squad;
         String bandLabel = band(lastInput == null ? null : lastInput.band).label;
-        showLines(card, SmartScenarioEngine.constraints(solution, bandLabel, squad), 4);
-        showLines(card, SmartScenarioEngine.opponentResponse(setup, solution), 3);
+        showLines(card, SmartScenarioEngine.constraints(solution, bandLabel, squad, german), 4);
+        showLines(card, SmartScenarioEngine.opponentResponse(setup, solution, german), 3);
         List<String> drillIds = new ArrayList<>();
         for (SessionDesignEngine.Step s : plan.steps) if (s.drillId != null) drillIds.add(s.drillId);
-        showLines(card, SmartScenarioEngine.planCoverage(match, drillIds), 4);
-        card.addView(CreateStudiosUi.caption(this, "This position comparison uses stored data only — not a claim that the solution worked. No success or mastery is inferred."));
+        showLines(card, SmartScenarioEngine.planCoverage(match, drillIds, german), 4);
+        card.addView(CreateStudiosUi.caption(this, german ? "Dieser Positionsvergleich nutzt nur gespeicherte Daten — keine Behauptung, dass die Lösung funktioniert hat. Kein Erfolg und kein Können wird abgeleitet."
+                : "This position comparison uses stored data only — not a claim that the solution worked. No success or mastery is inferred."));
         planBox.addView(card);
     }
 

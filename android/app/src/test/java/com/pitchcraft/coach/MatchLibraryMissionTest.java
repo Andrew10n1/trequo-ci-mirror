@@ -88,6 +88,33 @@ public class MatchLibraryMissionTest {
         assertFalse(MatchLibrary.isLibraryMatch(8658L));
     }
 
+    @Test
+    public void libraryMissionsAreGermanWholeAndStoredEnglishUnchanged() {
+        for (MatchLibrary.Entry e : MatchLibrary.all()) {
+            // EN display delegates byte-identical to stored fields.
+            assertEquals(e.why, e.displayWhy(false));
+            assertEquals(e.watch, e.displayWatch(false));
+            assertEquals(e.predict, e.displayPredict(false));
+            assertEquals(e.check, e.displayCheck(false));
+            assertEquals(e.workedExample, e.displayWorkedExample(false));
+            assertEquals(e.label(), e.label(false));
+            // DE whole: every plaque word differs from EN, none empty,
+            // mission line carries the German plaque labels only.
+            assertFalse(e.displayWhy(true).isEmpty());
+            assertFalse(e.displayWhy(true).equals(e.why));
+            assertFalse(e.displayWatch(true).equals(e.watch));
+            assertFalse(e.displayPredict(true).equals(e.predict));
+            assertFalse(e.displayCheck(true).equals(e.check));
+            assertFalse(e.displayWorkedExample(true).equals(e.workedExample));
+            assertTrue(e.missionLine(true).startsWith("Beobachten: "));
+            assertTrue(e.missionLine(true).contains(" Vorhersagen: "));
+            assertTrue(e.missionLine(true).contains(" Pr\u00fcfen: "));
+            assertFalse(e.missionLine(true).contains("Watch:"));
+            assertTrue(e.label(true).contains("Finale"));
+            assertFalse(e.label(true).contains(", Final "));
+        }
+    }
+
     // ---- Now-playing highlight ----
 
     @Test

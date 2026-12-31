@@ -29,9 +29,16 @@ import org.json.JSONArray;
 public class TrequoVideoInstrumentation extends Instrumentation {
     private static final Pattern CLOCK = Pattern.compile("(\\d+):(\\d\\d) / (\\d+):(\\d\\d)");
     private Context target;
+    // Signer cert SHA-256 pin (check 18): record from the first
+    // verified install APK, same value as
+    // scripts/apk-cert-fingerprint.txt. Empty = execute-only
+    // (cert computed + logged, cell stays partial); a recorded
+    // pin hard-asserts. Never invent a fingerprint.
+    private static final String APK_CERT_PIN = "";
     private int passed, failed;
     // Emulator shard: -1 = all (default/local), 0 = video checks 1-8 +
-    // audit routes 0-29 + check 16 TalkBack routes 0-29,
+    // check 18 APK-identity/perf/import-fuzz gate + audit routes 0-29
+    // + check 16 TalkBack routes 0-29,
     // 1 = audit routes 30-58 + checks 10-15,17 + check 16 routes 30-58
     // (14 = motion capture, 15 = notes->GameLab chain walk P0 gate,
     // 16 = TalkBack walk 59/59, 17 = dialog focus trap).
@@ -137,7 +144,9 @@ public class TrequoVideoInstrumentation extends Instrumentation {
 
     private boolean inShard(int n) {
         if (shard < 0 || n == 9 || n == 16) return true; // route walks split inside tests 9/16
-        return shard == 0 ? n <= 8 : n >= 10;
+        // Check 18 (APK identity/perf/fuzz) rides shard0 with the
+        // video checks it unblocks; shard1 keeps 10-15,17.
+        return shard == 0 ? (n <= 8 || n == 18) : (n >= 10 && n != 18);
     }
 
     // AGP's connected-test parser expects numtests to equal the number
@@ -182,13 +191,182 @@ public class TrequoVideoInstrumentation extends Instrumentation {
         }
     }
 
+    // Shard0 video tier (proof train89): the stripped public CI
+    // mirror excludes androidTest/assets/sample-clip.mp4 entirely
+    // (verified 404 in mirror at train88 head), so copyClip threw
+    // FileNotFound, check1 failed and checks 2-8 cascaded on a
+    // null activity -- shard0 red every mirror run while shard1
+    // went 9/9. The populated tier (Sengi/device, real asset)
+    // must keep every assertion; the stub tier must not skip
+    // silently either. So: detect a missing/stub asset (absent,
+    // <10KB, or no MP4 ftyp box) and synthesise an equivalent
+    // 9s test-pattern clip on-device with MediaCodec+MediaMuxer,
+    // then run checks 1-8 unchanged against it. Source is logged
+    // (AUDIT-VIDEO-CLIP) so a stub-tier pass is never read as a
+    // populated-asset pass. Synthesis failure is infra, not a
+    // skip: the shard stays red with the reason named.
     private Uri copyClip() throws Exception {
         File out = new File(target.getCacheDir(), "sample-clip.mp4");
-        try (InputStream in = getContext().getAssets().open("sample-clip.mp4"); OutputStream os = new FileOutputStream(out)) {
+        byte[] asset = null;
+        try (InputStream in = getContext().getAssets().open("sample-clip.mp4");
+             java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream()) {
             byte[] buf = new byte[8192];
-            for (int r; (r = in.read(buf)) > 0; ) os.write(buf, 0, r);
+            for (int r; (r = in.read(buf)) > 0; ) bos.write(buf, 0, r);
+            asset = bos.toByteArray();
+        } catch (Throwable missing) {
+            asset = null; // stub tier: asset excluded, synthesise below
         }
+        boolean populated = asset != null && asset.length >= 10240
+                && asset[4] == 'f' && asset[5] == 't'
+                && asset[6] == 'y' && asset[7] == 'p';
+        if (populated) {
+            try (OutputStream os = new FileOutputStream(out)) { os.write(asset); }
+            logFlip("AUDIT-VIDEO-CLIP source=asset bytes=" + asset.length
+                    + " tier=populated");
+            return Uri.fromFile(out);
+        }
+        synthesiseClip(out);
+        long durationMs = clipDurationMs(out);
+        logFlip("AUDIT-VIDEO-CLIP source=synthesised bytes=" + out.length()
+                + " durationMs=" + durationMs
+                + " assetBytes=" + (asset == null ? -1 : asset.length)
+                + " tier=stub-shell");
+        if (durationMs < 7000) infra("synthesised clip duration "
+                + durationMs + "ms < 7000ms; video checks cannot run");
         return Uri.fromFile(out);
+    }
+
+    private long clipDurationMs(File f) {
+        android.media.MediaMetadataRetriever r =
+                new android.media.MediaMetadataRetriever();
+        try {
+            r.setDataSource(f.getAbsolutePath());
+            String d = r.extractMetadata(
+                    android.media.MediaMetadataRetriever.METADATA_KEY_DURATION);
+            return d == null ? -1 : Long.parseLong(d);
+        } catch (Throwable t) {
+            return -1;
+        } finally {
+            try { r.release(); } catch (Throwable ignored) { }
+        }
+    }
+
+    // 320x240, 10fps, 9s AVC test pattern: deep-violet field with
+    // a white box stepping right each second, so play/seek frames
+    // are visibly distinct. YUV420 byte-buffer input (the format
+    // every AVC encoder incl. the emulator's OMX.google encoder
+    // accepts); no camera, no private content, no dependency.
+    private void synthesiseClip(File out) throws Exception {
+        final int w = 320, h = 240, fps = 10, frames = 90;
+        android.media.MediaFormat fmt = android.media.MediaFormat
+                .createVideoFormat(android.media.MediaFormat.MIMETYPE_VIDEO_AVC, w, h);
+        fmt.setInteger(android.media.MediaFormat.KEY_COLOR_FORMAT,
+                android.media.MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Planar);
+        fmt.setInteger(android.media.MediaFormat.KEY_BIT_RATE, 400_000);
+        fmt.setInteger(android.media.MediaFormat.KEY_FRAME_RATE, fps);
+        fmt.setInteger(android.media.MediaFormat.KEY_I_FRAME_INTERVAL, 1);
+        android.media.MediaCodec codec = android.media.MediaCodec
+                .createEncoderByType(android.media.MediaFormat.MIMETYPE_VIDEO_AVC);
+        android.media.MediaMuxer muxer = null;
+        try {
+            codec.configure(fmt, null, null, android.media.MediaCodec.CONFIGURE_FLAG_ENCODE);
+            codec.start();
+            muxer = new android.media.MediaMuxer(out.getAbsolutePath(),
+                    android.media.MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
+            // track[0] = muxer track once format arrives, eos[0] set
+            // when the encoder signals end-of-stream on output.
+            final int[] track = {-1};
+            final boolean[] eos = {false};
+            byte[] yuv = new byte[w * h * 3 / 2];
+            for (int frame = 0; frame <= frames; frame++) {
+                // Never drop a frame (least of all EOS) for want of
+                // an input buffer: drain output while waiting.
+                int inIdx = -1;
+                long feedDeadline = SystemClock.uptimeMillis() + 15_000;
+                while (inIdx < 0) {
+                    inIdx = codec.dequeueInputBuffer(10_000);
+                    if (inIdx < 0) {
+                        drainEncoder(codec, muxer, track, eos);
+                        if (SystemClock.uptimeMillis() > feedDeadline) {
+                            infra("synthesiseClip: no input buffer for frame " + frame);
+                        }
+                    }
+                }
+                java.nio.ByteBuffer in = codec.getInputBuffer(inIdx);
+                in.clear();
+                if (frame == frames) {
+                    codec.queueInputBuffer(inIdx, 0, 0,
+                            frames * 1_000_000L / fps,
+                            android.media.MediaCodec.BUFFER_FLAG_END_OF_STREAM);
+                } else {
+                    fillTestPattern(yuv, w, h, frame / fps);
+                    in.put(yuv);
+                    codec.queueInputBuffer(inIdx, 0, yuv.length,
+                            frame * 1_000_000L / fps, 0);
+                }
+                drainEncoder(codec, muxer, track, eos);
+            }
+            // Muxer must see EOS before stop() or the MP4 has no
+            // moov atom and reads as duration -1 downstream.
+            long drainDeadline = SystemClock.uptimeMillis() + 15_000;
+            while (!eos[0]) {
+                drainEncoder(codec, muxer, track, eos);
+                if (SystemClock.uptimeMillis() > drainDeadline) {
+                    infra("synthesiseClip: encoder EOS never arrived");
+                }
+                SystemClock.sleep(10);
+            }
+            if (track[0] < 0) infra("synthesiseClip: encoder produced no format");
+        } finally {
+            try { codec.stop(); } catch (Throwable ignored) { }
+            codec.release();
+            if (muxer != null) {
+                try { muxer.stop(); } catch (Throwable ignored) { }
+                muxer.release();
+            }
+        }
+    }
+
+    private void drainEncoder(android.media.MediaCodec codec,
+            android.media.MediaMuxer muxer, int[] track, boolean[] eos) {
+        android.media.MediaCodec.BufferInfo info =
+                new android.media.MediaCodec.BufferInfo();
+        int outIdx;
+        while ((outIdx = codec.dequeueOutputBuffer(info, 10_000)) >= 0
+                || outIdx == android.media.MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+            if (outIdx == android.media.MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                if (track[0] >= 0) infra("synthesiseClip: format changed twice");
+                track[0] = muxer.addTrack(codec.getOutputFormat());
+                muxer.start();
+                continue;
+            }
+            java.nio.ByteBuffer buf = codec.getOutputBuffer(outIdx);
+            if (buf != null && info.size > 0 && track[0] >= 0
+                    && (info.flags
+                            & android.media.MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0) {
+                buf.position(info.offset);
+                buf.limit(info.offset + info.size);
+                muxer.writeSampleData(track[0], buf, info);
+            }
+            codec.releaseOutputBuffer(outIdx, false);
+            if ((info.flags
+                    & android.media.MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) {
+                eos[0] = true;
+                return;
+            }
+        }
+    }
+
+    private static void fillTestPattern(byte[] yuv, int w, int h, int second) {
+        // Y plane: dark field (Y=40), white box (Y=235) stepping
+        // right by second; U/V planes neutral (128) = grey/violet-
+        // free test pattern, colour is not asserted anywhere.
+        java.util.Arrays.fill(yuv, 0, w * h, (byte) 40);
+        java.util.Arrays.fill(yuv, w * h, yuv.length, (byte) 128);
+        int box = 48, x0 = 16 + second * 28, y0 = h / 2 - box / 2;
+        for (int y = y0; y < y0 + box && y < h; y++) {
+            for (int x = x0; x < x0 + box && x < w; x++) yuv[y * w + x] = (byte) 235;
+        }
     }
 
     private static View find(View v, String tag) {
@@ -1781,13 +1959,40 @@ public class TrequoVideoInstrumentation extends Instrumentation {
                 + " amEnabled=" + accessibilityServiceEnabled()
                 + " dumpsysBound=" + talkBackBoundInDumpsys());
         final Activity[] holder = new Activity[1];
-        final int total = 17;
+        final int total = 18;
         test(1, total, "clipOpensAndReportsDuration", () -> {
             Uri uri = copyClip();
             Intent i = new Intent(target, VideoPlayerActivity.class).setData(uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             holder[0] = startActivitySync(i);
             Activity a = holder[0];
             if (!waitFor(() -> { if (clock(a)[1] < 7) throw new AssertionError(); }, 30000)) fail("duration not shown, clock=" + clock(a)[0] + "/" + clock(a)[1]);
+            // Shell assertion, both tiers: every video control the
+            // later checks drive must exist and be labelled, so a
+            // stub-tier pass proves the offline shell, not a blank
+            // activity that happens to show a clock.
+            final String[] shellTags = {VideoPlayerActivity.TAG_PLAY,
+                    VideoPlayerActivity.TAG_SEEK, VideoPlayerActivity.TAG_CANVAS,
+                    VideoPlayerActivity.TAG_UNDO, VideoPlayerActivity.TAG_MARK};
+            final StringBuilder shell = new StringBuilder();
+            runOnMainSync(() -> {
+                for (String tag : shellTags) {
+                    View v = find(a.getWindow().getDecorView(), tag);
+                    CharSequence label = v == null ? null : v.getContentDescription();
+                    if ((label == null || label.length() == 0) && v instanceof TextView) {
+                        label = ((TextView) v).getText();
+                    }
+                    shell.append(tag).append('=')
+                            .append(v == null ? "missing"
+                                    : (label == null || label.length() == 0
+                                            ? "unlabelled" : "labelled"))
+                            .append(' ');
+                }
+            });
+            logFlip("AUDIT-VIDEO-SHELL " + shell.toString().trim());
+            if (shell.toString().contains("missing")
+                    || shell.toString().contains("unlabelled")) {
+                fail("video shell incomplete: " + shell);
+            }
             shot(a, "01-opened");
         });
         test(2, total, "playAdvancesPosition", () -> {
@@ -1912,6 +2117,165 @@ public class TrequoVideoInstrumentation extends Instrumentation {
             if (!waitFor(() -> { int c = clock(a)[0]; if (c < 1 || c > 3) throw new AssertionError(); }, 12000)) fail("seek to 25% landed at " + clock(a)[0]);
             SystemClock.sleep(3000);
             shot(a, "08b-off-time-hold");
+        });
+
+        // Check 18 (proof train89): the three matrix cells that
+        // never executed exact-head -- APK identity, perf/ANR,
+        // import fuzz (3/36 covered, 2/36 missing at train88) --
+        // run in-process on shard0 so mirror + Sengi both execute
+        // them every train. Host gates stay authoritative for
+        // their tiers (scripts/apk-identity-gate.sh needs the
+        // recorded cert pin + old/new APKs; scripts/perf_gate.py
+        // --adb measures cold start + gfxinfo); this check proves
+        // the cells execute and hard-asserts what is honestly
+        // assertable in-process. No soft-fail anywhere below.
+        test(18, total, "apkIdentityPerfFuzzGate", () -> {
+            // APK identity: package, versionCode, single signer,
+            // cert SHA-256 computed from the installed APK. Pin
+            // comparison activates when APK_CERT_PIN is recorded
+            // from the first verified install APK (same pin as
+            // scripts/apk-cert-fingerprint.txt); until then the
+            // cert is logged execute-only and the matrix cell
+            // stays partial -- never claimed covered.
+            // minSdk 26: signingInfo/getLongVersionCode are API28,
+            // so read identity through the legacy fields below 28
+            // (lint NewApi stays clean, API26/27 devices covered).
+            boolean api28 = android.os.Build.VERSION.SDK_INT >= 28;
+            android.content.pm.PackageInfo pi = target.getPackageManager()
+                    .getPackageInfo(target.getPackageName(), api28
+                            ? android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES
+                            : android.content.pm.PackageManager.GET_SIGNATURES);
+            if (!"com.pitchcraft.coach".equals(pi.packageName)) {
+                fail("package is " + pi.packageName);
+            }
+            long versionCode = api28 ? pi.getLongVersionCode() : pi.versionCode;
+            if (versionCode <= 0) fail("versionCode " + versionCode);
+            android.content.pm.Signature[] signers = api28
+                    ? (pi.signingInfo == null ? null
+                            : pi.signingInfo.getApkContentsSigners())
+                    : pi.signatures;
+            if (signers == null || signers.length != 1) {
+                fail("signers=" + (signers == null ? -1 : signers.length));
+            }
+            byte[] digest = java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(signers[0].toByteArray());
+            StringBuilder hex = new StringBuilder();
+            for (byte b : digest) hex.append(String.format("%02x", b));
+            String certSha256 = hex.toString();
+            if (certSha256.length() != 64) fail("cert sha256 malformed");
+            if (!APK_CERT_PIN.isEmpty() && !APK_CERT_PIN.equals(certSha256)) {
+                fail("signer cert " + certSha256 + " != pin " + APK_CERT_PIN);
+            }
+            logFlip("AUDIT-APK-IDENTITY pkg=" + pi.packageName
+                    + " versionCode=" + versionCode
+                    + " signers=1 certSha256=" + certSha256
+                    + " pin=" + (APK_CERT_PIN.isEmpty()
+                            ? "unrecorded-execute-only" : "match"));
+
+            // Import fuzz: corrupt/huge/null/stall inputs refuse
+            // honestly through the production ImportReadGuard;
+            // valid bytes pass through verbatim. Deterministic,
+            // no provider, no picker.
+            int fuzzCases = 0;
+            try {
+                ImportReadGuard.readCapped(null, 1024, "fuzz");
+                fail("null stream accepted");
+            } catch (java.io.IOException expected) { fuzzCases++; }
+            try {
+                ImportReadGuard.readCapped(new java.io.ByteArrayInputStream(
+                        new byte[2 * 1024 * 1024]), 1024 * 1024, "fuzz");
+                fail("oversize stream accepted");
+            } catch (java.io.IOException expected) { fuzzCases++; }
+            final long[] fakeNow = {0L};
+            try {
+                ImportReadGuard.readCapped(new java.io.InputStream() {
+                    @Override public int read() { fakeNow[0] += 60_000L; return 0; }
+                    @Override public int read(byte[] b, int o, int l) {
+                        fakeNow[0] += 60_000L; return 0;
+                    }
+                }, 1024, 30_000L, "fuzz", () -> fakeNow[0]);
+                fail("stalling provider accepted");
+            } catch (java.io.IOException expected) { fuzzCases++; }
+            byte[] corrupt = "{not json".getBytes("UTF-8");
+            byte[] roundTrip = ImportReadGuard.readCapped(
+                    new java.io.ByteArrayInputStream(corrupt), 1024, "fuzz");
+            if (!java.util.Arrays.equals(corrupt, roundTrip)) {
+                fail("valid read not verbatim");
+            }
+            fuzzCases++;
+            try {
+                new org.json.JSONObject(new String(roundTrip, "UTF-8"));
+                fail("corrupt JSON parsed");
+            } catch (org.json.JSONException expected) { fuzzCases++; }
+            if (fuzzCases != 5) fail("fuzz cases " + fuzzCases + "/5");
+            logFlip("AUDIT-IMPORT-FUZZ cases=5/5 null/oversize/stall"
+                    + " refused, verbatim read, corrupt JSON rejected");
+
+            // Perf (emulator in-process tier): warm MainActivity
+            // launch-to-decor + frame intervals across a home
+            // scroll swipe. Ceilings are emulator-honest (host
+            // perf_gate.py cold-start/gfxinfo stays the stricter
+            // route); a stall or ANR-shaped freeze still reds.
+            long t0 = SystemClock.uptimeMillis();
+            Activity home = startActivitySync(new Intent(target, MainActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            final boolean[] decorReady = {false};
+            if (!waitFor(() -> {
+                runOnMainSync(() -> decorReady[0] = home.getWindow() != null
+                        && home.getWindow().getDecorView().getWidth() > 0);
+                if (!decorReady[0]) throw new AssertionError();
+            }, 15000)) fail("MainActivity decor never laid out");
+            long warmStartMs = SystemClock.uptimeMillis() - t0;
+            final java.util.List<Long> frameTimes =
+                    java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+            final boolean[] collecting = {true};
+            runOnMainSync(() -> {
+                android.view.Choreographer choreographer =
+                        android.view.Choreographer.getInstance();
+                android.view.Choreographer.FrameCallback[] cb =
+                        new android.view.Choreographer.FrameCallback[1];
+                cb[0] = frameTimeNanos -> {
+                    frameTimes.add(frameTimeNanos);
+                    if (collecting[0]) choreographer.postFrameCallback(cb[0]);
+                };
+                choreographer.postFrameCallback(cb[0]);
+            });
+            int[] loc = new int[2];
+            runOnMainSync(() -> home.getWindow().getDecorView().getLocationOnScreen(loc));
+            int sw = home.getWindow().getDecorView().getWidth();
+            int sh = home.getWindow().getDecorView().getHeight();
+            long t = SystemClock.uptimeMillis();
+            sendPointerSync(MotionEvent.obtain(t, t, MotionEvent.ACTION_DOWN,
+                    loc[0] + sw / 2f, loc[1] + sh * 0.8f, 0));
+            for (int i = 1; i <= 10; i++) {
+                sendPointerSync(MotionEvent.obtain(t, t + i * 50L,
+                        MotionEvent.ACTION_MOVE, loc[0] + sw / 2f,
+                        loc[1] + sh * (0.8f - 0.05f * i), 0));
+                SystemClock.sleep(50);
+            }
+            sendPointerSync(MotionEvent.obtain(t, t + 550,
+                    MotionEvent.ACTION_UP, loc[0] + sw / 2f,
+                    loc[1] + sh * 0.3f, 0));
+            SystemClock.sleep(1200);
+            collecting[0] = false;
+            java.util.List<Long> intervals = new java.util.ArrayList<>();
+            synchronized (frameTimes) {
+                for (int i = 1; i < frameTimes.size(); i++) {
+                    intervals.add((frameTimes.get(i) - frameTimes.get(i - 1)) / 1_000_000L);
+                }
+            }
+            if (intervals.size() < 30) {
+                fail("only " + intervals.size() + " frames in scroll window");
+            }
+            java.util.Collections.sort(intervals);
+            long medianMs = intervals.get(intervals.size() / 2);
+            long p95Ms = intervals.get((int) (intervals.size() * 0.95));
+            logFlip("AUDIT-PERF tier=emulator-inprocess warmStartMs=" + warmStartMs
+                    + " frames=" + intervals.size()
+                    + " frameMedianMs=" + medianMs + " frameP95Ms=" + p95Ms);
+            if (warmStartMs > 5000) fail("warm start " + warmStartMs + "ms > 5000ms");
+            if (medianMs > 34) fail("frame median " + medianMs + "ms > 34ms");
+            if (p95Ms > 100) fail("frame p95 " + p95Ms + "ms > 100ms");
         });
 
         // Full emulator audit (owner 2026-12-23): every route, back, unknown

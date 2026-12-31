@@ -11,7 +11,7 @@ class TalkBackWalkP1ProofTest(unittest.TestCase):
         src = read("android/app/src/androidTest/java/com/pitchcraft/coach/TrequoVideoInstrumentation.java")
         for m in ("talkBackWalkAllRoutes","dialogFocusTrap","AUDIT-TALKBACK-WALK done",
                   "AUDIT-TALKBACK-DIALOG done","union=59/59","trequoTalkBack",
-                  "ACTION_ACCESSIBILITY_FOCUS","final int total = 17",
+                  "ACTION_ACCESSIBILITY_FOCUS","final int total = 18",
                   "FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES",
                   "AUDIT-MOTION-WARM","target: google_apis","AUDIT-MOTION-PRESENT",
                   "AUDIT-ANR-DISMISS","pm enable ","AUDIT-TALKBACK-DUMPSYS",
@@ -67,6 +67,19 @@ class TalkBackWalkP1ProofTest(unittest.TestCase):
                   "AUDIT-MOTION-FOCUS-PIN",
                   "accessibilityFocusDescription",
                   "intervals="):
+            self.assertIn(m, src)
+        # Proof train89: shard0 video stub tier synthesises the
+        # clip on-device (mirror excludes the androidTest asset)
+        # and check18 executes APK-identity/perf/import-fuzz
+        # exact-head on shard0. Stub pass must stay labelled.
+        for m in ("AUDIT-VIDEO-CLIP source=synthesised",
+                  "AUDIT-VIDEO-CLIP source=asset",
+                  "tier=stub-shell","AUDIT-VIDEO-SHELL",
+                  "synthesiseClip","fillTestPattern",
+                  "apkIdentityPerfFuzzGate","AUDIT-APK-IDENTITY",
+                  "AUDIT-IMPORT-FUZZ cases=5/5","AUDIT-PERF",
+                  "APK_CERT_PIN","unrecorded-execute-only",
+                  "n <= 8 || n == 18"):
             self.assertIn(m, src)
         sh = read("scripts/talkback-emulator.sh")
         for m in ("enabled_accessibility_services","com.google.android.marvin.talkback",

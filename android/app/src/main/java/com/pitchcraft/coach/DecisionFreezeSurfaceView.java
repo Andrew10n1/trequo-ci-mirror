@@ -30,8 +30,9 @@ final class DecisionFreezeSurfaceView extends TacticalPitchSurfaceView {
         // neutral next-action lanes pre-commit, ghost discs on reveal.
         setFreezeMode(true);
         freezeBadge = new TextView(context);
-        freezeBadge.setMinHeight(minTargetPx());
+        exhibitPlaque(freezeBadge, false, "lesson-freeze-plaque");
         addView(freezeBadge, 0);
+        exhibitEntrance(freezeBadge, 0);
     }
 
     @Override public void setFraction(float f) {
@@ -59,13 +60,24 @@ final class DecisionFreezeSurfaceView extends TacticalPitchSurfaceView {
     // SetTextI18n: badge text is already selected DE/EN by the lesson locale
     // (de flag), not the device locale, so a string resource would change behaviour.
     @android.annotation.SuppressLint("SetTextI18n")
-    private void refreshBadge() {
-        boolean de = locale == LessonVisual.Locale.DE;
-        freezeBadge.setText(revealed
+    /** Visible plaque word EN+DE, one whole word; the full
+        sentence stays in the content description. Pure, pinned. */
+    static String badgeWord(boolean revealed, boolean de) {
+        return revealed ? (de ? "Auflösung" : "Reveal")
+                : (de ? "Standbild" : "Freeze-frame");
+    }
+
+    static String badgeDescription(boolean revealed, boolean de) {
+        return revealed
                 ? (de ? "Auflösung: Konsequenz wird abgespielt"
                       : "Reveal: playing the consequence")
                 : (de ? "Standbild – entscheide, bevor es weitergeht"
-                      : "Freeze-frame – decide before it plays on"));
-        freezeBadge.setContentDescription(freezeBadge.getText());
+                      : "Freeze-frame – decide before it plays on");
+    }
+
+    private void refreshBadge() {
+        boolean de = locale == LessonVisual.Locale.DE;
+        freezeBadge.setText(badgeWord(revealed, de));
+        freezeBadge.setContentDescription(badgeDescription(revealed, de));
     }
 }

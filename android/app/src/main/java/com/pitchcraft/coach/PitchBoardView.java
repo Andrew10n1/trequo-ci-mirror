@@ -400,18 +400,21 @@ final class PitchBoardView extends View {
        shares a theme with the problem. Selection uses the authored template name; every
        number is computed from stored template coordinates or the coach's own marker positions. No scenario is generated when nothing matches, and no outcome is claimed. */
     String smartScenarioBrief(JSONObject authoredTemplates, String problem) {
+        boolean german = AppLanguage.german(getContext());
         List<SmartScenarioEngine.Template> all = SmartScenarioData.templates(authoredTemplates);
         SmartScenarioEngine.Match match = SmartScenarioEngine.match(all, problem, DrillLinkData.problemTags(problem));
         if (match == null) {
-            return "No authored board template matched this problem. Nothing was generated — choose a template yourself.";
+            return german ? "Keine autorisierte Tafel-Vorlage passt zu diesem Problem. Nichts wurde erzeugt — wähle selbst eine Vorlage."
+                    : "No authored board template matched this problem. Nothing was generated — choose a template yourself.";
         }
         SmartScenarioEngine.Phase authored = SmartScenarioData.authoredPhase(match.template, phaseIndex);
-        SmartScenarioEngine.Evaluation evaluation = SmartScenarioEngine.evaluate(authored, SmartScenarioData.boardPhase(current(), phaseIndex));
+        SmartScenarioEngine.Evaluation evaluation = SmartScenarioEngine.evaluate(
+                authored, SmartScenarioData.boardPhase(current(), phaseIndex), german);
         StringBuilder b = new StringBuilder();
-        b.append("Matched authored template: ").append(
-                TacticalBoardTools.boardTemplateLabel(match.template.name,
-                        AppLanguage.german(getContext())))
-                .append(". Shared themes: ").append(String.join(", ", match.sharedTags)).append('.');
+        b.append(german ? "Passende autorisierte Vorlage: " : "Matched authored template: ").append(
+                TacticalBoardTools.boardTemplateLabel(match.template.name, german))
+                .append(german ? ". Gemeinsame Themen: " : ". Shared themes: ")
+                .append(SmartScenarioEngine.themeLabels(match.sharedTags, german)).append('.');
         for (String line : evaluation.lines) b.append('\n').append(line);
         return b.toString();
     }

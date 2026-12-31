@@ -241,13 +241,14 @@ public class ExpectedThreatTest {
         String deTotal = String.format(java.util.Locale.ROOT, "%.2f",
                 ExpectedThreat.teamXt(fit, fitEvents(), "France"))
                 .replace('.', ',');
-        String expectedDe = tops.isEmpty()
+        String expectedDe = (tops.isEmpty()
                 ? "France erzeugte " + deTotal + " xT. " + fit.fitLabel(true)
                 : "France erzeugte " + deTotal + " xT — am meisten von "
                         + tops.get(0).player + " ("
                         + String.format(java.util.Locale.ROOT, "%.2f",
                                 tops.get(0).xt).replace('.', ',')
-                        + "). " + fit.fitLabel(true);
+                        + "). " + fit.fitLabel(true))
+                + ExpectedThreat.Fit.boundaryNote(true);
         assertEquals(expectedDe, de);
         assertEquals("Raster in-sample auf diesem einen Spiel angepasst ("
                         + fit.fitActions + " Aktionen, " + fit.fitShots
@@ -276,6 +277,48 @@ public class ExpectedThreatTest {
             assertTrue(marker, de.contains(marker));
         }
         assertFalse(de.contains("unseen" + " matches"));
+    }
+
+    @Test
+    public void goalLineAndTouchlineTakeEdgeZoneValueNeverZero() {
+        // onPitch admits x=120/y=80 and zoneOf maps them to the edge
+        // zone; valueAt must agree, or a pass to the goal line prices
+        // as losing all threat and a shot there gains its full xG.
+        ExpectedThreat.Fit fit = ExpectedThreat.fit(fitEvents());
+        assertTrue(fit.available);
+        assertEquals(fit.valueAt(119.9, 40), fit.valueAt(120, 40), 0.0);
+        assertTrue(fit.valueAt(120, 40) > 0.0);
+        assertEquals(fit.valueAt(105, 79.9), fit.valueAt(105, 80), 0.0);
+        assertEquals(fit.valueAt(119.9, 79.9), fit.valueAt(120, 80), 0.0);
+        // Just past the line, and non-finite points, stay unvalued:
+        // NaN is unknown, never silently zone 0.
+        assertEquals(0.0, fit.valueAt(120.01, 40), 0.0);
+        assertEquals(0.0, fit.valueAt(105, 80.01), 0.0);
+        assertEquals(0.0, fit.valueAt(Double.NaN, 40), 0.0);
+        assertEquals(0.0, fit.valueAt(105, Double.NaN), 0.0);
+        assertEquals(0.0, fit.valueAt(Double.POSITIVE_INFINITY, 40), 0.0);
+        // Event level: a completed pass ending on the goal line gains
+        // the edge-zone value over its start, an incomplete pass from
+        // the goal line loses that value, a shot there is xG minus it.
+        StatsBombStore.Event toLine = pass("Playmaker", "France",
+                60, 40, 120, 40, "", 95);
+        assertTrue(ExpectedThreat.isValued(fit, toLine));
+        assertEquals(fit.valueAt(120, 40) - fit.valueAt(60, 40),
+                ExpectedThreat.valueOf(fit, toLine), 1e-12);
+        assertTrue(ExpectedThreat.valueOf(fit, toLine) > 0.0);
+        StatsBombStore.Event lostOnLine = pass("Playmaker", "France",
+                120, 40, 115, 40, "Incomplete", 96);
+        assertEquals(-fit.valueAt(120, 40),
+                ExpectedThreat.valueOf(fit, lostOnLine), 1e-12);
+        StatsBombStore.Event shotOnLine = shot("Striker", "France",
+                120, 40, 0.9, "Goal", 97);
+        assertEquals(0.9 - fit.valueAt(120, 40),
+                ExpectedThreat.valueOf(fit, shotOnLine), 1e-12);
+        // The rule is stated where the total is read, EN+DE.
+        assertTrue(ExpectedThreat.reading(fit, fitEvents(), "France")
+                .contains("Goal-line/touchline points (x=120 or y=80)"));
+        assertTrue(ExpectedThreat.reading(fit, fitEvents(), "France", true)
+                .contains("Tor-/Seitenlinie (x=120 oder y=80)"));
     }
 
     @Test

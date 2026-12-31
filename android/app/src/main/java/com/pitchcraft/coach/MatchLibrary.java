@@ -104,6 +104,127 @@ final class MatchLibrary {
             return "Watch: " + watch + " Predict: " + predict + " Check: " + check;
         }
 
+        // Exhibit room, DE whole: display-only German for every
+        // library mission. Stored EN fields above stay byte-identical
+        // (evidence, grading and fetch identity read them); only the
+        // plaque words change with language. Unknown id falls back
+        // to the authored EN rather than inventing a translation.
+        private String[] germanMission() {
+            switch ((int) matchId) {
+                case 3869685L:
+                    return new String[] {
+                        "Das Finale, das zweimal kippte: Kontrolle, dann Chaos, dann Nerven.",
+                        "Wie Argentinien die Mitte sch\xfctzt, w\xe4hrend Messi zwischen den Linien frei bleibt.",
+                        "Bei jedem Stopp vor einem Schuss: Woher kommt die Gefahr \u2014 links, Mitte oder rechts?",
+                        "Vergleiche danach die Schusskarte mit deinen Gefahrenrufen: Kamen die Chancen von dort, wohin du gezeigt hast?",
+                        "Beispiel: Lies das erste Tor auf dem Feld zur\xfcck \u2014 der Elfmeter kam aus einem Lauf in den Strafraum, nicht aus Dauerdruck. Gefahr kann ein Lauf sein, nicht zehn P\xe4sse.",
+                    };
+                case 3943043L:
+                    return new String[] {
+                        "Positionsspiel mit Fl\xfcgelspielern, die wirklich au\xdfen gehen \u2014 die moderne Vorlage.",
+                        "Wie Spaniens Au\xdfenspieler die Au\xdfenverteidiger binden, damit die Halbr\xe4ume aufgehen.",
+                        "Stopp vor einer Chance: Ist die n\xe4chste Aktion R\xfcckpass, Flanke oder Schuss?",
+                        "Pr\xfcfe die Passkarte: Wie viele spanische P\xe4sse enden in den Halbr\xe4umen, die du vorhergesagt hast?",
+                        "Beispiel: Spaniens erstes Tor ist ein Fl\xfcgelspieler, der au\xdfen annimmt, dann der R\xfcckpass \u2014 erst Breite, dann Gefahr. Suche diese Reihenfolge.",
+                    };
+                case 3906390L:
+                    return new String[] {
+                        "Ein 1:0-Finale, gewonnen durch Kontrolle: eine F\xfchrung sch\xfctzen, ohne sich einzuigeln.",
+                        "Was Spanien in den f\xfcnf Minuten nach dem Tor tut \u2014 pressen, Ball halten oder fallen lassen?",
+                        "Bei jedem Stopp: Beschleunigt das n\xe4chste Ereignis das Spiel oder bremst es?",
+                        "Pr\xfcfe die Zeitb\xe4nder: Wo h\xe4uften sich Englands Sch\xfcsse, und hat Spaniens Kontrolle sie wirklich begrenzt?",
+                        "Beispiel: Eine Ein-Tor-F\xfchrung ist ein Spielstand, kein Ergebnis \u2014 beobachte Spaniens ersten Ballbesitz nach dem Tor und benenne seine Absicht.",
+                    };
+                case 18236L:
+                    return new String[] {
+                        "Guardiolas Barcelona auf dem H\xf6hepunkt \u2014 die Referenz f\xfcr positionelle Dominanz.",
+                        "Wo Messi steht, wenn Barcelona aufbaut, und wen das aus der Position zieht.",
+                        "Stopp vor einem Schuss: Welcher Barcelona-Spieler ist frei, und warum ist er frei?",
+                        "Pr\xfcfe das Passnetz: Ist der freie Mann, den du genannt hast, wirklich die Drehscheibe, die die Daten zeigen?",
+                        "Beispiel: Die falsche Neun ist keine Position, sie ist eine Frage \u2014 frage bei jedem Stopp, wer sie beantworten muss.",
+                    };
+                case 2302764L:
+                    return new String[] {
+                        "Istanbul: 0:3 zur Halbzeit, in sechs Minuten ausgeglichen \u2014 Spielstand als Waffe.",
+                        "Was sich an Liverpools Form und Risiko nach der Halbzeit \xe4ndert.",
+                        "Stopp vor jeder Chance in der zweiten Halbzeit: Druck, Standardsituation oder ein durch Druck erzwungener Fehler?",
+                        "Pr\xfcfe die Schuss-Zeitlinie: Wie gedr\xe4ngt war die Aufholjagd, und was hat Milan aufgeh\xf6rt zu tun?",
+                        "Beispiel: Aufholjagden sind selten eine \xc4nderung \u2014 z\xe4hle die \xc4nderungen (Form, Tempo, Risiko) vor dem ersten Anschlusstor.",
+                    };
+                case 18240L:
+                    return new String[] {
+                        "Klopps Dortmund gegen Heynckes' Bayern: Pressing gegen Kontrolle, beide in voller St\xe4rke.",
+                        "Wann Dortmund zum Pressen springt und wann es h\xe4lt \u2014 was ist der Ausl\xf6ser?",
+                        "Stopp vor einem Ballgewinn: Wurde das Pressing durch eine schlechte Annahme, einen R\xfcckpass oder die Seitenlinie ausgel\xf6st?",
+                        "Pr\xfcfe die Pressing-Hitze: Wo hat Dortmund wirklich gewonnen, verglichen mit deiner Ausl\xf6ser-Vorhersage?",
+                        "Beispiel: Ein Pressing ist eine Falle mit Ausl\xf6ser \u2014 benenne den Ausl\xf6ser laut, bevor der Stopp endet.",
+                    };
+                case 22912L:
+                    return new String[] {
+                        "Ein fr\xfcher Elfmeter, dann Spielverwaltung: Wie Klopps Liverpool ein Finale schloss.",
+                        "Wie Liverpool eine F\xfchrung verteidigt, ohne Tottenham das Spiel zu geben, das es will.",
+                        "Stopp vor einer Tottenham-Chance: Hat Liverpool sie nach au\xdfen gezwungen, oder brach Tottenham durch die Mitte?",
+                        "Pr\xfcfe die Schusskarte: Waren Tottenhams Chancen die Art, die Liverpool gern zugesteht?",
+                        "Beispiel: Eine F\xfchrung verteidigen hei\xdft w\xe4hlen, welche Chancen du zul\xe4sst \u2014 beurteile die Chancen, nicht nur die Zahl.",
+                    };
+                case 18244L:
+                    return new String[] {
+                        "Ein Finale zweier Halbzeiten: Juventus presst, Real Madrid passt sich an und zieht davon.",
+                        "Was Real Madrid nach der Halbzeit \xe4ndert \u2014 Positionen, Tempo oder Risiko?",
+                        "Stopp vor einer Chance in der zweiten Halbzeit: Kommt die Gefahr aus Flanke, R\xfcckpass oder Konter?",
+                        "Pr\xfcfe die B\xe4nder: Wann kippte die Schusszahl, und passt das zu der \xc4nderung, die du gesehen hast?",
+                        "Beispiel: Halbzeit-Anpassungen zeigen sich in den Daten, bevor sie auf der Anzeigetafel stehen \u2014 finde die Minute, in der das Muster wechselt.",
+                    };
+                default:
+                    return null;
+            }
+        }
+
+        String displayWhy(boolean german) {
+            String[] de = german ? germanMission() : null;
+            return de == null ? why : de[0];
+        }
+
+        String displayWatch(boolean german) {
+            String[] de = german ? germanMission() : null;
+            return de == null ? watch : de[1];
+        }
+
+        String displayPredict(boolean german) {
+            String[] de = german ? germanMission() : null;
+            return de == null ? predict : de[2];
+        }
+
+        String displayCheck(boolean german) {
+            String[] de = german ? germanMission() : null;
+            return de == null ? check : de[3];
+        }
+
+        String displayWorkedExample(boolean german) {
+            String[] de = german ? germanMission() : null;
+            return de == null ? workedExample : de[4];
+        }
+
+        String missionLine(boolean german) {
+            if (!german) return missionLine();
+            return "Beobachten: " + displayWatch(true)
+                    + " Vorhersagen: " + displayPredict(true)
+                    + " Pr\u00fcfen: " + displayCheck(true);
+        }
+
+        /** Plaque caption, DE whole; EN delegates byte-identical. */
+        String label(boolean german) {
+            if (!german) return label();
+            String comp = competition
+                    .replace("Women's World Cup", "Frauen-Weltmeisterschaft")
+                    .replace("FIFA World Cup", "FIFA-Weltmeisterschaft")
+                    .replace("UEFA Euro", "UEFA-Europameisterschaft")
+                    .replace("Champions League", "Champions League");
+            String st = "Final".equals(stage) ? "Finale" : stage;
+            return comp + " " + season + ", " + st + " \u00b7 " + date
+                    + " \u00b7 " + homeScore + "-" + awayScore;
+        }
+
         /**
          * The stored-match shell the fetch-on-first-use path fills: verified
          * metadata, no events yet. {@link StatsBombRefresh#refreshSync} keeps

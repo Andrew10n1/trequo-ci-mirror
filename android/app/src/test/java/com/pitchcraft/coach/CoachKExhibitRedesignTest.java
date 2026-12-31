@@ -835,6 +835,50 @@ public class CoachKExhibitRedesignTest {
     }
 
     @Test
+    public void oneInkOneRuleCoachk27() {
+        // Two ink tiers, label quieter than wall, both
+        // readable; reading voice is full ink (no pin).
+        assertEquals(0.85f,
+                CoachKExhibitGeometry.WALL_INK_ALPHA, 0.001f);
+        assertEquals(0.70f,
+                CoachKExhibitGeometry.LABEL_INK_ALPHA, 0.001f);
+        assertTrue(CoachKExhibitGeometry.LABEL_INK_ALPHA
+                < CoachKExhibitGeometry.WALL_INK_ALPHA);
+        // One rule: 1dp hairline, 3dp bar, shared pins
+        // hero/entrance/rooms/viva; mat on the 4dp grid
+        // at row air, frame height itself unmoved.
+        assertEquals(1, CoachKExhibitGeometry.HAIRLINE_DP);
+        assertEquals(3, CoachKExhibitGeometry.BAR_DP);
+        assertEquals(CoachKExhibitGeometry.HAIRLINE_DP,
+                CoachKScreen.HAIRLINE_DP);
+        assertEquals(CoachKExhibitGeometry.BAR_DP,
+                CoachKScreen.BAR_DP);
+        assertEquals(12, CoachKExhibitGeometry.MAT_DP);
+        assertEquals(CoachKExhibitGeometry.ROW_AIR_DP,
+                MockCoach.MAT_DP);
+        assertEquals(0, MockCoach.MAT_DP % 4);
+        // Geometry paid nothing: frame/ask/choices hold
+        // at 411, 320 and 320-XL exactly as coachk26.
+        assertEquals(121, CoachKExhibitGeometry
+                .frameHeightDp(823, 411, 1f));
+        assertEquals(823, CoachKExhibitGeometry
+                .askBottomDp(823, 411, 1f));
+        assertTrue(CoachKExhibitGeometry
+                .choicesBottomDp(572, 320, 1f) <= 572);
+        assertTrue(CoachKExhibitGeometry
+                .choiceABottomDp(572, 320, 2f) <= 572);
+        assertTrue(CoachKExhibitGeometry
+                .frameHeightDp(572, 320, 1f)
+                >= CoachKExhibitGeometry.FRAME_MIN_DP);
+        // 64dp hand and entrance budget untouched.
+        assertEquals(64, CoachKExhibitGeometry.TOUCH_DP);
+        for (boolean german : new boolean[]{false, true})
+            for (boolean ready : new boolean[]{false, true})
+                assertTrue(CoachKScreen
+                        .entranceWords(german, ready) <= 25);
+    }
+
+    @Test
     public void plaqueIndexIsNumberedAndGerman() {
         assertEquals("01  Work through this moment", MockCoach.sectionTitle(1, false));
         assertEquals("01  Diesen Moment durcharbeiten", MockCoach.sectionTitle(1, true));

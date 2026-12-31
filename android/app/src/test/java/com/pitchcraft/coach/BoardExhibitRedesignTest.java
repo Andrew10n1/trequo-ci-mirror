@@ -1504,6 +1504,83 @@ public class BoardExhibitRedesignTest {
                 nextBack.getCurrentTextColor());
     }
 
+    @Test public void eraseAndEditNameTheirTarget() {
+        // Board27: delete-phase named its phase
+        // (board26), but clear/new asked about a bare
+        // count, and room 03 spoke only of a "selected
+        // marker/item". Every erase sheet opens with
+        // the named work; edit doorways name kind +
+        // label, or the boundary reason.
+        MainActivity a = HubSmokeSupport.boot();
+        a.showPage("board");
+        PitchBoardView board = null;
+        for (View v : HubSmokeSupport.all(a.body)) {
+            if (v instanceof PitchBoardView) {
+                board = (PitchBoardView) v;
+            }
+        }
+        HubSmokeSupport.nonNull("board", board);
+        board.setScenarioName("Pressing plan");
+        TextView number = HubSmokeSupport.nonNull("number",
+                findText(a, "Number"));
+        TextView delete = HubSmokeSupport.nonNull("delete",
+                findText(a, "Delete"));
+        assertTrue("number boundary reason",
+                String.valueOf(number.getContentDescription())
+                        .endsWith(", nothing selected"));
+        assertTrue("delete boundary reason",
+                String.valueOf(delete.getContentDescription())
+                        .endsWith(", nothing selected"));
+        board.applyTemplate(BoardFormations
+                .templatePhases("4-4-2", true, "4-4-2"), true);
+        board.finishPoseMorph();
+        board.setScenarioName("Pressing plan");
+        assertTrue(board.selectNextObject(true));
+        String target = board.selectedKind();
+        assertTrue("selection present", !target.isEmpty());
+        TextView numberAfter = HubSmokeSupport.nonNull(
+                "number", findText(a, "Number"));
+        TextView deleteAfter = HubSmokeSupport.nonNull(
+                "delete", findText(a, "Delete"));
+        String numberCd = String.valueOf(
+                numberAfter.getContentDescription());
+        String deleteCd = String.valueOf(
+                deleteAfter.getContentDescription());
+        assertTrue("number names target: " + numberCd,
+                numberCd.contains(", own player")
+                        || numberCd.contains(", opponent")
+                        || numberCd.contains(", note")
+                        || numberCd.contains(", ball")
+                        || numberCd.contains(", cone"));
+        assertTrue("delete names same target: " + deleteCd,
+                deleteCd.substring(deleteCd.lastIndexOf(", "))
+                        .equals(numberCd.substring(
+                                numberCd.lastIndexOf(", "))));
+        assertNotEquals("edit doorway never gold",
+                PremiumUi.MARK_GOLD,
+                deleteAfter.getCurrentTextColor());
+        // Clear sheet opens with the named work.
+        HubSmokeSupport.nonNull("clear", findText(a,
+                a.getString(R.string.coaching_board_clear)))
+                .performClick();
+        android.app.Dialog dialog =
+                org.robolectric.shadows.ShadowDialog
+                        .getLatestDialog();
+        HubSmokeSupport.nonNull("clear dialog", dialog);
+        java.util.List<View> sheet = new java.util.ArrayList<>();
+        collect(dialog.getWindow().getDecorView(), sheet);
+        boolean named = false;
+        for (View v : sheet) {
+            if (v instanceof TextView
+                    && String.valueOf(((TextView) v).getText())
+                            .startsWith("\u201cPressing plan\u201d")) {
+                named = true;
+            }
+        }
+        assertTrue("clear sheet names the work", named);
+        dialog.dismiss();
+    }
+
     private static java.util.List<TextView> phaseCells(
             MainActivity a) {
         java.util.List<TextView> cells =

@@ -247,12 +247,32 @@ final class ExpectedThreat {
                             + " — read as descriptive, not comparable across matches.";
         }
 
-        /** Value of the zone containing (x, y); 0 outside the pitch or when unfit. */
+        /**
+         * Value of the zone containing (x, y); 0 outside the pitch, for a
+         * non-finite point, or when unfit. The goal line (x=120) and
+         * touchline (y=80) are on the pitch — VaepModel.onPitch admits
+         * them, the importer clamps onto them, and zoneOf maps them to
+         * the edge zone — so they take that edge zone's value, never a
+         * fabricated 0 that would price a pass to the goal line as
+         * losing all threat. A NaN point is unknown, not zone 0.
+         */
         double valueAt(double x, double y) {
             if (!available) return 0.0;
-            if (x < 0.0 || x >= StatsBombStore.PITCH_LENGTH
-                    || y < 0.0 || y >= StatsBombStore.PITCH_WIDTH) return 0.0;
+            if (!Double.isFinite(x) || !Double.isFinite(y)
+                    || x < 0.0 || x > StatsBombStore.PITCH_LENGTH
+                    || y < 0.0 || y > StatsBombStore.PITCH_WIDTH) return 0.0;
             return values[zoneOf(x, y)];
+        }
+
+        /** Boundary rule stated wherever an xT total is read, EN+DE. */
+        static String boundaryNote(boolean german) {
+            return german
+                    ? " Tor-/Seitenlinie (x=120 oder y=80) zählt als "
+                            + "Randzone, nie als 0; Punkte außerhalb des "
+                            + "Feldes oder nicht endlich bleiben unbewertet."
+                    : " Goal-line/touchline points (x=120 or y=80) take "
+                            + "their edge-zone value, never 0; off-pitch or "
+                            + "non-finite points stay unvalued.";
         }
 
         /** Highest zone value in the grid; 0 when unfit. */
@@ -735,21 +755,22 @@ final class ExpectedThreat {
             String deTeam = team == null ? "Dieses Team" : team;
             if (players.isEmpty()) {
                 return deTeam + " erzeugte " + deTotal + " xT. "
-                        + fit.fitLabel(true);
+                        + fit.fitLabel(true) + Fit.boundaryNote(true);
             }
             PlayerXt deTop = players.get(0);
             return deTeam + " erzeugte " + deTotal + " xT — am meisten von "
                     + deTop.player + " ("
                     + String.format(Locale.ROOT, "%.2f", deTop.xt)
                             .replace('.', ',')
-                    + "). " + fit.fitLabel(true);
+                    + "). " + fit.fitLabel(true)
+                            + Fit.boundaryNote(true);
         }
         if (players.isEmpty()) return (team == null ? "This team" : team) + " created " + total
-                + " xT. " + fit.fitLabel();
+                + " xT. " + fit.fitLabel() + Fit.boundaryNote(false);
         PlayerXt top = players.get(0);
         return (team == null ? "This team" : team) + " created " + total + " xT — most from "
                 + top.player + " (" + String.format(Locale.ROOT, "%.2f", top.xt) + "). "
-                + fit.fitLabel();
+                + fit.fitLabel() + Fit.boundaryNote(false);
     }
 
     /** Map of zone index -> value, for the overlay; empty when unfit. */

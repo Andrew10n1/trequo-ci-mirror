@@ -7,6 +7,8 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import android.content.Context;
+import android.view.View;
+import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -118,5 +120,43 @@ public class LessonSurfaceDispatchTest {
         assertFalse(p.advance(500, 1000));
         assertTrue(p.advance(600, 1000));
         assertFalse(p.playing());
+    }
+
+    /** Lesson22 pin: tier floor 64dp, locked/freeze plaques
+     *  tagged at the floor, freeze visible word 1 EN+DE with the
+     *  full sentence in the description. */
+    @Test public void tierPlaquesAtExhibitFloor() {
+        Context ctx = RuntimeEnvironment.getApplication();
+        assertEquals(64, LessonTierSurfaceView.MIN_TARGET_DP);
+        assertEquals(1, LessonTierSurfaceView.FREEZE_VISIBLE_WORDS);
+        for (boolean de : new boolean[]{false, true}) {
+            for (boolean rev : new boolean[]{false, true}) {
+                String w = DecisionFreezeSurfaceView.badgeWord(rev, de);
+                assertEquals(1, w.trim().split("\\s+").length);
+                assertTrue(DecisionFreezeSurfaceView
+                        .badgeDescription(rev, de).length() > w.length());
+            }
+        }
+        CompactLessonSurfaceView compact =
+                new CompactLessonSurfaceView(ctx);
+        compact.bind(LessonSurfaceGateTest.scene(true),
+                LessonVisual.Locale.DE);
+        View locked = compact.findViewWithTag("lesson-compact-locked");
+        assertTrue(locked instanceof TextView);
+        assertTrue(((TextView) locked).getText().toString()
+                .contains("nicht freigeschaltet"));
+        assertTrue(locked.getMinimumHeight()
+                >= PremiumUi.dp(ctx, 64));
+        DecisionFreezeSurfaceView freeze =
+                new DecisionFreezeSurfaceView(ctx);
+        freeze.bind(LessonSurfaceGateTest.scene(false),
+                LessonVisual.Locale.DE);
+        View badge = freeze.findViewWithTag("lesson-freeze-plaque");
+        assertTrue(badge instanceof TextView);
+        assertEquals("Standbild", ((TextView) badge).getText().toString());
+        assertTrue(badge.getContentDescription().toString()
+                .contains("entscheide"));
+        assertTrue(badge.getMinimumHeight()
+                >= PremiumUi.dp(ctx, 64));
     }
 }

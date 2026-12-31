@@ -59,6 +59,14 @@ final class CoachKScreen {
     // sentence case in muted lavender; gold (COACH accent) is the one
     // accent. PremiumUi.GOLD is violet #B896FF despite the name.
     static int labelInk() { return PremiumUi.LABEL_MUTED_LAVENDER; }
+    /** One rule ink (coachk27): every hairline in the
+     *  family -- hero frame/rows, entrance, rooms, viva --
+     *  is the world hairline, never solid label lavender
+     *  competing with the labels it hangs over. */
+    static int ruleInk() { return TrequoWorld.COACH.hairline(); }
+    static final int HAIRLINE_DP =
+            CoachKExhibitGeometry.HAIRLINE_DP;
+    static final int BAR_DP = CoachKExhibitGeometry.BAR_DP;
     static int accentInk() { return TrequoWorld.COACH.accent; }
 
     /** Stepped family size at this room (coachk21). */
@@ -527,9 +535,9 @@ final class CoachKScreen {
                 PremiumUi.dp(a, ROW_INSET_DP),
                 PremiumUi.dp(a, ROW_AIR_DP));
         View rule = new View(a);
-        rule.setBackgroundColor(PremiumUi.LABEL_MUTED_LAVENDER);
+        rule.setBackgroundColor(ruleInk());
         plaque.addView(rule, new LinearLayout.LayoutParams(-1,
-                Math.max(1, PremiumUi.dp(a, 1))));
+                Math.max(1, PremiumUi.dp(a, HAIRLINE_DP))));
         TextView head = TrequoUi.text(a, label,
                 TrequoTheme.TEXT_LABEL, labelInk(), true);
         head.setTag(tag + "-label");
@@ -970,10 +978,10 @@ final class CoachKScreen {
         hang.setOrientation(LinearLayout.VERTICAL);
         hang.setTag(tag + "-hang");
         View rule = new View(a);
-        rule.setBackgroundColor(PremiumUi.LABEL_MUTED_LAVENDER);
+        rule.setBackgroundColor(ruleInk());
         LinearLayout.LayoutParams ruleParams =
                 new LinearLayout.LayoutParams(-1,
-                        Math.max(1, PremiumUi.dp(a, 1)));
+                        Math.max(1, PremiumUi.dp(a, HAIRLINE_DP)));
         ruleParams.topMargin = PremiumUi.dp(a, EXHIBIT_AIR_DP);
         ruleParams.bottomMargin = PremiumUi.dp(a, EXHIBIT_GAP_DP);
         hang.addView(rule, ruleParams);
@@ -1092,9 +1100,9 @@ final class CoachKScreen {
                 PremiumUi.dp(a, WALL_SIDE_DP),
                 PremiumUi.dp(a, ROOM_FOOT_DP));
         View rule = new View(a);
-        rule.setBackgroundColor(PremiumUi.LABEL_MUTED_LAVENDER);
+        rule.setBackgroundColor(ruleInk());
         room.addView(rule, new LinearLayout.LayoutParams(-1,
-                Math.max(1, PremiumUi.dp(a, 1))));
+                Math.max(1, PremiumUi.dp(a, HAIRLINE_DP))));
         return room;
     }
 
@@ -1119,11 +1127,11 @@ final class CoachKScreen {
                                 new android.graphics.drawable.ColorDrawable(
                                         PremiumUi.TRANSPARENT),
                                 new android.graphics.drawable.ColorDrawable(
-                                        PremiumUi.LABEL_MUTED_LAVENDER),
+                                        ruleInk()),
                                 new android.graphics.drawable.ColorDrawable(bar)});
-        layers.setLayerHeight(1, Math.max(1, PremiumUi.dp(a, 1)));
+        layers.setLayerHeight(1, Math.max(1, PremiumUi.dp(a, HAIRLINE_DP)));
         layers.setLayerGravity(1, Gravity.BOTTOM);
-        layers.setLayerWidth(2, bar == 0 ? 0 : PremiumUi.dp(a, 3));
+        layers.setLayerWidth(2, bar == 0 ? 0 : PremiumUi.dp(a, BAR_DP));
         layers.setLayerGravity(2, Gravity.START);
         return layers;
     }
@@ -1770,11 +1778,11 @@ final class CoachKScreen {
         box.setTag("coach-reply");
         box.setOrientation(LinearLayout.VERTICAL);
         View rule = new View(a);
-        rule.setBackgroundColor(PremiumUi.LABEL_MUTED_LAVENDER);
+        rule.setBackgroundColor(ruleInk());
         rule.setTag("coach-reply-rule");
         LinearLayout.LayoutParams ruleParams =
                 new LinearLayout.LayoutParams(-1,
-                        Math.max(1, PremiumUi.dp(a, 1)));
+                        Math.max(1, PremiumUi.dp(a, HAIRLINE_DP)));
         ruleParams.topMargin = PremiumUi.dp(a, LABEL_GAP_DP);
         ruleParams.bottomMargin = PremiumUi.dp(a, EXHIBIT_GAP_DP);
         box.addView(rule, ruleParams);
@@ -2012,11 +2020,10 @@ final class CoachKScreen {
                 // rule, like a memory entry, never one run-on
                 // column of voices.
                 View entryRule = new View(a);
-                entryRule.setBackgroundColor(
-                        PremiumUi.LABEL_MUTED_LAVENDER);
+                entryRule.setBackgroundColor(ruleInk());
                 LinearLayout.LayoutParams entryRuleParams =
                         new LinearLayout.LayoutParams(-1,
-                                Math.max(1, PremiumUi.dp(a, 1)));
+                                Math.max(1, PremiumUi.dp(a, HAIRLINE_DP)));
                 entryRuleParams.topMargin =
                         PremiumUi.dp(a, ENTRY_TOP_DP);
                 entryRuleParams.bottomMargin = PremiumUi.dp(a, ITEM_GAP_DP);
@@ -2186,9 +2193,9 @@ final class CoachKScreen {
         for (CoachKThreadStore.MemoryEntry entry : entries) {
             // Each memory its own plaque entry under a hairline.
             View entryRule = new View(a);
-            entryRule.setBackgroundColor(PremiumUi.LABEL_MUTED_LAVENDER);
+            entryRule.setBackgroundColor(ruleInk());
             LinearLayout.LayoutParams erp = new LinearLayout.LayoutParams(-1,
-                    Math.max(1, PremiumUi.dp(a, 1)));
+                    Math.max(1, PremiumUi.dp(a, HAIRLINE_DP)));
             erp.topMargin = PremiumUi.dp(a, ENTRY_TOP_DP);
             erp.bottomMargin = PremiumUi.dp(a, ITEM_GAP_DP);
             card.addView(entryRule, erp);
